@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -83,10 +84,8 @@ export default function AddPropertyForm() {
     const files = e.target.files;
     if (!files) return;
 
-    // Create a fresh array from the FileList
     const fileArray = Array.from(files);
     
-    // Revoke old blob URLs
     imagePreviews.forEach(url => {
         if (url.startsWith('blob:')) {
             URL.revokeObjectURL(url);
@@ -99,7 +98,6 @@ export default function AddPropertyForm() {
           title: "تعداد تصاویر زیاد است",
           description: `شما می‌توانید حداکثر ${MAX_IMAGES} تصویر آپلود کنید.`,
       });
-      // Reset the input so the user can select again
       if(fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
@@ -146,97 +144,86 @@ export default function AddPropertyForm() {
     return Promise.all(uploadPromises);
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      
-      if (!user) {
-          toast({ variant: "destructive", title: "خطا", description: "برای ثبت آگهی باید ابتدا وارد شوید." });
-          return;
-      }
+ const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    
+    if (!user) {
+        toast({ variant: "destructive", title: "خطا", description: "برای ثبت آگهی باید ابتدا وارد شوید." });
+        return;
+    }
 
-      const formData = new FormData(event.currentTarget);
-      const validatedFields = FormSchema.safeParse({
-          title: formData.get('title'),
-          price: formData.get('price'),
-          description: formData.get('description'),
-          images: imagesDataUrl,
-      });
+    const formData = new FormData(event.currentTarget);
+    const validatedFields = FormSchema.safeParse({
+        title: formData.get('title'),
+        price: formData.get('price'),
+        description: formData.get('description'),
+        images: imagesDataUrl,
+    });
 
-      if (!validatedFields.success) {
-          const firstError = Object.values(validatedFields.error.flatten().fieldErrors)[0]?.[0];
-          toast({
-              variant: "destructive",
-              title: "خطا در اطلاعات ورودی",
-              description: firstError || "لطفا اطلاعات فرم را به درستی وارد کنید.",
-          });
-          return;
-      }
-      
-      setIsSubmitting(true);
-      const { title, price, description, images } = validatedFields.data;
+    if (!validatedFields.success) {
+        const firstError = Object.values(validatedFields.error.flatten().fieldErrors)[0]?.[0];
+        toast({
+            variant: "destructive",
+            title: "خطا در اطلاعات ورودی",
+            description: firstError || "لطفا اطلاعات فرم را به درستی وارد کنید.",
+        });
+        return;
+    }
+    
+    setIsSubmitting(true);
+    let propertyDataForError: any = null;
 
-      try {
-          // Step 1: Upload images and run AI analysis in parallel.
-          // This part can fail due to network issues or AI service errors.
-          const [imageUrls, analysisResult] = await Promise.all([
-            uploadImages(images, user.uid),
-            analyzePropertyImage({ photoDataUri: images[0] })
-          ]);
-          
-          // Step 2: Prepare the data for Firestore.
-          const { firestore } = initializeFirebase();
-          const propertyData = {
-              userId: user.uid,
-              title,
-              price,
-              description,
-              features: analysisResult.suggestedFeatures,
-              imageUrls,
-              createdAt: serverTimestamp(),
-          };
-          const propertiesCollection = collection(firestore, 'properties');
+    try {
+        const { title, price, description, images } = validatedFields.data;
 
-          // Step 3: Initiate the Firestore write but DO NOT await it.
-          // Handle success and failure in the .then() and .catch() blocks.
-          // This prevents the application from "hanging".
-          addDoc(propertiesCollection, propertyData)
-            .then(() => {
-              // Success! Update the UI to show the success state.
-              setSuccessState({ features: analysisResult.suggestedFeatures });
-              setIsSubmitting(false); // Stop loading indicator
-            })
-            .catch((firestoreError) => {
-              // Failure during Firestore write (e.g., security rules).
-              console.error('Firestore write failed:', firestoreError);
+        const [imageUrls, analysisResult] = await Promise.all([
+          uploadImages(images, user.uid),
+          analyzePropertyImage({ photoDataUri: images[0] })
+        ]);
+        
+        const { firestore } = initializeFirebase();
+        const propertyData = {
+            userId: user.uid,
+            title,
+            price,
+            description,
+            features: analysisResult.suggestedFeatures,
+            imageUrls,
+            createdAt: serverTimestamp(),
+        };
+        propertyDataForError = propertyData; // Store for potential use in catch block
 
-              // Create a detailed, structured error for the developer overlay.
-              const permissionError = new FirestorePermissionError({
-                path: propertiesCollection.path,
-                operation: 'create',
-                requestResourceData: propertyData,
-              });
-              errorEmitter.emit('permission-error', permissionError);
+        const propertiesCollection = collection(firestore, 'properties');
+        await addDoc(propertiesCollection, propertyData);
+        
+        setSuccessState({ features: analysisResult.suggestedFeatures });
 
-              // Show a user-friendly toast message.
-              toast({
-                variant: 'destructive',
-                title: 'خطا در ذخیره‌سازی آگهی',
-                description: 'امکان ذخیره اطلاعات در پایگاه داده وجود نداشت. این ممکن است به دلیل قوانین امنیتی باشد.',
-              });
-              setIsSubmitting(false); // Stop loading indicator
+    } catch (e: any) {
+        console.error('Error during property submission:', e);
+
+        if (e.code === 'permission-denied') {
+            const permissionError = new FirestorePermissionError({
+              path: 'properties',
+              operation: 'create',
+              requestResourceData: propertyDataForError,
             });
-
-      } catch (e: any) {
-          // This `catch` block now only handles errors from Step 1 (image upload/analysis).
-          console.error('Error during image upload or analysis:', e);
-          let errorMessage = 'یک خطای پیش‌بینی نشده در هنگام آپلود یا تحلیل تصویر رخ داد.';
-          if (e instanceof Error) {
-            errorMessage = e.message;
-          }
-          toast({ variant: 'destructive', title: 'خطا در پردازش', description: errorMessage });
-          setIsSubmitting(false); // Stop loading indicator on failure
-      }
-  };
+            errorEmitter.emit('permission-error', permissionError);
+             toast({
+              variant: 'destructive',
+              title: 'خطای دسترسی',
+              description: 'شما اجازه ثبت آگهی را ندارید. لطفا قوانین امنیتی را بررسی کنید.',
+            });
+        } else {
+             toast({
+              variant: 'destructive',
+              title: 'خطا در ثبت آگهی',
+              description: e.message || 'یک خطای پیش‌بینی نشده رخ داد. لطفا دوباره تلاش کنید.',
+            });
+        }
+    } finally {
+        setIsSubmitting(false);
+    }
+};
 
 
   if (isUserLoading) {
@@ -353,3 +340,5 @@ export default function AddPropertyForm() {
     </form>
   );
 }
+
+    
