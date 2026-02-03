@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -11,12 +10,12 @@ import Image from 'next/image';
 import { CheckCircle, ImagePlus, Loader2, Sparkles, AlertTriangle } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { initializeFirebase, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { useUser, useFirestore, useFirebaseApp } from '@/firebase';
 import Link from 'next/link';
 import { z } from 'zod';
-import { getStorage, ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { getStorage, ref, uploadString, getDownloadURL, Storage } from 'firebase/storage';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { analyzePropertyImage } from '@/ai/flows/analyze-property-image';
+import { analyzePropertyImage, AnalyzePropertyImageOutput } from '@/ai/flows/analyze-property-image';
 
 function SubmitButton({ isSubmitting }: { isSubmitting: boolean }) {
   return (
@@ -67,8 +66,25 @@ const FormSchema = z.object({
     .max(MAX_IMAGES, `شما می‌توانید حداکثر ${MAX_IMAGES} تصویر آپلود کنید.`),
 });
 
+const timeout = (ms: number, message: string) => {
+    return new Promise((_, reject) => 
+        setTimeout(() => reject(new Error(message)), ms)
+    );
+};
+
+const uploadImages = async (images: string[], userId: string, storage: Storage): Promise<string[]> => {
+    const uploadPromises = images.map((image, index) => {
+        const imageRef = ref(storage, `properties/${userId}/${Date.now()}-${index}`);
+        return uploadString(imageRef, image, 'data_url').then(snapshot => getDownloadURL(snapshot.ref));
+    });
+    return Promise.all(uploadPromises);
+};
+
 export default function AddPropertyForm() {
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+  const firebaseApp = useFirebaseApp();
+  const storage = useMemo(() => getStorage(firebaseApp), [firebaseApp]);
   const { toast } = useToast();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -94,7 +110,6 @@ export default function AddPropertyForm() {
 
     const fileArray = Array.from(files);
     
-    // Revoke previous blob URLs to prevent memory leaks
     imagePreviews.forEach(url => {
         if (url.startsWith('blob:')) {
             URL.revokeObjectURL(url);
@@ -146,17 +161,6 @@ export default function AddPropertyForm() {
     }
   };
   
-  const uploadImages = async (images: string[], userId: string): Promise<string[]> => {
-    const { storage } = initializeFirebase();
-    
-    const uploadPromises = images.map((image, index) => {
-        const imageRef = ref(storage, `properties/${userId}/${Date.now()}-${index}`);
-        return uploadString(imageRef, image, 'data_url').then(snapshot => getDownloadURL(snapshot.ref));
-    });
-
-    return Promise.all(uploadPromises);
-  };
-
  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
@@ -188,44 +192,45 @@ export default function AddPropertyForm() {
     try {
         const { title, price, description, images } = validatedFields.data;
 
-        // Step 1: Upload images
-        const imageUrls = await uploadImages(images, user.uid);
+        // Step 1: Upload images with timeout
+        const imageUrls = await Promise.race([
+            uploadImages(images, user.uid, storage),
+            timeout(60000, 'آپلود تصاویر بیش از حد طول کشید. لطفا اینترنت خود را بررسی کرده و دوباره تلاش کنید.')
+        ]) as string[];
         
-        // Step 2: Analyze the first image
-        const analysisResult = await analyzePropertyImage({ photoDataUri: images[0] });
-        
-        const { firestore } = initializeFirebase();
+        // Step 2: Analyze the first image with timeout
+        const analysisResult = await Promise.race([
+            analyzePropertyImage({ photoDataUri: images[0] }),
+            timeout(45000, 'تحلیل هوشمند تصویر بیش از حد طول کشید. لطفا دوباره تلاش کنید.')
+        ]) as AnalyzePropertyImageOutput;
         
         // Step 3: Prepare property data
         const propertyData = {
             userId: user.uid,
             title,
-            price, // this is now a number
+            price,
             description,
             features: analysisResult.suggestedFeatures,
             imageUrls,
             createdAt: serverTimestamp(),
         };
 
-        // Step 4: Add document to Firestore
-        const propertiesCollection = collection(firestore, 'properties');
-        await addDoc(propertiesCollection, propertyData);
+        // Step 4: Add document to Firestore with timeout
+        await Promise.race([
+            addDoc(collection(firestore, 'properties'), propertyData),
+            timeout(30000, 'ثبت اطلاعات در پایگاه داده بیش از حد طول کشید. لطفا دوباره تلاش کنید.')
+        ]);
         
-        // Step 5: Show success state
         setSuccessState({ features: analysisResult.suggestedFeatures });
 
     } catch (e: any) {
         console.error('Error during property submission:', e);
-        // Provide a generic but helpful error message
         toast({
           variant: 'destructive',
           title: 'خطا در ثبت آگهی',
-          description: (e.message && e.message.includes('permission-denied')) 
-            ? 'شما اجازه ثبت آگهی را ندارید. لطفا قوانین امنیتی را بررسی کنید.'
-            : (e.message || 'یک خطای پیش‌بینی نشده رخ داد. لطفا دوباره تلاش کنید.'),
+          description: e.message || 'یک خطای پیش‌بینی نشده رخ داد. لطفا دوباره تلاش کنید.',
         });
     } finally {
-        // This will always run, whether the try block succeeds or fails
         setIsSubmitting(false);
     }
 };
