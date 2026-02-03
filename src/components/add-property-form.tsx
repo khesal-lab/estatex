@@ -10,7 +10,7 @@ import Image from 'next/image';
 import { CheckCircle, ImagePlus, Loader2, Sparkles, AlertTriangle } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { initializeFirebase, useUser } from '@/firebase';
+import { initializeFirebase, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
 import Link from 'next/link';
 import { z } from 'zod';
 import { getStorage, ref, uploadString, getDownloadURL } from 'firebase/storage';
@@ -83,16 +83,15 @@ export default function AddPropertyForm() {
     const files = e.target.files;
     if (!files) return;
 
+    // Create a fresh array from the FileList
     const fileArray = Array.from(files);
     
+    // Revoke old blob URLs
     imagePreviews.forEach(url => {
         if (url.startsWith('blob:')) {
             URL.revokeObjectURL(url);
         }
     });
-    setImagePreviews([]);
-    setImagesDataUrl([]);
-    if(fileInputRef.current) fileInputRef.current.value = "";
 
     if (fileArray.length > MAX_IMAGES) {
       toast({
@@ -100,6 +99,8 @@ export default function AddPropertyForm() {
           title: "تعداد تصاویر زیاد است",
           description: `شما می‌توانید حداکثر ${MAX_IMAGES} تصویر آپلود کنید.`,
       });
+      // Reset the input so the user can select again
+      if(fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
     
@@ -110,6 +111,7 @@ export default function AddPropertyForm() {
           title: "حجم فایل زیاد است",
           description: `فایل "${file.name}" بزرگتر از ${MAX_IMAGE_SIZE_MB} مگابایت است.`,
         });
+        if(fileInputRef.current) fileInputRef.current.value = "";
         return;
       }
     }
@@ -121,19 +123,23 @@ export default function AddPropertyForm() {
       const dataUrls = await Promise.all(fileArray.map(fileToDataUrl));
       setImagesDataUrl(dataUrls);
     } catch(error) {
+      console.error("Error reading file:", error);
       toast({
           variant: "destructive",
           title: "خطا در خواندن فایل",
           description: "مشکلی در هنگام پردازش تصاویر شما رخ داد.",
       });
+       if(fileInputRef.current) fileInputRef.current.value = "";
+       setImagePreviews([]);
+       setImagesDataUrl([]);
     }
   };
-
+  
   const uploadImages = async (images: string[], userId: string): Promise<string[]> => {
     const { storage } = initializeFirebase();
     
-    const uploadPromises = images.map(image => {
-        const imageRef = ref(storage, `properties/${userId}/${Date.now()}-${Math.random()}`);
+    const uploadPromises = images.map((image, index) => {
+        const imageRef = ref(storage, `properties/${userId}/${Date.now()}-${index}`);
         return uploadString(imageRef, image, 'data_url').then(snapshot => getDownloadURL(snapshot.ref));
     });
 
@@ -167,18 +173,19 @@ export default function AddPropertyForm() {
       }
       
       setIsSubmitting(true);
-      
       const { title, price, description, images } = validatedFields.data;
 
       try {
-          // Run uploads and AI analysis in parallel
+          // Step 1: Upload images and run AI analysis in parallel.
+          // This part can fail due to network issues or AI service errors.
           const [imageUrls, analysisResult] = await Promise.all([
             uploadImages(images, user.uid),
             analyzePropertyImage({ photoDataUri: images[0] })
           ]);
           
+          // Step 2: Prepare the data for Firestore.
           const { firestore } = initializeFirebase();
-          await addDoc(collection(firestore, 'properties'), {
+          const propertyData = {
               userId: user.uid,
               title,
               price,
@@ -186,37 +193,48 @@ export default function AddPropertyForm() {
               features: analysisResult.suggestedFeatures,
               imageUrls,
               createdAt: serverTimestamp(),
-          });
+          };
+          const propertiesCollection = collection(firestore, 'properties');
 
-          setSuccessState({ features: analysisResult.suggestedFeatures });
+          // Step 3: Initiate the Firestore write but DO NOT await it.
+          // Handle success and failure in the .then() and .catch() blocks.
+          // This prevents the application from "hanging".
+          addDoc(propertiesCollection, propertyData)
+            .then(() => {
+              // Success! Update the UI to show the success state.
+              setSuccessState({ features: analysisResult.suggestedFeatures });
+              setIsSubmitting(false); // Stop loading indicator
+            })
+            .catch((firestoreError) => {
+              // Failure during Firestore write (e.g., security rules).
+              console.error('Firestore write failed:', firestoreError);
+
+              // Create a detailed, structured error for the developer overlay.
+              const permissionError = new FirestorePermissionError({
+                path: propertiesCollection.path,
+                operation: 'create',
+                requestResourceData: propertyData,
+              });
+              errorEmitter.emit('permission-error', permissionError);
+
+              // Show a user-friendly toast message.
+              toast({
+                variant: 'destructive',
+                title: 'خطا در ذخیره‌سازی آگهی',
+                description: 'امکان ذخیره اطلاعات در پایگاه داده وجود نداشت. این ممکن است به دلیل قوانین امنیتی باشد.',
+              });
+              setIsSubmitting(false); // Stop loading indicator
+            });
 
       } catch (e: any) {
-          console.error('Error creating property:', e);
-          let errorMessage = 'یک خطای پیش‌بینی نشده رخ داد.';
-          if (e.code) {
-              switch (e.code) {
-                  case 'storage/unauthorized':
-                      errorMessage = 'شما مجوز آپلود تصاویر را ندارید. این مشکل معمولاً به دلیل پیکربندی ناقص قوانین امنیتی Firebase Storage رخ می‌دهد.';
-                      break;
-                  case 'storage/no-default-bucket':
-                        errorMessage = 'مخزن ذخیره‌سازی پیش‌فرض برای پروژه Firebase شما تنظیم نشده است. لطفاً از فعال بودن Firebase Storage و پیکربندی صحیح آن در کنسول Firebase اطمینان حاصل کنید.';
-                        break;
-                  case 'permission-denied':
-                      errorMessage = 'شما مجوز ثبت آگهی در پایگاه داده را ندارید. این مشکل به دلیل قوانین امنیتی Firestore است.';
-                      break;
-                  default:
-                      errorMessage = e.message || String(e);
-              }
-          } else if (e.message?.includes('Body exceeded')) {
-              errorMessage = 'حجم تصاویر آپلود شده بیش از حد مجاز است. لطفا حجم عکس‌ها را کاهش دهید یا تعداد آن‌ها را کم کنید.';
-          } else if (e instanceof Error) {
-              errorMessage = e.message;
-          } else {
-              errorMessage = String(e);
+          // This `catch` block now only handles errors from Step 1 (image upload/analysis).
+          console.error('Error during image upload or analysis:', e);
+          let errorMessage = 'یک خطای پیش‌بینی نشده در هنگام آپلود یا تحلیل تصویر رخ داد.';
+          if (e instanceof Error) {
+            errorMessage = e.message;
           }
-          toast({ variant: 'destructive', title: 'خطا در هنگام ثبت', description: errorMessage });
-      } finally {
-          setIsSubmitting(false);
+          toast({ variant: 'destructive', title: 'خطا در پردازش', description: errorMessage });
+          setIsSubmitting(false); // Stop loading indicator on failure
       }
   };
 
@@ -247,8 +265,10 @@ export default function AddPropertyForm() {
   const handleReset = () => {
     setSuccessState(null);
     formRef.current?.reset();
+    imagePreviews.forEach(url => URL.revokeObjectURL(url));
     setImagePreviews([]);
     setImagesDataUrl([]);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   if (successState) {
@@ -318,7 +338,7 @@ export default function AddPropertyForm() {
                         onClick={() => fileInputRef.current?.click()}>
                         آپلود فایل‌ها
                     </Button>
-                    <input ref={fileInputRef} id="images" name="images" type="file" className="sr-only" accept="image/*" onChange={handleImageChange} multiple/>
+                    <input ref={fileInputRef} id="file-upload" name="file-upload" type="file" className="sr-only" accept="image/*" onChange={handleImageChange} multiple/>
                   <p className="ps-1">یا فایل‌ها را اینجا بکشید</p>
                 </div>
                 <p className="text-xs text-muted-foreground">PNG, JPG, تا ${MAX_IMAGE_SIZE_MB}MB</p>
@@ -333,5 +353,3 @@ export default function AddPropertyForm() {
     </form>
   );
 }
-
-    
