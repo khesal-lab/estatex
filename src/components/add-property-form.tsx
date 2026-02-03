@@ -131,15 +131,13 @@ export default function AddPropertyForm() {
 
   const uploadImages = async (images: string[], userId: string): Promise<string[]> => {
     const { storage } = initializeFirebase();
-    const imageUrls: string[] = [];
-
-    for (const image of images) {
+    
+    const uploadPromises = images.map(image => {
         const imageRef = ref(storage, `properties/${userId}/${Date.now()}-${Math.random()}`);
-        const snapshot = await uploadString(imageRef, image, 'data_url');
-        const downloadURL = await getDownloadURL(snapshot.ref);
-        imageUrls.push(downloadURL);
-    }
-    return imageUrls;
+        return uploadString(imageRef, image, 'data_url').then(snapshot => getDownloadURL(snapshot.ref));
+    });
+
+    return Promise.all(uploadPromises);
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -173,8 +171,11 @@ export default function AddPropertyForm() {
       const { title, price, description, images } = validatedFields.data;
 
       try {
-          const imageUrls = await uploadImages(images, user.uid);
-          const result = await analyzePropertyImage({ photoDataUri: images[0] });
+          // Run uploads and AI analysis in parallel
+          const [imageUrls, analysisResult] = await Promise.all([
+            uploadImages(images, user.uid),
+            analyzePropertyImage({ photoDataUri: images[0] })
+          ]);
           
           const { firestore } = initializeFirebase();
           await addDoc(collection(firestore, 'properties'), {
@@ -182,12 +183,12 @@ export default function AddPropertyForm() {
               title,
               price,
               description,
-              features: result.suggestedFeatures,
+              features: analysisResult.suggestedFeatures,
               imageUrls,
               createdAt: serverTimestamp(),
           });
 
-          setSuccessState({ features: result.suggestedFeatures });
+          setSuccessState({ features: analysisResult.suggestedFeatures });
 
       } catch (e: any) {
           console.error('Error creating property:', e);
@@ -197,6 +198,9 @@ export default function AddPropertyForm() {
                   case 'storage/unauthorized':
                       errorMessage = 'شما مجوز آپلود تصاویر را ندارید. این مشکل معمولاً به دلیل پیکربندی ناقص قوانین امنیتی Firebase Storage رخ می‌دهد.';
                       break;
+                  case 'storage/no-default-bucket':
+                        errorMessage = 'مخزن ذخیره‌سازی پیش‌فرض برای پروژه Firebase شما تنظیم نشده است. لطفاً از فعال بودن Firebase Storage و پیکربندی صحیح آن در کنسول Firebase اطمینان حاصل کنید.';
+                        break;
                   case 'permission-denied':
                       errorMessage = 'شما مجوز ثبت آگهی در پایگاه داده را ندارید. این مشکل به دلیل قوانین امنیتی Firestore است.';
                       break;
@@ -329,3 +333,5 @@ export default function AddPropertyForm() {
     </form>
   );
 }
+
+    
