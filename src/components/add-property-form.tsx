@@ -44,6 +44,9 @@ const fileToDataUrl = (file: File): Promise<string> => {
     });
 };
 
+const MAX_IMAGES = 6;
+const MAX_IMAGE_SIZE_MB = 4;
+const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
 
 export default function AddPropertyForm() {
   const { user, isUserLoading } = useUser();
@@ -56,23 +59,31 @@ export default function AddPropertyForm() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (state.message && state.errors) {
-       toast({
-        variant: "destructive",
-        title: "خطا در ثبت آگهی",
-        description: state.message,
-      });
-    } else if (state.message && state.features) {
-       formRef.current?.reset();
-       setImagePreviews([]);
-       setImagesDataUrl([]);
+    if (!state?.message) return;
+
+    if (state.errors) { // Zod validation errors
+        toast({
+            variant: "destructive",
+            title: "خطا در اطلاعات ورودی",
+            description: state.message,
+        });
+    } else if (state.features) { // Success
+        // On success, we show the success card, so no toast is needed.
+        // We just reset the form state.
+        formRef.current?.reset();
+        setImagePreviews([]);
+        setImagesDataUrl([]);
+    } else { // Other server-side errors from the catch block
+        toast({
+            variant: "destructive",
+            title: "خطا در هنگام ثبت",
+            description: state.message,
+        });
     }
   }, [state, toast]);
 
   // Effect to clean up Object URLs to prevent memory leaks
   useEffect(() => {
-    // This runs when the component unmounts.
-    // It cleans up the URLs created by `URL.createObjectURL`.
     return () => {
         imagePreviews.forEach(url => URL.revokeObjectURL(url));
     };
@@ -80,33 +91,43 @@ export default function AddPropertyForm() {
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (files) {
-      const fileArray = Array.from(files);
-      if (fileArray.length > 6) {
+    if (!files) return;
+
+    const fileArray = Array.from(files);
+    
+    // Clear previous state before validation
+    imagePreviews.forEach(url => URL.revokeObjectURL(url));
+    setImagePreviews([]);
+    setImagesDataUrl([]);
+    if(fileInputRef.current) fileInputRef.current.value = "";
+
+    // Validation for file count
+    if (fileArray.length > MAX_IMAGES) {
+      toast({
+          variant: "destructive",
+          title: "تعداد تصاویر زیاد است",
+          description: `شما می‌توانید حداکثر ${MAX_IMAGES} تصویر آپلود کنید.`,
+      });
+      return;
+    }
+    
+    // Validation for file size
+    for (const file of fileArray) {
+      if (file.size > MAX_IMAGE_SIZE_BYTES) {
         toast({
-            variant: "destructive",
-            title: "تعداد تصاویر زیاد است",
-            description: "شما می‌توانید حداکثر ۶ تصویر آپلود کنید.",
+          variant: "destructive",
+          title: "حجم فایل زیاد است",
+          description: `فایل "${file.name}" بزرگتر از ${MAX_IMAGE_SIZE_MB} مگابایت است.`,
         });
-        if(fileInputRef.current) {
-            fileInputRef.current.value = "";
-        }
-        // Clear previous previews if any
-        imagePreviews.forEach(url => URL.revokeObjectURL(url));
-        setImagePreviews([]);
-        setImagesDataUrl([]);
         return;
       }
-      
-      // Revoke old object URLs before creating new ones
-      imagePreviews.forEach(url => URL.revokeObjectURL(url));
-
-      const newPreviews = fileArray.map(file => URL.createObjectURL(file));
-      setImagePreviews(newPreviews);
-
-      const dataUrls = await Promise.all(fileArray.map(fileToDataUrl));
-      setImagesDataUrl(dataUrls);
     }
+    
+    const newPreviews = fileArray.map(file => URL.createObjectURL(file));
+    setImagePreviews(newPreviews);
+
+    const dataUrls = await Promise.all(fileArray.map(fileToDataUrl));
+    setImagesDataUrl(dataUrls);
   };
 
   if (isUserLoading) {
@@ -203,7 +224,7 @@ export default function AddPropertyForm() {
                   </label>
                   <p className="ps-1">یا فایل‌ها را اینجا بکشید</p>
                 </div>
-                <p className="text-xs text-muted-foreground">PNG, JPG, up to 4MB</p>
+                <p className="text-xs text-muted-foreground">PNG, JPG, تا ${MAX_IMAGE_SIZE_MB}MB</p>
               </div>
             </div>
              {state.errors?.images && <p className="text-sm text-destructive">{state.errors.images}</p>}

@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
     return config;
   },
   serverActions: {
-    bodySizeLimit: '30mb',
+    bodySizeLimit: 30 * 1024 * 1024, // 30MB
   }
 };
 

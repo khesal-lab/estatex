@@ -97,8 +97,24 @@ export async function createProperty(prevState: State, formData: FormData): Prom
       features: result.suggestedFeatures,
     };
   } catch (e: any) {
-    console.error(e);
-    const errorMessage = e instanceof Error ? e.message : String(e);
-    return { message: 'خطا در ثبت آگهی: ' + errorMessage };
+    console.error('Error creating property:', e);
+    let errorMessage = 'یک خطای پیش‌بینی نشده رخ داد.';
+    if (e.code) {
+        switch (e.code) {
+            case 'storage/unauthorized':
+                errorMessage = 'شما مجوز آپلود تصاویر را ندارید. این مشکل معمولاً به دلیل پیکربندی ناقص قوانین امنیتی Firebase Storage رخ می‌دهد. لطفاً مطمئن شوید که قوانین اجازه نوشتن برای کاربران احراز هویت شده را می‌دهند.';
+                break;
+            case 'permission-denied':
+                errorMessage = 'شما مجوز ثبت آگهی در پایگاه داده را ندارید. این مشکل به دلیل قوانین امنیتی Firestore است. لطفا مطمئن شوید که با حساب کاربری صحیح وارد شده‌اید.';
+                break;
+            default:
+                errorMessage = e.message || String(e);
+        }
+    } else if (e instanceof Error) {
+        errorMessage = e.message;
+    } else {
+        errorMessage = String(e);
+    }
+    return { message: errorMessage };
   }
 }
