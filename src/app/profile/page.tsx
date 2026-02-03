@@ -12,17 +12,32 @@ import { useFirestore } from '@/firebase';
 import PropertyCard from '@/components/property-card';
 import { Property } from '@/lib/property-data';
 import { useMemo } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 function UserProfileCard() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
+  const { toast } = useToast();
 
   const handleSignIn = async () => {
     const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error signing in with Google: ", error);
+      if (error.code === 'auth/operation-not-allowed') {
+          toast({
+              variant: "destructive",
+              title: "ورود ناموفق بود",
+              description: "به نظر می‌رسد ورود با گوگل در پروژه فایربیس شما فعال نیست. لطفاً آن را از بخش Authentication > Sign-in method فعال کنید.",
+          });
+      } else {
+          toast({
+              variant: "destructive",
+              title: "خطا در ورود",
+              description: "هنگام ورود با گوگل خطایی رخ داد. لطفا دوباره تلاش کنید.",
+          });
+      }
     }
   };
 
@@ -31,6 +46,11 @@ function UserProfileCard() {
       await signOut(auth);
     } catch (error) {
       console.error("Error signing out: ", error);
+       toast({
+        variant: "destructive",
+        title: "خطا در خروج",
+        description: "مشکلی در هنگام خروج از حساب کاربری شما پیش آمد.",
+      });
     }
   };
   
