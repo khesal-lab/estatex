@@ -1,3 +1,5 @@
+'use client';
+
 import AddPropertyForm from '@/components/add-property-form';
 
 export default function AddPropertyPage() {
