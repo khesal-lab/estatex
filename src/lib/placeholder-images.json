@@ -1,3 +1,72 @@
 {
-  "placeholderImages": []
+  "properties": [
+    {
+      "id": "prop1",
+      "title": "آپارتمان مدرن در مرکز شهر",
+      "price": "۳٬۵۰۰٬۰۰۰٬۰۰۰ تومان",
+      "imageUrl": "https://picsum.photos/seed/1/600/400",
+      "imageHint": "modern apartment",
+      "aiBadges": [
+        "دانشجویی: ۸/۱۰",
+        "خانواده: ۹/۱۰",
+        "سرمایه‌گذاری: ۷/۱۰"
+      ]
+    },
+    {
+      "id": "prop2",
+      "title": "ویلای لوکس با استخر",
+      "price": "۱۲٬۰۰۰٬۰۰۰٬۰۰۰ تومان",
+      "imageUrl": "https://picsum.photos/seed/2/600/400",
+      "imageHint": "luxury villa",
+      "aiBadges": [
+        "لوکس: ۱۰/۱۰",
+        "آرامش: ۹/۱۰"
+      ]
+    },
+    {
+      "id": "prop3",
+      "title": "واحد نقلی نزدیک دانشگاه",
+      "price": "۱٬۲۰۰٬۰۰۰٬۰۰۰ تومان",
+      "imageUrl": "https://picsum.photos/seed/3/600/400",
+      "imageHint": "small apartment",
+      "aiBadges": [
+        "دانشجویی: ۱۰/۱۰",
+        "مقرون به صرفه: ۹/۱۰"
+      ]
+    },
+    {
+      "id": "prop4",
+      "title": "پنت‌هاوس با ویو ابدی",
+      "price": "۲۵٬۰۰۰٬۰۰۰٬۰۰۰ تومان",
+      "imageUrl": "https://picsum.photos/seed/4/600/400",
+      "imageHint": "penthouse view",
+      "aiBadges": [
+        "ویو عالی: ۱۰/۱۰",
+        "لوکس: ۱۰/۱۰",
+        "خاص: ۹/۱۰"
+      ]
+    },
+    {
+      "id": "prop5",
+      "title": "خانه حیاط دار سنتی",
+      "price": "۵٬۸۰۰٬۰۰۰٬۰۰۰ تومان",
+      "imageUrl": "https://picsum.photos/seed/5/600/400",
+      "imageHint": "traditional house",
+      "aiBadges": [
+        "خانواده: ۱۰/۱۰",
+        "دنج: ۹/۱۰"
+      ]
+    },
+    {
+      "id": "prop6",
+      "title": "استودیو مبله برای اجاره",
+      "price": "۵۰٬۰۰۰٬۰۰۰ رهن / ۱۰٬۰۰۰٬۰۰۰ تومان",
+      "imageUrl": "https://picsum.photos/seed/6/600/400",
+      "imageHint": "furnished studio",
+      "aiBadges": [
+        "آماده سکونت: ۱۰/۱۰",
+        "مجردی: ۹/۱۰"
+      ]
+    }
+  ]
 }
