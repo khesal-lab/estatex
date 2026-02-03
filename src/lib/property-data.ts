@@ -14,11 +14,19 @@ export type Property = {
   };
 };
 
-export const properties: Property[] = data.properties.map(p => ({
+// A list of predefined locations to avoid randomness during server/client rendering.
+const locations = [
+    { lat: 35.7219, lng: 51.3347 },
+    { lat: 35.7324, lng: 51.3550 },
+    { lat: 35.7088, lng: 51.3871 },
+    { lat: 35.7551, lng: 51.4023 },
+    { lat: 35.6998, lng: 51.3331 },
+    { lat: 35.7612, lng: 51.4235 },
+    { lat: 35.7156, lng: 51.2987 },
+    { lat: 35.7289, lng: 51.4518 },
+];
+
+export const properties: Property[] = data.properties.map((p, index) => ({
   ...p,
-  // Add random location for demo purposes
-  location: {
-    lat: 35.7219 + (Math.random() - 0.5) * 0.1,
-    lng: 51.3347 + (Math.random() - 0.5) * 0.2,
-  },
+  location: locations[index % locations.length],
 }));
