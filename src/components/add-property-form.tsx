@@ -51,7 +51,15 @@ const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
 
 const FormSchema = z.object({
   title: z.string().min(3, { message: 'عنوان باید حداقل ۳ کاراکتر باشد.' }),
-  price: z.string().min(1, { message: 'لطفا قیمت را وارد کنید.' }),
+  price: z.preprocess(
+    (val) => {
+        if (typeof val !== 'string') return NaN;
+        // Remove formatting and convert to number
+        const cleaned = val.replace(/,|٬|تومان/g, '').trim();
+        return cleaned === '' ? NaN : Number(cleaned);
+    },
+    z.number({invalid_type_error: 'لطفا قیمت را به صورت عددی وارد کنید.'}).min(1, { message: 'قیمت نمی‌تواند صفر باشد.' })
+  ),
   description: z.string().optional(),
   images: z
     .array(z.string())
@@ -86,6 +94,7 @@ export default function AddPropertyForm() {
 
     const fileArray = Array.from(files);
     
+    // Revoke previous blob URLs to prevent memory leaks
     imagePreviews.forEach(url => {
         if (url.startsWith('blob:')) {
             URL.revokeObjectURL(url);
@@ -99,6 +108,8 @@ export default function AddPropertyForm() {
           description: `شما می‌توانید حداکثر ${MAX_IMAGES} تصویر آپلود کنید.`,
       });
       if(fileInputRef.current) fileInputRef.current.value = "";
+      setImagePreviews([]);
+      setImagesDataUrl([]);
       return;
     }
     
@@ -110,6 +121,8 @@ export default function AddPropertyForm() {
           description: `فایل "${file.name}" بزرگتر از ${MAX_IMAGE_SIZE_MB} مگابایت است.`,
         });
         if(fileInputRef.current) fileInputRef.current.value = "";
+        setImagePreviews([]);
+        setImagesDataUrl([]);
         return;
       }
     }
@@ -171,56 +184,48 @@ export default function AddPropertyForm() {
     }
     
     setIsSubmitting(true);
-    let propertyDataForError: any = null;
 
     try {
         const { title, price, description, images } = validatedFields.data;
 
-        const [imageUrls, analysisResult] = await Promise.all([
-          uploadImages(images, user.uid),
-          analyzePropertyImage({ photoDataUri: images[0] })
-        ]);
+        // Step 1: Upload images
+        const imageUrls = await uploadImages(images, user.uid);
+        
+        // Step 2: Analyze the first image
+        const analysisResult = await analyzePropertyImage({ photoDataUri: images[0] });
         
         const { firestore } = initializeFirebase();
+        
+        // Step 3: Prepare property data
         const propertyData = {
             userId: user.uid,
             title,
-            price,
+            price, // this is now a number
             description,
             features: analysisResult.suggestedFeatures,
             imageUrls,
             createdAt: serverTimestamp(),
         };
-        propertyDataForError = propertyData; // Store for potential use in catch block
 
+        // Step 4: Add document to Firestore
         const propertiesCollection = collection(firestore, 'properties');
         await addDoc(propertiesCollection, propertyData);
         
+        // Step 5: Show success state
         setSuccessState({ features: analysisResult.suggestedFeatures });
 
     } catch (e: any) {
         console.error('Error during property submission:', e);
-
-        if (e.code === 'permission-denied') {
-            const permissionError = new FirestorePermissionError({
-              path: 'properties',
-              operation: 'create',
-              requestResourceData: propertyDataForError,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-             toast({
-              variant: 'destructive',
-              title: 'خطای دسترسی',
-              description: 'شما اجازه ثبت آگهی را ندارید. لطفا قوانین امنیتی را بررسی کنید.',
-            });
-        } else {
-             toast({
-              variant: 'destructive',
-              title: 'خطا در ثبت آگهی',
-              description: e.message || 'یک خطای پیش‌بینی نشده رخ داد. لطفا دوباره تلاش کنید.',
-            });
-        }
+        // Provide a generic but helpful error message
+        toast({
+          variant: 'destructive',
+          title: 'خطا در ثبت آگهی',
+          description: (e.message && e.message.includes('permission-denied')) 
+            ? 'شما اجازه ثبت آگهی را ندارید. لطفا قوانین امنیتی را بررسی کنید.'
+            : (e.message || 'یک خطای پیش‌بینی نشده رخ داد. لطفا دوباره تلاش کنید.'),
+        });
     } finally {
+        // This will always run, whether the try block succeeds or fails
         setIsSubmitting(false);
     }
 };
@@ -293,8 +298,8 @@ export default function AddPropertyForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="price">قیمت</Label>
-            <Input id="price" name="price" placeholder="مثلا: ۲٬۵۰۰٬۰۰۰٬۰۰۰ تومان" required />
+            <Label htmlFor="price">قیمت (به تومان)</Label>
+            <Input id="price" name="price" placeholder="مثلا: ۲۵۰۰۰۰۰۰۰۰" required />
           </div>
 
           <div className="space-y-2">
@@ -321,7 +326,7 @@ export default function AddPropertyForm() {
                      <Button
                         type="button"
                         variant="link"
-                        className="p-0 h-auto font-medium"
+                        className="p-0 h-auto font-medium text-primary"
                         onClick={() => fileInputRef.current?.click()}>
                         آپلود فایل‌ها
                     </Button>
@@ -340,5 +345,3 @@ export default function AddPropertyForm() {
     </form>
   );
 }
-
-    
