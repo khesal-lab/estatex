@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { createProperty, type State } from '@/app/add/actions';
 import { Input } from '@/components/ui/input';
@@ -34,7 +35,7 @@ function SubmitButton() {
 
 export default function AddPropertyForm() {
   const initialState: State = { message: null, errors: {} };
-  const [state, dispatch] = useFormState(createProperty, initialState);
+  const [state, dispatch] = useActionState(createProperty, initialState);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();

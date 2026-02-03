@@ -5,7 +5,8 @@ import { Mic, Search, Loader2 } from 'lucide-react';
 import { properties as allProperties, Property } from '@/lib/property-data';
 import PropertyCard from '@/components/property-card';
 import { Button } from '@/components/ui/button';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { semanticSearch } from '@/ai/flows/semantic-search';
 
 type SearchState = {
@@ -57,7 +58,7 @@ function SearchButton() {
 
 export default function Home() {
   const initialState: SearchState = { properties: allProperties };
-  const [state, formAction] = useFormState(searchAction, initialState);
+  const [state, formAction] = useActionState(searchAction, initialState);
 
   return (
     <div className="flex flex-col min-h-screen">
