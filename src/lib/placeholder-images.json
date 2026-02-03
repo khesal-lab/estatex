@@ -4,6 +4,7 @@
       "id": "prop1",
       "title": "آپارتمان مدرن در مرکز شهر",
       "price": "۳٬۵۰۰٬۰۰۰٬۰۰۰ تومان",
+      "description": "آپارتمان مدرن با نورگیر عالی و دسترسی آسان به مترو.",
       "imageUrl": "https://picsum.photos/seed/1/600/400",
       "imageHint": "modern apartment",
       "aiBadges": [
@@ -16,6 +17,7 @@
       "id": "prop2",
       "title": "ویلای لوکس با استخر",
       "price": "۱۲٬۰۰۰٬۰۰۰٬۰۰۰ تومان",
+      "description": "ویلایی رویایی با استخر شخصی، باغ بزرگ و طراحی منحصر به فرد.",
       "imageUrl": "https://picsum.photos/seed/2/600/400",
       "imageHint": "luxury villa",
       "aiBadges": [
@@ -27,6 +29,7 @@
       "id": "prop3",
       "title": "واحد نقلی نزدیک دانشگاه",
       "price": "۱٬۲۰۰٬۰۰۰٬۰۰۰ تومان",
+      "description": "یک واحد کوچک و دنج، ایده‌آل برای دانشجویان، با فاصله کم تا دانشگاه.",
       "imageUrl": "https://picsum.photos/seed/3/600/400",
       "imageHint": "small apartment",
       "aiBadges": [
@@ -38,6 +41,7 @@
       "id": "prop4",
       "title": "پنت‌هاوس با ویو ابدی",
       "price": "۲۵٬۰۰۰٬۰۰۰٬۰۰۰ تومان",
+      "description": "زندگی در ابرها با ویوی بی‌نظیر از کل شهر در این پنت‌هاوس لوکس.",
       "imageUrl": "https://picsum.photos/seed/4/600/400",
       "imageHint": "penthouse view",
       "aiBadges": [
@@ -50,6 +54,7 @@
       "id": "prop5",
       "title": "خانه حیاط دار سنتی",
       "price": "۵٬۸۰۰٬۰۰۰٬۰۰۰ تومان",
+      "description": "خانه‌ای باصفا با حیاطی بزرگ و پر از درخت، مناسب برای خانواده‌هایی که به دنبال آرامش هستند.",
       "imageUrl": "https://picsum.photos/seed/5/600/400",
       "imageHint": "traditional house",
       "aiBadges": [
@@ -61,6 +66,7 @@
       "id": "prop6",
       "title": "استودیو مبله برای اجاره",
       "price": "۵۰٬۰۰۰٬۰۰۰ رهن / ۱۰٬۰۰۰٬۰۰۰ تومان",
+      "description": "یک استودیوی کاملا مبله و شیک، آماده برای سکونت فوری.",
       "imageUrl": "https://picsum.photos/seed/6/600/400",
       "imageHint": "furnished studio",
       "aiBadges": [

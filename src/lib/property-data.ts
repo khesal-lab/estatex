@@ -7,6 +7,7 @@ export type Property = {
   imageUrl: string;
   imageHint: string;
   aiBadges: string[];
+  description?: string;
 };
 
 export const properties: Property[] = data.properties;
