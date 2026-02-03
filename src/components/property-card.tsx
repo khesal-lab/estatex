@@ -13,12 +13,15 @@ type PropertyCardProps = {
 };
 
 export default function PropertyCard({ property }: PropertyCardProps) {
+  const imageUrl = property.imageUrl || (property.imageUrls && property.imageUrls[0]) || 'https://placehold.co/600x400';
+  const badges = property.aiBadges || property.features || [];
+
   return (
     <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group">
       <Link href={`/property/${property.id}`} className="flex flex-col h-full">
         <div className="relative w-full h-48">
           <Image
-            src={property.imageUrl}
+            src={imageUrl}
             alt={property.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -32,7 +35,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
             <p className="text-teal-600 font-semibold mt-1">{property.price}</p>
           </CardContent>
           <CardFooter className="p-2 flex-wrap gap-2">
-            {property.aiBadges.map((badge, index) => (
+            {badges.map((badge, index) => (
               <Badge key={index} variant="secondary" className="text-xs">
                 {badge}
               </Badge>

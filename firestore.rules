@@ -1,134 +1,22 @@
-/**
- * This ruleset enforces a strict user-ownership model for a real estate application.
- *
- * Core Philosophy:
- * The security model is user-centric, ensuring that all user data is private by default.
- * Each user has complete control over their own profile and the property listings they create.
- * Access is denied by default and is only granted to the authenticated owner of the data.
- *
- * Data Structure:
- * Data is organized hierarchically to reflect ownership. All user-specific data, including
- * property listings, is nested under a path containing their unique user ID:
- * - /users/{userId} (User profile)
- * - /users/{userId}/properties/{propertyId} (User's property listings)
- *
- * Key Security Decisions:
- * - User Enumeration is Disallowed: Users cannot list or query the top-level `/users`
- *   collection, preventing them from discovering other users on the platform.
- * - Path-Based Security: Ownership is determined by the `userId` in the document path,
- *   which is a highly performant and secure method that avoids costly `get()` calls in rules.
- * - Private Listings by Default: Property listings are stored in a user-specific subcollection,
- *   making them private to the owner. This is ideal for features like a user's private dashboard.
- *   If public listings are needed in the future, a separate top-level `/properties` collection
- *   should be created.
- *
- * Denormalization for Authorization:
- * Authorization is handled primarily through the document path (`/users/{userId}/...`), which
- * inherently links data to its owner. For data integrity, an ownership field (e.g., `userId`
- * in a Property document) is also required and validated to ensure it matches the path.
- * This prevents data from being created under the wrong user's path.
- *
- * Structural Segregation:
- * User profiles and property listings are stored in separate locations (a root document
- * and a subcollection, respectively). This clear separation simplifies rules and client-side
- * queries, ensuring that a user can only access their own data tree.
- */
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Helper functions for reusable logic
-    // ===================================
-
-    /**
-     * Checks if a user is authenticated.
-     */
+    
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /**
-     * Checks if the currently authenticated user's ID matches the provided userId.
-     * This is the primary function for enforcing data ownership.
-     */
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+    // Properties can be read by anyone, but only created/modified/deleted by the owner
+    match /properties/{propertyId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
-    /**
-     * Checks for ownership on an existing document. Used for update and delete
-     * operations to prevent modifying or deleting non-existent data.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * Validates relational integrity for a new User profile document on create.
-     * Ensures the document's internal `id` field matches the document's ID (which is the user's UID).
-     */
-    function userProfileDataIsValidOnCreate(userId) {
-      return request.resource.data.id == userId;
-    }
-
-    /**
-     * Enforces immutability of the User's ID field on update.
-     * Prevents the core identifier from being changed after creation.
-     */
-    function userProfileDataIsImmutableOnUpdate() {
-      return request.resource.data.id == resource.data.id;
-    }
-
-    /**
-     * Validates relational integrity for a new Property document on create.
-     * Ensures the document's internal `userId` field matches the `userId` from the path.
-     */
-    function propertyDataIsValidOnCreate(userId) {
-      return request.resource.data.userId == userId;
-    }
-
-    /**
-     * Enforces immutability of the Property's `userId` field on update.
-     * Prevents re-assigning a property to a different user after creation.
-     */
-    function propertyDataIsImmutableOnUpdate() {
-      return request.resource.data.userId == resource.data.id;
-    }
-
-    // Collection Rules
-    // ================
-
-    /**
-     * @description Manages user profile documents. Access is restricted to the owner.
-     * @path /users/{userId}
-     * @allow (get, update, delete) A signed-in user with auth.uid='user123' accessing '/users/user123'.
-     * @allow (create) A new user with auth.uid='user123' creating their own profile at '/users/user123'.
-     * @deny (list) Any user attempting to list documents in the '/users' collection.
-     * @deny (get) A signed-in user with auth.uid='user456' trying to access '/users/user123'.
-     * @principle Restricts access to a user's own data tree and prevents user enumeration.
-     */
+    // User data is private
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId) && userProfileDataIsValidOnCreate(userId);
-      allow update: if isExistingOwner(userId) && userProfileDataIsImmutableOnUpdate();
-      allow delete: if isExistingOwner(userId);
-
-      /**
-       * @description Manages property listings owned by a specific user.
-       * @path /users/{userId}/properties/{propertyId}
-       * @allow (get, list, create, update, delete) A user with auth.uid='user123' operating on any document inside '/users/user123/properties/'.
-       * @deny (get) A user with auth.uid='user456' trying to read '/users/user123/properties/propABC'.
-       * @deny (create) A user with auth.uid='user123' trying to create a property where the document's `userId` field is set to 'user456'.
-       * @principle Enforces strict document ownership within a user-specific subcollection.
-       */
-      match /properties/{propertyId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
-        allow create: if isOwner(userId) && propertyDataIsValidOnCreate(userId);
-        allow update: if isExistingOwner(userId) && propertyDataIsImmutableOnUpdate();
-        allow delete: if isExistingOwner(userId);
-      }
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
   }
 }

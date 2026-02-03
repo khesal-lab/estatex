@@ -2,23 +2,29 @@
 
 import { Input } from '@/components/ui/input';
 import { Mic, Search, Loader2 } from 'lucide-react';
-import { properties as allProperties, Property } from '@/lib/property-data';
+import { Property } from '@/lib/property-data';
 import PropertyCard from '@/components/property-card';
 import { Button } from '@/components/ui/button';
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { semanticSearch } from '@/ai/flows/semantic-search';
+import { useCollection } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { useMemo } from 'react';
 
 type SearchState = {
-  properties: Property[];
+  sortedIds: string[] | null;
   message?: string | null;
 };
 
 async function searchAction(prevState: SearchState, formData: FormData): Promise<SearchState> {
   const query = formData.get('query') as string;
+  const allPropertiesJson = formData.get('allProperties') as string;
+  const allProperties: Property[] = JSON.parse(allPropertiesJson);
 
   if (!query || query.trim() === '') {
-    return { properties: allProperties };
+    return { sortedIds: null };
   }
 
   try {
@@ -31,19 +37,13 @@ async function searchAction(prevState: SearchState, formData: FormData): Promise
     const result = await semanticSearch({ query, properties: searchProperties });
 
     if (result && result.sortedIds && result.sortedIds.length > 0) {
-      const sortedProperties = result.sortedIds
-        .map(id => allProperties.find(p => p.id === id))
-        .filter((p): p is Property => p !== undefined);
-
-      const remainingProperties = allProperties.filter(p => !result.sortedIds.includes(p.id));
-
-      return { properties: [...sortedProperties, ...remainingProperties] };
+      return { sortedIds: result.sortedIds };
     }
-    return { properties: [], message: 'جستجو نتیجه‌ای نداشت. لطفا عبارت دیگری را امتحان کنید.' };
+    return { sortedIds: [], message: 'جستجو نتیجه‌ای نداشت. لطفا عبارت دیگری را امتحان کنید.' };
 
   } catch (error) {
     console.error('Semantic search failed:', error);
-    return { properties: allProperties, message: 'خطا در هنگام جستجوی هوشمند.' };
+    return { sortedIds: null, message: 'خطا در هنگام جستجوی هوشمند.' };
   }
 }
 
@@ -57,13 +57,38 @@ function SearchButton() {
 }
 
 export default function Home() {
-  const initialState: SearchState = { properties: allProperties };
+  const firestore = useFirestore();
+  
+  const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
+  const { data: allProperties, isLoading } = useCollection<Property>(propertiesRef);
+
+  const initialState: SearchState = { sortedIds: null };
   const [state, formAction] = useActionState(searchAction, initialState);
+
+  const displayedProperties = useMemo(() => {
+    if (!allProperties) return [];
+    if (!state.sortedIds) return allProperties;
+
+    const propertyMap = new Map(allProperties.map(p => [p.id, p]));
+    const sorted = state.sortedIds.map(id => propertyMap.get(id)).filter((p): p is Property => p !== undefined);
+    const remaining = allProperties.filter(p => !state.sortedIds!.includes(p.id));
+    
+    return [...sorted, ...remaining];
+  }, [state.sortedIds, allProperties]);
+  
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen">
       <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm p-4 border-b">
         <form action={formAction} className="relative">
+          <input type="hidden" name="allProperties" value={JSON.stringify(allProperties || [])} />
           <Input
             type="search"
             name="query"
@@ -84,7 +109,7 @@ export default function Home() {
       <main className="flex-grow p-4">
          {state.message && <p className="text-center text-muted-foreground my-4">{state.message}</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {state.properties.map((property) => (
+          {displayedProperties.map((property) => (
             <PropertyCard key={property.id} property={property} />
           ))}
         </div>

@@ -3,6 +3,10 @@
 import { analyzePropertyImage } from '@/ai/flows/analyze-property-image';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore';
+import { initializeFirebase } from '@/firebase';
+import { getStorage, ref, uploadString, getDownloadURL } from 'firebase/storage';
 
 const MAX_FILES = 6;
 const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB
@@ -11,22 +15,11 @@ const FormSchema = z.object({
   title: z.string().min(3, { message: 'عنوان باید حداقل ۳ کاراکتر باشد.' }),
   price: z.string().min(1, { message: 'لطفا قیمت را وارد کنید.' }),
   description: z.string().optional(),
+  userId: z.string(),
   images: z
-    .array(z.instanceof(File))
+    .array(z.string()) // Array of data URIs
     .min(1, 'لطفا حداقل یک تصویر انتخاب کنید.')
-    .max(MAX_FILES, `شما می‌توانید حداکثر ${MAX_FILES} تصویر آپلود کنید.`)
-    .refine(
-      (files) => files.every((file) => file.size > 0),
-      'فایل‌ها نمی‌توانند خالی باشند.'
-    )
-    .refine(
-      (files) => files.every((file) => file.size < MAX_FILE_SIZE),
-      `حجم هر فایل باید کمتر از 4MB باشد.`
-    )
-    .refine(
-      (files) => files.every((file) => file.type.startsWith('image/')),
-      'فقط فایل‌های تصویری مجاز هستند.'
-    ),
+    .max(MAX_FILES, `شما می‌توانید حداکثر ${MAX_FILES} تصویر آپلود کنید.`),
 });
 
 
@@ -36,19 +29,36 @@ export type State = {
     price?: string[];
     description?: string[];
     images?: string[];
+    userId?: string[];
   };
   message?: string | null;
   features?: string[];
 };
 
+async function uploadImages(images: string[], userId: string): Promise<string[]> {
+    const { firebaseApp } = initializeFirebase();
+    const storage = getStorage(firebaseApp);
+    const imageUrls: string[] = [];
+
+    for (const image of images) {
+        const imageRef = ref(storage, `properties/${userId}/${Date.now()}-${Math.random()}`);
+        const snapshot = await uploadString(image, 'data_url');
+        const downloadURL = await getDownloadURL(snapshot.ref);
+        imageUrls.push(downloadURL);
+    }
+    return imageUrls;
+}
+
 export async function createProperty(prevState: State, formData: FormData): Promise<State> {
-  const imageFiles = formData.getAll('images').filter(f => f instanceof File && f.size > 0);
+  const imageUris = JSON.parse(formData.get('imagesDataUrl') as string || '[]');
+  const userId = formData.get('userId') as string;
   
   const validatedFields = FormSchema.safeParse({
     title: formData.get('title'),
     price: formData.get('price'),
     description: formData.get('description'),
-    images: imageFiles,
+    images: imageUris,
+    userId: userId,
   });
 
   if (!validatedFields.success) {
@@ -57,33 +67,38 @@ export async function createProperty(prevState: State, formData: FormData): Prom
       message: 'لطفا خطاهای فرم را برطرف کنید.',
     };
   }
-  
-  // We'll analyze the first image
-  const firstImage = validatedFields.data.images[0];
 
-  let photoDataUri: string;
-  try {
-    const buffer = Buffer.from(await firstImage.arrayBuffer());
-    photoDataUri = `data:${firstImage.type};base64,${buffer.toString('base64')}`;
-  } catch (error) {
-    return { message: 'خطا در پردازش تصویر.' };
+  if (!userId) {
+    return { message: 'برای ثبت آگهی باید ابتدا وارد شوید.' };
   }
+  
+  const { title, price, description, images } = validatedFields.data;
 
   try {
-    const result = await analyzePropertyImage({ photoDataUri });
+    const imageUrls = await uploadImages(images, userId);
     
-    // In a real app, you would save the property and its image URLs to a database here.
-    // For now, we are just showing the success message and AI suggestions.
-    // e.g., await db.createProperty({ ...validatedFields.data, features: result.suggestedFeatures });
+    const result = await analyzePropertyImage({ photoDataUri: images[0] });
+
+    const { firestore } = initializeFirebase();
+    await addDoc(collection(firestore, 'properties'), {
+        userId,
+        title,
+        price,
+        description,
+        features: result.suggestedFeatures,
+        imageUrls,
+        createdAt: serverTimestamp(),
+    });
 
     revalidatePath('/add');
+    revalidatePath('/');
     
     return {
       message: 'آگهی با موفقیت ثبت و تحلیل شد!',
       features: result.suggestedFeatures,
     };
-  } catch (e) {
+  } catch (e: any) {
     console.error(e);
-    return { message: 'هوش مصنوعی موفق به تحلیل تصویر نشد. لطفا دوباره تلاش کنید.' };
+    return { message: 'خطا در ثبت آگهی: ' + e.message };
   }
 }

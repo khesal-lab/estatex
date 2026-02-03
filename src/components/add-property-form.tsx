@@ -10,9 +10,11 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
-import { CheckCircle, ImagePlus, Loader2, Sparkles } from 'lucide-react';
+import { CheckCircle, ImagePlus, Loader2, Sparkles, AlertTriangle } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { useUser } from '@/firebase';
+import Link from 'next/link';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -33,10 +35,22 @@ function SubmitButton() {
   );
 }
 
+const fileToDataUrl = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+};
+
+
 export default function AddPropertyForm() {
+  const { user, isUserLoading } = useUser();
   const initialState: State = { message: null, errors: {} };
   const [state, dispatch] = useActionState(createProperty, initialState);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [imagesDataUrl, setImagesDataUrl] = useState<string[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -51,6 +65,7 @@ export default function AddPropertyForm() {
     } else if (state.message && state.features) {
        formRef.current?.reset();
        setImagePreviews([]);
+       setImagesDataUrl([]);
     }
 
     return () => {
@@ -58,8 +73,7 @@ export default function AddPropertyForm() {
     };
   }, [state, toast]);
 
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files) {
       const fileArray = Array.from(files);
@@ -73,6 +87,7 @@ export default function AddPropertyForm() {
             fileInputRef.current.value = "";
         }
         setImagePreviews([]);
+        setImagesDataUrl([]);
         return;
       }
       
@@ -80,8 +95,34 @@ export default function AddPropertyForm() {
 
       const newPreviews = fileArray.map(file => URL.createObjectURL(file));
       setImagePreviews(newPreviews);
+
+      const dataUrls = await Promise.all(fileArray.map(fileToDataUrl));
+      setImagesDataUrl(dataUrls);
     }
   };
+
+  if (isUserLoading) {
+     return <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  }
+
+  if (!user) {
+    return (
+        <Card className="w-full text-center">
+            <CardHeader>
+                <AlertTriangle className="mx-auto h-12 w-12 text-destructive" />
+                <CardTitle className="mt-4">دسترسی غیرمجاز</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p>برای ثبت آگهی، لطفا ابتدا وارد حساب کاربری خود شوید.</p>
+            </CardContent>
+            <CardFooter>
+                <Button asChild className="w-full">
+                    <Link href="/profile">رفتن به صفحه ورود</Link>
+                </Button>
+            </CardFooter>
+        </Card>
+    );
+  }
 
   if (state.features && state.features.length > 0) {
     return (
@@ -108,9 +149,10 @@ export default function AddPropertyForm() {
     );
   }
 
-
   return (
     <form ref={formRef} action={dispatch} className="space-y-6">
+      <input type="hidden" name="userId" value={user.uid} />
+      <input type="hidden" name="imagesDataUrl" value={JSON.stringify(imagesDataUrl)} />
       <Card>
         <CardContent className="p-6 space-y-4">
           <div className="space-y-2">
