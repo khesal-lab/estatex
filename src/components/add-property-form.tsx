@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
-import { AlertCircle, CheckCircle, ImagePlus, Loader2, Sparkles } from 'lucide-react';
+import { CheckCircle, ImagePlus, Loader2, Sparkles } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { useToast } from '@/hooks/use-toast';
 
@@ -36,8 +36,9 @@ function SubmitButton() {
 export default function AddPropertyForm() {
   const initialState: State = { message: null, errors: {} };
   const [state, dispatch] = useActionState(createProperty, initialState);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -49,19 +50,36 @@ export default function AddPropertyForm() {
       });
     } else if (state.message && state.features) {
        formRef.current?.reset();
-       setImagePreview(null);
+       setImagePreviews([]);
     }
+
+    return () => {
+        imagePreviews.forEach(url => URL.revokeObjectURL(url));
+    };
   }, [state, toast]);
 
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    const files = e.target.files;
+    if (files) {
+      const fileArray = Array.from(files);
+      if (fileArray.length > 6) {
+        toast({
+            variant: "destructive",
+            title: "تعداد تصاویر زیاد است",
+            description: "شما می‌توانید حداکثر ۶ تصویر آپلود کنید.",
+        });
+        if(fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+        setImagePreviews([]);
+        return;
+      }
+      
+      imagePreviews.forEach(url => URL.revokeObjectURL(url));
+
+      const newPreviews = fileArray.map(file => URL.createObjectURL(file));
+      setImagePreviews(newPreviews);
     }
   };
 
@@ -74,7 +92,7 @@ export default function AddPropertyForm() {
             </CardHeader>
             <CardContent>
                 <p className="text-center text-muted-foreground mb-4">
-                    ویژگی‌های پیشنهادی هوش مصنوعی برای آگهی شما:
+                    ویژگی‌های پیشنهادی هوش مصنوعی برای اولین عکس آگهی شما:
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                     {state.features.map((feature, index) => (
@@ -109,30 +127,36 @@ export default function AddPropertyForm() {
 
           <div className="space-y-2">
             <Label htmlFor="description">توضیحات</Label>
-            <Textarea id="description" name="description" placeholder="توضیحاتی در مورد ملک بنویسید..." rows={4} />
+            <Textarea id="description" name="description" placeholder="توضیحاتی در مورد ملک بنویسید... مثلا امکانات، دسترسی محلی، ویژگی‌های خاص و غیره" rows={4} />
              {state.errors?.description && <p className="text-sm text-destructive">{state.errors.description}</p>}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="image">تصویر ملک</Label>
+            <Label htmlFor="images">تصاویر ملک (حداکثر ۶ عدد)</Label>
             <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-dashed rounded-md">
-              <div className="space-y-1 text-center">
-                {imagePreview ? (
-                  <Image src={imagePreview} alt="Preview" width={400} height={225} className="mx-auto rounded-md object-cover" />
+              <div className="space-y-1 text-center w-full">
+                {imagePreviews.length > 0 ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2">
+                        {imagePreviews.map((src, index) => (
+                            <div key={index} className="relative aspect-video group">
+                                <Image src={src} alt={`Preview ${index + 1}`} fill className="rounded-md object-cover" />
+                            </div>
+                        ))}
+                    </div>
                 ) : (
                   <ImagePlus className="mx-auto h-12 w-12 text-muted-foreground" />
                 )}
-                <div className="flex text-sm text-muted-foreground justify-center">
-                  <label htmlFor="image" className="relative cursor-pointer rounded-md font-medium text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:text-primary/80">
-                    <span>آپلود فایل</span>
-                    <input id="image" name="image" type="file" className="sr-only" accept="image/*" onChange={handleImageChange} required />
+                <div className="flex text-sm text-muted-foreground justify-center pt-4">
+                  <label htmlFor="images" className="relative cursor-pointer rounded-md font-medium text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:text-primary/80">
+                    <span>آپلود فایل‌ها</span>
+                    <input ref={fileInputRef} id="images" name="images" type="file" className="sr-only" accept="image/*" onChange={handleImageChange} required multiple/>
                   </label>
-                  <p className="ps-1">یا فایل را اینجا بکشید</p>
+                  <p className="ps-1">یا فایل‌ها را اینجا بکشید</p>
                 </div>
-                <p className="text-xs text-muted-foreground">PNG, JPG, GIF up to 10MB</p>
+                <p className="text-xs text-muted-foreground">PNG, JPG, up to 4MB</p>
               </div>
             </div>
-             {state.errors?.image && <p className="text-sm text-destructive">{state.errors.image}</p>}
+             {state.errors?.images && <p className="text-sm text-destructive">{state.errors.images}</p>}
           </div>
         </CardContent>
         <CardFooter>
