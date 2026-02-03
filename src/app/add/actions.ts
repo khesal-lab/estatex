@@ -4,7 +4,6 @@ import { analyzePropertyImage } from '@/ai/flows/analyze-property-image';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { getFirestore } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
 import { getStorage, ref, uploadString, getDownloadURL } from 'firebase/storage';
 
@@ -99,6 +98,7 @@ export async function createProperty(prevState: State, formData: FormData): Prom
     };
   } catch (e: any) {
     console.error(e);
-    return { message: 'خطا در ثبت آگهی: ' + e.message };
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    return { message: 'خطا در ثبت آگهی: ' + errorMessage };
   }
 }

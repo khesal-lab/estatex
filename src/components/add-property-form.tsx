@@ -67,11 +67,16 @@ export default function AddPropertyForm() {
        setImagePreviews([]);
        setImagesDataUrl([]);
     }
+  }, [state, toast]);
 
+  // Effect to clean up Object URLs to prevent memory leaks
+  useEffect(() => {
+    // This runs when the component unmounts.
+    // It cleans up the URLs created by `URL.createObjectURL`.
     return () => {
         imagePreviews.forEach(url => URL.revokeObjectURL(url));
     };
-  }, [state, toast]);
+  }, [imagePreviews]);
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -86,11 +91,14 @@ export default function AddPropertyForm() {
         if(fileInputRef.current) {
             fileInputRef.current.value = "";
         }
+        // Clear previous previews if any
+        imagePreviews.forEach(url => URL.revokeObjectURL(url));
         setImagePreviews([]);
         setImagesDataUrl([]);
         return;
       }
       
+      // Revoke old object URLs before creating new ones
       imagePreviews.forEach(url => URL.revokeObjectURL(url));
 
       const newPreviews = fileArray.map(file => URL.createObjectURL(file));
