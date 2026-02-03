@@ -85,7 +85,11 @@ export default function AddPropertyForm() {
   // Effect to clean up Object URLs to prevent memory leaks
   useEffect(() => {
     return () => {
-        imagePreviews.forEach(url => URL.revokeObjectURL(url));
+        imagePreviews.forEach(url => {
+          if (url.startsWith('blob:')) {
+            URL.revokeObjectURL(url);
+          }
+        });
     };
   }, [imagePreviews]);
 
@@ -96,7 +100,11 @@ export default function AddPropertyForm() {
     const fileArray = Array.from(files);
     
     // Clear previous state before validation
-    imagePreviews.forEach(url => URL.revokeObjectURL(url));
+    imagePreviews.forEach(url => {
+        if (url.startsWith('blob:')) {
+            URL.revokeObjectURL(url);
+        }
+    });
     setImagePreviews([]);
     setImagesDataUrl([]);
     if(fileInputRef.current) fileInputRef.current.value = "";
@@ -203,7 +211,7 @@ export default function AddPropertyForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="images">تصاویر ملک (حداکثر ۶ عدد)</Label>
+            <Label>تصاویر ملک (حداکثر ۶ عدد)</Label>
             <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-dashed rounded-md">
               <div className="space-y-1 text-center w-full">
                 {imagePreviews.length > 0 ? (
@@ -217,11 +225,15 @@ export default function AddPropertyForm() {
                 ) : (
                   <ImagePlus className="mx-auto h-12 w-12 text-muted-foreground" />
                 )}
-                <div className="flex text-sm text-muted-foreground justify-center pt-4">
-                  <label htmlFor="images" className="relative cursor-pointer rounded-md font-medium text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:text-primary/80">
-                    <span>آپلود فایل‌ها</span>
-                    <input ref={fileInputRef} id="images" name="images" type="file" className="sr-only" accept="image/*" onChange={handleImageChange} required multiple/>
-                  </label>
+                <div className="flex text-sm text-muted-foreground justify-center items-center pt-4">
+                    <Button
+                        type="button"
+                        variant="link"
+                        className="p-0 h-auto font-medium"
+                        onClick={() => fileInputRef.current?.click()}>
+                        آپلود فایل‌ها
+                    </Button>
+                    <input ref={fileInputRef} id="images" name="images" type="file" className="sr-only" accept="image/*" onChange={handleImageChange} multiple/>
                   <p className="ps-1">یا فایل‌ها را اینجا بکشید</p>
                 </div>
                 <p className="text-xs text-muted-foreground">PNG, JPG, تا ${MAX_IMAGE_SIZE_MB}MB</p>
