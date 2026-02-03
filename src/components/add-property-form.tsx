@@ -195,7 +195,7 @@ export default function AddPropertyForm() {
         // Step 1: Upload images with timeout
         const imageUrls = await Promise.race([
             uploadImages(images, user.uid, storage),
-            timeout(60000, 'آپلود تصاویر بیش از حد طول کشید. لطفا اینترنت خود را بررسی کرده و دوباره تلاش کنید.')
+            timeout(120000, 'آپلود تصاویر بیش از حد طول کشید. لطفا اینترنت خود را بررسی کرده و دوباره تلاش کنید.')
         ]) as string[];
         
         // Step 2: Analyze the first image with timeout
@@ -224,7 +224,6 @@ export default function AddPropertyForm() {
         setSuccessState({ features: analysisResult.suggestedFeatures });
 
     } catch (e: any) {
-        console.error('Error during property submission:', e);
         toast({
           variant: 'destructive',
           title: 'خطا در ثبت آگهی',
