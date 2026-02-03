@@ -1,9 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
-import { createProperty, type State } from '@/app/add/actions';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -13,14 +10,17 @@ import Image from 'next/image';
 import { CheckCircle, ImagePlus, Loader2, Sparkles, AlertTriangle } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { useUser } from '@/firebase';
+import { initializeFirebase, useUser } from '@/firebase';
 import Link from 'next/link';
+import { z } from 'zod';
+import { getStorage, ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { analyzePropertyImage } from '@/ai/flows/analyze-property-image';
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
+function SubmitButton({ isSubmitting }: { isSubmitting: boolean }) {
   return (
-    <Button type="submit" disabled={pending} className="w-full" size="lg">
-      {pending ? (
+    <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
+      {isSubmitting ? (
         <>
           <Loader2 className="ms-2 h-5 w-5 animate-spin" />
           در حال تحلیل و ثبت...
@@ -48,41 +48,27 @@ const MAX_IMAGES = 6;
 const MAX_IMAGE_SIZE_MB = 4;
 const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
 
+const FormSchema = z.object({
+  title: z.string().min(3, { message: 'عنوان باید حداقل ۳ کاراکتر باشد.' }),
+  price: z.string().min(1, { message: 'لطفا قیمت را وارد کنید.' }),
+  description: z.string().optional(),
+  images: z
+    .array(z.string())
+    .min(1, 'لطفا حداقل یک تصویر انتخاب کنید.')
+    .max(MAX_IMAGES, `شما می‌توانید حداکثر ${MAX_IMAGES} تصویر آپلود کنید.`),
+});
+
 export default function AddPropertyForm() {
   const { user, isUserLoading } = useUser();
-  const initialState: State = { message: null, errors: {} };
-  const [state, dispatch] = useActionState(createProperty, initialState);
+  const { toast } = useToast();
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successState, setSuccessState] = useState<{ features: string[] } | null>(null);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [imagesDataUrl, setImagesDataUrl] = useState<string[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { toast } = useToast();
 
-  useEffect(() => {
-    if (!state?.message) return;
-
-    if (state.errors) { // Zod validation errors
-        toast({
-            variant: "destructive",
-            title: "خطا در اطلاعات ورودی",
-            description: state.message,
-        });
-    } else if (state.features) { // Success
-        // On success, we show the success card, so no toast is needed.
-        // We just reset the form state.
-        formRef.current?.reset();
-        setImagePreviews([]);
-        setImagesDataUrl([]);
-    } else { // Other server-side errors from the catch block
-        toast({
-            variant: "destructive",
-            title: "خطا در هنگام ثبت",
-            description: state.message,
-        });
-    }
-  }, [state, toast]);
-
-  // Effect to clean up Object URLs to prevent memory leaks
   useEffect(() => {
     return () => {
         imagePreviews.forEach(url => {
@@ -99,7 +85,6 @@ export default function AddPropertyForm() {
 
     const fileArray = Array.from(files);
     
-    // Clear previous state before validation
     imagePreviews.forEach(url => {
         if (url.startsWith('blob:')) {
             URL.revokeObjectURL(url);
@@ -109,7 +94,6 @@ export default function AddPropertyForm() {
     setImagesDataUrl([]);
     if(fileInputRef.current) fileInputRef.current.value = "";
 
-    // Validation for file count
     if (fileArray.length > MAX_IMAGES) {
       toast({
           variant: "destructive",
@@ -119,7 +103,6 @@ export default function AddPropertyForm() {
       return;
     }
     
-    // Validation for file size
     for (const file of fileArray) {
       if (file.size > MAX_IMAGE_SIZE_BYTES) {
         toast({
@@ -134,9 +117,105 @@ export default function AddPropertyForm() {
     const newPreviews = fileArray.map(file => URL.createObjectURL(file));
     setImagePreviews(newPreviews);
 
-    const dataUrls = await Promise.all(fileArray.map(fileToDataUrl));
-    setImagesDataUrl(dataUrls);
+    try {
+      const dataUrls = await Promise.all(fileArray.map(fileToDataUrl));
+      setImagesDataUrl(dataUrls);
+    } catch(error) {
+      toast({
+          variant: "destructive",
+          title: "خطا در خواندن فایل",
+          description: "مشکلی در هنگام پردازش تصاویر شما رخ داد.",
+      });
+    }
   };
+
+  const uploadImages = async (images: string[], userId: string): Promise<string[]> => {
+    const { storage } = initializeFirebase();
+    const imageUrls: string[] = [];
+
+    for (const image of images) {
+        const imageRef = ref(storage, `properties/${userId}/${Date.now()}-${Math.random()}`);
+        const snapshot = await uploadString(imageRef, image, 'data_url');
+        const downloadURL = await getDownloadURL(snapshot.ref);
+        imageUrls.push(downloadURL);
+    }
+    return imageUrls;
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      
+      if (!user) {
+          toast({ variant: "destructive", title: "خطا", description: "برای ثبت آگهی باید ابتدا وارد شوید." });
+          return;
+      }
+
+      const formData = new FormData(event.currentTarget);
+      const validatedFields = FormSchema.safeParse({
+          title: formData.get('title'),
+          price: formData.get('price'),
+          description: formData.get('description'),
+          images: imagesDataUrl,
+      });
+
+      if (!validatedFields.success) {
+          const firstError = Object.values(validatedFields.error.flatten().fieldErrors)[0]?.[0];
+          toast({
+              variant: "destructive",
+              title: "خطا در اطلاعات ورودی",
+              description: firstError || "لطفا اطلاعات فرم را به درستی وارد کنید.",
+          });
+          return;
+      }
+      
+      setIsSubmitting(true);
+      
+      const { title, price, description, images } = validatedFields.data;
+
+      try {
+          const imageUrls = await uploadImages(images, user.uid);
+          const result = await analyzePropertyImage({ photoDataUri: images[0] });
+          
+          const { firestore } = initializeFirebase();
+          await addDoc(collection(firestore, 'properties'), {
+              userId: user.uid,
+              title,
+              price,
+              description,
+              features: result.suggestedFeatures,
+              imageUrls,
+              createdAt: serverTimestamp(),
+          });
+
+          setSuccessState({ features: result.suggestedFeatures });
+
+      } catch (e: any) {
+          console.error('Error creating property:', e);
+          let errorMessage = 'یک خطای پیش‌بینی نشده رخ داد.';
+          if (e.code) {
+              switch (e.code) {
+                  case 'storage/unauthorized':
+                      errorMessage = 'شما مجوز آپلود تصاویر را ندارید. این مشکل معمولاً به دلیل پیکربندی ناقص قوانین امنیتی Firebase Storage رخ می‌دهد.';
+                      break;
+                  case 'permission-denied':
+                      errorMessage = 'شما مجوز ثبت آگهی در پایگاه داده را ندارید. این مشکل به دلیل قوانین امنیتی Firestore است.';
+                      break;
+                  default:
+                      errorMessage = e.message || String(e);
+              }
+          } else if (e.message?.includes('Body exceeded')) {
+              errorMessage = 'حجم تصاویر آپلود شده بیش از حد مجاز است. لطفا حجم عکس‌ها را کاهش دهید یا تعداد آن‌ها را کم کنید.';
+          } else if (e instanceof Error) {
+              errorMessage = e.message;
+          } else {
+              errorMessage = String(e);
+          }
+          toast({ variant: 'destructive', title: 'خطا در هنگام ثبت', description: errorMessage });
+      } finally {
+          setIsSubmitting(false);
+      }
+  };
+
 
   if (isUserLoading) {
      return <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div>;
@@ -160,8 +239,15 @@ export default function AddPropertyForm() {
         </Card>
     );
   }
+  
+  const handleReset = () => {
+    setSuccessState(null);
+    formRef.current?.reset();
+    setImagePreviews([]);
+    setImagesDataUrl([]);
+  }
 
-  if (state.features && state.features.length > 0) {
+  if (successState) {
     return (
         <Card className="w-full">
             <CardHeader className="text-center">
@@ -173,41 +259,36 @@ export default function AddPropertyForm() {
                     ویژگی‌های پیشنهادی هوش مصنوعی برای اولین عکس آگهی شما:
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
-                    {state.features.map((feature, index) => (
+                    {successState.features.map((feature, index) => (
                         <Badge key={index} variant="secondary" className="text-base px-3 py-1">{feature}</Badge>
                     ))}
                 </div>
             </CardContent>
             <CardFooter className='flex-col gap-4'>
-                <Button onClick={() => window.location.reload()} className="w-full">ثبت آگهی جدید</Button>
-                <Button variant="outline" className="w-full" onClick={() => window.location.href='/'}>بازگشت به صفحه اصلی</Button>
+                <Button onClick={handleReset} className="w-full">ثبت آگهی جدید</Button>
+                <Button variant="outline" className="w-full" asChild><Link href="/">بازگشت به صفحه اصلی</Link></Button>
             </CardFooter>
         </Card>
     );
   }
 
   return (
-    <form ref={formRef} action={dispatch} className="space-y-6">
-      <input type="hidden" name="userId" value={user.uid} />
-      <input type="hidden" name="imagesDataUrl" value={JSON.stringify(imagesDataUrl)} />
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
       <Card>
         <CardContent className="p-6 space-y-4">
           <div className="space-y-2">
             <Label htmlFor="title">عنوان</Label>
             <Input id="title" name="title" placeholder="مثلا: آپارتمان دوخوابه در سعادت آباد" required />
-            {state.errors?.title && <p className="text-sm text-destructive">{state.errors.title}</p>}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="price">قیمت</Label>
             <Input id="price" name="price" placeholder="مثلا: ۲٬۵۰۰٬۰۰۰٬۰۰۰ تومان" required />
-             {state.errors?.price && <p className="text-sm text-destructive">{state.errors.price}</p>}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="description">توضیحات</Label>
             <Textarea id="description" name="description" placeholder="توضیحاتی در مورد ملک بنویسید... مثلا امکانات، دسترسی محلی، ویژگی‌های خاص و غیره" rows={4} />
-             {state.errors?.description && <p className="text-sm text-destructive">{state.errors.description}</p>}
           </div>
 
           <div className="space-y-2">
@@ -226,7 +307,7 @@ export default function AddPropertyForm() {
                   <ImagePlus className="mx-auto h-12 w-12 text-muted-foreground" />
                 )}
                 <div className="flex text-sm text-muted-foreground justify-center items-center pt-4">
-                    <Button
+                     <Button
                         type="button"
                         variant="link"
                         className="p-0 h-auto font-medium"
@@ -239,11 +320,10 @@ export default function AddPropertyForm() {
                 <p className="text-xs text-muted-foreground">PNG, JPG, تا ${MAX_IMAGE_SIZE_MB}MB</p>
               </div>
             </div>
-             {state.errors?.images && <p className="text-sm text-destructive">{state.errors.images}</p>}
           </div>
         </CardContent>
         <CardFooter>
-            <SubmitButton />
+            <SubmitButton isSubmitting={isSubmitting} />
         </CardFooter>
       </Card>
     </form>
