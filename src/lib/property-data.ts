@@ -10,7 +10,7 @@ export type Property = {
   aiBadges?: string[]; // from placeholder
   features?: string[]; // from firestore
   description?: string;
-  location: {
+  location?: {
     lat: number;
     lng: number;
   };
