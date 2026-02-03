@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the SmartEstate application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user.",
+          "format": "uuid"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The phone number of the user."
+        },
+        "dateJoined": {
+          "type": "string",
+          "description": "The date and time the user joined the application.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email"
+      ]
+    },
+    "Property": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Property",
+      "type": "object",
+      "description": "Represents a property listing in the SmartEstate application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the property.",
+          "format": "uuid"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who created the property listing. (Relationship: User 1:N Property)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the property listing."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the property."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the property."
+        },
+        "location": {
+          "type": "string",
+          "description": "The location or address of the property."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the property image.",
+          "format": "uri"
+        },
+        "propertyType": {
+          "type": "string",
+          "description": "Type of property (e.g., apartment, house, land)."
+        },
+        "amenities": {
+          "type": "array",
+          "description": "List of amenities available with the property",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdDate": {
+          "type": "string",
+          "description": "Date the property listing was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "description",
+        "price",
+        "location",
+        "imageUrl"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  Accessible only to the user themselves or with admin privileges.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/properties/{propertyId}",
+        "definition": {
+          "entityName": "Property",
+          "schema": {
+            "$ref": "#/backend/entities/Property"
+          },
+          "description": "Stores property listings created by a specific user. The 'userId' field must match the document ID in the 'users' collection, ensuring clear ownership. Path-based ownership ensures that only the user can access/modify their own properties.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who owns the property."
+            },
+            {
+              "name": "propertyId",
+              "description": "The unique identifier for the property listing."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support user authentication, property listings, and user-specific dashboards. The primary focus is on ensuring secure access and efficient querying.  Authorization Independence is achieved by using path-based ownership for user-specific data (users/{userId}/properties/{propertyId}). This avoids the need for `get()` calls in security rules to validate ownership. Segregation is achieved by storing user profiles and property data in separate collections. QAPs are supported by the clear separation of user and property data enabling secure list operations restricted to authenticated users and their own properties."
+  }
+}
