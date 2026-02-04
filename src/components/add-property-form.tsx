@@ -228,10 +228,14 @@ export default function AddPropertyForm() {
         setSuccessState({ features: analysisResult.suggestedFeatures });
 
     } catch (e: any) {
+        let description = e.message || 'یک خطای پیش‌بینی نشده رخ داد. لطفا دوباره تلاش کنید.';
+        if (e.message?.includes('آپلود تصاویر بیش از حد طول کشید')) {
+            description += ' همچنین، مطمئن شوید که سرویس Firebase Storage در کنسول فایربیس شما فعال است.';
+        }
         toast({
           variant: 'destructive',
           title: 'خطا در ثبت آگهی',
-          description: e.message || 'یک خطای پیش‌بینی نشده رخ داد. لطفا دوباره تلاش کنید.',
+          description: description,
         });
     } finally {
         setIsSubmitting(false);
