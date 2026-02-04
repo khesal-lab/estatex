@@ -3,7 +3,7 @@ import { Timestamp } from 'firebase/firestore';
 export type Property = {
   id: string;
   title: string;
-  price: string;
+  price: number;
   imageUrl?: string; // from placeholder
   imageUrls?: string[]; // from firestore
   imageHint?: string;

@@ -16,6 +16,10 @@ export default function PropertyCard({ property }: PropertyCardProps) {
   const imageUrl = property.imageUrl || (property.imageUrls && property.imageUrls[0]) || 'https://placehold.co/600x400';
   const badges = property.aiBadges || property.features || [];
 
+  const formattedPrice = property.price > 0 
+    ? `${new Intl.NumberFormat('fa-IR').format(property.price)} تومان`
+    : 'قیمت توافقی';
+
   return (
     <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group">
       <Link href={`/property/${property.id}`} className="flex flex-col h-full">
@@ -32,7 +36,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
         <div className="flex flex-col flex-grow">
           <CardContent className="p-4 flex-grow">
             <h3 className="font-bold text-lg leading-tight truncate">{property.title}</h3>
-            <p className="text-teal-600 font-semibold mt-1">{property.price}</p>
+            <p className="text-teal-600 font-semibold mt-1">{formattedPrice}</p>
           </CardContent>
           <CardFooter className="p-2 flex-wrap gap-2">
             {badges.map((badge, index) => (

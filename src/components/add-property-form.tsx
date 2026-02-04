@@ -48,14 +48,17 @@ const MAX_IMAGES = 6;
 const MAX_IMAGE_SIZE_MB = 4;
 const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
 
+const persianToArabic = (str: string) => str.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d).toString());
+
 const FormSchema = z.object({
   title: z.string().min(3, { message: 'عنوان باید حداقل ۳ کاراکتر باشد.' }),
   price: z.preprocess(
     (val) => {
         if (typeof val !== 'string') return NaN;
-        // Remove formatting and convert to number
+        // Remove formatting, convert Persian digits, and convert to number
         const cleaned = val.replace(/,|٬|تومان/g, '').trim();
-        return cleaned === '' ? NaN : Number(cleaned);
+        const arabicNumerals = persianToArabic(cleaned);
+        return arabicNumerals === '' ? NaN : Number(arabicNumerals);
     },
     z.number({invalid_type_error: 'لطفا قیمت را به صورت عددی وارد کنید.'}).min(1, { message: 'قیمت نمی‌تواند صفر باشد.' })
   ),
@@ -110,6 +113,7 @@ export default function AddPropertyForm() {
 
     const fileArray = Array.from(files);
     
+    // Revoke previous blob URLs
     imagePreviews.forEach(url => {
         if (url.startsWith('blob:')) {
             URL.revokeObjectURL(url);
