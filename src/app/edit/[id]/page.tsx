@@ -3,7 +3,8 @@
 import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import AddPropertyForm from '@/components/add-property-form';
-import { useDoc, useFirestore, useLanguage } from '@/firebase';
+import { useDoc, useFirestore } from '@/firebase';
+import { useLanguage } from '@/context/language-context';
 import { doc } from 'firebase/firestore';
 import { Property } from '@/lib/property-data';
 import { Loader2, AlertTriangle } from 'lucide-react';

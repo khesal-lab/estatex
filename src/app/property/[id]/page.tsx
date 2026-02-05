@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useDoc, useFirestore, useLanguage } from '@/firebase';
+import { useDoc, useFirestore } from '@/firebase';
+import { useLanguage } from '@/context/language-context';
 import { doc } from 'firebase/firestore';
 import Image from 'next/image';
 import { Loader2, MessageSquare, Send, Sparkles } from 'lucide-react';
