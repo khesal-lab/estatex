@@ -85,9 +85,9 @@ export default function Home() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm p-4 border-b">
-        <form action={formAction} className="relative">
+    <div className="flex flex-col">
+      <main className="flex-grow p-4">
+        <form action={formAction} className="relative mb-6">
           <input type="hidden" name="allProperties" value={JSON.stringify(allProperties || [])} />
           <Input
             type="search"
@@ -104,9 +104,6 @@ export default function Home() {
             <SearchButton />
           </div>
         </form>
-      </header>
-
-      <main className="flex-grow p-4">
          {state.message && <p className="text-center text-muted-foreground my-4">{state.message}</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {displayedProperties.map((property) => (

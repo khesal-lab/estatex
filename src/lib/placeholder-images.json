@@ -74,5 +74,37 @@
         "مجردی: ۹/۱۰"
       ]
     }
+  ],
+  "agencies": [
+    {
+      "id": "agency1",
+      "name": "املاک دلتا",
+      "logoUrl": "https://picsum.photos/seed/agency1/200/100"
+    },
+    {
+      "id": "agency2",
+      "name": "آژانس مسکن آشیانه",
+      "logoUrl": "https://picsum.photos/seed/agency2/200/100"
+    },
+    {
+      "id": "agency3",
+      "name": "گروه املاک بام",
+      "logoUrl": "https://picsum.photos/seed/agency3/200/100"
+    },
+    {
+      "id": "agency4",
+      "name": "مسکن یاب",
+      "logoUrl": "https://picsum.photos/seed/agency4/200/100"
+    },
+    {
+      "id": "agency5",
+      "name": "املاک پلاس",
+      "logoUrl": "https://picsum.photos/seed/agency5/200/100"
+    },
+    {
+      "id": "agency6",
+      "name": "خانه من",
+      "logoUrl": "https://picsum.photos/seed/agency6/200/100"
+    }
   ]
 }
