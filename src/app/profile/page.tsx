@@ -64,6 +64,12 @@ function UserProfileCard() {
           });
       }
     } catch (error: any) {
+      // This case is when the user intentionally closes the popup. It's not a true "error".
+      if (error.code === 'auth/popup-closed-by-user') {
+          console.log("Sign-in popup closed by user.");
+          return; // Exit the function gracefully
+      }
+
       console.error("Error signing in with Google: ", error);
       if (error.code === 'auth/operation-not-allowed') {
           toast({
