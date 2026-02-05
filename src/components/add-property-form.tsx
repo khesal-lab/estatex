@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
-import { CheckCircle, Loader2, AlertTriangle, Mic, MicOff, Square, Trash2, UploadCloud } from 'lucide-react';
+import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useFirebaseApp } from '@/firebase';
 import Link from 'next/link';
@@ -189,31 +189,28 @@ export default function AddPropertyForm() {
         return;
     }
 
-    if (imageFiles.length === 0) {
-        toast({ variant: "destructive", title: "تصویر ملک الزامی است", description: "لطفا حداقل یک تصویر برای آگهی خود انتخاب کنید." });
-        return;
-    }
-    
     setIsSubmitting(true);
     
     try {
         const { title, price, description } = validatedFields.data;
 
-        setSubmissionStep('uploading');
-        const uploadPromises = imageFiles.map(file => {
-            const imagePath = `properties/${user.uid}/${Date.now()}_${file.name}`;
-            const fileRef = storageRef(storage, imagePath);
-            return uploadBytes(fileRef, file).then(uploadTask => getDownloadURL(uploadTask.ref));
-        });
-        const imageUrls = await Promise.all(uploadPromises);
-
+        let imageUrls: string[] = [];
+        if (imageFiles.length > 0) {
+            setSubmissionStep('uploading');
+            const uploadPromises = imageFiles.map(file => {
+                const imagePath = `properties/${user.uid}/${Date.now()}_${file.name}`;
+                const fileRef = storageRef(storage, imagePath);
+                return uploadBytes(fileRef, file).then(uploadTask => getDownloadURL(uploadTask.ref));
+            });
+            imageUrls = await Promise.all(uploadPromises);
+        }
         
         setSubmissionStep('analyzing');
         const analysisResult = await expertPropertyAnalysis({
             title,
             price,
             description,
-            photoDataUri: imagePreviews[0], // Analyze the first image
+            photoDataUris: imagePreviews, // Analyze all images
         });
         
         setSubmissionStep('saving');
@@ -340,7 +337,7 @@ export default function AddPropertyForm() {
            </div>
 
            <div className="space-y-2">
-            <Label htmlFor="image">تصاویر ملک (حداکثر ۶ تصویر)</Label>
+            <Label htmlFor="image">تصاویر ملک (اختیاری - حداکثر ۶ تصویر)</Label>
             <Input 
                 id="image" 
                 name="image" 

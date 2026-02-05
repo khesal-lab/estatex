@@ -9,16 +9,15 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 import { AIAnalysisSchema } from '@/lib/property-data';
 
 const ExpertAnalysisInputSchema = z.object({
   title: z.string(),
   description: z.string(),
   price: z.number(),
-  photoDataUri: z
-    .string()
-    .describe('A photo of the property as a data URI.')
+  photoDataUris: z
+    .array(z.string().describe('A photo of the property as a data URI.'))
     .optional(),
 });
 export type ExpertAnalysisInput = z.infer<typeof ExpertAnalysisInputSchema>;
@@ -46,11 +45,14 @@ Analyze the following property details:
 - Title: {{{title}}}
 - Description: {{{description}}}
 - Price: {{{price}}} تومان
-{{#if photoDataUri}}
-- Photo: {{media url=photoDataUri}}
+{{#if photoDataUris}}
+- Photos:
+{{#each photoDataUris}}
+{{media url=this}}
+{{/each}}
 {{/if}}
 
-Based on ALL the information (including the image and price), perform the following tasks in Persian:
+Based on ALL the information (including the image(s) and price), perform the following tasks in Persian:
 
 1.  **Generate Analysis Scores**: Rate the property from 1 to 10 on the following criteria. Be realistic. A small, old apartment shouldn't get a 10 for luxury. A very expensive place might have low student suitability.
     *   **studentSuitability**: How suitable is it for students? (Consider price, location implied from description, size).
@@ -60,7 +62,7 @@ Based on ALL the information (including the image and price), perform the follow
 
 2.  **Write an Expert Summary**: Provide a concise, professional summary (2-3 sentences). Mention key strengths and potential weaknesses. For example, "This unit offers excellent value for students due to its proximity to the university, but its small size makes it less ideal for families. The building appears older, which could imply higher maintenance costs."
 
-3.  **Suggest Additional Features**: Analyze the image and text to identify features. **Only list features that are explicitly mentioned in the description or are undeniably visible in the image.** Do not invent or assume features. Stick to factual observations. For example, if the description says 'کفپوش پارکت', list it. If the image clearly shows a balcony, list 'دارای بالکن'. Do not list things like 'مقاوم در برابر زلزله' (earthquake resistant) unless it is explicitly stated.
+3.  **Suggest Additional Features**: Analyze the image(s) and text to identify features. **Only list features that are explicitly mentioned in the description or are undeniably visible in the image.** Do not invent or assume features. Stick to factual observations. For example, if the description says 'کفپوش پارکت', list it. If the image clearly shows a balcony, list 'دارای بالکن'. Do not list things like 'مقاوم در برابر زلزله' (earthquake resistant) unless it is explicitly stated.
 
 Return the result as a single JSON object matching the output schema.
 `,
