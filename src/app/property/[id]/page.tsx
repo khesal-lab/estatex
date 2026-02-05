@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { useDoc, useFirestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import Image from 'next/image';
-import { Loader2, MessageSquare, Send } from 'lucide-react';
+import { Loader2, MessageSquare, Send, Sparkles } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
@@ -40,6 +40,8 @@ function PropertyChat({ property }: { property: Property }) {
                     description: property.description || '',
                     price: property.price,
                     features: property.features || [],
+                    aiAnalysis: property.aiAnalysis,
+                    aiSummary: property.aiSummary,
                 },
                 query: query,
             };
@@ -88,7 +90,7 @@ function PropertyChat({ property }: { property: Property }) {
                     <Input
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="مثلا: نزدیک‌ترین ایستگاه مترو کجاست؟"
+                        placeholder="مثلا: آیا این ملک برای سرمایه‌گذاری مناسب است؟"
                         disabled={isLoading}
                     />
                     <Button type="submit" size="icon" disabled={isLoading}>
@@ -162,6 +164,13 @@ export default function PropertyDetailPage() {
             <CardTitle className="text-3xl font-bold">{property.title}</CardTitle>
             <p className="text-2xl text-teal-600 font-semibold mt-2">{formattedPrice}</p>
             
+            {property.aiSummary && (
+                <div className="mt-6 p-4 bg-muted/50 rounded-lg">
+                    <h3 className="font-bold text-lg flex items-center gap-2"><Sparkles className="text-primary" /> تحلیل کارشناس هوشمند</h3>
+                    <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.aiSummary}</p>
+                </div>
+            )}
+
             {property.description && (
                 <div className="mt-6">
                     <h3 className="font-bold text-lg">توضیحات</h3>
@@ -171,7 +180,7 @@ export default function PropertyDetailPage() {
 
             {(property.features && property.features.length > 0) && (
                 <div className="mt-6">
-                    <h3 className="font-bold text-lg">ویژگی‌ها</h3>
+                    <h3 className="font-bold text-lg">ویژگی‌ها و امکانات</h3>
                     <div className="flex flex-wrap gap-2 mt-2">
                     {property.features.map((feature, index) => (
                         <Badge key={index} variant="secondary">{feature}</Badge>

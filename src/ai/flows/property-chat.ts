@@ -10,12 +10,15 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { AIAnalysisSchema } from '@/lib/property-data';
 
 const PropertyContextSchema = z.object({
     title: z.string(),
     description: z.string().optional(),
     price: z.number(),
     features: z.array(z.string()).optional(),
+    aiSummary: z.string().optional(),
+    aiAnalysis: AIAnalysisSchema.optional(),
 });
 
 export const PropertyChatInputSchema = z.object({
@@ -37,7 +40,21 @@ const prompt = ai.definePrompt({
     name: 'propertyChatPrompt',
     input: {schema: PropertyChatInputSchema},
     output: {schema: PropertyChatOutputSchema},
-    prompt: `شما یک دستیار هوشمند املاک هستید. وظیفه شما پاسخ به سوالات کاربر در مورد یک ملک خاص است. فقط از اطلاعات ارائه شده در مورد ملک استفاده کنید و از خودتان چیزی اضافه نکنید. پاسخ‌های خود را به زبان فارسی، دوستانه و مفید ارائه دهید.
+    prompt: `شما یک دستیار هوشمند و متخصص املاک هستید. وظیفه شما پاسخ به سوالات کاربر در مورد یک ملک خاص است.
+
+ابتدا از تحلیل کارشناسی زیر به عنوان منبع اصلی دانش خود استفاده کنید:
+{{#if property.aiSummary}}
+- خلاصه تحلیل: {{{property.aiSummary}}}
+{{/if}}
+{{#if property.aiAnalysis}}
+- امتیازات:
+  - مناسب دانشجو: {{property.aiAnalysis.studentSuitability}}/10
+  - مناسب خانواده: {{property.aiAnalysis.familySuitability}}/10
+  - پتانسیل سرمایه‌گذاری: {{property.aiAnalysis.investmentPotential}}/10
+  - سطح لوکس بودن: {{property.aiAnalysis.luxuryLevel}}/10
+{{/if}}
+
+سپس، از اطلاعات تکمیلی زیر برای ارائه جزئیات بیشتر استفاده کنید. فقط از اطلاعات ارائه شده در مورد ملک استفاده کنید و از خودتان چیزی اضافه نکنید. پاسخ‌های خود را به زبان فارسی، دوستانه و مفید ارائه دهید.
 
 اطلاعات ملک:
 - عنوان: {{{property.title}}}

@@ -5,48 +5,95 @@ import {
   Card,
   CardContent,
   CardFooter,
+  CardHeader,
+  CardTitle,
+  CardDescription,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 
 type PropertyCardProps = {
   property: Property;
 };
 
+const chartConfig = {
+  value: {
+    label: 'امتیاز',
+    color: 'hsl(var(--primary))',
+  },
+} satisfies ChartConfig;
+
+
 export default function PropertyCard({ property }: PropertyCardProps) {
   const imageUrl = property.imageUrl || (property.imageUrls && property.imageUrls[0]) || 'https://placehold.co/600x400';
-  const badges = property.aiBadges || property.features || [];
-
+  
   const formattedPrice = property.price > 0 
     ? `${new Intl.NumberFormat('fa-IR').format(property.price)} تومان`
     : 'قیمت توافقی';
+  
+  const analysisData = property.aiAnalysis ? [
+      { category: 'دانشجویی', value: property.aiAnalysis.studentSuitability, fullMark: 10 },
+      { category: 'خانواده', value: property.aiAnalysis.familySuitability, fullMark: 10 },
+      { category: 'سرمایه‌گذاری', value: property.aiAnalysis.investmentPotential, fullMark: 10 },
+      { category: 'لوکس', value: property.aiAnalysis.luxuryLevel, fullMark: 10 },
+  ] : [];
 
   return (
     <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group">
-      <Link href={`/property/${property.id}`} className="flex flex-col h-full">
         <div className="relative w-full h-48">
-          <Image
-            src={imageUrl}
-            alt={property.title}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-300"
-            data-ai-hint={property.imageHint}
-          />
+          <Link href={`/property/${property.id}`}>
+            <Image
+              src={imageUrl}
+              alt={property.title}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover group-hover:scale-105 transition-transform duration-300"
+              data-ai-hint={property.imageHint}
+            />
+          </Link>
         </div>
-        <div className="flex flex-col flex-grow">
-          <CardContent className="p-4 flex-grow">
-            <h3 className="font-bold text-lg leading-tight truncate">{property.title}</h3>
-            <p className="text-teal-600 font-semibold mt-1">{formattedPrice}</p>
-          </CardContent>
-          <CardFooter className="p-2 flex-wrap gap-2">
-            {badges.map((badge, index) => (
-              <Badge key={index} variant="secondary" className="text-xs">
-                {badge}
-              </Badge>
-            ))}
-          </CardFooter>
+        <div className="p-4 flex flex-col flex-grow">
+          <h3 className="font-bold text-lg leading-tight truncate">
+            <Link href={`/property/${property.id}`} className="hover:underline">{property.title}</Link>
+          </h3>
+          <p className="text-teal-600 font-semibold mt-1">{formattedPrice}</p>
+          
+          {property.aiAnalysis && analysisData.length > 0 && (
+            <div className="flex-grow mt-4">
+              <ChartContainer config={chartConfig} className="h-40 w-full">
+                <ResponsiveContainer>
+                  <RadarChart data={analysisData} margin={{ top: 10, right: 20, bottom: 0, left: 20 }}>
+                    <ChartTooltip
+                      cursor={false}
+                      content={<ChartTooltipContent indicator="dot" />}
+                    />
+                    <PolarGrid />
+                    <PolarAngleAxis dataKey="category" className="text-xs" />
+                    <PolarRadiusAxis domain={[0, 10]} angle={45} className="text-xs" axisLine={false} />
+                    <Radar
+                      name="تحلیل"
+                      dataKey="value"
+                      fill="var(--color-value)"
+                      fillOpacity={0.6}
+                      stroke="var(--color-value)"
+                    />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            </div>
+          )}
         </div>
-      </Link>
+        
+        {property.features && property.features.length > 0 && (
+            <CardFooter className="p-2 pt-0 flex-wrap gap-2 justify-center">
+                {property.features.slice(0, 4).map((badge, index) => (
+                <Badge key={index} variant="secondary" className="text-xs">
+                    {badge}
+                </Badge>
+                ))}
+            </CardFooter>
+        )}
     </Card>
   );
 }

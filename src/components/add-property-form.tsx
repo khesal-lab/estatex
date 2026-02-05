@@ -1,30 +1,30 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, Loader2, AlertTriangle, Upload } from 'lucide-react';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { CheckCircle, Loader2, AlertTriangle, Upload, Mic, MicOff, Square } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase';
 import Link from 'next/link';
 import { z } from 'zod';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import placeholderData from '@/lib/placeholder-images.json';
+import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
 
-
-function SubmitButton({ isSubmitting }: { isSubmitting: boolean }) {
+function SubmitButton({ isSubmitting, isAnalyzing }: { isSubmitting: boolean, isAnalyzing: boolean }) {
+  const message = isAnalyzing ? "در حال تحلیل ملک..." : "در حال ثبت آگهی...";
   return (
     <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
       {isSubmitting ? (
         <>
           <Loader2 className="ms-2 h-5 w-5 animate-spin" />
-          در حال ثبت آگهی...
+          {message}
         </>
       ) : (
-        'ثبت آگهی'
+        'ثبت و تحلیل هوشمند آگهی'
       )}
     </Button>
   );
@@ -45,9 +45,8 @@ const FormSchema = z.object({
     },
     z.number({invalid_type_error: 'لطفا قیمت را به صورت عددی وارد کنید.'}).min(0, { message: 'قیمت نمی‌تواند منفی باشد.' })
   ),
-  description: z.string().optional(),
+  description: z.string().min(10, { message: 'توضیحات صوتی یا متنی باید حداقل ۱۰ کاراکتر باشد.' }),
 });
-
 
 export default function AddPropertyForm() {
   const { user, isUserLoading } = useUser();
@@ -55,9 +54,79 @@ export default function AddPropertyForm() {
   const { toast } = useToast();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [description, setDescription] = useState('');
+  const [isRecording, setIsRecording] = useState(false);
+  const speechRecognitionRef = useRef<SpeechRecognition | null>(null);
 
+  const formRef = useRef<HTMLFormElement>(null);
+  
+  // Clean up speech recognition on unmount
+  useEffect(() => {
+    return () => {
+      speechRecognitionRef.current?.stop();
+    };
+  }, []);
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleToggleRecording = () => {
+    if (isRecording) {
+      speechRecognitionRef.current?.stop();
+      return;
+    }
+    
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toast({ variant: 'destructive', title: 'عدم پشتیبانی', description: 'متاسفانه مرورگر شما از قابلیت تشخیص گفتار پشتیبانی نمی‌کند. لطفا از گوگل کروم استفاده کنید.' });
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    speechRecognitionRef.current = recognition;
+    recognition.lang = 'fa-IR';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onstart = () => setIsRecording(true);
+    recognition.onend = () => {
+      setIsRecording(false);
+      speechRecognitionRef.current = null;
+    };
+    recognition.onerror = (event) => {
+      console.error('Speech recognition error', event.error);
+      toast({ variant: 'destructive', title: 'خطای گفتار', description: 'مشکلی در تشخیص گفتار رخ داد: ' + event.error });
+      setIsRecording(false);
+    };
+
+    let finalTranscript = description;
+    recognition.onresult = (event) => {
+      let interimTranscript = '';
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript + ' ';
+        } else {
+          interimTranscript += event.results[i][0].transcript;
+        }
+      }
+      setDescription(finalTranscript + interimTranscript);
+    };
+
+    recognition.start();
+  };
 
  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -71,7 +140,7 @@ export default function AddPropertyForm() {
     const validatedFields = FormSchema.safeParse({
         title: formData.get('title'),
         price: formData.get('price'),
-        description: formData.get('description'),
+        description: description,
     });
 
     if (!validatedFields.success) {
@@ -85,20 +154,32 @@ export default function AddPropertyForm() {
     }
     
     setIsSubmitting(true);
-
+    
     try {
         const { title, price, description } = validatedFields.data;
         
-        // Pick a random placeholder image
-        const randomProperty = placeholderData.properties[Math.floor(Math.random() * placeholderData.properties.length)];
-        
+        setIsAnalyzing(true);
+        const analysisResult = await expertPropertyAnalysis({
+            title,
+            price,
+            description,
+            photoDataUri: imagePreview || undefined,
+        });
+        setIsAnalyzing(false);
+
+        // For now, we are still using a placeholder for the final saved image URL.
+        // A real implementation would require uploading the image to Firebase Storage and getting the URL.
+        const imageUrl = imagePreview || 'https://picsum.photos/seed/10/600/400';
+
         const propertyData = {
             userId: user.uid,
             title,
             price,
             description,
-            imageUrls: [randomProperty.imageUrl],
-            features: [],
+            imageUrls: [imageUrl],
+            features: analysisResult.suggestedFeatures,
+            aiAnalysis: analysisResult.analysis,
+            aiSummary: analysisResult.summary,
             location: {
                 lat: 35.6892 + (Math.random() - 0.5) * 0.2,
                 lng: 51.3890 + (Math.random() - 0.5) * 0.2,
@@ -109,15 +190,21 @@ export default function AddPropertyForm() {
         await addDoc(collection(firestore, 'properties'), propertyData);
         
         setIsSuccess(true);
+        toast({
+            title: "آگهی با موفقیت ثبت و تحلیل شد!",
+            description: "می‌توانید آگهی خود را در صفحه اصلی مشاهده کنید.",
+        });
 
     } catch (e: any) {
+        console.error("Submission error:", e);
          toast({
           variant: 'destructive',
-          title: 'خطا در ثبت آگهی',
-          description: "یک خطای پیش‌بینی نشده رخ داد. لطفا اینترنت خود را بررسی کرده و دوباره تلاش کنید. اگر مشکل ادامه داشت، ممکن است سرویس ذخیره‌سازی فایل (Storage) در پروژه فایربیس شما فعال نباشد.",
+          title: 'خطا در ثبت یا تحلیل آگهی',
+          description: e.message || "یک خطای پیش‌بینی نشده رخ داد. لطفا دوباره تلاش کنید.",
         });
     } finally {
         setIsSubmitting(false);
+        setIsAnalyzing(false);
     }
 };
 
@@ -147,6 +234,9 @@ export default function AddPropertyForm() {
   
   const handleReset = () => {
     setIsSuccess(false);
+    setImageFile(null);
+    setImagePreview(null);
+    setDescription('');
     formRef.current?.reset();
   }
 
@@ -159,7 +249,7 @@ export default function AddPropertyForm() {
             </CardHeader>
             <CardContent>
                  <p className="text-center text-muted-foreground">
-                    آگهی شما با موفقیت در سیستم ثبت گردید.
+                    آگهی شما پس از تحلیل هوشمند، در سیستم ثبت گردید.
                 </p>
             </CardContent>
             <CardFooter className='flex-col gap-4'>
@@ -181,33 +271,41 @@ export default function AddPropertyForm() {
 
           <div className="space-y-2">
             <Label htmlFor="price">قیمت (به تومان)</Label>
-            <Input id="price" name="price" placeholder="مثلا: ۲۵۰۰۰۰۰۰۰۰" required />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="description">توضیحات</Label>
-            <Textarea id="description" name="description" placeholder="توضیحاتی در مورد ملک بنویسید... مثلا امکانات، دسترسی محلی، ویژگی‌های خاص و غیره" rows={4} />
+            <Input id="price" name="price" placeholder="مثلا: ۲۵۰۰۰۰۰۰۰۰" required type="text" inputMode='numeric' />
           </div>
           
-           <div className="space-y-2">
-            <Label>تصاویر</Label>
-             <div
-                className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-not-allowed bg-muted/50">
-                <div className="text-center">
-                    <Upload className="mx-auto h-10 w-10 text-muted-foreground"/>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                        در حال حاضر امکان آپلود تصویر وجود ندارد.
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                        یک تصویر پیش‌فرض برای آگهی شما انتخاب خواهد شد.
-                    </p>
-                </div>
+          <div className="space-y-2">
+            <div className="flex justify-between items-center">
+                <Label htmlFor="description">توضیحات ملک</Label>
+                <Button type="button" variant="ghost" size="icon" onClick={handleToggleRecording} className="h-9 w-9">
+                    {isRecording ? <Square className="h-5 w-5 text-red-500 fill-current" /> : <Mic className="h-5 w-5" />}
+                    <span className="sr-only">ضبط صدا</span>
+                </Button>
             </div>
+            <Textarea 
+                id="description" 
+                name="description" 
+                placeholder="توضیحاتی در مورد ملک بنویسید یا با دکمه میکروفون بگویید..." 
+                rows={5} 
+                value={description} 
+                onChange={(e) => setDescription(e.target.value)}
+            />
+            {isRecording && <p className="text-sm text-primary/80 animate-pulse text-center">در حال ضبط صدا...</p>}
+           </div>
+
+           <div className="space-y-2">
+            <Label htmlFor="image">تصویر اصلی ملک</Label>
+            <Input id="image" name="image" type="file" accept="image/*" onChange={handleImageChange} className="file:text-primary file:font-semibold"/>
+            {imagePreview && (
+                <div className="mt-4 relative aspect-video w-full rounded-md overflow-hidden">
+                    <Image src={imagePreview} alt="پیش‌نمایش تصویر" layout="fill" objectFit="cover" />
+                </div>
+            )}
            </div>
 
         </CardContent>
         <CardFooter>
-            <SubmitButton isSubmitting={isSubmitting} />
+            <SubmitButton isSubmitting={isSubmitting} isAnalyzing={isAnalyzing} />
         </CardFooter>
       </Card>
     </form>
