@@ -52,37 +52,47 @@ function UserProfileCard() {
           photoURL: user.photoURL,
           createdAt: serverTimestamp(),
         };
-        // Now this is a blocking write, and any error will be caught by the main try-catch
+        
+        // Use await to ensure the document is created before proceeding.
+        // The catch block below will handle any Firestore errors.
         await setDoc(userDocRef, userData, { merge: true });
       }
     } catch (error: any) {
-      // This case is when the user intentionally closes the popup. It's not a true "error".
       if (error.code === 'auth/popup-closed-by-user') {
           console.log("Sign-in popup closed by user.");
-          return; // Exit the function gracefully
+          return; // Exit gracefully, not a real error.
+      }
+      
+      // Handle known auth errors with user-friendly toasts
+      if (error.code === 'auth/operation-not-allowed' || error.code === 'auth/unauthorized-domain') {
+          toast({
+              variant: "destructive",
+              title: t('profile.signin_error_title'),
+              description: t(error.code === 'auth/unauthorized-domain' ? 'profile.signin_error_unauthorized_domain' : 'profile.signin_error_not_allowed'),
+              duration: 15000,
+          });
+          return; // Stop execution
       }
 
-      console.error("Error during sign-in or user creation: ", error);
-      if (error.code === 'auth/operation-not-allowed') {
-          toast({
-              variant: "destructive",
-              title: t('profile.signin_error_title'),
-              description: t('profile.signin_error_not_allowed'),
+      // For other errors, assume they might be Firestore permission issues and use the global error handler
+      // to provide a rich error overlay for debugging.
+      const currentUser = auth.currentUser;
+      if (currentUser) {
+          const userDocRef = doc(firestore, 'users', currentUser.uid);
+          const permissionError = new FirestorePermissionError({
+              path: userDocRef.path,
+              operation: 'create', // This operation is what likely failed for a new user
           });
-      } else if (error.code === 'auth/unauthorized-domain') {
-          toast({
-              variant: "destructive",
-              title: t('profile.signin_error_title'),
-              description: t('profile.signin_error_unauthorized_domain'),
-              duration: 15000, // Longer duration for the user to read
-          });
+          errorEmitter.emit('permission-error', permissionError);
       } else {
-          toast({
+          // Fallback for generic errors when user context is unclear
+           toast({
               variant: "destructive",
               title: t('profile.signin_error_title'),
               description: t('profile.signin_error_generic').replace('{code}', error.code || 'N/A'),
           });
       }
+      console.error("Error during sign-in or user creation: ", error);
     }
   };
 
