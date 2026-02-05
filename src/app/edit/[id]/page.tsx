@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import AddPropertyForm from '@/components/add-property-form';
-import { useDoc, useFirestore } from '@/firebase';
+import { useDoc, useFirestore, useLanguage } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Property } from '@/lib/property-data';
 import { Loader2, AlertTriangle } from 'lucide-react';
@@ -13,6 +13,7 @@ export default function EditPropertyPage() {
   const params = useParams();
   const id = params.id as string;
   const firestore = useFirestore();
+  const { t } = useLanguage();
 
   const propertyRef = useMemo(() => {
     if (!id) return null;
@@ -23,7 +24,7 @@ export default function EditPropertyPage() {
 
   return (
     <div className="container mx-auto max-w-2xl py-8 px-4">
-      <h1 className="text-3xl font-bold mb-6 text-center text-primary/80">ویرایش آگهی</h1>
+      <h1 className="text-3xl font-bold mb-6 text-center text-primary/80">{t('edit_property_page_title')}</h1>
       
       {isLoading && (
         <div className="flex justify-center items-center h-64">
@@ -35,10 +36,10 @@ export default function EditPropertyPage() {
          <Card className="w-full text-center border-destructive">
             <CardHeader>
                 <AlertTriangle className="mx-auto h-12 w-12 text-destructive" />
-                <CardTitle className="mt-4">خطا در بارگذاری آگهی</CardTitle>
+                <CardTitle className="mt-4">{t('edit_property_load_error_title')}</CardTitle>
             </CardHeader>
             <CardContent>
-                <p>متاسفانه مشکلی در دریافت اطلاعات این آگهی پیش آمده است. لطفا دوباره تلاش کنید.</p>
+                <p>{t('edit_property_load_error_description')}</p>
             </CardContent>
         </Card>
       )}

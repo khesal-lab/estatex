@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, useLanguage } from '@/firebase';
 import Link from 'next/link';
 import { z } from 'zod';
 import { collection, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/firestore';
@@ -48,11 +48,11 @@ function getDistance(coord1: { lat: number; lng: number }, coord2: { lat: number
   return R * c; // Distance in km
 }
 
-function SubmitButton({ isSubmitting, submissionStep, isEditMode }: { isSubmitting: boolean, submissionStep: SubmissionStep, isEditMode: boolean }) {
+function SubmitButton({ isSubmitting, submissionStep, isEditMode, t }: { isSubmitting: boolean, submissionStep: SubmissionStep, isEditMode: boolean, t: (key: string) => string }) {
   const message = 
-    submissionStep === 'analyzing' ? "در حال تحلیل و ترجمه ملک..." :
-    submissionStep === 'saving' ? (isEditMode ? "در حال به‌روزرسانی..." : "در حال ثبت آگهی...") :
-    (isEditMode ? "ذخیره تغییرات" : "ثبت و تحلیل هوشمند آگهی");
+    submissionStep === 'analyzing' ? t('add_property_form.analyzing') :
+    submissionStep === 'saving' ? (isEditMode ? t('add_property_form.updating') : t('add_property_form.saving')) :
+    (isEditMode ? t('add_property_form.submit_edit') : t('add_property_form.submit_create'));
 
   return (
     <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
@@ -71,8 +71,8 @@ function SubmitButton({ isSubmitting, submissionStep, isEditMode }: { isSubmitti
 
 const persianToArabic = (str: string) => str.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d).toString());
 
-const FormSchema = z.object({
-  title: z.string().min(3, { message: 'عنوان باید حداقل ۳ کاراکتر باشد.' }),
+const createFormSchema = (t: (key: string) => string) => z.object({
+  title: z.string().min(3, { message: t('add_property_form.error_title_min') }),
   price: z.preprocess(
     (val) => {
         if (typeof val !== 'string') return 0;
@@ -81,7 +81,7 @@ const FormSchema = z.object({
         const arabicNumerals = persianToArabic(cleaned);
         return Number(arabicNumerals);
     },
-    z.number({invalid_type_error: 'لطفا قیمت را به صورت عددی وارد کنید.'}).min(0, { message: 'قیمت نمی‌تواند منفی باشد.' })
+    z.number({invalid_type_error: t('add_property_form.error_price_invalid')}).min(0, { message: t('add_property_form.error_price_negative') })
   ),
   description: z.string().optional(),
 });
@@ -92,6 +92,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
+  const { t } = useLanguage();
 
   const [title, setTitle] = useState('');
   const [price, setPrice] = useState('');
@@ -140,8 +141,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     if (totalFiles > 6) {
         toast({
             variant: "destructive",
-            title: "تعداد تصاویر بیش از حد مجاز",
-            description: "شما می‌توانید حداکثر ۶ تصویر آپلود کنید.",
+            title: t('add_property_form.error_max_images_title'),
+            description: t('add_property_form.error_max_images_desc'),
         });
         return;
     }
@@ -176,7 +177,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      toast({ variant: 'destructive', title: 'عدم پشتیبانی', description: 'متاسفانه مرورگر شما از قابلیت تشخیص گفتار پشتیبانی نمی‌کند. لطفا از گوگل کروم استفاده کنید.' });
+      toast({ variant: 'destructive', title: t('add_property_form.error_speech_unsupported_title'), description: t('add_property_form.error_speech_unsupported_desc') });
       return;
     }
 
@@ -193,7 +194,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     };
     recognition.onerror = (event) => {
       console.error('Speech recognition error', event.error);
-      toast({ variant: 'destructive', title: 'خطای گفتار', description: 'مشکلی در تشخیص گفتار رخ داد: ' + event.error });
+      toast({ variant: 'destructive', title: t('add_property_form.error_speech_title'), description: t('add_property_form.error_speech_desc').replace('{error}', event.error) });
       setIsRecording(false);
     };
 
@@ -227,8 +228,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         // Fly map to location
         mapRef.current?.flyTo({ center: [result.location.lng, result.location.lat], zoom: 14 });
         toast({
-            title: "موقعیت مکانی شناسایی شد",
-            description: "یک موقعیت از روی توضیحات شما روی نقشه پیشنهاد شد.",
+            title: t('add_property_form.success_geocoding_title'),
+            description: t('add_property_form.success_geocoding_desc'),
         });
       }
     } catch (error) {
@@ -269,18 +270,19 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     event.preventDefault();
     
     if (!user) {
-        toast({ variant: "destructive", title: "خطا", description: "برای ثبت آگهی باید ابتدا وارد شوید." });
+        toast({ variant: "destructive", title: t('add_property_form.error_unauthorized_title'), description: t('add_property_form.error_unauthorized_desc') });
         return;
     }
-
+    
+    const FormSchema = createFormSchema(t);
     const validatedFields = FormSchema.safeParse({ title, price, description });
 
     if (!validatedFields.success) {
         const firstError = Object.values(validatedFields.error.flatten().fieldErrors)[0]?.[0];
         toast({
             variant: "destructive",
-            title: "خطا در اطلاعات ورودی",
-            description: firstError || "لطفا اطلاعات فرم را به درستی وارد کنید.",
+            title: t('add_property_form.error_validation_title'),
+            description: firstError || t('add_property_form.error_validation_desc'),
         });
         return;
     }
@@ -320,8 +322,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                 createdAt: propertyToEdit.createdAt // ensure createdAt is preserved
             });
             toast({
-                title: "آگهی با موفقیت ویرایش شد!",
-                description: "تغییرات شما ذخیره شد.",
+                title: t('add_property_form.success_update_title'),
+                description: t('add_property_form.success_update_desc'),
             });
             router.push('/profile');
         } else {
@@ -333,8 +335,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             await addDoc(collection(firestore, 'properties'), finalData);
             setIsSuccess(true);
             toast({
-                title: "آگهی با موفقیت ثبت و تحلیل شد!",
-                description: "می‌توانید آگهی خود را در صفحه اصلی مشاهده کنید.",
+                title: t('add_property_form.success_create_title'),
+                description: t('add_property_form.success_create_desc'),
             });
         }
 
@@ -342,8 +344,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         console.error("Submission error:", e);
          toast({
           variant: 'destructive',
-          title: 'خطا در ثبت یا تحلیل آگهی',
-          description: e.message || "یک خطای پیش‌بینی نشده رخ داد. لطفا دوباره تلاش کنید.",
+          title: t('add_property_form.error_submission_title'),
+          description: e.message || t('add_property_form.error_submission_desc'),
         });
     } finally {
         setIsSubmitting(false);
@@ -361,14 +363,14 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         <Card className="w-full text-center">
             <CardHeader>
                 <AlertTriangle className="mx-auto h-12 w-12 text-destructive" />
-                <CardTitle className="mt-4">دسترسی غیرمجاز</CardTitle>
+                <CardTitle className="mt-4">{t('add_property_form.unauthorized_card_title')}</CardTitle>
             </CardHeader>
             <CardContent>
-                <p>برای ثبت آگهی، لطفا ابتدا وارد حساب کاربری خود شوید.</p>
+                <p>{t('add_property_form.unauthorized_card_desc')}</p>
             </CardContent>
             <CardFooter>
                 <Button asChild className="w-full">
-                    <Link href="/profile">رفتن به صفحه ورود</Link>
+                    <Link href="/profile">{t('add_property_form.unauthorized_card_go_to_login')}</Link>
                 </Button>
             </CardFooter>
         </Card>
@@ -391,16 +393,16 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         <Card className="w-full">
             <CardHeader className="text-center">
                 <CheckCircle className="mx-auto h-12 w-12 text-green-500" />
-                <CardTitle className="text-2xl mt-4">آگهی با موفقیت ثبت شد!</CardTitle>
+                <CardTitle className="text-2xl mt-4">{t('add_property_form.success_card_title')}</CardTitle>
             </CardHeader>
             <CardContent>
                  <p className="text-center text-muted-foreground">
-                    آگهی شما پس از تحلیل و ترجمه هوشمند، در سیستم ثبت گردید.
+                    {t('add_property_form.success_card_desc')}
                 </p>
             </CardContent>
             <CardFooter className='flex-col gap-4'>
-                <Button onClick={handleReset} className="w-full">ثبت آگهی جدید</Button>
-                <Button variant="outline" className="w-full" asChild><Link href="/">بازگشت به صفحه اصلی</Link></Button>
+                <Button onClick={handleReset} className="w-full">{t('add_property_form.success_card_add_new')}</Button>
+                <Button variant="outline" className="w-full" asChild><Link href="/">{t('add_property_form.success_card_back_home')}</Link></Button>
             </CardFooter>
         </Card>
     );
@@ -411,38 +413,38 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       <Card>
         <CardContent className="p-6 space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="title">عنوان (به زبان فارسی)</Label>
-            <Input id="title" name="title" placeholder="مثلا: آپارتمان دوخوابه در سعادت آباد" required value={title} onChange={e => setTitle(e.target.value)} />
+            <Label htmlFor="title">{t('add_property_form.label_title')}</Label>
+            <Input id="title" name="title" placeholder={t('add_property_form.placeholder_title')} required value={title} onChange={e => setTitle(e.target.value)} />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="price">قیمت (به تومان)</Label>
-            <Input id="price" name="price" placeholder="مثلا: ۲۵۰۰۰۰۰۰۰۰" required type="text" inputMode='numeric' value={price} onChange={e => setPrice(e.target.value)} />
+            <Label htmlFor="price">{t('add_property_form.label_price')}</Label>
+            <Input id="price" name="price" placeholder={t('add_property_form.placeholder_price')} required type="text" inputMode='numeric' value={price} onChange={e => setPrice(e.target.value)} />
           </div>
           
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-                <Label htmlFor="description">توضیحات ملک (به زبان فارسی)</Label>
+                <Label htmlFor="description">{t('add_property_form.label_description')}</Label>
                 <Button type="button" variant="ghost" size="icon" onClick={handleToggleRecording} className="h-9 w-9">
                     {isRecording ? <Square className="h-5 w-5 text-red-500 fill-current" /> : <Mic className="h-5 w-5" />}
-                    <span className="sr-only">ضبط صدا</span>
+                    <span className="sr-only">{t('add_property_form.label_voice_record')}</span>
                 </Button>
             </div>
             <Textarea 
                 id="description" 
                 name="description" 
-                placeholder="توضیحاتی در مورد ملک بنویسید یا با دکمه میکروفون بگویید... (اختیاری)" 
+                placeholder={t('add_property_form.placeholder_description')} 
                 rows={5} 
                 value={description} 
                 onChange={(e) => setDescription(e.target.value)}
                 onBlur={handleDescriptionBlur}
             />
-            {isRecording && <p className="text-sm text-primary/80 animate-pulse text-center">در حال ضبط صدا...</p>}
-            {isGeocoding && <p className="text-sm text-primary/80 animate-pulse text-center">در حال یافتن موقعیت مکانی از روی توضیحات...</p>}
+            {isRecording && <p className="text-sm text-primary/80 animate-pulse text-center">{t('add_property_form.recording_status')}</p>}
+            {isGeocoding && <p className="text-sm text-primary/80 animate-pulse text-center">{t('add_property_form.geocoding_status')}</p>}
            </div>
 
            <div className="space-y-2">
-            <Label htmlFor="image">تصاویر ملک (اختیاری - حداکثر ۶ تصویر)</Label>
+            <Label htmlFor="image">{t('add_property_form.label_images')}</Label>
             <Input 
                 id="image" 
                 name="image" 
@@ -462,7 +464,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                 className="w-full"
             >
                 <UploadCloud className="ms-2 h-5 w-5" />
-                {imagePreviews.length > 0 ? `تغییر تصاویر (${imagePreviews.length}/6)` : "انتخاب تصاویر"}
+                {imagePreviews.length > 0 ? t('add_property_form.button_change_images').replace('{count}', imagePreviews.length.toString()) : t('add_property_form.button_select_images')}
             </Button>
             {imagePreviews.length > 0 && (
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -478,7 +480,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                                     onClick={() => handleRemoveImage(index)}
                                 >
                                     <Trash2 className="h-4 w-4" />
-                                    <span className="sr-only">حذف تصویر</span>
+                                    <span className="sr-only">{t('add_property_form.label_remove_image')}</span>
                                 </Button>
                              </div>
                         </div>
@@ -488,10 +490,10 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
            </div>
 
             <div className="space-y-2">
-              <Label>موقعیت مکانی روی نقشه (اختیاری)</Label>
+              <Label>{t('add_property_form.label_map_location')}</Label>
               {!mapboxToken ? (
                 <p className="text-sm text-destructive text-center p-4 bg-destructive/10 rounded-md">
-                  برای استفاده از نقشه، لطفا توکن Mapbox خود را در فایل `.env` با کلید `NEXT_PUBLIC_MAPBOX_TOKEN` تنظیم کنید.
+                  {t('add_property_form.error_mapbox_token')}
                 </p>
               ) : (
                 <div className="h-64 w-full rounded-md overflow-hidden border">
@@ -515,29 +517,29 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                   </Map>
                 </div>
               )}
-               <p className="text-xs text-muted-foreground text-center">برای انتخاب یا تغییر موقعیت، روی نقشه کلیک کنید.</p>
+               <p className="text-xs text-muted-foreground text-center">{t('add_property_form.info_map_click')}</p>
             </div>
 
         </CardContent>
         <CardFooter>
-            <SubmitButton isSubmitting={isSubmitting} submissionStep={submissionStep} isEditMode={isEditMode} />
+            <SubmitButton isSubmitting={isSubmitting} submissionStep={submissionStep} isEditMode={isEditMode} t={t} />
         </CardFooter>
       </Card>
       <AlertDialog open={isLocationConflictDialogOpen} onOpenChange={setIsLocationConflictDialogOpen}>
         <AlertDialogContent>
             <AlertDialogHeader>
-                <AlertDialogTitle>تفاوت در موقعیت مکانی</AlertDialogTitle>
+                <AlertDialogTitle>{t('add_property_form.dialog_conflict_title')}</AlertDialogTitle>
                 <AlertDialogDescription>
-                    موقعیت انتخابی شما روی نقشه با موقعیت یافت‌شده توسط هوش مصنوعی تفاوت دارد. کدام یک را می‌خواهید ثبت کنید؟
+                    {t('add_property_form.dialog_conflict_desc')}
                 </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="flex-col-reverse gap-2 pt-2 sm:flex-row-reverse">
-                <AlertDialogCancel>انصراف</AlertDialogCancel>
+                <AlertDialogCancel>{t('add_property_form.dialog_conflict_cancel')}</AlertDialogCancel>
                 <AlertDialogAction onClick={() => handleResolveConflict('user')}>
-                    تایید انتخاب من
+                    {t('add_property_form.dialog_conflict_confirm_user')}
                 </AlertDialogAction>
                 <Button variant="secondary" onClick={() => handleResolveConflict('ai')}>
-                    استفاده از پیشنهاد AI
+                    {t('add_property_form.dialog_conflict_confirm_ai')}
                 </Button>
             </AlertDialogFooter>
         </AlertDialogContent>
