@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut, updateProfile } from 'firebase/auth';
 import { Loader2, LogIn, LogOut, Home } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
 import { Property } from '@/lib/property-data';
 import { useMemo, useState, useRef } from 'react';
@@ -27,6 +27,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useLanguage } from '@/context/language-context';
+import { Progress } from '@/components/ui/progress';
 
 function UserProfileCard() {
   const auth = useAuth();
@@ -37,7 +38,6 @@ function UserProfileCard() {
   const { t } = useLanguage();
   
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleAvatarClick = () => {
@@ -70,61 +70,41 @@ function UserProfileCard() {
     }
     
     setIsUploading(true);
-    setUploadProgress(0);
-
+    
     try {
       const storageRef = ref(storage, `users/${user.uid}/avatar`);
-      const uploadTask = uploadBytesResumable(storageRef, file);
+      
+      const snapshot = await uploadBytes(storageRef, file);
+      const downloadURL = await getDownloadURL(snapshot.ref);
+      
+      const userDocRef = doc(firestore, 'users', user.uid);
+      await updateProfile(user, { photoURL: downloadURL });
+      await updateDoc(userDocRef, { photoURL: downloadURL });
+      
+      toast({ title: t('profile.avatar_success_title') });
 
-      uploadTask.on('state_changed',
-        (snapshot) => {
-          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-          setUploadProgress(progress);
-        },
-        (error) => {
-          console.error("Firebase Storage upload error:", error);
-          toast({
-            variant: 'destructive',
-            title: t('profile.avatar_error_title'),
-            description: `${t('profile.avatar_error_generic')} (Code: ${error.code})`,
-            duration: 9000,
-          });
-          setIsUploading(false);
-          setUploadProgress(null);
-        },
-        async () => {
-          try {
-            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-            const userDocRef = doc(firestore, 'users', user.uid);
-            await updateProfile(user, { photoURL: downloadURL });
-            await updateDoc(userDocRef, { photoURL: downloadURL });
-            toast({ title: t('profile.avatar_success_title') });
-          } catch (finalError: any) {
-            console.error('Error updating profile with new photo URL:', finalError);
+    } catch (error: any) {
+      console.error("Upload failed:", error);
+      
+       if (error.code?.includes('permission-denied') || error.code?.includes('unauthorized')) {
+            const permissionError = new FirestorePermissionError({
+                path: `users/${user.uid}/avatar`,
+                operation: 'write',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+       } else {
             toast({
               variant: 'destructive',
               title: t('profile.avatar_error_title'),
-              description: `${t('profile.avatar_error_generic')} (Code: ${finalError.code || 'POST_UPLOAD_FAILED'})`,
+              description: `${t('profile.avatar_error_generic')} (Code: ${error.code || 'UNKNOWN'})`,
+              duration: 9000,
             });
-          } finally {
-            setIsUploading(false);
-            setUploadProgress(null);
-            if (fileInputRef.current) {
-                fileInputRef.current.value = '';
-            }
-          }
-        }
-      );
-    } catch (e: any) {
-      console.error("Error initiating Firebase Storage upload:", e);
-      toast({
-        variant: 'destructive',
-        title: t('profile.avatar_error_title'),
-        description: `${t('profile.avatar_error_generic')} (Code: ${e.code || 'INIT_FAILED'})`,
-        duration: 9000,
-      });
+       }
+    } finally {
       setIsUploading(false);
-      setUploadProgress(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
@@ -232,7 +212,6 @@ function UserProfileCard() {
                     {isUploading ? (
                          <div className="text-center text-white">
                             <Loader2 className="h-8 w-8 animate-spin mx-auto" />
-                            {uploadProgress !== null && <p className="text-sm font-bold mt-1">{Math.round(uploadProgress)}%</p>}
                         </div>
                     ) : (
                          <p className="text-white text-sm font-bold">{t('profile.avatar_change')}</p>
