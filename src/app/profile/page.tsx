@@ -48,7 +48,6 @@ function UserProfileCard() {
     if (!event.target.files || event.target.files.length === 0 || !user) return;
     const file = event.target.files[0];
 
-    // Simple validation for image type and size
     if (!file.type.startsWith('image/')) {
         toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_type') });
         return;
@@ -59,25 +58,34 @@ function UserProfileCard() {
     }
 
     setIsUploading(true);
+    const storageRef = ref(storage, `users/${user.uid}/avatar`);
     const userDocRef = doc(firestore, 'users', user.uid);
-    let downloadURL = ''; // Keep track of the URL for the catch block
+    let downloadURL = '';
     
     try {
-        const storageRef = ref(storage, `users/${user.uid}/avatar`);
         await uploadBytes(storageRef, file);
         downloadURL = await getDownloadURL(storageRef);
 
-        // Update Auth profile first
         await updateProfile(user, { photoURL: downloadURL });
 
-        // Then update Firestore document
         await updateDoc(userDocRef, { photoURL: downloadURL });
 
         toast({ title: t('profile.avatar_success_title') });
         
     } catch (error: any) {
-        // Check if it's a Firestore permission error during the update
-        if (error.code && error.code.includes('permission-denied')) {
+        if (error.code === 'storage/unauthorized') {
+            const permissionError = new FirestorePermissionError({
+                path: `_storage_/${storageRef.bucket}/${storageRef.fullPath}`,
+                operation: 'write',
+                requestResourceData: {
+                    "error_source": "Firebase Storage",
+                    "error_code": error.code,
+                    "message": "User does not have permission to upload this file. Check storage.rules."
+                },
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        }
+        else if (error.code && error.code.includes('permission-denied')) {
              const permissionError = new FirestorePermissionError({
                 path: userDocRef.path,
                 operation: 'update',
@@ -85,7 +93,6 @@ function UserProfileCard() {
             });
             errorEmitter.emit('permission-error', permissionError);
         } else {
-            // It's some other error (from storage, auth update, or a non-permission firestore error)
             console.error("Error updating profile picture: ", error);
             toast({ 
               variant: "destructive", 
@@ -95,7 +102,6 @@ function UserProfileCard() {
         }
     } finally {
         setIsUploading(false);
-        // Clear file input value to allow re-uploading the same file
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
@@ -110,6 +116,7 @@ function UserProfileCard() {
       const user = result.user;
 
       const userDocRef = doc(firestore, 'users', user.uid);
+      
       const docSnap = await getDoc(userDocRef);
 
       if (!docSnap.exists()) {
@@ -123,7 +130,7 @@ function UserProfileCard() {
         await setDoc(userDocRef, userData);
       }
     } catch (error: any) {
-      if (error.code === 'auth/popup-closed-by-user') {
+       if (error.code === 'auth/popup-closed-by-user') {
           console.log("Sign-in popup closed by user.");
           return;
       }
@@ -137,14 +144,14 @@ function UserProfileCard() {
           });
           return;
       }
-
-      const currentUser = auth.currentUser;
-      // This is a specific check for when creating the user doc fails after a successful login.
+      
       if (error.code?.includes('permission-denied')) {
-          const userDocRef = doc(firestore, 'users', error.customData?._tokenResponse?.localId || 'unknown_user');
+          const uid = auth.currentUser?.uid || 'unknown_user';
+          const userDocRef = doc(firestore, 'users', uid);
           const permissionError = new FirestorePermissionError({
               path: userDocRef.path,
               operation: 'create',
+              requestResourceData: { uid: uid, email: auth.currentUser?.email },
           });
           errorEmitter.emit('permission-error', permissionError);
       } else {
@@ -153,8 +160,8 @@ function UserProfileCard() {
               title: t('profile.signin_error_title'),
               description: t('profile.signin_error_generic').replace('{code}', error.code || 'N/A'),
           });
+           console.error("Error during sign-in or user creation: ", error);
       }
-      console.error("Error during sign-in or user creation: ", error);
     }
   };
 
