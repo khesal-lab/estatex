@@ -10,7 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Menu, Home, Star, Info, LogIn, Building2, Handshake, Landmark } from 'lucide-react';
 import Link from 'next/link';
-import { useUser } from '@/firebase';
+import { useUser } from '@/firebase/provider';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Separator } from './ui/separator';
 import { LanguageSwitcher } from './language-switcher';

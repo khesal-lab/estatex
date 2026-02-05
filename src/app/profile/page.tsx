@@ -1,6 +1,9 @@
 'use client';
 
-import { useUser, useAuth, useCollection, useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { useUser, useAuth, useFirestore } from '@/firebase/provider';
+import { useCollection } from '@/firebase/firestore/use-collection';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';

@@ -1,7 +1,8 @@
 'use client';
 
 import PropertiesMap from '@/components/map';
-import { useCollection, useFirestore } from '@/firebase';
+import { useCollection } from '@/firebase/firestore/use-collection';
+import { useFirestore } from '@/firebase/provider';
 import { Property } from '@/lib/property-data';
 import { collection } from 'firebase/firestore';
 import { useMemo } from 'react';

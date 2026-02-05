@@ -8,9 +8,9 @@ import { Button } from '@/components/ui/button';
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { semanticSearch } from '@/ai/flows/semantic-search';
-import { useCollection } from '@/firebase';
+import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
+import { useFirestore } from '@/firebase/provider';
 import { useMemo } from 'react';
 import { useLanguage } from '@/context/language-context';
 

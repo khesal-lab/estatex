@@ -3,7 +3,8 @@
 import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import AddPropertyForm from '@/components/add-property-form';
-import { useDoc, useFirestore } from '@/firebase';
+import { useDoc } from '@/firebase/firestore/use-doc';
+import { useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import { doc } from 'firebase/firestore';
 import { Property } from '@/lib/property-data';
