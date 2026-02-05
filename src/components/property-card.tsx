@@ -55,7 +55,7 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
           <Link href={`/property/${property.id}`}>
             <Image
               src={imageUrl}
-              alt={title}
+              alt={title || 'تصویر ملک'}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               className="object-cover group-hover:scale-105 transition-transform duration-300"
