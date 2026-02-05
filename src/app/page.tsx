@@ -9,9 +9,9 @@ import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { semanticSearch } from '@/ai/flows/semantic-search';
 import { useCollection } from '@/firebase/firestore/use-collection';
-import { collection } from 'firebase/firestore';
+import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
-import { useMemo } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { useLanguage } from '@/context/language-context';
 
 type SearchState = {
@@ -65,19 +65,54 @@ export default function Home() {
   const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
   const { data: allProperties, isLoading } = useCollection<Property>(propertiesRef);
 
+  const [userMap, setUserMap] = useState<Map<string, any>>(new Map());
+
   const initialState: SearchState = { sortedIds: null };
   const [state, formAction] = useActionState(searchAction, initialState);
 
+  useEffect(() => {
+    if (!allProperties || allProperties.length === 0) return;
+
+    const fetchUsers = async () => {
+      const userIds = [...new Set(allProperties.map(p => p.userId).filter(Boolean))];
+      if (userIds.length === 0) return;
+
+      try {
+        const usersRef = collection(firestore, 'users');
+        // Firestore 'in' queries are limited to 30 items. For a larger app, this would need batching.
+        const q = query(usersRef, where(documentId(), 'in', userIds.slice(0, 30)));
+        const userSnap = await getDocs(q);
+        const newUserMap = new Map();
+        userSnap.forEach(doc => {
+            newUserMap.set(doc.id, doc.data());
+        });
+        setUserMap(newUserMap);
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      }
+    };
+
+    fetchUsers();
+  }, [allProperties, firestore]);
+
   const displayedProperties = useMemo(() => {
     if (!allProperties) return [];
-    if (!state.sortedIds) return allProperties;
-
-    const propertyMap = new Map(allProperties.map(p => [p.id, p]));
-    const sorted = state.sortedIds.map(id => propertyMap.get(id)).filter((p): p is Property => p !== undefined);
-    const remaining = allProperties.filter(p => !state.sortedIds!.includes(p.id));
     
-    return [...sorted, ...remaining];
-  }, [state.sortedIds, allProperties]);
+    let sortedProperties = allProperties;
+    
+    if (state.sortedIds) {
+      const propertyMap = new Map(allProperties.map(p => [p.id, p]));
+      const sorted = state.sortedIds.map(id => propertyMap.get(id)).filter((p): p is Property => p !== undefined);
+      const remaining = allProperties.filter(p => !state.sortedIds!.includes(p.id));
+      sortedProperties = [...sorted, ...remaining];
+    }
+    
+    return sortedProperties.map(prop => ({
+      ...prop,
+      creatorPhotoURL: userMap.get(prop.userId)?.photoURL,
+      creatorDisplayName: userMap.get(prop.userId)?.displayName,
+    }));
+  }, [state.sortedIds, allProperties, userMap]);
   
   if (isLoading) {
     return (

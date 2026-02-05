@@ -56,7 +56,13 @@
     "signout_error_description": "مشکلی در هنگام خروج از حساب کاربری شما پیش آمد.",
     "delete_success_title": "آگهی با موفقیت حذف شد.",
     "delete_error_title": "خطا در حذف آگهی",
-    "delete_error_description": "مشکلی پیش آمد. لطفا دوباره تلاش کنید."
+    "delete_error_description": "مشکلی پیش آمد. لطفا دوباره تلاش کنید.",
+    "avatar_change": "تغییر عکس",
+    "avatar_success_title": "عکس پروفایل با موفقیت به‌روز شد!",
+    "avatar_error_title": "خطا در به‌روزرسانی عکس",
+    "avatar_error_type": "فقط فایل‌های تصویری مجاز هستند.",
+    "avatar_error_size": "حجم فایل باید کمتر از ۲ مگابایت باشد.",
+    "avatar_error_generic": "امکان به‌روزرسانی عکس پروفایل وجود نداشت."
   },
   "add_property_page_title": "ثبت آگهی جدید با کمک هوش مصنوعی",
   "edit_property_page_title": "ویرایش آگهی",

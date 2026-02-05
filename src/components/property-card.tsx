@@ -5,7 +5,6 @@ import Link from 'next/link';
 import type { Property } from '@/lib/property-data';
 import {
   Card,
-  CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -17,9 +16,13 @@ import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 type PropertyCardProps = {
-  property: Property;
+  property: Property & {
+    creatorPhotoURL?: string;
+    creatorDisplayName?: string;
+  };
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
 };
@@ -50,7 +53,15 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
   ] : [];
 
   return (
-    <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group">
+    <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group relative">
+        {property.creatorPhotoURL && (
+          <div className="z-10 absolute top-3 right-3" title={property.creatorDisplayName}>
+            <Avatar className="h-9 w-9 border-2 border-background shadow-sm">
+                <AvatarImage src={property.creatorPhotoURL} alt={property.creatorDisplayName || 'User'} />
+                <AvatarFallback>{property.creatorDisplayName?.[0]}</AvatarFallback>
+            </Avatar>
+          </div>
+        )}
         <div className="relative w-full h-48">
           <Link href={`/property/${property.id}`}>
             <Image

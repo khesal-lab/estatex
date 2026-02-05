@@ -56,7 +56,13 @@
     "signout_error_description": "There was a problem signing out of your account.",
     "delete_success_title": "Listing deleted successfully.",
     "delete_error_title": "Error deleting listing",
-    "delete_error_description": "A problem occurred. Please try again."
+    "delete_error_description": "A problem occurred. Please try again.",
+    "avatar_change": "Change",
+    "avatar_success_title": "Profile picture updated!",
+    "avatar_error_title": "Error updating picture",
+    "avatar_error_type": "Only image files are allowed.",
+    "avatar_error_size": "File size must be less than 2MB.",
+    "avatar_error_generic": "Could not update profile picture."
   },
   "add_property_page_title": "List a New Property with AI",
   "edit_property_page_title": "Edit Property Listing",

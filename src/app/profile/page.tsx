@@ -1,18 +1,19 @@
 'use client';
 
-import { useUser, useAuth, useFirestore } from '@/firebase/provider';
+import { useUser, useAuth, useFirestore, useStorage } from '@/firebase/provider';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signOut, updateProfile } from 'firebase/auth';
 import { Loader2, LogIn, LogOut, Home, AlertTriangle } from 'lucide-react';
-import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
 import { Property } from '@/lib/property-data';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import {
@@ -30,9 +31,65 @@ import { useLanguage } from '@/context/language-context';
 function UserProfileCard() {
   const auth = useAuth();
   const firestore = useFirestore();
+  const storage = useStorage();
   const { user, isUserLoading } = useUser();
   const { toast } = useToast();
   const { t } = useLanguage();
+  
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAvatarClick = () => {
+    if (isUploading) return;
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!event.target.files || event.target.files.length === 0 || !user) return;
+    const file = event.target.files[0];
+
+    // Simple validation for image type and size
+    if (!file.type.startsWith('image/')) {
+        toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_type') });
+        return;
+    }
+    if (file.size > 2 * 1024 * 1024) { // 2MB limit
+        toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_size') });
+        return;
+    }
+
+    setIsUploading(true);
+    
+    try {
+        const storageRef = ref(storage, `users/${user.uid}/avatar`);
+        await uploadBytes(storageRef, file);
+        const downloadURL = await getDownloadURL(storageRef);
+
+        // Update Auth profile first
+        await updateProfile(user, { photoURL: downloadURL });
+
+        // Then update Firestore document
+        const userDocRef = doc(firestore, 'users', user.uid);
+        await updateDoc(userDocRef, { photoURL: downloadURL });
+
+        toast({ title: t('profile.avatar_success_title') });
+        
+    } catch (error: any) {
+        console.error("Error updating profile picture: ", error);
+        toast({ 
+          variant: "destructive", 
+          title: t('profile.avatar_error_title'), 
+          description: error.message || t('profile.avatar_error_generic') 
+        });
+    } finally {
+        setIsUploading(false);
+        // Clear file input value to allow re-uploading the same file
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+    }
+  };
+
 
   const handleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -40,7 +97,6 @@ function UserProfileCard() {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      // Create user document in Firestore if it doesn't exist
       const userDocRef = doc(firestore, 'users', user.uid);
       const docSnap = await getDoc(userDocRef);
 
@@ -52,40 +108,33 @@ function UserProfileCard() {
           photoURL: user.photoURL,
           createdAt: serverTimestamp(),
         };
-        
-        // Use await to ensure the document is created before proceeding.
-        // The catch block below will handle any Firestore errors.
-        await setDoc(userDocRef, userData, { merge: true });
+        await setDoc(userDocRef, userData);
       }
     } catch (error: any) {
       if (error.code === 'auth/popup-closed-by-user') {
           console.log("Sign-in popup closed by user.");
-          return; // Exit gracefully, not a real error.
+          return;
       }
       
-      // Handle known auth errors with user-friendly toasts
-      if (error.code === 'auth/operation-not-allowed' || error.code === 'auth/unauthorized-domain') {
+      if (error.code === 'auth/unauthorized-domain') {
           toast({
               variant: "destructive",
               title: t('profile.signin_error_title'),
-              description: t(error.code === 'auth/unauthorized-domain' ? 'profile.signin_error_unauthorized_domain' : 'profile.signin_error_not_allowed'),
+              description: t('profile.signin_error_unauthorized_domain'),
               duration: 15000,
           });
-          return; // Stop execution
+          return;
       }
 
-      // For other errors, assume they might be Firestore permission issues and use the global error handler
-      // to provide a rich error overlay for debugging.
       const currentUser = auth.currentUser;
-      if (currentUser) {
+      if (currentUser && error.code?.includes('permission-denied')) {
           const userDocRef = doc(firestore, 'users', currentUser.uid);
           const permissionError = new FirestorePermissionError({
               path: userDocRef.path,
-              operation: 'create', // This operation is what likely failed for a new user
+              operation: 'create',
           });
           errorEmitter.emit('permission-error', permissionError);
       } else {
-          // Fallback for generic errors when user context is unclear
            toast({
               variant: "destructive",
               title: t('profile.signin_error_title'),
@@ -134,10 +183,22 @@ function UserProfileCard() {
   return (
     <Card className="w-full max-w-md text-center">
       <CardHeader>
-        <Avatar className="w-24 h-24 mx-auto mb-4">
-          <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
-          <AvatarFallback>{user.displayName?.[0]}</AvatarFallback>
-        </Avatar>
+        <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
+        <div className="relative mx-auto mb-4 group">
+            <button type="button" onClick={handleAvatarClick} disabled={isUploading} className="rounded-full focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+                <Avatar className="w-24 h-24">
+                    <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
+                    <AvatarFallback>{user.displayName?.[0]}</AvatarFallback>
+                </Avatar>
+                <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    {isUploading ? (
+                         <Loader2 className="h-8 w-8 animate-spin text-white" />
+                    ) : (
+                         <p className="text-white text-sm font-bold">{t('profile.avatar_change')}</p>
+                    )}
+                </div>
+            </button>
+        </div>
         <CardTitle>{user.displayName}</CardTitle>
         <CardDescription>{user.email}</CardDescription>
       </CardHeader>
@@ -205,6 +266,8 @@ function UserProperties() {
     if (isLoading) {
         return <div className="text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>;
     }
+
+    if (!user) return null;
 
     if (!properties || properties.length === 0) {
         return (

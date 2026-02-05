@@ -56,7 +56,13 @@
     "signout_error_description": "حدثت مشكلة أثناء تسجيل الخروج من حسابك.",
     "delete_success_title": "تم حذف القائمة بنجاح.",
     "delete_error_title": "خطأ في حذف القائمة",
-    "delete_error_description": "حدثت مشكلة. يرجى المحاولة مرة أخرى."
+    "delete_error_description": "حدثت مشكلة. يرجى المحاولة مرة أخرى.",
+    "avatar_change": "تغيير",
+    "avatar_success_title": "تم تحديث صورة الملف الشخصي بنجاح!",
+    "avatar_error_title": "خطأ في تحديث الصورة",
+    "avatar_error_type": "يُسمح بملفات الصور فقط.",
+    "avatar_error_size": "يجب أن يكون حجم الملف أقل من 2 ميغابايت.",
+    "avatar_error_generic": "تعذر تحديث صورة الملف الشخصي."
   },
   "add_property_page_title": "إدراج عقار جديد بمساعدة الذكاء الاصطناعي",
   "edit_property_page_title": "تعديل قائمة العقارات",

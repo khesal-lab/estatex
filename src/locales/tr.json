@@ -56,7 +56,13 @@
     "signout_error_description": "Hesabınızdan çıkış yapılırken bir sorun oluştu.",
     "delete_success_title": "İlan başarıyla silindi.",
     "delete_error_title": "İlan silinirken hata oluştu",
-    "delete_error_description": "Bir sorun oluştu. Lütfen tekrar deneyin."
+    "delete_error_description": "Bir sorun oluştu. Lütfen tekrar deneyin.",
+    "avatar_change": "Değiştir",
+    "avatar_success_title": "Profil resmi başarıyla güncellendi!",
+    "avatar_error_title": "Resim güncellenirken hata oluştu",
+    "avatar_error_type": "Yalnızca resim dosyalarına izin verilir.",
+    "avatar_error_size": "Dosya boyutu 2MB'den küçük olmalıdır.",
+    "avatar_error_generic": "Profil resmi güncellenemedi."
   },
   "add_property_page_title": "Yapay Zeka ile Yeni Bir Mülk Listeleyin",
   "edit_property_page_title": "Mülk İlanını Düzenle",
