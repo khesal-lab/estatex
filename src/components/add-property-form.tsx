@@ -8,19 +8,17 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore, useStorage } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import Link from 'next/link';
 import { z } from 'zod';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
 import Image from 'next/image';
-import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 
-type SubmissionStep = '' | 'uploading' | 'analyzing' | 'saving';
+type SubmissionStep = '' | 'analyzing' | 'saving';
 
 function SubmitButton({ isSubmitting, submissionStep }: { isSubmitting: boolean, submissionStep: SubmissionStep }) {
   const message = 
-    submissionStep === 'uploading' ? "در حال آپلود تصاویر..." :
     submissionStep === 'analyzing' ? "در حال تحلیل ملک..." :
     submissionStep === 'saving' ? "در حال ثبت آگهی..." :
     "ثبت و تحلیل هوشمند آگهی";
@@ -60,7 +58,6 @@ const FormSchema = z.object({
 export default function AddPropertyForm() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
-  const storage = useStorage();
   const { toast } = useToast();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -192,17 +189,6 @@ export default function AddPropertyForm() {
     
     try {
         const { title, price, description } = validatedFields.data;
-
-        let imageUrls: string[] = [];
-        if (imageFiles.length > 0) {
-            setSubmissionStep('uploading');
-            const uploadPromises = imageFiles.map(file => {
-                const imagePath = `properties/${user.uid}/${Date.now()}_${file.name}`;
-                const fileRef = storageRef(storage, imagePath);
-                return uploadBytes(fileRef, file).then(uploadTask => getDownloadURL(uploadTask.ref));
-            });
-            imageUrls = await Promise.all(uploadPromises);
-        }
         
         setSubmissionStep('analyzing');
         const analysisResult = await expertPropertyAnalysis({
@@ -218,7 +204,7 @@ export default function AddPropertyForm() {
             title,
             price,
             description,
-            imageUrls: imageUrls,
+            imageDataUris: imagePreviews,
             features: analysisResult.suggestedFeatures,
             aiAnalysis: analysisResult.analysis,
             aiSummary: analysisResult.summary,

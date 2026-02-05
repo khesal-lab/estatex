@@ -15,7 +15,7 @@ export type Property = {
   title: string;
   price: number;
   imageUrl?: string; // from placeholder
-  imageUrls?: string[]; // from firestore
+  imageDataUris?: string[]; // from firestore
   imageHint?: string;
   aiBadges?: string[]; // from placeholder
   features?: string[]; // from firestore

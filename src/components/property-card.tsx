@@ -26,7 +26,7 @@ const chartConfig = {
 
 
 export default function PropertyCard({ property }: PropertyCardProps) {
-  const imageUrl = property.imageUrl || (property.imageUrls && property.imageUrls[0]) || 'https://placehold.co/600x400';
+  const imageUrl = property.imageUrl || (property.imageDataUris && property.imageDataUris[0]) || 'https://placehold.co/600x400';
   
   const formattedPrice = property.price > 0 
     ? `${new Intl.NumberFormat('fa-IR').format(property.price)} تومان`
