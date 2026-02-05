@@ -1,18 +1,27 @@
 'use client';
 
-import { useUser, useAuth } from '@/firebase';
+import { useUser, useAuth, useCollection, useFirestore } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home } from 'lucide-react';
-import { useCollection } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
+import { Loader2, LogIn, LogOut, Home, AlertTriangle } from 'lucide-react';
+import { collection, query, where, doc, deleteDoc } from 'firebase/firestore';
 import PropertyCard from '@/components/property-card';
 import { Property } from '@/lib/property-data';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 function UserProfileCard() {
   const auth = useAuth();
@@ -99,6 +108,11 @@ function UserProfileCard() {
 function UserProperties() {
     const { user } = useUser();
     const firestore = useFirestore();
+    const router = useRouter();
+    const { toast } = useToast();
+
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const [propertyToDelete, setPropertyToDelete] = useState<string | null>(null);
 
     const propertiesRef = useMemo(() => {
         if (!user) return null;
@@ -106,6 +120,37 @@ function UserProperties() {
     }, [firestore, user]);
 
     const { data: properties, isLoading } = useCollection<Property>(propertiesRef);
+
+    const handleEdit = (id: string) => {
+        router.push(`/edit/${id}`);
+    };
+
+    const handleDeleteRequest = (id: string) => {
+        setPropertyToDelete(id);
+        setIsDeleteDialogOpen(true);
+    };
+
+    const handleDeleteConfirm = async () => {
+        if (!propertyToDelete) return;
+        try {
+            await deleteDoc(doc(firestore, 'properties', propertyToDelete));
+            toast({
+                title: "آگهی با موفقیت حذف شد.",
+                variant: 'default',
+            });
+        } catch (error) {
+            console.error("Error deleting property: ", error);
+            toast({
+                title: "خطا در حذف آگهی",
+                description: "مشکلی پیش آمد. لطفا دوباره تلاش کنید.",
+                variant: "destructive",
+            });
+        } finally {
+            setIsDeleteDialogOpen(false);
+            setPropertyToDelete(null);
+        }
+    };
+
 
     if (isLoading) {
         return <div className="text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>;
@@ -124,12 +169,37 @@ function UserProperties() {
     }
 
     return (
-        <div className="w-full mt-8">
-            <h2 className="text-2xl font-bold mb-4 text-center">آگهی‌های من</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {properties.map(p => <PropertyCard key={p.id} property={p} />)}
+        <>
+            <div className="w-full mt-8">
+                <h2 className="text-2xl font-bold mb-4 text-center">آگهی‌های من</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {properties.map(p => (
+                        <PropertyCard 
+                            key={p.id} 
+                            property={p} 
+                            onEdit={() => handleEdit(p.id)}
+                            onDelete={() => handleDeleteRequest(p.id)}
+                        />
+                    ))}
+                </div>
             </div>
-        </div>
+            <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>آیا از حذف این آگهی مطمئن هستید؟</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            این عمل قابل بازگشت نیست. آگهی شما برای همیشه حذف خواهد شد.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>انصراف</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive hover:bg-destructive/90">
+                            حذف
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </>
     );
 }
 

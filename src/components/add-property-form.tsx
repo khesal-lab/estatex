@@ -1,27 +1,33 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud } from 'lucide-react';
+import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, useStorage } from '@/firebase';
 import Link from 'next/link';
 import { z } from 'zod';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/firestore';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
 import Image from 'next/image';
+import { Property } from '@/lib/property-data';
+import Map, { Marker } from 'react-map-gl';
 
 type SubmissionStep = '' | 'analyzing' | 'saving';
+type PropertyFormProps = {
+  propertyToEdit?: Property;
+};
 
-function SubmitButton({ isSubmitting, submissionStep }: { isSubmitting: boolean, submissionStep: SubmissionStep }) {
+function SubmitButton({ isSubmitting, submissionStep, isEditMode }: { isSubmitting: boolean, submissionStep: SubmissionStep, isEditMode: boolean }) {
   const message = 
     submissionStep === 'analyzing' ? "در حال تحلیل ملک..." :
-    submissionStep === 'saving' ? "در حال ثبت آگهی..." :
-    "ثبت و تحلیل هوشمند آگهی";
+    submissionStep === 'saving' ? (isEditMode ? "در حال به‌روزرسانی..." : "در حال ثبت آگهی...") :
+    (isEditMode ? "ذخیره تغییرات" : "ثبت و تحلیل هوشمند آگهی");
 
   return (
     <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
@@ -31,7 +37,7 @@ function SubmitButton({ isSubmitting, submissionStep }: { isSubmitting: boolean,
           {message}
         </>
       ) : (
-        'ثبت و تحلیل هوشمند آگهی'
+        message
       )}
     </Button>
   );
@@ -44,46 +50,63 @@ const FormSchema = z.object({
   title: z.string().min(3, { message: 'عنوان باید حداقل ۳ کاراکتر باشد.' }),
   price: z.preprocess(
     (val) => {
-        if (typeof val !== 'string') return NaN;
+        if (typeof val !== 'string') return 0;
         const cleaned = val.replace(/,|٬|تومان/g, '').trim();
-        if (cleaned === '') return NaN;
+        if (cleaned === '') return 0;
         const arabicNumerals = persianToArabic(cleaned);
         return Number(arabicNumerals);
     },
     z.number({invalid_type_error: 'لطفا قیمت را به صورت عددی وارد کنید.'}).min(0, { message: 'قیمت نمی‌تواند منفی باشد.' })
   ),
-  description: z.string().min(10, { message: 'توضیحات صوتی یا متنی باید حداقل ۱۰ کاراکتر باشد.' }),
+  description: z.string().optional(),
 });
 
-export default function AddPropertyForm() {
+export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
+  const isEditMode = !!propertyToEdit;
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
+
+  const [title, setTitle] = useState('');
+  const [price, setPrice] = useState('');
+  const [description, setDescription] = useState('');
+  const [markerLocation, setMarkerLocation] = useState<({ lat: number; lng: number }) | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionStep, setSubmissionStep] = useState<SubmissionStep>('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
-  const [description, setDescription] = useState('');
+  
   const [isRecording, setIsRecording] = useState(false);
   const speechRecognitionRef = useRef<SpeechRecognition | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const formRef = useRef<HTMLFormElement>(null);
+
+  const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   
   useEffect(() => {
-    return () => {
+    if (propertyToEdit) {
+      setTitle(propertyToEdit.title);
+      setPrice(propertyToEdit.price.toString());
+      setDescription(propertyToEdit.description || '');
+      setImagePreviews(propertyToEdit.imageDataUris || []);
+      if(propertyToEdit.location) {
+        setMarkerLocation(propertyToEdit.location);
+      }
+    }
+     return () => {
       speechRecognitionRef.current?.stop();
     };
-  }, []);
+  }, [propertyToEdit]);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files) return;
 
     const newFiles = Array.from(files);
-    const totalFiles = imageFiles.length + newFiles.length;
+    const totalFiles = imagePreviews.length + newFiles.length;
 
     if (totalFiles > 6) {
         toast({
@@ -94,12 +117,14 @@ export default function AddPropertyForm() {
         return;
     }
 
-    setImageFiles(prevFiles => [...prevFiles, ...newFiles]);
-
+    const newPreviews: string[] = [];
     newFiles.forEach(file => {
         const reader = new FileReader();
         reader.onloadend = () => {
-            setImagePreviews(prevPreviews => [...prevPreviews, reader.result as string]);
+           newPreviews.push(reader.result as string);
+           if(newPreviews.length === newFiles.length) {
+              setImagePreviews(prev => [...prev, ...newPreviews]);
+           }
         };
         reader.readAsDataURL(file);
     });
@@ -110,7 +135,6 @@ export default function AddPropertyForm() {
   };
 
   const handleRemoveImage = (indexToRemove: number) => {
-    setImageFiles(prevFiles => prevFiles.filter((_, index) => index !== indexToRemove));
     setImagePreviews(prevPreviews => prevPreviews.filter((_, index) => index !== indexToRemove));
   };
 
@@ -160,6 +184,11 @@ export default function AddPropertyForm() {
     recognition.start();
   };
 
+ const handleMapClick = (e: any) => {
+    setMarkerLocation({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+ };
+
+
  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
@@ -168,12 +197,7 @@ export default function AddPropertyForm() {
         return;
     }
 
-    const formData = new FormData(event.currentTarget);
-    const validatedFields = FormSchema.safeParse({
-        title: formData.get('title'),
-        price: formData.get('price'),
-        description: description,
-    });
+    const validatedFields = FormSchema.safeParse({ title, price, description });
 
     if (!validatedFields.success) {
         const firstError = Object.values(validatedFields.error.flatten().fieldErrors)[0]?.[0];
@@ -195,12 +219,12 @@ export default function AddPropertyForm() {
             title,
             price,
             description,
-            photoDataUris: imagePreviews, // Analyze all images
+            photoDataUris: imagePreviews.length > 0 ? imagePreviews : undefined,
         });
         
         setSubmissionStep('saving');
+        
         const propertyData = {
-            userId: user.uid,
             title,
             price,
             description,
@@ -208,20 +232,34 @@ export default function AddPropertyForm() {
             features: analysisResult.suggestedFeatures,
             aiAnalysis: analysisResult.analysis,
             aiSummary: analysisResult.summary,
-            location: {
-                lat: 35.6892 + (Math.random() - 0.5) * 0.2,
-                lng: 51.3890 + (Math.random() - 0.5) * 0.2,
-            },
-            createdAt: serverTimestamp(),
+            location: markerLocation,
         };
 
-        await addDoc(collection(firestore, 'properties'), propertyData);
-        
-        setIsSuccess(true);
-        toast({
-            title: "آگهی با موفقیت ثبت و تحلیل شد!",
-            description: "می‌توانید آگهی خود را در صفحه اصلی مشاهده کنید.",
-        });
+        if (isEditMode) {
+            const docRef = doc(firestore, 'properties', propertyToEdit.id);
+            await updateDoc(docRef, {
+                ...propertyData,
+                userId: propertyToEdit.userId, // ensure userId is preserved
+                createdAt: propertyToEdit.createdAt // ensure createdAt is preserved
+            });
+            toast({
+                title: "آگهی با موفقیت ویرایش شد!",
+                description: "تغییرات شما ذخیره شد.",
+            });
+            router.push('/profile');
+        } else {
+            const finalData = {
+                ...propertyData,
+                userId: user.uid,
+                createdAt: serverTimestamp(),
+            }
+            await addDoc(collection(firestore, 'properties'), finalData);
+            setIsSuccess(true);
+            toast({
+                title: "آگهی با موفقیت ثبت و تحلیل شد!",
+                description: "می‌توانید آگهی خود را در صفحه اصلی مشاهده کنید.",
+            });
+        }
 
     } catch (e: any) {
         console.error("Submission error:", e);
@@ -241,7 +279,7 @@ export default function AddPropertyForm() {
      return <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
 
-  if (!user) {
+  if (!user && !isEditMode) {
     return (
         <Card className="w-full text-center">
             <CardHeader>
@@ -262,9 +300,11 @@ export default function AddPropertyForm() {
   
   const handleReset = () => {
     setIsSuccess(false);
-    setImageFiles([]);
-    setImagePreviews([]);
+    setTitle('');
+    setPrice('');
     setDescription('');
+    setImagePreviews([]);
+    setMarkerLocation(null);
     formRef.current?.reset();
   }
 
@@ -294,12 +334,12 @@ export default function AddPropertyForm() {
         <CardContent className="p-6 space-y-4">
           <div className="space-y-2">
             <Label htmlFor="title">عنوان</Label>
-            <Input id="title" name="title" placeholder="مثلا: آپارتمان دوخوابه در سعادت آباد" required />
+            <Input id="title" name="title" placeholder="مثلا: آپارتمان دوخوابه در سعادت آباد" required value={title} onChange={e => setTitle(e.target.value)} />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="price">قیمت (به تومان)</Label>
-            <Input id="price" name="price" placeholder="مثلا: ۲۵۰۰۰۰۰۰۰۰" required type="text" inputMode='numeric' />
+            <Input id="price" name="price" placeholder="مثلا: ۲۵۰۰۰۰۰۰۰۰" required type="text" inputMode='numeric' value={price} onChange={e => setPrice(e.target.value)} />
           </div>
           
           <div className="space-y-2">
@@ -313,7 +353,7 @@ export default function AddPropertyForm() {
             <Textarea 
                 id="description" 
                 name="description" 
-                placeholder="توضیحاتی در مورد ملک بنویسید یا با دکمه میکروفون بگویید..." 
+                placeholder="توضیحاتی در مورد ملک بنویسید یا با دکمه میکروفون بگویید... (اختیاری)" 
                 rows={5} 
                 value={description} 
                 onChange={(e) => setDescription(e.target.value)}
@@ -332,17 +372,17 @@ export default function AddPropertyForm() {
                 onChange={handleImageChange} 
                 className="hidden"
                 ref={fileInputRef}
-                disabled={imageFiles.length >= 6}
+                disabled={imagePreviews.length >= 6}
             />
              <Button 
                 type="button" 
                 variant="outline" 
                 onClick={() => fileInputRef.current?.click()}
-                disabled={imageFiles.length >= 6}
+                disabled={imagePreviews.length >= 6}
                 className="w-full"
             >
                 <UploadCloud className="ms-2 h-5 w-5" />
-                {imageFiles.length > 0 ? `تغییر تصاویر (${imageFiles.length}/6)` : "انتخاب تصاویر"}
+                {imagePreviews.length > 0 ? `تغییر تصاویر (${imagePreviews.length}/6)` : "انتخاب تصاویر"}
             </Button>
             {imagePreviews.length > 0 && (
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -367,9 +407,39 @@ export default function AddPropertyForm() {
             )}
            </div>
 
+            <div className="space-y-2">
+              <Label>موقعیت مکانی روی نقشه (اختیاری)</Label>
+              {!mapboxToken ? (
+                <p className="text-sm text-destructive text-center p-4 bg-destructive/10 rounded-md">
+                  برای استفاده از نقشه، لطفا توکن Mapbox خود را در فایل `.env` با کلید `NEXT_PUBLIC_MAPBOX_TOKEN` تنظیم کنید.
+                </p>
+              ) : (
+                <div className="h-64 w-full rounded-md overflow-hidden border">
+                   <Map
+                      mapboxAccessToken={mapboxToken}
+                      initialViewState={{
+                        longitude: markerLocation?.lng || 51.3890,
+                        latitude: markerLocation?.lat || 35.6892,
+                        zoom: 10,
+                      }}
+                      mapStyle="mapbox://styles/mapbox/streets-v11"
+                      style={{ width: '100%', height: '100%' }}
+                      onClick={handleMapClick}
+                  >
+                    {markerLocation && (
+                       <Marker longitude={markerLocation.lng} latitude={markerLocation.lat} anchor="bottom" >
+                         <MapPin className="w-8 h-8 text-red-500 fill-current" />
+                       </Marker>
+                    )}
+                  </Map>
+                </div>
+              )}
+               <p className="text-xs text-muted-foreground text-center">برای انتخاب یا تغییر موقعیت، روی نقشه کلیک کنید.</p>
+            </div>
+
         </CardContent>
         <CardFooter>
-            <SubmitButton isSubmitting={isSubmitting} submissionStep={submissionStep} />
+            <SubmitButton isSubmitting={isSubmitting} submissionStep={submissionStep} isEditMode={isEditMode} />
         </CardFooter>
       </Card>
     </form>

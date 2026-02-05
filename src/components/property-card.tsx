@@ -10,11 +10,15 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
+import { Pencil, Trash2 } from 'lucide-react';
 
 type PropertyCardProps = {
   property: Property;
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
 };
 
 const chartConfig = {
@@ -25,8 +29,8 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 
-export default function PropertyCard({ property }: PropertyCardProps) {
-  const imageUrl = property.imageUrl || (property.imageDataUris && property.imageDataUris[0]) || 'https://placehold.co/600x400';
+export default function PropertyCard({ property, onEdit, onDelete }: PropertyCardProps) {
+  const imageUrl = property.imageUrl || (property.imageDataUris && property.imageDataUris[0]) || 'https://placehold.co/600x400?text=No+Image';
   
   const formattedPrice = property.price > 0 
     ? `${new Intl.NumberFormat('fa-IR').format(property.price)} تومان`
@@ -85,13 +89,26 @@ export default function PropertyCard({ property }: PropertyCardProps) {
           )}
         </div>
         
-        {property.features && property.features.length > 0 && (
+        {property.features && property.features.length > 0 && !onEdit && (
             <CardFooter className="p-2 pt-0 flex-wrap gap-2 justify-center">
                 {property.features.slice(0, 4).map((badge, index) => (
                 <Badge key={index} variant="secondary" className="text-xs">
                     {badge}
                 </Badge>
                 ))}
+            </CardFooter>
+        )}
+
+        {onEdit && onDelete && (
+            <CardFooter className="flex justify-end gap-2 p-3 bg-muted/50">
+                <Button variant="outline" size="sm" onClick={() => onEdit(property.id)}>
+                    <Pencil className="ms-2 h-4 w-4" />
+                    ویرایش
+                </Button>
+                <Button variant="destructive" size="sm" onClick={() => onDelete(property.id)}>
+                    <Trash2 className="ms-2 h-4 w-4" />
+                    حذف
+                </Button>
             </CardFooter>
         )}
     </Card>
