@@ -2,6 +2,7 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
+    
     // All property images should be publicly readable.
     match /properties/{userId}/{allPaths=**} {
       allow read: if true;

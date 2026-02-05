@@ -8,9 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut, updateProfile } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home, AlertTriangle } from 'lucide-react';
+import { Loader2, LogIn, LogOut, Home } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
 import { Property } from '@/lib/property-data';
 import { useMemo, useState, useRef } from 'react';
@@ -37,6 +37,7 @@ function UserProfileCard() {
   const { t } = useLanguage();
   
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleAvatarClick = () => {
@@ -58,60 +59,61 @@ function UserProfileCard() {
     }
 
     setIsUploading(true);
+    setUploadProgress(0);
     const storageRef = ref(storage, `users/${user.uid}/avatar`);
-    const userDocRef = doc(firestore, 'users', user.uid);
-    let downloadURL = '';
     
-    try {
-        await uploadBytes(storageRef, file);
-        downloadURL = await getDownloadURL(storageRef);
+    const uploadTask = uploadBytesResumable(storageRef, file);
 
-        await updateProfile(user, { photoURL: downloadURL });
-
-        await updateDoc(userDocRef, { photoURL: downloadURL });
-
-        toast({ title: t('profile.avatar_success_title') });
-        
-    } catch (error: any) {
-        if (error.code === 'storage/unauthorized') {
+    uploadTask.on('state_changed',
+        (snapshot) => {
+            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+            setUploadProgress(progress);
+        },
+        (error) => {
             const permissionError = new FirestorePermissionError({
                 path: `_storage_/${storageRef.bucket}/${storageRef.fullPath}`,
                 operation: 'write',
                 requestResourceData: {
-                    "error_source": "Firebase Storage",
+                    "error_source": "Firebase Storage Resumable Upload",
                     "error_code": error.code,
-                    "message": "User does not have permission to upload this file. Check storage.rules."
-                },
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        }
-        else if (error.code && error.code.includes('permission-denied')) {
-             const permissionError = new FirestorePermissionError({
-                path: userDocRef.path,
-                operation: 'update',
-                requestResourceData: { photoURL: downloadURL },
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        } else {
-            // Fallback for any other error within the try block. This will provide a rich error overlay.
-            const permissionError = new FirestorePermissionError({
-                path: `users/${user.uid} (or _storage_/${storageRef.fullPath})`,
-                operation: 'write',
-                requestResourceData: {
-                    "error_source": "Generic Avatar Upload",
-                    "error_code": error.code || 'UNKNOWN',
-                    "message": "An uncategorized error occurred during avatar update. Check rules for both Firestore and Storage.",
+                    "message": "Permission denied. Check storage.rules. This error came from the uploadTask error listener.",
                     "original_error_message": error.message,
                 },
             });
             errorEmitter.emit('permission-error', permissionError);
+
+            setIsUploading(false);
+            setUploadProgress(null);
+        },
+        async () => {
+            try {
+                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                const userDocRef = doc(firestore, 'users', user.uid);
+                
+                await updateProfile(user, { photoURL: downloadURL });
+                await updateDoc(userDocRef, { photoURL: downloadURL });
+
+                toast({ title: t('profile.avatar_success_title') });
+            } catch (finalError: any) {
+                 const permissionError = new FirestorePermissionError({
+                    path: `Finalization Step for users/${user.uid} or Auth profile`,
+                    operation: 'write',
+                    requestResourceData: {
+                        "error_source": "Post-Upload Operation (getDownloadURL/updateDoc/updateProfile)",
+                        "error_code": finalError.code || 'UNKNOWN',
+                        "original_error_message": finalError.message,
+                    },
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            } finally {
+                setIsUploading(false);
+                setUploadProgress(null);
+                if (fileInputRef.current) {
+                    fileInputRef.current.value = '';
+                }
+            }
         }
-    } finally {
-        setIsUploading(false);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
-    }
+    );
   };
 
 
@@ -216,7 +218,10 @@ function UserProfileCard() {
                 </Avatar>
                 <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                     {isUploading ? (
-                         <Loader2 className="h-8 w-8 animate-spin text-white" />
+                         <div className="text-center text-white">
+                            <Loader2 className="h-8 w-8 animate-spin mx-auto" />
+                            {uploadProgress !== null && <p className="text-sm font-bold mt-1">{Math.round(uploadProgress)}%</p>}
+                        </div>
                     ) : (
                          <p className="text-white text-sm font-bold">{t('profile.avatar_change')}</p>
                     )}
