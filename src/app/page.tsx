@@ -93,7 +93,7 @@ export default function Home() {
             type="search"
             name="query"
             placeholder="مثلا: خانه حیاط دار نزدیک مرکز شهر"
-            className="w-full bg-card pe-20"
+            className="w-full bg-card ps-12 pe-20"
           />
           <div className="absolute inset-y-0 start-0 flex items-center p-2">
             <Button variant="ghost" size="icon" className="h-8 w-8" type="button" aria-label="Voice Search">
