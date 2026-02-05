@@ -4,6 +4,7 @@ import {
   Sheet,
   SheetContent,
   SheetHeader,
+  SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -40,6 +41,7 @@ export default function Header() {
           </SheetTrigger>
           <SheetContent side="right" className="w-[300px] sm:w-[320px]">
             <SheetHeader>
+              <SheetTitle className="sr-only">منو</SheetTitle>
               {user ? (
                 <Link href="/profile" className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
                     <Avatar className="h-12 w-12">
