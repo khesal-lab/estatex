@@ -1,6 +1,6 @@
 'use client';
 
-import { useUser, useAuth, useCollection, useFirestore } from '@/firebase';
+import { useUser, useAuth, useCollection, useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -42,13 +42,23 @@ function UserProfileCard() {
       const docSnap = await getDoc(userDocRef);
 
       if (!docSnap.exists()) {
-        await setDoc(userDocRef, {
+        const userData = {
           uid: user.uid,
           displayName: user.displayName,
           email: user.email,
           photoURL: user.photoURL,
           createdAt: serverTimestamp(),
-        });
+        };
+        // Non-blocking write with error handling
+        setDoc(userDocRef, userData, { merge: true })
+          .catch((serverError) => {
+            const permissionError = new FirestorePermissionError({
+              path: userDocRef.path,
+              operation: 'create',
+              requestResourceData: userData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+          });
       }
     } catch (error: any) {
       console.error("Error signing in with Google: ", error);
@@ -62,7 +72,7 @@ function UserProfileCard() {
           toast({
               variant: "destructive",
               title: t('profile.signin_error_title'),
-              description: t('profile.signin_error_generic'),
+              description: t('profile.signin_error_generic').replace('{code}', error.code || 'N/A'),
           });
       }
     }
@@ -149,25 +159,28 @@ function UserProperties() {
         setIsDeleteDialogOpen(true);
     };
 
-    const handleDeleteConfirm = async () => {
+    const handleDeleteConfirm = () => {
         if (!propertyToDelete) return;
-        try {
-            await deleteDoc(doc(firestore, 'properties', propertyToDelete));
-            toast({
-                title: t('profile.delete_success_title'),
-                variant: 'default',
+        
+        const docRef = doc(firestore, 'properties', propertyToDelete);
+
+        deleteDoc(docRef)
+            .then(() => {
+                toast({
+                    title: t('profile.delete_success_title'),
+                    variant: 'default',
+                });
+            })
+            .catch((error) => {
+                const permissionError = new FirestorePermissionError({
+                    path: docRef.path,
+                    operation: 'delete',
+                });
+                errorEmitter.emit('permission-error', permissionError);
             });
-        } catch (error) {
-            console.error("Error deleting property: ", error);
-            toast({
-                title: t('profile.delete_error_title'),
-                description: t('profile.delete_error_description'),
-                variant: "destructive",
-            });
-        } finally {
-            setIsDeleteDialogOpen(false);
-            setPropertyToDelete(null);
-        }
+
+        setIsDeleteDialogOpen(false);
+        setPropertyToDelete(null);
     };
 
 

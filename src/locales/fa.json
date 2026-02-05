@@ -50,7 +50,7 @@
     "delete_dialog_confirm": "حذف",
     "signin_error_title": "ورود ناموفق بود",
     "signin_error_not_allowed": "به نظر می‌رسد ورود با گوگل در پروژه فایربیس شما فعال نیست. لطفاً آن را از بخش Authentication > Sign-in method فعال کنید.",
-    "signin_error_generic": "هنگام ورود با گوگل خطایی رخ داد. لطفا دوباره تلاش کنید.",
+    "signin_error_generic": "هنگام ورود با گوگل خطایی رخ داد. (کد: {code})",
     "signout_error_title": "خطا در خروج",
     "signout_error_description": "مشکلی در هنگام خروج از حساب کاربری شما پیش آمد.",
     "delete_success_title": "آگهی با موفقیت حذف شد.",

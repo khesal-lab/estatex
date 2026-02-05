@@ -50,7 +50,7 @@
     "delete_dialog_confirm": "Sil",
     "signin_error_title": "Giriş Başarısız",
     "signin_error_not_allowed": "Görünüşe göre Firebase projenizde Google ile Giriş etkin değil. Lütfen Kimlik Doğrulama > Oturum açma yöntemi bölümünden etkinleştirin.",
-    "signin_error_generic": "Google ile giriş yapılırken bir hata oluştu. Lütfen tekrar deneyin.",
+    "signin_error_generic": "Google ile giriş yapılırken bir hata oluştu. (Kod: {code})",
     "signout_error_title": "Oturum Kapatma Hatası",
     "signout_error_description": "Hesabınızdan çıkış yapılırken bir sorun oluştu.",
     "delete_success_title": "İlan başarıyla silindi.",
