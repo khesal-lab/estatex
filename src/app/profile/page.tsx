@@ -59,28 +59,40 @@ function UserProfileCard() {
     }
 
     setIsUploading(true);
+    const userDocRef = doc(firestore, 'users', user.uid);
+    let downloadURL = ''; // Keep track of the URL for the catch block
     
     try {
         const storageRef = ref(storage, `users/${user.uid}/avatar`);
         await uploadBytes(storageRef, file);
-        const downloadURL = await getDownloadURL(storageRef);
+        downloadURL = await getDownloadURL(storageRef);
 
         // Update Auth profile first
         await updateProfile(user, { photoURL: downloadURL });
 
         // Then update Firestore document
-        const userDocRef = doc(firestore, 'users', user.uid);
         await updateDoc(userDocRef, { photoURL: downloadURL });
 
         toast({ title: t('profile.avatar_success_title') });
         
     } catch (error: any) {
-        console.error("Error updating profile picture: ", error);
-        toast({ 
-          variant: "destructive", 
-          title: t('profile.avatar_error_title'), 
-          description: error.message || t('profile.avatar_error_generic') 
-        });
+        // Check if it's a Firestore permission error during the update
+        if (error.code && error.code.includes('permission-denied')) {
+             const permissionError = new FirestorePermissionError({
+                path: userDocRef.path,
+                operation: 'update',
+                requestResourceData: { photoURL: downloadURL },
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        } else {
+            // It's some other error (from storage, auth update, or a non-permission firestore error)
+            console.error("Error updating profile picture: ", error);
+            toast({ 
+              variant: "destructive", 
+              title: t('profile.avatar_error_title'), 
+              description: error.message || t('profile.avatar_error_generic') 
+            });
+        }
     } finally {
         setIsUploading(false);
         // Clear file input value to allow re-uploading the same file
@@ -127,8 +139,9 @@ function UserProfileCard() {
       }
 
       const currentUser = auth.currentUser;
-      if (currentUser && error.code?.includes('permission-denied')) {
-          const userDocRef = doc(firestore, 'users', currentUser.uid);
+      // This is a specific check for when creating the user doc fails after a successful login.
+      if (error.code?.includes('permission-denied')) {
+          const userDocRef = doc(firestore, 'users', error.customData?._tokenResponse?.localId || 'unknown_user');
           const permissionError = new FirestorePermissionError({
               path: userDocRef.path,
               operation: 'create',
