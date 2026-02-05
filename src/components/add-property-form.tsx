@@ -8,13 +8,13 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore, useFirebaseApp } from '@/firebase';
+import { useUser, useFirestore, useStorage } from '@/firebase';
 import Link from 'next/link';
 import { z } from 'zod';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
 import Image from 'next/image';
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 type SubmissionStep = '' | 'uploading' | 'analyzing' | 'saving';
 
@@ -60,8 +60,7 @@ const FormSchema = z.object({
 export default function AddPropertyForm() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
-  const app = useFirebaseApp();
-  const storage = getStorage(app);
+  const storage = useStorage();
   const { toast } = useToast();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
