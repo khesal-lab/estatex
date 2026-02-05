@@ -30,11 +30,23 @@ async function searchAction(prevState: SearchState, formData: FormData): Promise
   }
 
   try {
-    const searchProperties = allProperties.map(({ id, title, description }) => ({
-      id,
-      title: title[language] || title.fa,
-      description: description?.[language] || description?.fa || '',
-    }));
+    const searchProperties = allProperties
+      .map(({ id, title, description }) => {
+        if (!title || typeof title !== 'object') {
+          return null;
+        }
+        const propertyTitle = title[language] || title.fa;
+        if (!propertyTitle) {
+          // A property must have a title to be included in the search.
+          return null;
+        }
+        return {
+          id,
+          title: propertyTitle,
+          description: description?.[language] || description?.fa || '',
+        };
+      })
+      .filter((p): p is { id: string; title: string; description: string } => p !== null);
 
     const result = await semanticSearch({ query, properties: searchProperties });
 
