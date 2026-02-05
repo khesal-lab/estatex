@@ -9,9 +9,8 @@ import ru from '@/locales/ru.json';
 
 export type Language = 'fa' | 'en' | 'ar' | 'tr' | 'ru';
 
-// Define the type for a single translation file's structure.
-// Using Record<string, string> is simple and flexible.
-type Translation = Record<string, string>;
+// Using `any` for simplicity as the JSON structure is deeply nested.
+type Translation = any;
 
 // A dictionary mapping each language to its loaded JSON translations.
 const translations: Record<Language, Translation> = { fa, en, ar, tr, ru };
@@ -27,11 +26,27 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>('fa');
 
-  // useCallback is used to memoize the translation function.
-  // It will only be recreated if the 'language' state changes.
+  // The translation function now handles nested keys (e.g., 'parent.child.key')
   const t = useCallback((key: string): string => {
-    // Falls back to the key itself if a translation is not found.
-    return translations[language]?.[key] || key;
+    try {
+      // Split the key into parts
+      const keys = key.split('.');
+      // Start from the top-level dictionary for the current language
+      let result = translations[language];
+      // Traverse the nested objects
+      for (const k of keys) {
+        result = result?.[k];
+        // If at any point the path is invalid, break and return the original key
+        if (result === undefined) {
+          return key;
+        }
+      }
+      // Ensure the final result is a string, otherwise return the key
+      return typeof result === 'string' ? result : key;
+    } catch (error) {
+        console.error(`Translation key error: ${key}`, error);
+        return key;
+    }
   }, [language]);
 
 
