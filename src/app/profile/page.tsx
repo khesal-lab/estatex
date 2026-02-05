@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { Loader2, LogIn, LogOut, Home, AlertTriangle } from 'lucide-react';
-import { collection, query, where, doc, deleteDoc } from 'firebase/firestore';
+import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import PropertyCard from '@/components/property-card';
 import { Property } from '@/lib/property-data';
 import { useMemo, useState } from 'react';
@@ -26,6 +26,7 @@ import { useLanguage } from '@/context/language-context';
 
 function UserProfileCard() {
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const { toast } = useToast();
   const { t } = useLanguage();
@@ -33,7 +34,22 @@ function UserProfileCard() {
   const handleSignIn = async () => {
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      // Create user document in Firestore if it doesn't exist
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const docSnap = await getDoc(userDocRef);
+
+      if (!docSnap.exists()) {
+        await setDoc(userDocRef, {
+          uid: user.uid,
+          displayName: user.displayName,
+          email: user.email,
+          photoURL: user.photoURL,
+          createdAt: serverTimestamp(),
+        });
+      }
     } catch (error: any) {
       console.error("Error signing in with Google: ", error);
       if (error.code === 'auth/operation-not-allowed') {
