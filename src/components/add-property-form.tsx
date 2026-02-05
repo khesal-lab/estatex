@@ -5,17 +5,26 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, Loader2, AlertTriangle, Upload, Mic, MicOff, Square } from 'lucide-react';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import { CheckCircle, Loader2, AlertTriangle, Mic, MicOff, Square } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, useFirebaseApp } from '@/firebase';
 import Link from 'next/link';
 import { z } from 'zod';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
+import Image from 'next/image';
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 
-function SubmitButton({ isSubmitting, isAnalyzing }: { isSubmitting: boolean, isAnalyzing: boolean }) {
-  const message = isAnalyzing ? "در حال تحلیل ملک..." : "در حال ثبت آگهی...";
+type SubmissionStep = '' | 'uploading' | 'analyzing' | 'saving';
+
+function SubmitButton({ isSubmitting, submissionStep }: { isSubmitting: boolean, submissionStep: SubmissionStep }) {
+  const message = 
+    submissionStep === 'uploading' ? "در حال آپلود تصویر..." :
+    submissionStep === 'analyzing' ? "در حال تحلیل ملک..." :
+    submissionStep === 'saving' ? "در حال ثبت آگهی..." :
+    "ثبت و تحلیل هوشمند آگهی";
+
   return (
     <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
       {isSubmitting ? (
@@ -51,10 +60,12 @@ const FormSchema = z.object({
 export default function AddPropertyForm() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const app = useFirebaseApp();
+  const storage = getStorage(app);
   const { toast } = useToast();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [submissionStep, setSubmissionStep] = useState<SubmissionStep>('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -64,7 +75,6 @@ export default function AddPropertyForm() {
 
   const formRef = useRef<HTMLFormElement>(null);
   
-  // Clean up speech recognition on unmount
   useEffect(() => {
     return () => {
       speechRecognitionRef.current?.stop();
@@ -157,20 +167,25 @@ export default function AddPropertyForm() {
     
     try {
         const { title, price, description } = validatedFields.data;
+
+        let imageUrl = 'https://picsum.photos/seed/10/600/400';
+        if (imageFile) {
+            setSubmissionStep('uploading');
+            const imagePath = `properties/${user.uid}/${Date.now()}_${imageFile.name}`;
+            const fileRef = storageRef(storage, imagePath);
+            const uploadTask = await uploadBytes(fileRef, imageFile);
+            imageUrl = await getDownloadURL(uploadTask.ref);
+        }
         
-        setIsAnalyzing(true);
+        setSubmissionStep('analyzing');
         const analysisResult = await expertPropertyAnalysis({
             title,
             price,
             description,
             photoDataUri: imagePreview || undefined,
         });
-        setIsAnalyzing(false);
-
-        // For now, we are still using a placeholder for the final saved image URL.
-        // A real implementation would require uploading the image to Firebase Storage and getting the URL.
-        const imageUrl = imagePreview || 'https://picsum.photos/seed/10/600/400';
-
+        
+        setSubmissionStep('saving');
         const propertyData = {
             userId: user.uid,
             title,
@@ -204,7 +219,7 @@ export default function AddPropertyForm() {
         });
     } finally {
         setIsSubmitting(false);
-        setIsAnalyzing(false);
+        setSubmissionStep('');
     }
 };
 
@@ -298,14 +313,14 @@ export default function AddPropertyForm() {
             <Input id="image" name="image" type="file" accept="image/*" onChange={handleImageChange} className="file:text-primary file:font-semibold"/>
             {imagePreview && (
                 <div className="mt-4 relative aspect-video w-full rounded-md overflow-hidden">
-                    <Image src={imagePreview} alt="پیش‌نمایش تصویر" layout="fill" objectFit="cover" />
+                    <Image src={imagePreview} alt="پیش‌نمایش تصویر" fill objectFit="cover" />
                 </div>
             )}
            </div>
 
         </CardContent>
         <CardFooter>
-            <SubmitButton isSubmitting={isSubmitting} isAnalyzing={isAnalyzing} />
+            <SubmitButton isSubmitting={isSubmitting} submissionStep={submissionStep} />
         </CardFooter>
       </Card>
     </form>
