@@ -1,37 +1,53 @@
 {
-  "nav.home": "Anasayfa",
-  "nav.map": "Harita",
-  "nav.add": "Ekle",
-  "nav.profile": "Profil",
+  "nav": {
+    "home": "Anasayfa",
+    "map": "Harita",
+    "add": "Ekle",
+    "profile": "Profil"
+  },
   "currency": "Tümen",
-  "header.menu.co_construction": "Kat Karşılığı İnşaat",
-  "header.menu.pre_sale": "Ön Satış",
-  "header.menu.special_projects": "Özel Projeler",
-  "header.menu.offers": "Teklifler",
-  "header.menu.about": "Hakkımızda",
-  "header.profile.login": "Giriş / Kayıt Ol",
-  "header.profile.login_prompt": "Özelliklere erişmek için giriş yapın",
-  "home.search_placeholder": "Örn: şehir merkezine yakın bahçeli ev",
-  "home.search_no_results": "Sonuç bulunamadı. Lütfen başka bir sorgu deneyin.",
-  "home.search_error": "Akıllı arama sırasında hata oluştu.",
-  "property_card.negotiable": "Pazarlık Payı Var",
-  "property_card.analysis.student": "Öğrenci",
-  "property_card.analysis.family": "Aile",
-  "property_card.analysis.investment": "Yatırım",
-  "property_card.analysis.luxury": "Lüks",
-  "property_card.edit": "Düzenle",
-  "property_card.delete": "Sil",
-  "profile.my_properties": "İlanlarım",
-  "profile.no_properties": "Henüz hiç mülk listelemediniz.",
-  "profile.add_first_property": "İlk mülkünüzü ekleyin",
-  "profile.login_card_title": "Hesabınıza giriş yapın",
-  "profile.login_card_description": "Profilinizi ve mülklerinizi görmek için giriş yapın.",
-  "profile.login_with_google": "Google ile Giriş Yap",
-  "profile.logout": "Çıkış Yap",
-  "profile.delete_dialog_title": "Bu ilanı silmek istediğinizden emin misiniz?",
-  "profile.delete_dialog_description": "Bu işlem geri alınamaz. Mülkünüz kalıcı olarak silinecektir.",
-  "profile.delete_dialog_cancel": "İptal",
-  "profile.delete_dialog_confirm": "Sil",
+  "header": {
+    "menu": {
+      "co_construction": "Kat Karşılığı İnşaat",
+      "pre_sale": "Ön Satış",
+      "special_projects": "Özel Projeler",
+      "offers": "Teklifler",
+      "about": "Hakkımızda"
+    },
+    "profile": {
+      "login": "Giriş / Kayıt Ol",
+      "login_prompt": "Özelliklere erişmek için giriş yapın"
+    }
+  },
+  "home": {
+    "search_placeholder": "Örn: şehir merkezine yakın bahçeli ev",
+    "search_no_results": "Sonuç bulunamadı. Lütfen başka bir sorgu deneyin.",
+    "search_error": "Akıllı arama sırasında hata oluştu."
+  },
+  "property_card": {
+    "negotiable": "Pazarlık Payı Var",
+    "analysis": {
+      "student": "Öğrenci",
+      "family": "Aile",
+      "investment": "Yatırım",
+      "luxury": "Lüks"
+    },
+    "edit": "Düzenle",
+    "delete": "Sil"
+  },
+  "profile": {
+    "my_properties": "İlanlarım",
+    "no_properties": "Henüz hiç mülk listelemediniz.",
+    "add_first_property": "İlk mülkünüzü ekleyin",
+    "login_card_title": "Hesabınıza giriş yapın",
+    "login_card_description": "Profilinizi ve mülklerinizi görmek için giriş yapın.",
+    "login_with_google": "Google ile Giriş Yap",
+    "logout": "Çıkış Yap",
+    "delete_dialog_title": "Bu ilanı silmek istediğinizden emin misiniz?",
+    "delete_dialog_description": "Bu işlem geri alınamaz. Mülkünüz kalıcı olarak silinecektir.",
+    "delete_dialog_cancel": "İptal",
+    "delete_dialog_confirm": "Sil"
+  },
   "add_property_page_title": "Yapay Zeka ile Yeni Bir Mülk Listeleyin",
   "edit_property_page_title": "Mülk İlanını Düzenle",
   "edit_property_load_error_title": "İlan Yüklenirken Hata Oluştu",

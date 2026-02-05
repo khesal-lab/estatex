@@ -1,37 +1,53 @@
 {
-  "nav.home": "الرئيسية",
-  "nav.map": "خريطة",
-  "nav.add": "إضافة",
-  "nav.profile": "الملف الشخصي",
+  "nav": {
+    "home": "الرئيسية",
+    "map": "خريطة",
+    "add": "إضافة",
+    "profile": "الملف الشخصي"
+  },
   "currency": "تومان",
-  "header.menu.co_construction": "مشاركة في البناء",
-  "header.menu.pre_sale": "بيع مسبق",
-  "header.menu.special_projects": "مشاريع خاصة",
-  "header.menu.offers": "عروض",
-  "header.menu.about": "معلومات عنا",
-  "header.profile.login": "تسجيل الدخول / اشتراك",
-  "header.profile.login_prompt": "سجل الدخول للوصول إلى الميزات",
-  "home.search_placeholder": "مثال: منزل بحديقة بالقرب من وسط المدينة",
-  "home.search_no_results": "لم يتم العثور على نتائج. يرجى تجربة استعلام آخر.",
-  "home.search_error": "خطأ أثناء البحث الذكي.",
-  "property_card.negotiable": "سعر قابل للتفاوض",
-  "property_card.analysis.student": "طالب",
-  "property_card.analysis.family": "عائلة",
-  "property_card.analysis.investment": "استثمار",
-  "property_card.analysis.luxury": "رفاهية",
-  "property_card.edit": "تعديل",
-  "property_card.delete": "حذف",
-  "profile.my_properties": "قوائمي",
-  "profile.no_properties": "لم تقم بإدراج أي عقارات بعد.",
-  "profile.add_first_property": "أضف عقارك الأول",
-  "profile.login_card_title": "تسجيل الدخول إلى حسابك",
-  "profile.login_card_description": "قم بتسجيل الدخول لرؤية ملفك الشخصي والممتلكات الخاصة بك.",
-  "profile.login_with_google": "الدخول عبر جوجل",
-  "profile.logout": "تسجيل الخروج",
-  "profile.delete_dialog_title": "هل أنت متأكد أنك تريد حذف هذه القائمة؟",
-  "profile.delete_dialog_description": "لا يمكن التراجع عن هذا الإجراء. سيتم حذف الممتلكات الخاصة بك بشكل دائم.",
-  "profile.delete_dialog_cancel": "إلغاء",
-  "profile.delete_dialog_confirm": "حذف",
+  "header": {
+    "menu": {
+      "co_construction": "مشاركة في البناء",
+      "pre_sale": "بيع مسبق",
+      "special_projects": "مشاريع خاصة",
+      "offers": "عروض",
+      "about": "معلومات عنا"
+    },
+    "profile": {
+      "login": "تسجيل الدخول / اشتراك",
+      "login_prompt": "سجل الدخول للوصول إلى الميزات"
+    }
+  },
+  "home": {
+    "search_placeholder": "مثال: منزل بحديقة بالقرب من وسط المدينة",
+    "search_no_results": "لم يتم العثور على نتائج. يرجى تجربة استعلام آخر.",
+    "search_error": "خطأ أثناء البحث الذكي."
+  },
+  "property_card": {
+    "negotiable": "سعر قابل للتفاوض",
+    "analysis": {
+      "student": "طالب",
+      "family": "عائلة",
+      "investment": "استثمار",
+      "luxury": "رفاهية"
+    },
+    "edit": "تعديل",
+    "delete": "حذف"
+  },
+  "profile": {
+    "my_properties": "قوائمي",
+    "no_properties": "لم تقم بإدراج أي عقارات بعد.",
+    "add_first_property": "أضف عقارك الأول",
+    "login_card_title": "تسجيل الدخول إلى حسابك",
+    "login_card_description": "قم بتسجيل الدخول لرؤية ملفك الشخصي والممتلكات الخاصة بك.",
+    "login_with_google": "الدخول عبر جوجل",
+    "logout": "تسجيل الخروج",
+    "delete_dialog_title": "هل أنت متأكد أنك تريد حذف هذه القائمة؟",
+    "delete_dialog_description": "لا يمكن التراجع عن هذا الإجراء. سيتم حذف الممتلكات الخاصة بك بشكل دائم.",
+    "delete_dialog_cancel": "إلغاء",
+    "delete_dialog_confirm": "حذف"
+  },
   "add_property_page_title": "إدراج عقار جديد بمساعدة الذكاء الاصطناعي",
   "edit_property_page_title": "تعديل قائمة العقارات",
   "edit_property_load_error_title": "خطأ في تحميل القائمة",

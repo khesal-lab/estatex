@@ -1,37 +1,53 @@
 {
-  "nav.home": "Главная",
-  "nav.map": "Карта",
-  "nav.add": "Добавить",
-  "nav.profile": "Профиль",
+  "nav": {
+    "home": "Главная",
+    "map": "Карта",
+    "add": "Добавить",
+    "profile": "Профиль"
+  },
   "currency": "томан",
-  "header.menu.co_construction": "Совместное строительство",
-  "header.menu.pre_sale": "Предпродажа",
-  "header.menu.special_projects": "Спецпроекты",
-  "header.menu.offers": "Предложения",
-  "header.menu.about": "О нас",
-  "header.profile.login": "Войти / Зарегистрироваться",
-  "header.profile.login_prompt": "Войдите, чтобы получить доступ к функциям",
-  "home.search_placeholder": "например, дом с двором недалеко от центра",
-  "home.search_no_results": "Ничего не найдено. Пожалуйста, попробуйте другой запрос.",
-  "home.search_error": "Ошибка при интеллектуальном поиске.",
-  "property_card.negotiable": "Цена договорная",
-  "property_card.analysis.student": "Студент",
-  "property_card.analysis.family": "Семья",
-  "property_card.analysis.investment": "Инвестиции",
-  "property_card.analysis.luxury": "Люкс",
-  "property_card.edit": "Редактировать",
-  "property_card.delete": "Удалить",
-  "profile.my_properties": "Мои объявления",
-  "profile.no_properties": "Вы еще не добавили ни одного объекта.",
-  "profile.add_first_property": "Добавьте свой первый объект",
-  "profile.login_card_title": "Войдите в свой аккаунт",
-  "profile.login_card_description": "Войдите, чтобы увидеть свой профиль и недвижимость.",
-  "profile.login_with_google": "Войти через Google",
-  "profile.logout": "Выйти",
-  "profile.delete_dialog_title": "Вы уверены, что хотите удалить это объявление?",
-  "profile.delete_dialog_description": "Это действие необратимо. Ваша недвижимость будет удалена навсегда.",
-  "profile.delete_dialog_cancel": "Отмена",
-  "profile.delete_dialog_confirm": "Удалить",
+  "header": {
+    "menu": {
+      "co_construction": "Совместное строительство",
+      "pre_sale": "Предпродажа",
+      "special_projects": "Спецпроекты",
+      "offers": "Предложения",
+      "about": "О нас"
+    },
+    "profile": {
+      "login": "Войти / Зарегистрироваться",
+      "login_prompt": "Войдите, чтобы получить доступ к функциям"
+    }
+  },
+  "home": {
+    "search_placeholder": "например, дом с двором недалеко от центра",
+    "search_no_results": "Ничего не найдено. Пожалуйста, попробуйте другой запрос.",
+    "search_error": "Ошибка при интеллектуальном поиске."
+  },
+  "property_card": {
+    "negotiable": "Цена договорная",
+    "analysis": {
+      "student": "Студент",
+      "family": "Семья",
+      "investment": "Инвестиции",
+      "luxury": "Люкс"
+    },
+    "edit": "Редактировать",
+    "delete": "Удалить"
+  },
+  "profile": {
+    "my_properties": "Мои объявления",
+    "no_properties": "Вы еще не добавили ни одного объекта.",
+    "add_first_property": "Добавьте свой первый объект",
+    "login_card_title": "Войдите в свой аккаунт",
+    "login_card_description": "Войдите, чтобы увидеть свой профиль и недвижимость.",
+    "login_with_google": "Войти через Google",
+    "logout": "Выйти",
+    "delete_dialog_title": "Вы уверены, что хотите удалить это объявление?",
+    "delete_dialog_description": "Это действие необратимо. Ваша недвижимость будет удалена навсегда.",
+    "delete_dialog_cancel": "Отмена",
+    "delete_dialog_confirm": "Удалить"
+  },
   "add_property_page_title": "Разместить новое объявление с помощью ИИ",
   "edit_property_page_title": "Редактировать объявление о недвижимости",
   "edit_property_load_error_title": "Ошибка при загрузке объявления",

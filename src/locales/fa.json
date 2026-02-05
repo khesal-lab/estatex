@@ -1,37 +1,53 @@
 {
-  "nav.home": "خانه",
-  "nav.map": "نقشه",
-  "nav.add": "افزودن",
-  "nav.profile": "پروفایل",
+  "nav": {
+    "home": "خانه",
+    "map": "نقشه",
+    "add": "افزودن",
+    "profile": "پروفایل"
+  },
   "currency": "تومان",
-  "header.menu.co_construction": "مشارکت در ساخت",
-  "header.menu.pre_sale": "پیش فروش",
-  "header.menu.special_projects": "پروژه‌های ویژه",
-  "header.menu.offers": "آفرها",
-  "header.menu.about": "درباره ما",
-  "header.profile.login": "ورود / ثبت نام",
-  "header.profile.login_prompt": "برای دسترسی به امکانات وارد شوید",
-  "home.search_placeholder": "مثلا: خانه حیاط دار نزدیک مرکز شهر",
-  "home.search_no_results": "جستجو نتیجه‌ای نداشت. لطفا عبارت دیگری را امتحان کنید.",
-  "home.search_error": "خطا در هنگام جستجوی هوشمند.",
-  "property_card.negotiable": "قیمت توافقی",
-  "property_card.analysis.student": "دانشجویی",
-  "property_card.analysis.family": "خانواده",
-  "property_card.analysis.investment": "سرمایه‌گذاری",
-  "property_card.analysis.luxury": "لوکس",
-  "property_card.edit": "ویرایش",
-  "property_card.delete": "حذف",
-  "profile.my_properties": "آگهی‌های من",
-  "profile.no_properties": "شما هنوز هیچ آگهی ثبت نکرده‌اید.",
-  "profile.add_first_property": "ثبت اولین آگهی",
-  "profile.login_card_title": "ورود به حساب کاربری",
-  "profile.login_card_description": "برای مشاهده پروفایل و آگهی‌های خود، وارد شوید.",
-  "profile.login_with_google": "ورود با گوگل",
-  "profile.logout": "خروج از حساب کاربری",
-  "profile.delete_dialog_title": "آیا از حذف این آگهی مطمئن هستید؟",
-  "profile.delete_dialog_description": "این عمل قابل بازگشت نیست. آگهی شما برای همیشه حذف خواهد شد.",
-  "profile.delete_dialog_cancel": "انصراف",
-  "profile.delete_dialog_confirm": "حذف",
+  "header": {
+    "menu": {
+      "co_construction": "مشارکت در ساخت",
+      "pre_sale": "پیش فروش",
+      "special_projects": "پروژه‌های ویژه",
+      "offers": "آفرها",
+      "about": "درباره ما"
+    },
+    "profile": {
+      "login": "ورود / ثبت نام",
+      "login_prompt": "برای دسترسی به امکانات وارد شوید"
+    }
+  },
+  "home": {
+    "search_placeholder": "مثلا: خانه حیاط دار نزدیک مرکز شهر",
+    "search_no_results": "جستجو نتیجه‌ای نداشت. لطفا عبارت دیگری را امتحان کنید.",
+    "search_error": "خطا در هنگام جستجوی هوشمند."
+  },
+  "property_card": {
+    "negotiable": "قیمت توافقی",
+    "analysis": {
+      "student": "دانشجویی",
+      "family": "خانواده",
+      "investment": "سرمایه‌گذاری",
+      "luxury": "لوکس"
+    },
+    "edit": "ویرایش",
+    "delete": "حذف"
+  },
+  "profile": {
+    "my_properties": "آگهی‌های من",
+    "no_properties": "شما هنوز هیچ آگهی ثبت نکرده‌اید.",
+    "add_first_property": "ثبت اولین آگهی",
+    "login_card_title": "ورود به حساب کاربری",
+    "login_card_description": "برای مشاهده پروفایل و آگهی‌های خود، وارد شوید.",
+    "login_with_google": "ورود با گوگل",
+    "logout": "خروج از حساب کاربری",
+    "delete_dialog_title": "آیا از حذف این آگهی مطمئن هستید؟",
+    "delete_dialog_description": "این عمل قابل بازگشت نیست. آگهی شما برای همیشه حذف خواهد شد.",
+    "delete_dialog_cancel": "انصراف",
+    "delete_dialog_confirm": "حذف"
+  },
   "add_property_page_title": "ثبت آگهی جدید با کمک هوش مصنوعی",
   "edit_property_page_title": "ویرایش آگهی",
   "edit_property_load_error_title": "خطا در بارگذاری آگهی",

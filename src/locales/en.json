@@ -1,37 +1,53 @@
 {
-  "nav.home": "Home",
-  "nav.map": "Map",
-  "nav.add": "Add",
-  "nav.profile": "Profile",
+  "nav": {
+    "home": "Home",
+    "map": "Map",
+    "add": "Add",
+    "profile": "Profile"
+  },
   "currency": "Toman",
-  "header.menu.co_construction": "Co-Construction",
-  "header.menu.pre_sale": "Pre-Sale",
-  "header.menu.special_projects": "Special Projects",
-  "header.menu.offers": "Offers",
-  "header.menu.about": "About Us",
-  "header.profile.login": "Login / Sign Up",
-  "header.profile.login_prompt": "Login to access features",
-  "home.search_placeholder": "e.g., House with yard near downtown",
-  "home.search_no_results": "No results found. Please try another query.",
-  "home.search_error": "Error during smart search.",
-  "property_card.negotiable": "Negotiable Price",
-  "property_card.analysis.student": "Student",
-  "property_card.analysis.family": "Family",
-  "property_card.analysis.investment": "Investment",
-  "property_card.analysis.luxury": "Luxury",
-  "property_card.edit": "Edit",
-  "property_card.delete": "Delete",
-  "profile.my_properties": "My Properties",
-  "profile.no_properties": "You haven't listed any properties yet.",
-  "profile.add_first_property": "Add your first property",
-  "profile.login_card_title": "Login to your account",
-  "profile.login_card_description": "Log in to see your profile and properties.",
-  "profile.login_with_google": "Login with Google",
-  "profile.logout": "Logout",
-  "profile.delete_dialog_title": "Are you sure you want to delete this listing?",
-  "profile.delete_dialog_description": "This action cannot be undone. Your property will be permanently deleted.",
-  "profile.delete_dialog_cancel": "Cancel",
-  "profile.delete_dialog_confirm": "Delete",
+  "header": {
+    "menu": {
+      "co_construction": "Co-Construction",
+      "pre_sale": "Pre-Sale",
+      "special_projects": "Special Projects",
+      "offers": "Offers",
+      "about": "About Us"
+    },
+    "profile": {
+      "login": "Login / Sign Up",
+      "login_prompt": "Login to access features"
+    }
+  },
+  "home": {
+    "search_placeholder": "e.g., House with yard near downtown",
+    "search_no_results": "No results found. Please try another query.",
+    "search_error": "Error during smart search."
+  },
+  "property_card": {
+    "negotiable": "Negotiable Price",
+    "analysis": {
+      "student": "Student",
+      "family": "Family",
+      "investment": "Investment",
+      "luxury": "Luxury"
+    },
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "profile": {
+    "my_properties": "My Properties",
+    "no_properties": "You haven't listed any properties yet.",
+    "add_first_property": "Add your first property",
+    "login_card_title": "Login to your account",
+    "login_card_description": "Log in to see your profile and properties.",
+    "login_with_google": "Login with Google",
+    "logout": "Logout",
+    "delete_dialog_title": "Are you sure you want to delete this listing?",
+    "delete_dialog_description": "This action cannot be undone. Your property will be permanently deleted.",
+    "delete_dialog_cancel": "Cancel",
+    "delete_dialog_confirm": "Delete"
+  },
   "add_property_page_title": "List a New Property with AI",
   "edit_property_page_title": "Edit Property Listing",
   "edit_property_load_error_title": "Error Loading Listing",
