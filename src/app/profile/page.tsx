@@ -70,18 +70,13 @@ function UserProfileCard() {
             setUploadProgress(progress);
         },
         (error) => {
-            const permissionError = new FirestorePermissionError({
-                path: `_storage_/${storageRef.bucket}/${storageRef.fullPath}`,
-                operation: 'write',
-                requestResourceData: {
-                    "error_source": "Firebase Storage Resumable Upload",
-                    "error_code": error.code,
-                    "message": "Permission denied. Check storage.rules. This error came from the uploadTask error listener.",
-                    "original_error_message": error.message,
-                },
+            console.error("Upload task error:", error);
+            toast({
+                variant: "destructive",
+                title: t('profile.avatar_error_title'),
+                description: `${t('profile.avatar_error_generic')} (Code: ${error.code})`,
+                duration: 9000,
             });
-            errorEmitter.emit('permission-error', permissionError);
-
             setIsUploading(false);
             setUploadProgress(null);
         },
@@ -95,16 +90,13 @@ function UserProfileCard() {
 
                 toast({ title: t('profile.avatar_success_title') });
             } catch (finalError: any) {
-                 const permissionError = new FirestorePermissionError({
-                    path: `Finalization Step for users/${user.uid} or Auth profile`,
-                    operation: 'write',
-                    requestResourceData: {
-                        "error_source": "Post-Upload Operation (getDownloadURL/updateDoc/updateProfile)",
-                        "error_code": finalError.code || 'UNKNOWN',
-                        "original_error_message": finalError.message,
-                    },
+                console.error("Post-upload finalization error:", finalError);
+                toast({
+                    variant: "destructive",
+                    title: t('profile.avatar_error_title'),
+                    description: `${t('profile.avatar_error_generic')} (Code: ${finalError.code || 'UNKNOWN'})`,
+                    duration: 9000,
                 });
-                errorEmitter.emit('permission-error', permissionError);
             } finally {
                 setIsUploading(false);
                 setUploadProgress(null);
