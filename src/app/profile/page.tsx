@@ -39,14 +39,14 @@ function UserProfileCard() {
       if (error.code === 'auth/operation-not-allowed') {
           toast({
               variant: "destructive",
-              title: "ورود ناموفق بود",
-              description: "به نظر می‌رسد ورود با گوگل در پروژه فایربیس شما فعال نیست. لطفاً آن را از بخش Authentication > Sign-in method فعال کنید.",
+              title: t('profile.signin_error_title'),
+              description: t('profile.signin_error_not_allowed'),
           });
       } else {
           toast({
               variant: "destructive",
-              title: "خطا در ورود",
-              description: "هنگام ورود با گوگل خطایی رخ داد. لطفا دوباره تلاش کنید.",
+              title: t('profile.signin_error_title'),
+              description: t('profile.signin_error_generic'),
           });
       }
     }
@@ -59,8 +59,8 @@ function UserProfileCard() {
       console.error("Error signing out: ", error);
        toast({
         variant: "destructive",
-        title: "خطا در خروج",
-        description: "مشکلی در هنگام خروج از حساب کاربری شما پیش آمد.",
+        title: t('profile.signout_error_title'),
+        description: t('profile.signout_error_description'),
       });
     }
   };
@@ -138,14 +138,14 @@ function UserProperties() {
         try {
             await deleteDoc(doc(firestore, 'properties', propertyToDelete));
             toast({
-                title: "آگهی با موفقیت حذف شد.",
+                title: t('profile.delete_success_title'),
                 variant: 'default',
             });
         } catch (error) {
             console.error("Error deleting property: ", error);
             toast({
-                title: "خطا در حذف آگهی",
-                description: "مشکلی پیش آمد. لطفا دوباره تلاش کنید.",
+                title: t('profile.delete_error_title'),
+                description: t('profile.delete_error_description'),
                 variant: "destructive",
             });
         } finally {

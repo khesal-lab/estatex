@@ -21,7 +21,7 @@ type Message = {
 };
 
 function PropertyChat({ property }: { property: Property }) {
-    const { language } = useLanguage();
+    const { language, t } = useLanguage();
     const [messages, setMessages] = useState<Message[]>([]);
     const [query, setQuery] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -52,7 +52,7 @@ function PropertyChat({ property }: { property: Property }) {
             setMessages(prev => [...prev, assistantMessage]);
         } catch (error) {
             console.error("AI chat failed:", error);
-            const errorMessage: Message = { role: 'assistant', content: "متاسفانه در حال حاضر امکان پاسخگویی وجود ندارد. لطفا بعدا تلاش کنید." };
+            const errorMessage: Message = { role: 'assistant', content: t('property_chat.error') };
             setMessages(prev => [...prev, errorMessage]);
         } finally {
             setIsLoading(false);
@@ -64,9 +64,9 @@ function PropertyChat({ property }: { property: Property }) {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <MessageSquare className="text-primary" />
-                    از دستیار هوشمند بپرسید
+                    {t('property_chat.title')}
                 </CardTitle>
-                 <CardDescription>هر سوالی در مورد این ملک دارید، از دستیار هوشمند ما بپرسید.</CardDescription>
+                 <CardDescription>{t('property_chat.description')}</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="space-y-4 h-64 overflow-y-auto p-4 border rounded-md bg-muted/50">
@@ -81,7 +81,7 @@ function PropertyChat({ property }: { property: Property }) {
                         <div className="flex justify-start">
                             <div className="bg-card rounded-lg px-4 py-2 flex items-center gap-2">
                                  <Loader2 className="h-4 w-4 animate-spin" />
-                                 <p className="text-sm text-muted-foreground">در حال فکر کردن...</p>
+                                 <p className="text-sm text-muted-foreground">{t('property_chat.thinking')}</p>
                              </div>
                          </div>
                     )}
@@ -92,7 +92,7 @@ function PropertyChat({ property }: { property: Property }) {
                     <Input
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="مثلا: آیا این ملک برای سرمایه‌گذاری مناسب است؟"
+                        placeholder={t('property_chat.placeholder')}
                         disabled={isLoading}
                     />
                     <Button type="submit" size="icon" disabled={isLoading}>
@@ -126,11 +126,11 @@ export default function PropertyDetailPage() {
   }
 
   if (error) {
-    return <div className="text-center text-red-500 py-8">خطا در دریافت اطلاعات ملک. لطفا دوباره تلاش کنید.</div>;
+    return <div className="text-center text-red-500 py-8">{t('property_detail.load_error')}</div>;
   }
 
   if (!property) {
-    return <div className="text-center text-muted-foreground py-8">ملک مورد نظر یافت نشد.</div>;
+    return <div className="text-center text-muted-foreground py-8">{t('property_detail.not_found')}</div>;
   }
 
   const formattedPrice = property.price > 0 
@@ -150,7 +150,7 @@ export default function PropertyDetailPage() {
                     <div className="relative w-full h-64 md:h-96">
                       <Image
                         src={url}
-                        alt={`${property.title[language] || property.title.fa} - تصویر ${index + 1}`}
+                        alt={t('property_detail.image_alt').replace('{title}', property.title[language] || property.title.fa).replace('{index}', (index + 1).toString())}
                         fill
                         className="object-cover"
                         sizes="(max-width: 768px) 100vw, 896px"
@@ -169,21 +169,21 @@ export default function PropertyDetailPage() {
             
             {property.aiSummary?.[language] && (
                 <div className="mt-6 p-4 bg-muted/50 rounded-lg">
-                    <h3 className="font-bold text-lg flex items-center gap-2"><Sparkles className="text-primary" /> تحلیل کارشناس هوشمند</h3>
+                    <h3 className="font-bold text-lg flex items-center gap-2"><Sparkles className="text-primary" /> {t('property_detail.ai_analysis_title')}</h3>
                     <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.aiSummary[language]}</p>
                 </div>
             )}
 
             {property.description?.[language] && (
                 <div className="mt-6">
-                    <h3 className="font-bold text-lg">توضیحات</h3>
+                    <h3 className="font-bold text-lg">{t('property_detail.description_title')}</h3>
                     <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.description[language]}</p>
                 </div>
             )}
 
             {(property.features?.[language] && property.features[language].length > 0) && (
                 <div className="mt-6">
-                    <h3 className="font-bold text-lg">ویژگی‌ها و امکانات</h3>
+                    <h3 className="font-bold text-lg">{t('property_detail.features_title')}</h3>
                     <div className="flex flex-wrap gap-2 mt-2">
                     {property.features[language].map((feature, index) => (
                         <Badge key={index} variant="secondary">{feature}</Badge>

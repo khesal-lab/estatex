@@ -7,6 +7,7 @@
   },
   "currency": "Tümen",
   "header": {
+    "open_menu": "Menüyü aç",
     "menu": {
       "co_construction": "Kat Karşılığı İnşaat",
       "pre_sale": "Ön Satış",
@@ -46,7 +47,15 @@
     "delete_dialog_title": "Bu ilanı silmek istediğinizden emin misiniz?",
     "delete_dialog_description": "Bu işlem geri alınamaz. Mülkünüz kalıcı olarak silinecektir.",
     "delete_dialog_cancel": "İptal",
-    "delete_dialog_confirm": "Sil"
+    "delete_dialog_confirm": "Sil",
+    "signin_error_title": "Giriş Başarısız",
+    "signin_error_not_allowed": "Görünüşe göre Firebase projenizde Google ile Giriş etkin değil. Lütfen Kimlik Doğrulama > Oturum açma yöntemi bölümünden etkinleştirin.",
+    "signin_error_generic": "Google ile giriş yapılırken bir hata oluştu. Lütfen tekrar deneyin.",
+    "signout_error_title": "Oturum Kapatma Hatası",
+    "signout_error_description": "Hesabınızdan çıkış yapılırken bir sorun oluştu.",
+    "delete_success_title": "İlan başarıyla silindi.",
+    "delete_error_title": "İlan silinirken hata oluştu",
+    "delete_error_description": "Bir sorun oluştu. Lütfen tekrar deneyin."
   },
   "add_property_page_title": "Yapay Zeka ile Yeni Bir Mülk Listeleyin",
   "edit_property_page_title": "Mülk İlanını Düzenle",
@@ -107,5 +116,53 @@
     "dialog_conflict_cancel": "İptal",
     "dialog_conflict_confirm_user": "Seçimimi Onayla",
     "dialog_conflict_confirm_ai": "Yapay Zekanın Önerisini Kullan"
+  },
+  "about": {
+    "page_title": "Hakkımızda",
+    "company_title": "SmartEstate İnşaat Şirketi",
+    "company_description": "İnşaat sektöründe yirmi yılı aşkın deneyime sahip olan SmartEstate İnşaat Şirketi, yenilikçi bina çözümleri ve gayrimenkul yatırımı sağlama konusunda öncülerden biri olarak bilinmektedir. Uzman ve kendini işine adamış bir ekipten yararlanarak ve en son dünya teknolojilerini kullanarak, müşterilerimize en yüksek kalite ve tasarım standartlarına sahip projeler sunmaya çalışıyoruz. Misyonumuz, sadece güzel ve işlevsel olmakla kalmayıp, aynı zamanda geleceğiniz için güvenli ve sürdürülebilir bir yatırım olarak da işlev gören yaşam ve çalışma alanları yaratmaktır. Kat karşılığı inşaattan ön satış projelerine ve özel yatırım fırsatlarına kadar, en iyi seçimi yapmanız için her zaman yanınızdayız.",
+    "partners_title": "Ortak Ajanslarımız"
+  },
+  "co_construction": {
+    "page_title": "Kat Karşılığı İnşaat",
+    "card_title": "İnşaatçılar ve Mülk Sahipleri için Özel Fırsatlar",
+    "card_description": "Bu bölümde, kat karşılığı inşaat için tanımlanmış projeler gösterilecektir. Bu özellik şu anda geliştirme aşamasındadır. Gelecekte, bu projeleri tanımlamak ve yönetmek ve ilgili kullanıcıları kaydetmek için özel bir yönetim paneli oluşturulacaktır."
+  },
+  "map": {
+    "token_not_found_title": "Mapbox Jetonu Bulunamadı",
+    "token_not_found_description_p1": "Haritayı görüntülemek için lütfen ",
+    "token_not_found_description_p2": "'den bir jeton alın ve onu ",
+    "token_not_found_description_p3": " dosyanıza ",
+    "token_not_found_description_p4": " anahtarıyla yerleştirin."
+  },
+  "offers": {
+    "page_title": "Teklifler ve İndirimler",
+    "card_title": "Sizin İçin En İyi Fırsatlar",
+    "card_description": "Bu bölümde, satın alma veya yatırım için özel teklifler ve indirimler gösterilecektir. Bu özellik şu anda geliştirme aşamasındadır. Gelecekte, bu teklifleri tanımlamak ve yönetmek için özel bir yönetim paneli oluşturulacaktır."
+  },
+  "pre_sale": {
+    "page_title": "Ön Satış",
+    "card_title": "Geleceğe Akıllı Yatırım",
+    "card_description": "Bu bölümde, ön satışa sunulan konut ve ticari birimler listelenecektir. Bu özellik şu anda geliştirme aşamasındadır. Gelecekte, bu projeleri tanımlamak ve yönetmek ve ilgili kullanıcıları kaydetmek için özel bir yönetim paneli oluşturulacaktır."
+  },
+  "special_projects": {
+    "page_title": "Özel Projeler",
+    "card_title": "Ayrıcalıklı Yatırım ve İkamet Fırsatları",
+    "card_description": "Şirketin özel ve ayrıcalıklı inşaat projelerinin listesi bu bölümde yer alacaktır. Bu özellik şu anda geliştirme aşamasındadır. Gelecekte, bu projeleri tanımlamak ve yönetmek ve ilgili kullanıcıları kaydetmek için özel bir yönetim paneli oluşturulacaktır."
+  },
+  "property_detail": {
+    "load_error": "Mülk verileri yüklenirken hata oluştu. Lütfen tekrar deneyin.",
+    "not_found": "İstenen mülk bulunamadı.",
+    "image_alt": "{title} - Resim {index}",
+    "ai_analysis_title": "Akıllı Uzman Analizi",
+    "description_title": "Açıklama",
+    "features_title": "Özellikler ve Olanaklar"
+  },
+  "property_chat": {
+    "title": "Akıllı Asistana Sorun",
+    "description": "Bu mülkle ilgili sorularınızı akıllı asistanımıza sorun.",
+    "placeholder": "Örn: Bu mülk iyi bir yatırım mı?",
+    "thinking": "Düşünüyorum...",
+    "error": "Üzgünüm, şu an yanıt veremiyorum. Lütfen daha sonra tekrar deneyin."
   }
 }

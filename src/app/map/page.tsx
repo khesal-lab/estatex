@@ -6,9 +6,11 @@ import { Property } from '@/lib/property-data';
 import { collection } from 'firebase/firestore';
 import { useMemo } from 'react';
 import { Loader2 } from 'lucide-react';
+import { useLanguage } from '@/context/language-context';
 
 export default function MapPage() {
   const firestore = useFirestore();
+  const { t } = useLanguage();
   const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
   const { data: allProperties, isLoading } = useCollection<Property>(propertiesRef);
 
@@ -23,9 +25,15 @@ export default function MapPage() {
   if (!mapboxToken || mapboxToken === 'YOUR_MAPBOX_TOKEN_HERE') {
     return (
       <div className="flex flex-col justify-center items-center h-[calc(100vh-9rem)] text-center p-4">
-        <h2 className="text-2xl font-bold mb-2">توکن Mapbox یافت نشد</h2>
+        <h2 className="text-2xl font-bold mb-2">{t('map.token_not_found_title')}</h2>
         <p className="text-muted-foreground max-w-md">
-          برای نمایش نقشه، لطفا یک توکن از سایت <a href="https://mapbox.com" target="_blank" rel="noopener noreferrer" className="text-primary underline">Mapbox</a> دریافت کرده و آن را در فایل `.env` با کلید `NEXT_PUBLIC_MAPBOX_TOKEN` قرار دهید.
+          {t('map.token_not_found_description_p1')}
+          <a href="https://mapbox.com" target="_blank" rel="noopener noreferrer" className="text-primary underline">Mapbox</a>
+          {t('map.token_not_found_description_p2')}
+          <code>.env</code>
+          {t('map.token_not_found_description_p3')}
+          <code>NEXT_PUBLIC_MAPBOX_TOKEN</code>
+          {t('map.token_not_found_description_p4')}
         </p>
       </div>
     );

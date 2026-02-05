@@ -1,25 +1,29 @@
+'use client';
+
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import placeholderData from '@/lib/placeholder-images.json';
 import { Building, Info } from 'lucide-react';
+import { useLanguage } from '@/context/language-context';
 
 export default function AboutPage() {
   const { agencies } = placeholderData;
+  const { t } = useLanguage();
 
   return (
     <div className="container mx-auto max-w-4xl py-8 px-4">
       <h1 className="text-3xl font-bold mb-6 text-center text-primary/80 flex items-center justify-center gap-2">
         <Info className="h-8 w-8" />
-        درباره ما
+        {t('about.page_title')}
       </h1>
       
       <Card className="mb-8">
         <CardHeader>
-          <CardTitle>شرکت ساختمانی اسمارت استیت</CardTitle>
+          <CardTitle>{t('about.company_title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground leading-relaxed">
-            شرکت ساختمانی اسمارت استیت با بیش از دو دهه تجربه در صنعت ساخت و ساز، به عنوان یکی از پیشگامان در ارائه راهکارهای نوین ساختمانی و سرمایه‌گذاری در املاک و مستغلات شناخته می‌شود. ما با بهره‌گیری از تیمی متخصص و متعهد و با استفاده از آخرین فناوری‌های روز دنیا، در تلاشیم تا پروژه‌هایی با بالاترین استاندارد کیفیت و طراحی را به مشتریان خود ارائه دهیم. ماموریت ما، خلق فضاهایی برای زندگی و کار است که نه تنها زیبا و کاربردی باشند، بلکه به عنوان یک سرمایه‌گذاری مطمئن و پایدار برای آینده شما عمل کنند. از مشارکت در ساخت تا پروژه‌های پیش‌فروش و فرصت‌های ویژه سرمایه‌گذاری، ما همواره در کنار شما هستیم تا بهترین انتخاب را داشته باشید.
+            {t('about.company_description')}
           </p>
         </CardContent>
       </Card>
@@ -27,7 +31,7 @@ export default function AboutPage() {
       <div className="mt-12">
         <h2 className="text-2xl font-bold mb-6 text-center text-primary/80 flex items-center justify-center gap-2">
             <Building className="h-7 w-7" />
-            بنگاه‌های همکار ما
+            {t('about.partners_title')}
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 items-center">
             {agencies.map(agency => (

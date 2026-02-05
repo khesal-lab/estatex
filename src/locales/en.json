@@ -7,6 +7,7 @@
   },
   "currency": "Toman",
   "header": {
+    "open_menu": "Open menu",
     "menu": {
       "co_construction": "Co-Construction",
       "pre_sale": "Pre-Sale",
@@ -46,7 +47,15 @@
     "delete_dialog_title": "Are you sure you want to delete this listing?",
     "delete_dialog_description": "This action cannot be undone. Your property will be permanently deleted.",
     "delete_dialog_cancel": "Cancel",
-    "delete_dialog_confirm": "Delete"
+    "delete_dialog_confirm": "Delete",
+    "signin_error_title": "Sign-in Failed",
+    "signin_error_not_allowed": "It seems Google Sign-in is not enabled in your Firebase project. Please enable it from the Authentication > Sign-in method section.",
+    "signin_error_generic": "An error occurred while signing in with Google. Please try again.",
+    "signout_error_title": "Error Signing Out",
+    "signout_error_description": "There was a problem signing out of your account.",
+    "delete_success_title": "Listing deleted successfully.",
+    "delete_error_title": "Error deleting listing",
+    "delete_error_description": "A problem occurred. Please try again."
   },
   "add_property_page_title": "List a New Property with AI",
   "edit_property_page_title": "Edit Property Listing",
@@ -107,5 +116,53 @@
     "dialog_conflict_cancel": "Cancel",
     "dialog_conflict_confirm_user": "Confirm My Selection",
     "dialog_conflict_confirm_ai": "Use AI's Suggestion"
+  },
+  "about": {
+    "page_title": "About Us",
+    "company_title": "SmartEstate Construction Company",
+    "company_description": "SmartEstate Construction Company, with over two decades of experience in the construction industry, is known as one of the pioneers in providing innovative building solutions and real estate investment. By leveraging a specialized and committed team and using the latest world technologies, we strive to deliver projects with the highest standards of quality and design to our customers. Our mission is to create spaces for living and working that are not only beautiful and functional but also act as a secure and sustainable investment for your future. From co-construction to pre-sale projects and special investment opportunities, we are always by your side to make the best choice.",
+    "partners_title": "Our Partner Agencies"
+  },
+  "co_construction": {
+    "page_title": "Co-Construction",
+    "card_title": "Special Opportunities for Builders and Owners",
+    "card_description": "In this section, defined projects for co-construction will be displayed. This feature is currently under development. In the future, a dedicated management panel will be created to define and manage these projects and register interested users."
+  },
+  "map": {
+    "token_not_found_title": "Mapbox Token Not Found",
+    "token_not_found_description_p1": "To display the map, please get a token from ",
+    "token_not_found_description_p2": " and place it in your ",
+    "token_not_found_description_p3": " file with the key ",
+    "token_not_found_description_p4": "."
+  },
+  "offers": {
+    "page_title": "Offers and Discounts",
+    "card_title": "The Best Deals for You",
+    "card_description": "In this section, special offers and discounts for purchase or investment will be displayed. This feature is currently under development. In the future, a dedicated management panel will be created to define and manage these offers."
+  },
+  "pre_sale": {
+    "page_title": "Pre-Sale",
+    "card_title": "Smart Investment in the Future",
+    "card_description": "In this section, residential and commercial units offered for pre-sale will be listed. This feature is currently under development. In the future, a dedicated management panel will be created to define and manage these projects and register interested users."
+  },
+  "special_projects": {
+    "page_title": "Special Projects",
+    "card_title": "Exclusive Investment and Residency Opportunities",
+    "card_description": "The list of the company's special and exclusive construction projects will be located in this section. This feature is currently under development. In the future, a dedicated management panel will be created to define and manage these projects and register interested users."
+  },
+  "property_detail": {
+    "load_error": "Error loading property data. Please try again.",
+    "not_found": "The requested property was not found.",
+    "image_alt": "{title} - Image {index}",
+    "ai_analysis_title": "Smart Expert Analysis",
+    "description_title": "Description",
+    "features_title": "Features and Amenities"
+  },
+  "property_chat": {
+    "title": "Ask the Smart Assistant",
+    "description": "Ask our smart assistant any questions you have about this property.",
+    "placeholder": "e.g., Is this property a good investment?",
+    "thinking": "Thinking...",
+    "error": "I'm sorry, I can't respond right now. Please try again later."
   }
 }
