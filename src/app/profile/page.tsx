@@ -52,16 +52,8 @@ function UserProfileCard() {
           photoURL: user.photoURL,
           createdAt: serverTimestamp(),
         };
-        // Non-blocking write with error handling
-        setDoc(userDocRef, userData, { merge: true })
-          .catch((serverError) => {
-            const permissionError = new FirestorePermissionError({
-              path: userDocRef.path,
-              operation: 'create',
-              requestResourceData: userData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-          });
+        // Now this is a blocking write, and any error will be caught by the main try-catch
+        await setDoc(userDocRef, userData, { merge: true });
       }
     } catch (error: any) {
       // This case is when the user intentionally closes the popup. It's not a true "error".
@@ -70,7 +62,7 @@ function UserProfileCard() {
           return; // Exit the function gracefully
       }
 
-      console.error("Error signing in with Google: ", error);
+      console.error("Error during sign-in or user creation: ", error);
       if (error.code === 'auth/operation-not-allowed') {
           toast({
               variant: "destructive",
