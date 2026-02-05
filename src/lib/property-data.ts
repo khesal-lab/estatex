@@ -10,16 +10,32 @@ export const AIAnalysisSchema = z.object({
 
 export type AIAnalysis = z.infer<typeof AIAnalysisSchema>;
 
+export type LocalizedString = {
+  fa: string;
+  en: string;
+  ar: string;
+  tr: string;
+  ru: string;
+};
+
+export type LocalizedStringArray = {
+  fa: string[];
+  en: string[];
+  ar: string[];
+  tr: string[];
+  ru: string[];
+};
+
 export type Property = {
   id: string;
-  title: string;
+  title: LocalizedString;
   price: number;
   imageUrl?: string; // from placeholder
   imageDataUris?: string[]; // from firestore
   imageHint?: string;
   aiBadges?: string[]; // from placeholder
-  features?: string[]; // from firestore
-  description?: string;
+  features?: LocalizedStringArray;
+  description?: LocalizedString;
   location?: {
     lat: number;
     lng: number;
@@ -27,5 +43,5 @@ export type Property = {
   userId: string;
   createdAt: Timestamp;
   aiAnalysis?: AIAnalysis;
-  aiSummary?: string;
+  aiSummary?: LocalizedString;
 };

@@ -49,7 +49,7 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
           <Link href={`/property/${property.id}`}>
             <Image
               src={imageUrl}
-              alt={property.title}
+              alt={property.title.fa}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -59,7 +59,7 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
         </div>
         <div className="p-4 flex flex-col flex-grow">
           <h3 className="font-bold text-lg leading-tight truncate">
-            <Link href={`/property/${property.id}`} className="hover:underline">{property.title}</Link>
+            <Link href={`/property/${property.id}`} className="hover:underline">{property.title.fa}</Link>
           </h3>
           <p className="text-teal-600 font-semibold mt-1">{formattedPrice}</p>
           
@@ -89,9 +89,9 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
           )}
         </div>
         
-        {property.features && property.features.length > 0 && !onEdit && (
+        {property.features?.fa && property.features.fa.length > 0 && !onEdit && (
             <CardFooter className="p-2 pt-0 flex-wrap gap-2 justify-center">
-                {property.features.slice(0, 4).map((badge, index) => (
+                {property.features.fa.slice(0, 4).map((badge, index) => (
                 <Badge key={index} variant="secondary" className="text-xs">
                     {badge}
                 </Badge>

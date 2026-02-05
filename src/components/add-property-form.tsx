@@ -50,7 +50,7 @@ function getDistance(coord1: { lat: number; lng: number }, coord2: { lat: number
 
 function SubmitButton({ isSubmitting, submissionStep, isEditMode }: { isSubmitting: boolean, submissionStep: SubmissionStep, isEditMode: boolean }) {
   const message = 
-    submissionStep === 'analyzing' ? "در حال تحلیل ملک..." :
+    submissionStep === 'analyzing' ? "در حال تحلیل و ترجمه ملک..." :
     submissionStep === 'saving' ? (isEditMode ? "در حال به‌روزرسانی..." : "در حال ثبت آگهی...") :
     (isEditMode ? "ذخیره تغییرات" : "ثبت و تحلیل هوشمند آگهی");
 
@@ -117,9 +117,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   
   useEffect(() => {
     if (propertyToEdit) {
-      setTitle(propertyToEdit.title);
+      setTitle(propertyToEdit.title.fa);
       setPrice(propertyToEdit.price.toString());
-      setDescription(propertyToEdit.description || '');
+      setDescription(propertyToEdit.description?.fa || '');
       setImagePreviews(propertyToEdit.imageDataUris || []);
       if(propertyToEdit.location) {
         setMarkerLocation(propertyToEdit.location);
@@ -288,11 +288,12 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setIsSubmitting(true);
     
     try {
-        const { title, price, description } = validatedFields.data;
+        const { price, description } = validatedFields.data;
+        const persianTitle = validatedFields.data.title;
         
         setSubmissionStep('analyzing');
         const analysisResult = await expertPropertyAnalysis({
-            title,
+            title: persianTitle,
             price,
             description,
             photoDataUris: imagePreviews.length > 0 ? imagePreviews : undefined,
@@ -301,14 +302,14 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         setSubmissionStep('saving');
         
         const propertyData = {
-            title,
             price,
-            description,
             imageDataUris: imagePreviews,
+            location: markerLocation,
+            title: analysisResult.title,
+            description: analysisResult.description,
             features: analysisResult.suggestedFeatures,
             aiAnalysis: analysisResult.analysis,
             aiSummary: analysisResult.summary,
-            location: markerLocation,
         };
 
         if (isEditMode) {
@@ -394,7 +395,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             </CardHeader>
             <CardContent>
                  <p className="text-center text-muted-foreground">
-                    آگهی شما پس از تحلیل هوشمند، در سیستم ثبت گردید.
+                    آگهی شما پس از تحلیل و ترجمه هوشمند، در سیستم ثبت گردید.
                 </p>
             </CardContent>
             <CardFooter className='flex-col gap-4'>
@@ -410,7 +411,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       <Card>
         <CardContent className="p-6 space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="title">عنوان</Label>
+            <Label htmlFor="title">عنوان (به زبان فارسی)</Label>
             <Input id="title" name="title" placeholder="مثلا: آپارتمان دوخوابه در سعادت آباد" required value={title} onChange={e => setTitle(e.target.value)} />
           </div>
 
@@ -421,7 +422,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-                <Label htmlFor="description">توضیحات ملک</Label>
+                <Label htmlFor="description">توضیحات ملک (به زبان فارسی)</Label>
                 <Button type="button" variant="ghost" size="icon" onClick={handleToggleRecording} className="h-9 w-9">
                     {isRecording ? <Square className="h-5 w-5 text-red-500 fill-current" /> : <Mic className="h-5 w-5" />}
                     <span className="sr-only">ضبط صدا</span>

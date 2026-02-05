@@ -30,8 +30,8 @@ async function searchAction(prevState: SearchState, formData: FormData): Promise
   try {
     const searchProperties = allProperties.map(({ id, title, description }) => ({
       id,
-      title,
-      description: description || '',
+      title: title.fa,
+      description: description?.fa || '',
     }));
 
     const result = await semanticSearch({ query, properties: searchProperties });

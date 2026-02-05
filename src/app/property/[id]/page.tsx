@@ -36,12 +36,12 @@ function PropertyChat({ property }: { property: Property }) {
         try {
             const input: PropertyChatInput = {
                 property: {
-                    title: property.title,
-                    description: property.description || '',
+                    title: property.title.fa,
+                    description: property.description?.fa || '',
                     price: property.price,
-                    features: property.features || [],
+                    features: property.features?.fa || [],
                     aiAnalysis: property.aiAnalysis,
-                    aiSummary: property.aiSummary,
+                    aiSummary: property.aiSummary?.fa,
                 },
                 query: query,
             };
@@ -147,7 +147,7 @@ export default function PropertyDetailPage() {
                     <div className="relative w-full h-64 md:h-96">
                       <Image
                         src={url}
-                        alt={`${property.title} - تصویر ${index + 1}`}
+                        alt={`${property.title.fa} - تصویر ${index + 1}`}
                         fill
                         className="object-cover"
                         sizes="(max-width: 768px) 100vw, 896px"
@@ -161,28 +161,28 @@ export default function PropertyDetailPage() {
             </Carousel>
         </CardHeader>
         <CardContent className="p-6">
-            <CardTitle className="text-3xl font-bold">{property.title}</CardTitle>
+            <CardTitle className="text-3xl font-bold">{property.title.fa}</CardTitle>
             <p className="text-2xl text-teal-600 font-semibold mt-2">{formattedPrice}</p>
             
             {property.aiSummary && (
                 <div className="mt-6 p-4 bg-muted/50 rounded-lg">
                     <h3 className="font-bold text-lg flex items-center gap-2"><Sparkles className="text-primary" /> تحلیل کارشناس هوشمند</h3>
-                    <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.aiSummary}</p>
+                    <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.aiSummary.fa}</p>
                 </div>
             )}
 
-            {property.description && (
+            {property.description?.fa && (
                 <div className="mt-6">
                     <h3 className="font-bold text-lg">توضیحات</h3>
-                    <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.description}</p>
+                    <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.description.fa}</p>
                 </div>
             )}
 
-            {(property.features && property.features.length > 0) && (
+            {(property.features?.fa && property.features.fa.length > 0) && (
                 <div className="mt-6">
                     <h3 className="font-bold text-lg">ویژگی‌ها و امکانات</h3>
                     <div className="flex flex-wrap gap-2 mt-2">
-                    {property.features.map((feature, index) => (
+                    {property.features.fa.map((feature, index) => (
                         <Badge key={index} variant="secondary">{feature}</Badge>
                     ))}
                     </div>
