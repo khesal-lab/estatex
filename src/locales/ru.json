@@ -50,6 +50,7 @@
     "delete_dialog_confirm": "Удалить",
     "signin_error_title": "Ошибка входа",
     "signin_error_not_allowed": "Похоже, вход через Google не включен в вашем проекте Firebase. Пожалуйста, включите его в разделе Authentication > Sign-in method.",
+    "signin_error_unauthorized_domain": "Этот домен не авторизован для входа через Google. Пожалуйста, добавьте текущий домен в список авторизованных доменов в настройках аутентификации Firebase.",
     "signin_error_generic": "Произошла ошибка при входе через Google. (Код: {code})",
     "signout_error_title": "Ошибка выхода",
     "signout_error_description": "Возникла проблема при выходе из вашего аккаунта.",

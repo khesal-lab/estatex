@@ -50,6 +50,7 @@
     "delete_dialog_confirm": "Delete",
     "signin_error_title": "Sign-in Failed",
     "signin_error_not_allowed": "It seems Google Sign-in is not enabled in your Firebase project. Please enable it from the Authentication > Sign-in method section.",
+    "signin_error_unauthorized_domain": "This domain is not authorized for Google Sign-In. Please add the current domain to the authorized domains list in your Firebase Authentication settings.",
     "signin_error_generic": "An error occurred while signing in with Google. (Code: {code})",
     "signout_error_title": "Error Signing Out",
     "signout_error_description": "There was a problem signing out of your account.",

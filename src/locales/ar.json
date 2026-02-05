@@ -50,6 +50,7 @@
     "delete_dialog_confirm": "حذف",
     "signin_error_title": "فشل تسجيل الدخول",
     "signin_error_not_allowed": "يبدو أن تسجيل الدخول باستخدام جوجل غير مفعّل في مشروع Firebase الخاص بك. يرجى تفعيله من قسم Authentication > Sign-in method.",
+    "signin_error_unauthorized_domain": "هذا النطاق غير مصرح به لتسجيل الدخول بحساب جوجل. يرجى إضافة النطاق الحالي إلى قائمة النطاقات المصرح بها في إعدادات مصادقة Firebase.",
     "signin_error_generic": "حدث خطأ أثناء تسجيل الدخول باستخدام جوجل. (الرمز: {code})",
     "signout_error_title": "خطأ في تسجيل الخروج",
     "signout_error_description": "حدثت مشكلة أثناء تسجيل الخروج من حسابك.",

@@ -68,6 +68,13 @@ function UserProfileCard() {
               title: t('profile.signin_error_title'),
               description: t('profile.signin_error_not_allowed'),
           });
+      } else if (error.code === 'auth/unauthorized-domain') {
+          toast({
+              variant: "destructive",
+              title: t('profile.signin_error_title'),
+              description: t('profile.signin_error_unauthorized_domain'),
+              duration: 15000, // Longer duration for the user to read
+          });
       } else {
           toast({
               variant: "destructive",
