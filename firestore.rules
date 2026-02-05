@@ -14,9 +14,10 @@ service cloud.firestore {
       allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
-    // User data is private
+    // User data can be read by anyone, but only written by the owner
     match /users/{userId} {
-      allow read, write: if isSignedIn() && request.auth.uid == userId;
+      allow read: if true;
+      allow write: if isSignedIn() && request.auth.uid == userId;
     }
   }
 }
