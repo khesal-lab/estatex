@@ -14,17 +14,20 @@ import { useUser } from '@/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Separator } from './ui/separator';
 import { LanguageSwitcher } from './language-switcher';
+import { useLanguage } from '@/context/language-context';
 
-const menuItems = [
-  { href: '/co-construction', icon: Handshake, label: 'مشارکت در ساخت' },
-  { href: '/pre-sale', icon: Building2, label: 'پیش فروش' },
-  { href: '/special-projects', icon: Landmark, label: 'پروژه‌های ویژه' },
-  { href: '/offers', icon: Star, label: 'آفرها' },
-  { href: '/about', icon: Info, label: 'درباره ما' },
-];
 
 export default function Header() {
   const { user } = useUser();
+  const { t } = useLanguage();
+
+  const menuItems = [
+    { href: '/co-construction', icon: Handshake, labelKey: 'header.menu.co_construction' },
+    { href: '/pre-sale', icon: Building2, labelKey: 'header.menu.pre_sale' },
+    { href: '/special-projects', icon: Landmark, labelKey: 'header.menu.special_projects' },
+    { href: '/offers', icon: Star, labelKey: 'header.menu.offers' },
+    { href: '/about', icon: Info, labelKey: 'header.menu.about' },
+  ];
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
@@ -44,7 +47,7 @@ export default function Header() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] sm:w-[320px]">
               <SheetHeader>
-                  <SheetTitle className="sr-only">منو</SheetTitle>
+                  <SheetTitle className="sr-only">Menu</SheetTitle>
                 {user ? (
                   <Link href="/profile" className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
                       <Avatar className="h-12 w-12">
@@ -62,8 +65,8 @@ export default function Header() {
                           <LogIn className="h-6 w-6 text-muted-foreground"/>
                       </div>
                       <div className="flex flex-col">
-                          <span className="font-semibold">ورود / ثبت نام</span>
-                          <span className="text-sm text-muted-foreground">برای دسترسی به امکانات وارد شوید</span>
+                          <span className="font-semibold">{t('header.profile.login')}</span>
+                          <span className="text-sm text-muted-foreground">{t('header.profile.login_prompt')}</span>
                       </div>
                   </Link>
                 )}
@@ -72,12 +75,12 @@ export default function Header() {
               <nav className="flex flex-col gap-2">
                 {menuItems.map((item) => (
                   <Link
-                    key={item.label}
+                    key={item.labelKey}
                     href={item.href}
                     className="flex items-center gap-3 rounded-lg px-3 py-3 text-muted-foreground transition-all hover:bg-muted hover:text-foreground"
                   >
                     <item.icon className="h-5 w-5" />
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </Link>
                 ))}
               </nav>

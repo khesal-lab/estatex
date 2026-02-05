@@ -41,11 +41,11 @@ async function searchAction(prevState: SearchState, formData: FormData): Promise
     if (result && result.sortedIds && result.sortedIds.length > 0) {
       return { sortedIds: result.sortedIds };
     }
-    return { sortedIds: [], message: 'جستجو نتیجه‌ای نداشت. لطفا عبارت دیگری را امتحان کنید.' };
+    return { sortedIds: [], message: 'home.search_no_results' };
 
   } catch (error) {
     console.error('Semantic search failed:', error);
-    return { sortedIds: null, message: 'خطا در هنگام جستجوی هوشمند.' };
+    return { sortedIds: null, message: 'home.search_error' };
   }
 }
 
@@ -60,7 +60,7 @@ function SearchButton() {
 
 export default function Home() {
   const firestore = useFirestore();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   
   const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
   const { data: allProperties, isLoading } = useCollection<Property>(propertiesRef);
@@ -96,7 +96,7 @@ export default function Home() {
           <Input
             type="search"
             name="query"
-            placeholder="مثلا: خانه حیاط دار نزدیک مرکز شهر"
+            placeholder={t('home.search_placeholder')}
             className="w-full bg-card ps-12 pe-20"
           />
           <div className="absolute inset-y-0 start-0 flex items-center p-2">
@@ -108,7 +108,7 @@ export default function Home() {
             <SearchButton />
           </div>
         </form>
-         {state.message && <p className="text-center text-muted-foreground my-4">{state.message}</p>}
+         {state.message && <p className="text-center text-muted-foreground my-4">{t(state.message)}</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {displayedProperties.map((property) => (
             <PropertyCard key={property.id} property={property} />

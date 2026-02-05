@@ -33,20 +33,20 @@ const chartConfig = {
 
 
 export default function PropertyCard({ property, onEdit, onDelete }: PropertyCardProps) {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const title = property.title[language] || property.title.fa;
 
   const imageUrl = property.imageUrl || (property.imageDataUris && property.imageDataUris[0]) || 'https://placehold.co/600x400?text=No+Image';
   
   const formattedPrice = property.price > 0 
     ? `${new Intl.NumberFormat('fa-IR').format(property.price)} تومان`
-    : 'قیمت توافقی';
+    : t('property_card.negotiable');
   
   const analysisData = property.aiAnalysis ? [
-      { category: 'دانشجویی', value: property.aiAnalysis.studentSuitability, fullMark: 10 },
-      { category: 'خانواده', value: property.aiAnalysis.familySuitability, fullMark: 10 },
-      { category: 'سرمایه‌گذاری', value: property.aiAnalysis.investmentPotential, fullMark: 10 },
-      { category: 'لوکس', value: property.aiAnalysis.luxuryLevel, fullMark: 10 },
+      { category: t('property_card.analysis.student'), value: property.aiAnalysis.studentSuitability, fullMark: 10 },
+      { category: t('property_card.analysis.family'), value: property.aiAnalysis.familySuitability, fullMark: 10 },
+      { category: t('property_card.analysis.investment'), value: property.aiAnalysis.investmentPotential, fullMark: 10 },
+      { category: t('property_card.analysis.luxury'), value: property.aiAnalysis.luxuryLevel, fullMark: 10 },
   ] : [];
 
   return (
@@ -109,11 +109,11 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
             <CardFooter className="flex justify-end gap-2 p-3 bg-muted/50">
                 <Button variant="outline" size="sm" onClick={() => onEdit(property.id)}>
                     <Pencil className="ms-2 h-4 w-4" />
-                    ویرایش
+                    {t('property_card.edit')}
                 </Button>
                 <Button variant="destructive" size="sm" onClick={() => onDelete(property.id)}>
                     <Trash2 className="ms-2 h-4 w-4" />
-                    حذف
+                    {t('property_card.delete')}
                 </Button>
             </CardFooter>
         )}

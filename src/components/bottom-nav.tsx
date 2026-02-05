@@ -4,29 +4,33 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Map, PlusCircle, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-const navItems = [
-  { href: '/', icon: Home, label: 'خانه' },
-  { href: '/map', icon: Map, label: 'نقشه' },
-  { href: '/add', icon: PlusCircle, label: 'افزودن', isCentral: true },
-  { href: '/profile', icon: User, label: 'پروفایل' },
-];
+import { useLanguage } from '@/context/language-context';
 
 export default function BottomNav() {
   const pathname = usePathname();
+  const { t } = useLanguage();
+
+  const navItems = [
+    { href: '/', icon: Home, labelKey: 'nav.home' },
+    { href: '/map', icon: Map, labelKey: 'nav.map' },
+    { href: '/add', icon: PlusCircle, labelKey: 'nav.add', isCentral: true },
+    { href: '/profile', icon: User, labelKey: 'nav.profile' },
+  ];
 
   return (
     <nav className="fixed bottom-0 start-0 z-50 w-full h-20 bg-card border-t border-border">
       <div className="grid h-full max-w-lg grid-cols-4 mx-auto font-medium">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
+          const label = t(item.labelKey);
+
           if (item.isCentral) {
             return (
               <div key={item.href} className="flex items-center justify-center -mt-4">
                 <Link href={item.href} className="group">
                   <div className="flex items-center justify-center w-16 h-16 bg-primary text-primary-foreground rounded-full shadow-lg group-hover:bg-primary/90 transition-colors">
                     <item.icon className="w-8 h-8" />
-                    <span className="sr-only">{item.label}</span>
+                    <span className="sr-only">{label}</span>
                   </div>
                 </Link>
               </div>
@@ -42,7 +46,7 @@ export default function BottomNav() {
               )}
             >
               <item.icon className="w-6 h-6 mb-1" />
-              <span className="text-xs">{item.label}</span>
+              <span className="text-xs">{label}</span>
             </Link>
           );
         })}

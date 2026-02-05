@@ -22,11 +22,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useLanguage } from '@/context/language-context';
 
 function UserProfileCard() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const handleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -72,13 +74,13 @@ function UserProfileCard() {
        <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <LogIn className="mx-auto h-12 w-12 text-primary/80" />
-          <CardTitle>ورود به حساب کاربری</CardTitle>
-          <CardDescription>برای مشاهده پروفایل و آگهی‌های خود، وارد شوید.</CardDescription>
+          <CardTitle>{t('profile.login_card_title')}</CardTitle>
+          <CardDescription>{t('profile.login_card_description')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Button onClick={handleSignIn} className="w-full">
             <LogIn className="ms-2 h-5 w-5" />
-            ورود با گوگل
+            {t('profile.login_with_google')}
           </Button>
         </CardContent>
       </Card>
@@ -98,7 +100,7 @@ function UserProfileCard() {
       <CardContent>
         <Button onClick={handleSignOut} variant="destructive" className="w-full">
           <LogOut className="ms-2 h-5 w-5" />
-          خروج از حساب کاربری
+          {t('profile.logout')}
         </Button>
       </CardContent>
     </Card>
@@ -110,6 +112,7 @@ function UserProperties() {
     const firestore = useFirestore();
     const router = useRouter();
     const { toast } = useToast();
+    const { t } = useLanguage();
 
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [propertyToDelete, setPropertyToDelete] = useState<string | null>(null);
@@ -160,9 +163,9 @@ function UserProperties() {
         return (
             <div className="text-center text-muted-foreground mt-8 border rounded-lg p-8">
                 <Home className="mx-auto h-12 w-12 mb-4" />
-                <p>شما هنوز هیچ آگهی ثبت نکرده‌اید.</p>
+                <p>{t('profile.no_properties')}</p>
                 <Button asChild variant="link" className="mt-2">
-                    <a href="/add">ثبت اولین آگهی</a>
+                    <a href="/add">{t('profile.add_first_property')}</a>
                 </Button>
             </div>
         )
@@ -171,7 +174,7 @@ function UserProperties() {
     return (
         <>
             <div className="w-full mt-8">
-                <h2 className="text-2xl font-bold mb-4 text-center">آگهی‌های من</h2>
+                <h2 className="text-2xl font-bold mb-4 text-center">{t('profile.my_properties')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {properties.map(p => (
                         <PropertyCard 
@@ -186,15 +189,15 @@ function UserProperties() {
             <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>آیا از حذف این آگهی مطمئن هستید؟</AlertDialogTitle>
+                        <AlertDialogTitle>{t('profile.delete_dialog_title')}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            این عمل قابل بازگشت نیست. آگهی شما برای همیشه حذف خواهد شد.
+                           {t('profile.delete_dialog_description')}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>انصراف</AlertDialogCancel>
+                        <AlertDialogCancel>{t('profile.delete_dialog_cancel')}</AlertDialogCancel>
                         <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive hover:bg-destructive/90">
-                            حذف
+                            {t('profile.delete_dialog_confirm')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
