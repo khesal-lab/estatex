@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
-import { CheckCircle, Loader2, AlertTriangle, Mic, MicOff, Square } from 'lucide-react';
+import { CheckCircle, Loader2, AlertTriangle, Mic, MicOff, Square, Trash2, UploadCloud } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useFirebaseApp } from '@/firebase';
 import Link from 'next/link';
@@ -20,7 +20,7 @@ type SubmissionStep = '' | 'uploading' | 'analyzing' | 'saving';
 
 function SubmitButton({ isSubmitting, submissionStep }: { isSubmitting: boolean, submissionStep: SubmissionStep }) {
   const message = 
-    submissionStep === 'uploading' ? "در حال آپلود تصویر..." :
+    submissionStep === 'uploading' ? "در حال آپلود تصاویر..." :
     submissionStep === 'analyzing' ? "در حال تحلیل ملک..." :
     submissionStep === 'saving' ? "در حال ثبت آگهی..." :
     "ثبت و تحلیل هوشمند آگهی";
@@ -67,11 +67,12 @@ export default function AddPropertyForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionStep, setSubmissionStep] = useState<SubmissionStep>('');
   const [isSuccess, setIsSuccess] = useState(false);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [description, setDescription] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const speechRecognitionRef = useRef<SpeechRecognition | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const formRef = useRef<HTMLFormElement>(null);
   
@@ -82,16 +83,41 @@ export default function AddPropertyForm() {
   }, []);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setImageFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    const files = event.target.files;
+    if (!files) return;
+
+    const newFiles = Array.from(files);
+    const totalFiles = imageFiles.length + newFiles.length;
+
+    if (totalFiles > 6) {
+        toast({
+            variant: "destructive",
+            title: "تعداد تصاویر بیش از حد مجاز",
+            description: "شما می‌توانید حداکثر ۶ تصویر آپلود کنید.",
+        });
+        return;
+    }
+
+    setImageFiles(prevFiles => [...prevFiles, ...newFiles]);
+
+    newFiles.forEach(file => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setImagePreviews(prevPreviews => [...prevPreviews, reader.result as string]);
+        };
+        reader.readAsDataURL(file);
+    });
+
+    if (fileInputRef.current) {
+        fileInputRef.current.value = '';
     }
   };
+
+  const handleRemoveImage = (indexToRemove: number) => {
+    setImageFiles(prevFiles => prevFiles.filter((_, index) => index !== indexToRemove));
+    setImagePreviews(prevPreviews => prevPreviews.filter((_, index) => index !== indexToRemove));
+  };
+
 
   const handleToggleRecording = () => {
     if (isRecording) {
@@ -162,27 +188,32 @@ export default function AddPropertyForm() {
         });
         return;
     }
+
+    if (imageFiles.length === 0) {
+        toast({ variant: "destructive", title: "تصویر ملک الزامی است", description: "لطفا حداقل یک تصویر برای آگهی خود انتخاب کنید." });
+        return;
+    }
     
     setIsSubmitting(true);
     
     try {
         const { title, price, description } = validatedFields.data;
 
-        let imageUrl = 'https://picsum.photos/seed/10/600/400';
-        if (imageFile) {
-            setSubmissionStep('uploading');
-            const imagePath = `properties/${user.uid}/${Date.now()}_${imageFile.name}`;
+        setSubmissionStep('uploading');
+        const uploadPromises = imageFiles.map(file => {
+            const imagePath = `properties/${user.uid}/${Date.now()}_${file.name}`;
             const fileRef = storageRef(storage, imagePath);
-            const uploadTask = await uploadBytes(fileRef, imageFile);
-            imageUrl = await getDownloadURL(uploadTask.ref);
-        }
+            return uploadBytes(fileRef, file).then(uploadTask => getDownloadURL(uploadTask.ref));
+        });
+        const imageUrls = await Promise.all(uploadPromises);
+
         
         setSubmissionStep('analyzing');
         const analysisResult = await expertPropertyAnalysis({
             title,
             price,
             description,
-            photoDataUri: imagePreview || undefined,
+            photoDataUri: imagePreviews[0], // Analyze the first image
         });
         
         setSubmissionStep('saving');
@@ -191,7 +222,7 @@ export default function AddPropertyForm() {
             title,
             price,
             description,
-            imageUrls: [imageUrl],
+            imageUrls: imageUrls,
             features: analysisResult.suggestedFeatures,
             aiAnalysis: analysisResult.analysis,
             aiSummary: analysisResult.summary,
@@ -249,8 +280,8 @@ export default function AddPropertyForm() {
   
   const handleReset = () => {
     setIsSuccess(false);
-    setImageFile(null);
-    setImagePreview(null);
+    setImageFiles([]);
+    setImagePreviews([]);
     setDescription('');
     formRef.current?.reset();
   }
@@ -309,11 +340,47 @@ export default function AddPropertyForm() {
            </div>
 
            <div className="space-y-2">
-            <Label htmlFor="image">تصویر اصلی ملک</Label>
-            <Input id="image" name="image" type="file" accept="image/*" onChange={handleImageChange} className="file:text-primary file:font-semibold"/>
-            {imagePreview && (
-                <div className="mt-4 relative aspect-video w-full rounded-md overflow-hidden">
-                    <Image src={imagePreview} alt="پیش‌نمایش تصویر" fill objectFit="cover" />
+            <Label htmlFor="image">تصاویر ملک (حداکثر ۶ تصویر)</Label>
+            <Input 
+                id="image" 
+                name="image" 
+                type="file" 
+                accept="image/*" 
+                multiple
+                onChange={handleImageChange} 
+                className="hidden"
+                ref={fileInputRef}
+                disabled={imageFiles.length >= 6}
+            />
+             <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => fileInputRef.current?.click()}
+                disabled={imageFiles.length >= 6}
+                className="w-full"
+            >
+                <UploadCloud className="ms-2 h-5 w-5" />
+                {imageFiles.length > 0 ? `تغییر تصاویر (${imageFiles.length}/6)` : "انتخاب تصاویر"}
+            </Button>
+            {imagePreviews.length > 0 && (
+                <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    {imagePreviews.map((preview, index) => (
+                        <div key={index} className="relative aspect-video rounded-md overflow-hidden group">
+                             <Image src={preview} alt={`پیش‌نمایش تصویر ${index + 1}`} fill className="object-cover" />
+                             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="icon"
+                                    className="h-8 w-8"
+                                    onClick={() => handleRemoveImage(index)}
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                    <span className="sr-only">حذف تصویر</span>
+                                </Button>
+                             </div>
+                        </div>
+                    ))}
                 </div>
             )}
            </div>
