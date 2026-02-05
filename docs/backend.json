@@ -72,6 +72,18 @@
             "type": "string"
           }
         },
+        "location": {
+            "type": "object",
+            "description": "The geographical location of the property.",
+            "properties": {
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              }
+            }
+        },
         "createdAt": {
           "type": "string",
           "description": "Date the property listing was created.",

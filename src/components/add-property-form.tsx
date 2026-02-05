@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, Loader2, AlertTriangle } from 'lucide-react';
+import { CheckCircle, Loader2, AlertTriangle, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase';
 import Link from 'next/link';
@@ -39,10 +39,11 @@ const FormSchema = z.object({
     (val) => {
         if (typeof val !== 'string') return NaN;
         const cleaned = val.replace(/,|٬|تومان/g, '').trim();
+        if (cleaned === '') return NaN;
         const arabicNumerals = persianToArabic(cleaned);
-        return arabicNumerals === '' ? NaN : Number(arabicNumerals);
+        return Number(arabicNumerals);
     },
-    z.number({invalid_type_error: 'لطفا قیمت را به صورت عددی وارد کنید.'}).min(1, { message: 'قیمت نمی‌تواند صفر باشد.' })
+    z.number({invalid_type_error: 'لطفا قیمت را به صورت عددی وارد کنید.'}).min(0, { message: 'قیمت نمی‌تواند منفی باشد.' })
   ),
   description: z.string().optional(),
 });
@@ -97,7 +98,11 @@ export default function AddPropertyForm() {
             price,
             description,
             imageUrls: [randomProperty.imageUrl],
-            features: [], // No AI features for now
+            features: [],
+            location: {
+                lat: 35.6892 + (Math.random() - 0.5) * 0.2,
+                lng: 51.3890 + (Math.random() - 0.5) * 0.2,
+            },
             createdAt: serverTimestamp(),
         };
 
@@ -106,10 +111,10 @@ export default function AddPropertyForm() {
         setIsSuccess(true);
 
     } catch (e: any) {
-        toast({
+         toast({
           variant: 'destructive',
           title: 'خطا در ثبت آگهی',
-          description: e.message || 'یک خطای پیش‌بینی نشده رخ داد. لطفا دوباره تلاش کنید.',
+          description: "یک خطای پیش‌بینی نشده رخ داد. لطفا اینترنت خود را بررسی کرده و دوباره تلاش کنید. اگر مشکل ادامه داشت، ممکن است سرویس ذخیره‌سازی فایل (Storage) در پروژه فایربیس شما فعال نباشد.",
         });
     } finally {
         setIsSubmitting(false);
@@ -183,6 +188,22 @@ export default function AddPropertyForm() {
             <Label htmlFor="description">توضیحات</Label>
             <Textarea id="description" name="description" placeholder="توضیحاتی در مورد ملک بنویسید... مثلا امکانات، دسترسی محلی، ویژگی‌های خاص و غیره" rows={4} />
           </div>
+          
+           <div className="space-y-2">
+            <Label>تصاویر</Label>
+             <div
+                className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-not-allowed bg-muted/50">
+                <div className="text-center">
+                    <Upload className="mx-auto h-10 w-10 text-muted-foreground"/>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                        در حال حاضر امکان آپلود تصویر وجود ندارد.
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                        یک تصویر پیش‌فرض برای آگهی شما انتخاب خواهد شد.
+                    </p>
+                </div>
+            </div>
+           </div>
 
         </CardContent>
         <CardFooter>

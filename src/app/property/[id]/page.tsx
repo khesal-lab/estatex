@@ -1,0 +1,187 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { useParams } from 'next/navigation';
+import { useDoc, useFirestore } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import Image from 'next/image';
+import { Loader2, MessageSquare, Send } from 'lucide-react';
+import { Property } from '@/lib/property-data';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { propertyChat, PropertyChatInput } from '@/ai/flows/property-chat';
+
+type Message = {
+    role: 'user' | 'assistant';
+    content: string;
+};
+
+function PropertyChat({ property }: { property: Property }) {
+    const [messages, setMessages] = useState<Message[]>([]);
+    const [query, setQuery] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+
+    const handleChatSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!query.trim() || isLoading) return;
+
+        const userMessage: Message = { role: 'user', content: query };
+        setMessages(prev => [...prev, userMessage]);
+        setIsLoading(true);
+        setQuery('');
+
+        try {
+            const input: PropertyChatInput = {
+                property: {
+                    title: property.title,
+                    description: property.description || '',
+                    price: property.price,
+                    features: property.features || [],
+                },
+                query: query,
+            };
+            const result = await propertyChat(input);
+            const assistantMessage: Message = { role: 'assistant', content: result.answer };
+            setMessages(prev => [...prev, assistantMessage]);
+        } catch (error) {
+            console.error("AI chat failed:", error);
+            const errorMessage: Message = { role: 'assistant', content: "متاسفانه در حال حاضر امکان پاسخگویی وجود ندارد. لطفا بعدا تلاش کنید." };
+            setMessages(prev => [...prev, errorMessage]);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    return (
+        <Card className="mt-8">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <MessageSquare className="text-primary" />
+                    از دستیار هوشمند بپرسید
+                </CardTitle>
+                 <CardDescription>هر سوالی در مورد این ملک دارید، از دستیار هوشمند ما بپرسید.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="space-y-4 h-64 overflow-y-auto p-4 border rounded-md bg-muted/50">
+                    {messages.map((msg, index) => (
+                        <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                            <div className={`max-w-xs md:max-w-md lg:max-w-lg rounded-lg px-4 py-2 ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-card'}`}>
+                                <p className="text-sm">{msg.content}</p>
+                            </div>
+                        </div>
+                    ))}
+                     {isLoading && (
+                        <div className="flex justify-start">
+                            <div className="bg-card rounded-lg px-4 py-2 flex items-center gap-2">
+                                 <Loader2 className="h-4 w-4 animate-spin" />
+                                 <p className="text-sm text-muted-foreground">در حال فکر کردن...</p>
+                             </div>
+                         </div>
+                    )}
+                </div>
+            </CardContent>
+            <CardFooter>
+                <form onSubmit={handleChatSubmit} className="w-full flex items-center gap-2">
+                    <Input
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="مثلا: نزدیک‌ترین ایستگاه مترو کجاست؟"
+                        disabled={isLoading}
+                    />
+                    <Button type="submit" size="icon" disabled={isLoading}>
+                        <Send className="h-5 w-5" />
+                    </Button>
+                </form>
+            </CardFooter>
+        </Card>
+    );
+}
+
+export default function PropertyDetailPage() {
+  const params = useParams();
+  const id = params.id as string;
+  const firestore = useFirestore();
+
+  const propertyRef = useMemo(() => {
+    if (!id) return null;
+    return doc(firestore, 'properties', id);
+  }, [firestore, id]);
+
+  const { data: property, isLoading, error } = useDoc<Property>(propertyRef);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return <div className="text-center text-red-500 py-8">خطا در دریافت اطلاعات ملک. لطفا دوباره تلاش کنید.</div>;
+  }
+
+  if (!property) {
+    return <div className="text-center text-muted-foreground py-8">ملک مورد نظر یافت نشد.</div>;
+  }
+
+  const formattedPrice = property.price > 0 
+    ? `${new Intl.NumberFormat('fa-IR').format(property.price)} تومان`
+    : 'قیمت توافقی';
+  
+  const images = property.imageUrls && property.imageUrls.length > 0 ? property.imageUrls : ['https://placehold.co/1280x720?text=Image+Not+Available'];
+
+  return (
+    <div className="container mx-auto max-w-4xl py-8 px-4">
+      <Card className="overflow-hidden">
+        <CardHeader className="p-0">
+           <Carousel className="w-full" opts={{ direction: 'rtl', loop: true }}>
+              <CarouselContent>
+                {images.map((url, index) => (
+                  <CarouselItem key={index}>
+                    <div className="relative w-full h-64 md:h-96">
+                      <Image
+                        src={url}
+                        alt={`${property.title} - تصویر ${index + 1}`}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, 896px"
+                      />
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="start-4" />
+              <CarouselNext className="end-4" />
+            </Carousel>
+        </CardHeader>
+        <CardContent className="p-6">
+            <CardTitle className="text-3xl font-bold">{property.title}</CardTitle>
+            <p className="text-2xl text-teal-600 font-semibold mt-2">{formattedPrice}</p>
+            
+            {property.description && (
+                <div className="mt-6">
+                    <h3 className="font-bold text-lg">توضیحات</h3>
+                    <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.description}</p>
+                </div>
+            )}
+
+            {(property.features && property.features.length > 0) && (
+                <div className="mt-6">
+                    <h3 className="font-bold text-lg">ویژگی‌ها</h3>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                    {property.features.map((feature, index) => (
+                        <Badge key={index} variant="secondary">{feature}</Badge>
+                    ))}
+                    </div>
+                </div>
+            )}
+        </CardContent>
+      </Card>
+      <PropertyChat property={property} />
+    </div>
+  );
+}

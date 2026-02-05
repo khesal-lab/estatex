@@ -5,13 +5,13 @@ import Map, { Marker, Popup, NavigationControl } from 'react-map-gl';
 import { MapPin } from 'lucide-react';
 import type { Property } from '@/lib/property-data';
 import PropertyCard from './property-card';
-import { Button } from './ui/button';
 
 interface Props {
   properties: Property[];
+  token: string;
 }
 
-export default function PropertiesMap({ properties }: Props) {
+export default function PropertiesMap({ properties, token }: Props) {
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
 
   const initialViewState = {
@@ -23,7 +23,7 @@ export default function PropertiesMap({ properties }: Props) {
   return (
     <div className="w-full h-full">
        <Map
-        mapboxAccessToken={process.env.NEXT_PUBLIC_MAPBOX_TOKEN}
+        mapboxAccessToken={token}
         initialViewState={initialViewState}
         mapStyle="mapbox://styles/mapbox/streets-v11"
         style={{ width: '100%', height: '100%' }}
