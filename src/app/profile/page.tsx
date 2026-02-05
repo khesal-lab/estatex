@@ -47,78 +47,85 @@ function UserProfileCard() {
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!user) {
-        toast({
-            variant: "destructive",
-            title: t('profile.login_card_title'),
-            description: t('add_property_form.unauthorized_card_desc'),
-        });
-        console.error("File change handled, but user is not authenticated.");
-        return;
+      toast({
+        variant: 'destructive',
+        title: t('profile.login_card_title'),
+        description: t('add_property_form.unauthorized_card_desc'),
+      });
+      return;
     }
     if (!event.target.files || event.target.files.length === 0) {
-        console.log("File change handled, but no files selected.");
-        return;
+      return;
     }
 
     const file = event.target.files[0];
 
     if (!file.type.startsWith('image/')) {
-        toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_type') });
-        return;
+      toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_type') });
+      return;
     }
     if (file.size > 2 * 1024 * 1024) { // 2MB limit
-        toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_size') });
-        return;
+      toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_size') });
+      return;
     }
-
+    
     setIsUploading(true);
     setUploadProgress(0);
-    const storageRef = ref(storage, `users/${user.uid}/avatar`);
-    
-    const uploadTask = uploadBytesResumable(storageRef, file);
 
-    uploadTask.on('state_changed',
+    try {
+      const storageRef = ref(storage, `users/${user.uid}/avatar`);
+      const uploadTask = uploadBytesResumable(storageRef, file);
+
+      uploadTask.on('state_changed',
         (snapshot) => {
-            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            setUploadProgress(progress);
+          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+          setUploadProgress(progress);
         },
         (error) => {
-            console.error("Upload task error:", error, `(Code: ${error.code})`);
-            toast({
-                variant: "destructive",
-                title: t('profile.avatar_error_title'),
-                description: `${t('profile.avatar_error_generic')} (Code: ${error.code})`,
-                duration: 9000,
-            });
-            setIsUploading(false);
-            setUploadProgress(null);
+          console.error("Firebase Storage upload error:", error);
+          toast({
+            variant: 'destructive',
+            title: t('profile.avatar_error_title'),
+            description: `${t('profile.avatar_error_generic')} (Code: ${error.code})`,
+            duration: 9000,
+          });
+          setIsUploading(false);
+          setUploadProgress(null);
         },
         async () => {
-            try {
-                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                const userDocRef = doc(firestore, 'users', user.uid);
-                
-                await updateProfile(user, { photoURL: downloadURL });
-                await updateDoc(userDocRef, { photoURL: downloadURL });
-
-                toast({ title: t('profile.avatar_success_title') });
-            } catch (finalError: any) {
-                console.error("Post-upload finalization error:", finalError);
-                toast({
-                    variant: "destructive",
-                    title: t('profile.avatar_error_title'),
-                    description: `${t('profile.avatar_error_generic')} (Code: ${finalError.code || 'UNKNOWN'})`,
-                    duration: 9000,
-                });
-            } finally {
-                setIsUploading(false);
-                setUploadProgress(null);
-                if (fileInputRef.current) {
-                    fileInputRef.current.value = '';
-                }
+          try {
+            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+            const userDocRef = doc(firestore, 'users', user.uid);
+            await updateProfile(user, { photoURL: downloadURL });
+            await updateDoc(userDocRef, { photoURL: downloadURL });
+            toast({ title: t('profile.avatar_success_title') });
+          } catch (finalError: any) {
+            console.error('Error updating profile with new photo URL:', finalError);
+            toast({
+              variant: 'destructive',
+              title: t('profile.avatar_error_title'),
+              description: `${t('profile.avatar_error_generic')} (Code: ${finalError.code || 'POST_UPLOAD_FAILED'})`,
+            });
+          } finally {
+            setIsUploading(false);
+            setUploadProgress(null);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
             }
+          }
         }
-    );
+      );
+    } catch (e: any) {
+      console.error("Error initiating Firebase Storage upload:", e);
+      toast({
+        variant: 'destructive',
+        title: t('profile.avatar_error_title'),
+        description: `${t('profile.avatar_error_generic')} (Code: ${e.code || 'INIT_FAILED'})`,
+        duration: 9000,
+      });
+      setIsUploading(false);
+      setUploadProgress(null);
+    }
   };
 
 
