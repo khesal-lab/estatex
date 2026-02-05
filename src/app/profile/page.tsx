@@ -46,7 +46,20 @@ function UserProfileCard() {
   };
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!event.target.files || event.target.files.length === 0 || !user) return;
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: t('profile.login_card_title'),
+            description: t('add_property_form.unauthorized_card_desc'),
+        });
+        console.error("File change handled, but user is not authenticated.");
+        return;
+    }
+    if (!event.target.files || event.target.files.length === 0) {
+        console.log("File change handled, but no files selected.");
+        return;
+    }
+
     const file = event.target.files[0];
 
     if (!file.type.startsWith('image/')) {
@@ -70,7 +83,7 @@ function UserProfileCard() {
             setUploadProgress(progress);
         },
         (error) => {
-            console.error("Upload task error:", error);
+            console.error("Upload task error:", error, `(Code: ${error.code})`);
             toast({
                 variant: "destructive",
                 title: t('profile.avatar_error_title'),
