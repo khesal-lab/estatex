@@ -8,17 +8,17 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Menu, Home, Briefcase, Sparkles, Star, Info, UserCircle, LogIn, Building2, Handshake, Landmark } from 'lucide-react';
+import { Menu, Home, Star, Info, LogIn, Building2, Handshake, Landmark } from 'lucide-react';
 import Link from 'next/link';
 import { useUser } from '@/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Separator } from './ui/separator';
 
 const menuItems = [
-  { href: '/#', icon: Handshake, label: 'مشارکت در ساخت' },
-  { href: '/#', icon: Building2, label: 'پیش فروش' },
-  { href: '/#', icon: Landmark, label: 'پروژه‌های ویژه' },
-  { href: '/#', icon: Star, label: 'آفرها' },
+  { href: '/co-construction', icon: Handshake, label: 'مشارکت در ساخت' },
+  { href: '/pre-sale', icon: Building2, label: 'پیش فروش' },
+  { href: '/special-projects', icon: Landmark, label: 'پروژه‌های ویژه' },
+  { href: '/offers', icon: Star, label: 'آفرها' },
   { href: '/about', icon: Info, label: 'درباره ما' },
 ];
 
@@ -41,7 +41,7 @@ export default function Header() {
           </SheetTrigger>
           <SheetContent side="right" className="w-[300px] sm:w-[320px]">
             <SheetHeader>
-              <SheetTitle className="sr-only">منو</SheetTitle>
+                <SheetTitle className="sr-only">منو</SheetTitle>
               {user ? (
                 <Link href="/profile" className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
                     <Avatar className="h-12 w-12">
