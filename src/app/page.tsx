@@ -12,6 +12,7 @@ import { useCollection } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { useMemo } from 'react';
+import { useLanguage } from '@/context/language-context';
 
 type SearchState = {
   sortedIds: string[] | null;
@@ -21,6 +22,7 @@ type SearchState = {
 async function searchAction(prevState: SearchState, formData: FormData): Promise<SearchState> {
   const query = formData.get('query') as string;
   const allPropertiesJson = formData.get('allProperties') as string;
+  const language = formData.get('language') as 'fa' | 'en' | 'ar' | 'tr' | 'ru';
   const allProperties: Property[] = JSON.parse(allPropertiesJson);
 
   if (!query || query.trim() === '') {
@@ -30,8 +32,8 @@ async function searchAction(prevState: SearchState, formData: FormData): Promise
   try {
     const searchProperties = allProperties.map(({ id, title, description }) => ({
       id,
-      title: title.fa,
-      description: description?.fa || '',
+      title: title[language] || title.fa,
+      description: description?.[language] || description?.fa || '',
     }));
 
     const result = await semanticSearch({ query, properties: searchProperties });
@@ -58,6 +60,7 @@ function SearchButton() {
 
 export default function Home() {
   const firestore = useFirestore();
+  const { language } = useLanguage();
   
   const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
   const { data: allProperties, isLoading } = useCollection<Property>(propertiesRef);
@@ -89,6 +92,7 @@ export default function Home() {
       <main className="flex-grow p-4">
         <form action={formAction} className="relative mb-6">
           <input type="hidden" name="allProperties" value={JSON.stringify(allProperties || [])} />
+          <input type="hidden" name="language" value={language} />
           <Input
             type="search"
             name="query"

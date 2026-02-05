@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useDoc, useFirestore } from '@/firebase';
+import { useDoc, useFirestore, useLanguage } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import Image from 'next/image';
 import { Loader2, MessageSquare, Send, Sparkles } from 'lucide-react';
@@ -20,6 +20,7 @@ type Message = {
 };
 
 function PropertyChat({ property }: { property: Property }) {
+    const { language } = useLanguage();
     const [messages, setMessages] = useState<Message[]>([]);
     const [query, setQuery] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -36,12 +37,12 @@ function PropertyChat({ property }: { property: Property }) {
         try {
             const input: PropertyChatInput = {
                 property: {
-                    title: property.title.fa,
-                    description: property.description?.fa || '',
+                    title: property.title[language] || property.title.fa,
+                    description: property.description?.[language] || property.description?.fa || '',
                     price: property.price,
-                    features: property.features?.fa || [],
+                    features: property.features?.[language] || property.features?.fa || [],
                     aiAnalysis: property.aiAnalysis,
-                    aiSummary: property.aiSummary?.fa,
+                    aiSummary: property.aiSummary?.[language] || property.aiSummary?.fa,
                 },
                 query: query,
             };
@@ -106,6 +107,7 @@ export default function PropertyDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const firestore = useFirestore();
+  const { language } = useLanguage();
 
   const propertyRef = useMemo(() => {
     if (!id) return null;
@@ -147,7 +149,7 @@ export default function PropertyDetailPage() {
                     <div className="relative w-full h-64 md:h-96">
                       <Image
                         src={url}
-                        alt={`${property.title.fa} - تصویر ${index + 1}`}
+                        alt={`${property.title[language] || property.title.fa} - تصویر ${index + 1}`}
                         fill
                         className="object-cover"
                         sizes="(max-width: 768px) 100vw, 896px"
@@ -161,28 +163,28 @@ export default function PropertyDetailPage() {
             </Carousel>
         </CardHeader>
         <CardContent className="p-6">
-            <CardTitle className="text-3xl font-bold">{property.title.fa}</CardTitle>
+            <CardTitle className="text-3xl font-bold">{property.title[language] || property.title.fa}</CardTitle>
             <p className="text-2xl text-teal-600 font-semibold mt-2">{formattedPrice}</p>
             
-            {property.aiSummary && (
+            {property.aiSummary?.[language] && (
                 <div className="mt-6 p-4 bg-muted/50 rounded-lg">
                     <h3 className="font-bold text-lg flex items-center gap-2"><Sparkles className="text-primary" /> تحلیل کارشناس هوشمند</h3>
-                    <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.aiSummary.fa}</p>
+                    <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.aiSummary[language]}</p>
                 </div>
             )}
 
-            {property.description?.fa && (
+            {property.description?.[language] && (
                 <div className="mt-6">
                     <h3 className="font-bold text-lg">توضیحات</h3>
-                    <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.description.fa}</p>
+                    <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.description[language]}</p>
                 </div>
             )}
 
-            {(property.features?.fa && property.features.fa.length > 0) && (
+            {(property.features?.[language] && property.features[language].length > 0) && (
                 <div className="mt-6">
                     <h3 className="font-bold text-lg">ویژگی‌ها و امکانات</h3>
                     <div className="flex flex-wrap gap-2 mt-2">
-                    {property.features.fa.map((feature, index) => (
+                    {property.features[language].map((feature, index) => (
                         <Badge key={index} variant="secondary">{feature}</Badge>
                     ))}
                     </div>

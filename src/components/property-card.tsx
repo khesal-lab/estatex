@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Property } from '@/lib/property-data';
@@ -14,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import { Pencil, Trash2 } from 'lucide-react';
+import { useLanguage } from '@/context/language-context';
 
 type PropertyCardProps = {
   property: Property;
@@ -30,6 +33,9 @@ const chartConfig = {
 
 
 export default function PropertyCard({ property, onEdit, onDelete }: PropertyCardProps) {
+  const { language } = useLanguage();
+  const title = property.title[language] || property.title.fa;
+
   const imageUrl = property.imageUrl || (property.imageDataUris && property.imageDataUris[0]) || 'https://placehold.co/600x400?text=No+Image';
   
   const formattedPrice = property.price > 0 
@@ -49,7 +55,7 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
           <Link href={`/property/${property.id}`}>
             <Image
               src={imageUrl}
-              alt={property.title.fa}
+              alt={title}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -59,7 +65,7 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
         </div>
         <div className="p-4 flex flex-col flex-grow">
           <h3 className="font-bold text-lg leading-tight truncate">
-            <Link href={`/property/${property.id}`} className="hover:underline">{property.title.fa}</Link>
+            <Link href={`/property/${property.id}`} className="hover:underline">{title}</Link>
           </h3>
           <p className="text-teal-600 font-semibold mt-1">{formattedPrice}</p>
           
@@ -89,9 +95,9 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
           )}
         </div>
         
-        {property.features?.fa && property.features.fa.length > 0 && !onEdit && (
+        {property.features?.[language] && property.features[language].length > 0 && !onEdit && (
             <CardFooter className="p-2 pt-0 flex-wrap gap-2 justify-center">
-                {property.features.fa.slice(0, 4).map((badge, index) => (
+                {property.features[language].slice(0, 4).map((badge, index) => (
                 <Badge key={index} variant="secondary" className="text-xs">
                     {badge}
                 </Badge>
