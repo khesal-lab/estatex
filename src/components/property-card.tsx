@@ -33,13 +33,13 @@ const chartConfig = {
 
 
 export default function PropertyCard({ property, onEdit, onDelete }: PropertyCardProps) {
-  const { language, t } = useLanguage();
+  const { language, t, locale } = useLanguage();
   const title = property.title[language] || property.title.fa;
 
   const imageUrl = property.imageUrl || (property.imageDataUris && property.imageDataUris[0]) || 'https://placehold.co/600x400?text=No+Image';
   
   const formattedPrice = property.price > 0 
-    ? `${new Intl.NumberFormat('fa-IR').format(property.price)} تومان`
+    ? `${new Intl.NumberFormat(locale).format(property.price)} ${t('currency')}`
     : t('property_card.negotiable');
   
   const analysisData = property.aiAnalysis ? [

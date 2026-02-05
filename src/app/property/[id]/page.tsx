@@ -108,7 +108,7 @@ export default function PropertyDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const firestore = useFirestore();
-  const { language } = useLanguage();
+  const { language, t, locale } = useLanguage();
 
   const propertyRef = useMemo(() => {
     if (!id) return null;
@@ -134,8 +134,8 @@ export default function PropertyDetailPage() {
   }
 
   const formattedPrice = property.price > 0 
-    ? `${new Intl.NumberFormat('fa-IR').format(property.price)} تومان`
-    : 'قیمت توافقی';
+    ? `${new Intl.NumberFormat(locale).format(property.price)} ${t('currency')}`
+    : t('property_card.negotiable');
   
   const images = property.imageDataUris && property.imageDataUris.length > 0 ? property.imageDataUris : ['https://placehold.co/1280x720?text=Image+Not+Available'];
 

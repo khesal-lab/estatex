@@ -58,12 +58,12 @@ const prompt = ai.definePrompt({
   name: 'expertPropertyAnalysisPrompt',
   input: {schema: ExpertAnalysisInputSchema},
   output: {schema: ExpertAnalysisOutputSchema},
-  prompt: `You are a world-class real estate consultant and an expert translator. Your task is to provide a professional, data-driven analysis of a property and then translate the key information into multiple languages.
+  prompt: `You are a world-class real estate consultant and an expert multilingual translator.
 
-First, analyze the following property details provided in Persian:
+First, analyze the following property details. **You must first identify the language** of the provided title and description.
 - Title: {{{title}}}
 - Description: {{{description}}}
-- Price: {{{price}}} تومان
+- Price: {{{price}}}
 {{#if photoDataUris}}
 - Photos:
 {{#each photoDataUris}}
@@ -71,25 +71,25 @@ First, analyze the following property details provided in Persian:
 {{/each}}
 {{/if}}
 
-Based on ALL the information (including the image(s) and price), perform the following tasks:
+Based on ALL the information (including the image(s) and price), perform the following tasks IN THE LANGUAGE YOU IDENTIFIED:
 
-1.  **Perform Analysis in Persian**:
+1.  **Perform Analysis**:
     *   **Generate Analysis Scores**: Rate the property from 1 to 10 on the following criteria. Be realistic. A small, old apartment shouldn't get a 10 for luxury. A very expensive place might have low student suitability.
-        *   **studentSuitability**: How suitable is it for students? (Consider price, location implied from description, size).
-        *   **familySuitability**: How suitable is it for a family? (Consider size, safety, amenities).
-        *   **investmentPotential**: What is its potential as a real estate investment? (Consider location, market trends, price).
-        *   **luxuryLevel**: How luxurious is the property? (Consider finishes, amenities, design from the image and description).
-    *   **Write an Expert Summary (in Persian)**: Provide a concise, professional summary (2-3 sentences). Mention key strengths and potential weaknesses. For example, "This unit offers excellent value for students due to its proximity to the university, but its small size makes it less ideal for families. The building appears older, which could imply higher maintenance costs."
-    *   **Suggest Additional Features (in Persian)**: Analyze the image(s) and text to identify features. **Only list features that are explicitly mentioned in the description or are undeniably visible in the image.** Do not invent or assume features. Stick to factual observations.
+        *   studentSuitability**: How suitable is it for students? (Consider price, location implied from description, size).
+        *   familySuitability**: How suitable is it for a family? (Consider size, safety, amenities).
+        *   investmentPotential**: What is its potential as a real estate investment? (Consider location, market trends, price).
+        *   luxuryLevel**: How luxurious is the property? (Consider finishes, amenities, design from the image and description).
+    *   **Write an Expert Summary**: Provide a concise, professional summary (2-3 sentences). Mention key strengths and potential weaknesses. For example, "This unit offers excellent value for students due to its proximity to the university, but its small size makes it less ideal for families. The building appears older, which could imply higher maintenance costs."
+    *   **Suggest Additional Features**: Analyze the image(s) and text to identify features. **Only list features that are explicitly mentioned in the description or are undeniably visible in the image.** Do not invent or assume features. Stick to factual observations.
 
 2.  **Translate All Content**:
-    *   Take the original Persian **title**, the original Persian **description**, your generated Persian **summary**, and your suggested Persian **features**.
-    *   Translate all of them from Persian to the following four languages: English (en), Arabic (ar), Turkish (tr), and Russian (ru).
+    *   Take the original **title** and **description** that you were given.
+    *   Take your generated **summary** and your suggested **features**.
+    *   Translate all four of these from the original language into the following five languages: Persian (fa), English (en), Arabic (ar), Turkish (tr), and Russian (ru). If the original language is one of these, you can just copy it for that key.
 
 3.  **Format Output**:
     *   Return a single JSON object matching the output schema.
     *   The \`title\`, \`description\`, \`summary\`, and \`features\` fields must be objects with keys \`fa\`, \`en\`, \`ar\`, \`tr\`, and \`ru\`.
-    *   The original Persian content for each field must be placed under the \`fa\` key.
 `,
 });
 

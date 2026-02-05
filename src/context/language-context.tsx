@@ -15,16 +15,27 @@ type Translation = any;
 // A dictionary mapping each language to its loaded JSON translations.
 const translations: Record<Language, Translation> = { fa, en, ar, tr, ru };
 
+const localeMap: Record<Language, string> = {
+  fa: 'fa-IR',
+  en: 'en-US',
+  ar: 'ar-EG',
+  tr: 'tr-TR',
+  ru: 'ru-RU',
+};
+
+
 interface LanguageContextType {
   language: Language;
   setLanguage: Dispatch<SetStateAction<Language>>;
   t: (key: string) => string;
+  locale: string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>('fa');
+  const locale = localeMap[language];
 
   // The translation function now handles nested keys (e.g., 'parent.child.key')
   const t = useCallback((key: string): string => {
@@ -51,7 +62,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t, locale }}>
       {children}
     </LanguageContext.Provider>
   );
