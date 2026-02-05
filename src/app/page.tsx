@@ -1,7 +1,7 @@
 'use client';
 
 import { Input } from '@/components/ui/input';
-import { Mic, Search, Loader2 } from 'lucide-react';
+import { Search, Loader2 } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import PropertyCard from '@/components/property-card';
 import { Button } from '@/components/ui/button';
@@ -43,8 +43,8 @@ async function searchAction(prevState: SearchState, formData: FormData): Promise
 function SearchButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant="ghost" size="icon" className="h-10 w-10" disabled={pending} aria-label="Search">
-      {pending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5 text-muted-foreground" />}
+    <Button type="submit" size="icon" className="h-12 w-12 rounded-full" disabled={pending} aria-label="Search">
+      {pending ? <Loader2 className="h-6 w-6 animate-spin" /> : <Search className="h-6 w-6" />}
     </Button>
   );
 }
@@ -157,18 +157,13 @@ export default function Home() {
   return (
     <div className="flex flex-col">
       <main className="flex-grow p-4">
-        <form action={formAction} className="relative mb-6">
+        <form action={formAction} className="relative w-full max-w-xl mx-auto my-8">
           <Input
             type="search"
             name="query"
             placeholder={t('home.search_placeholder')}
-            className="w-full bg-card ps-12 pe-20"
+            className="w-full h-16 rounded-full bg-card border-2 border-border ps-6 pe-20 text-base shadow-md focus:border-primary/50 focus:ring-0"
           />
-          <div className="absolute inset-y-0 start-0 flex items-center p-2">
-            <Button variant="ghost" size="icon" className="h-8 w-8" type="button" aria-label="Voice Search">
-              <Mic className="h-5 w-5 text-muted-foreground" />
-            </Button>
-          </div>
           <div className="absolute inset-y-0 end-0 flex items-center p-2">
             <SearchButton />
           </div>
