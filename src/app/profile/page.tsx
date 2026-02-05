@@ -93,12 +93,18 @@ function UserProfileCard() {
             });
             errorEmitter.emit('permission-error', permissionError);
         } else {
-            console.error("Error updating profile picture: ", error);
-            toast({ 
-              variant: "destructive", 
-              title: t('profile.avatar_error_title'), 
-              description: error.message || t('profile.avatar_error_generic') 
+            // Fallback for any other error within the try block. This will provide a rich error overlay.
+            const permissionError = new FirestorePermissionError({
+                path: `users/${user.uid} (or _storage_/${storageRef.fullPath})`,
+                operation: 'write',
+                requestResourceData: {
+                    "error_source": "Generic Avatar Upload",
+                    "error_code": error.code || 'UNKNOWN',
+                    "message": "An uncategorized error occurred during avatar update. Check rules for both Firestore and Storage.",
+                    "original_error_message": error.message,
+                },
             });
+            errorEmitter.emit('permission-error', permissionError);
         }
     } finally {
         setIsUploading(false);
@@ -114,9 +120,7 @@ function UserProfileCard() {
     try {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
-
-      const userDocRef = doc(firestore, 'users', user.uid);
-      
+      const userDocRef = doc(firestore, "users", user.uid);
       const docSnap = await getDoc(userDocRef);
 
       if (!docSnap.exists()) {
