@@ -60,7 +60,7 @@ Based on ALL the information (including the image and price), perform the follow
 
 2.  **Write an Expert Summary**: Provide a concise, professional summary (2-3 sentences). Mention key strengths and potential weaknesses. For example, "This unit offers excellent value for students due to its proximity to the university, but its small size makes it less ideal for families. The building appears older, which could imply higher maintenance costs."
 
-3.  **Suggest Additional Features**: Analyze the image and text to identify and suggest a list of relevant features or amenities (e.g., "کفپوش پارکت", "نورگیر عالی", "آشپزخانه مدرن", "دارای بالکن", "مقاوم در برابر زلزله").
+3.  **Suggest Additional Features**: Analyze the image and text to identify features. **Only list features that are explicitly mentioned in the description or are undeniably visible in the image.** Do not invent or assume features. Stick to factual observations. For example, if the description says 'کفپوش پارکت', list it. If the image clearly shows a balcony, list 'دارای بالکن'. Do not list things like 'مقاوم در برابر زلزله' (earthquake resistant) unless it is explicitly stated.
 
 Return the result as a single JSON object matching the output schema.
 `,
