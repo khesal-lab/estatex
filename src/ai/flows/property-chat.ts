@@ -21,13 +21,13 @@ const PropertyContextSchema = z.object({
     aiAnalysis: AIAnalysisSchema.optional(),
 });
 
-export const PropertyChatInputSchema = z.object({
+const PropertyChatInputSchema = z.object({
   property: PropertyContextSchema,
   query: z.string().describe("The user's question about the property."),
 });
 export type PropertyChatInput = z.infer<typeof PropertyChatInputSchema>;
 
-export const PropertyChatOutputSchema = z.object({
+const PropertyChatOutputSchema = z.object({
     answer: z.string().describe("The AI's answer to the user's question."),
 });
 export type PropertyChatOutput = z.infer<typeof PropertyChatOutputSchema>;
