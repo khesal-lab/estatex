@@ -9,19 +9,44 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore, useStorage } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import Link from 'next/link';
 import { z } from 'zod';
 import { collection, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/firestore';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
 import Image from 'next/image';
 import { Property } from '@/lib/property-data';
-import Map, { Marker } from 'react-map-gl';
+import Map, { Marker, type MapRef } from 'react-map-gl';
+import { geocodePropertyDescription } from '@/ai/flows/geocode-property-description';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type SubmissionStep = '' | 'analyzing' | 'saving';
 type PropertyFormProps = {
   propertyToEdit?: Property;
 };
+
+// Helper function to calculate distance between two coordinates in kilometers
+function getDistance(coord1: { lat: number; lng: number }, coord2: { lat: number; lng: number }) {
+  if (!coord1 || !coord2) return Infinity;
+  const R = 6371; // Radius of the earth in km
+  const dLat = (coord2.lat - coord1.lat) * (Math.PI / 180);
+  const dLon = (coord2.lng - coord1.lng) * (Math.PI / 180);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(coord1.lat * (Math.PI / 180)) * Math.cos(coord2.lat * (Math.PI / 180)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; // Distance in km
+}
 
 function SubmitButton({ isSubmitting, submissionStep, isEditMode }: { isSubmitting: boolean, submissionStep: SubmissionStep, isEditMode: boolean }) {
   const message = 
@@ -72,6 +97,10 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('');
   const [markerLocation, setMarkerLocation] = useState<({ lat: number; lng: number }) | null>(null);
+  const [aiSuggestedLocation, setAiSuggestedLocation] = useState<({ lat: number; lng: number; }) | null>(null);
+  const [isGeocoding, setIsGeocoding] = useState(false);
+  const [isLocationConflictDialogOpen, setIsLocationConflictDialogOpen] = useState(false);
+  const [conflictLocations, setConflictLocations] = useState<{ user: { lat: number; lng: number; }; ai: { lat: number; lng: number; }; } | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionStep, setSubmissionStep] = useState<SubmissionStep>('');
@@ -81,8 +110,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const [isRecording, setIsRecording] = useState(false);
   const speechRecognitionRef = useRef<SpeechRecognition | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
   const formRef = useRef<HTMLFormElement>(null);
+  const mapRef = useRef<MapRef>(null);
 
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   
@@ -184,9 +213,56 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     recognition.start();
   };
 
- const handleMapClick = (e: any) => {
-    setMarkerLocation({ lat: e.lngLat.lat, lng: e.lngLat.lng });
- };
+ const handleDescriptionBlur = async () => {
+    if (!description.trim() || !mapboxToken) return;
+    setIsGeocoding(true);
+    try {
+      const result = await geocodePropertyDescription({ description });
+      if (result.location) {
+        setAiSuggestedLocation(result.location);
+        // If user hasn't set a location yet, use the AI's suggestion
+        if (!markerLocation) {
+          setMarkerLocation(result.location);
+        }
+        // Fly map to location
+        mapRef.current?.flyTo({ center: [result.location.lng, result.location.lat], zoom: 14 });
+        toast({
+            title: "موقعیت مکانی شناسایی شد",
+            description: "یک موقعیت از روی توضیحات شما روی نقشه پیشنهاد شد.",
+        });
+      }
+    } catch (error) {
+      console.error("Geocoding failed:", error);
+      // Do not toast an error, it's not a critical failure
+    } finally {
+      setIsGeocoding(false);
+    }
+  };
+
+  const handleMapClick = (e: any) => {
+    const userClickLocation = { lat: e.lngLat.lat, lng: e.lngLat.lng };
+
+    // Check for conflict if AI has suggested a location
+    if (aiSuggestedLocation && getDistance(userClickLocation, aiSuggestedLocation) > 0.5) { // 500 meters threshold
+        setConflictLocations({ user: userClickLocation, ai: aiSuggestedLocation });
+        setIsLocationConflictDialogOpen(true);
+    } else {
+        // No conflict or no AI suggestion, just set the location
+        setMarkerLocation(userClickLocation);
+        setAiSuggestedLocation(null); // User's choice overrides AI, so clear AI suggestion
+    }
+  };
+
+  const handleResolveConflict = (choice: 'user' | 'ai') => {
+    if (conflictLocations) {
+        const newLocation = choice === 'user' ? conflictLocations.user : conflictLocations.ai;
+        setMarkerLocation(newLocation);
+        mapRef.current?.flyTo({ center: [newLocation.lng, newLocation.lat], zoom: 14 });
+    }
+    setAiSuggestedLocation(null); // Conflict is resolved, clear AI suggestion state
+    setIsLocationConflictDialogOpen(false);
+    setConflictLocations(null);
+  };
 
 
  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -305,6 +381,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setDescription('');
     setImagePreviews([]);
     setMarkerLocation(null);
+    setAiSuggestedLocation(null);
     formRef.current?.reset();
   }
 
@@ -357,8 +434,10 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                 rows={5} 
                 value={description} 
                 onChange={(e) => setDescription(e.target.value)}
+                onBlur={handleDescriptionBlur}
             />
             {isRecording && <p className="text-sm text-primary/80 animate-pulse text-center">در حال ضبط صدا...</p>}
+            {isGeocoding && <p className="text-sm text-primary/80 animate-pulse text-center">در حال یافتن موقعیت مکانی از روی توضیحات...</p>}
            </div>
 
            <div className="space-y-2">
@@ -416,10 +495,11 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               ) : (
                 <div className="h-64 w-full rounded-md overflow-hidden border">
                    <Map
+                      ref={mapRef}
                       mapboxAccessToken={mapboxToken}
                       initialViewState={{
-                        longitude: markerLocation?.lng || 51.3890,
-                        latitude: markerLocation?.lat || 35.6892,
+                        longitude: propertyToEdit?.location?.lng || 51.3890,
+                        latitude: propertyToEdit?.location?.lat || 35.6892,
                         zoom: 10,
                       }}
                       mapStyle="mapbox://styles/mapbox/streets-v11"
@@ -442,6 +522,25 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             <SubmitButton isSubmitting={isSubmitting} submissionStep={submissionStep} isEditMode={isEditMode} />
         </CardFooter>
       </Card>
+      <AlertDialog open={isLocationConflictDialogOpen} onOpenChange={setIsLocationConflictDialogOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>تفاوت در موقعیت مکانی</AlertDialogTitle>
+                <AlertDialogDescription>
+                    موقعیت انتخابی شما روی نقشه با موقعیت یافت‌شده توسط هوش مصنوعی تفاوت دارد. کدام یک را می‌خواهید ثبت کنید؟
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="flex-col-reverse gap-2 pt-2 sm:flex-row-reverse">
+                <AlertDialogCancel>انصراف</AlertDialogCancel>
+                <AlertDialogAction onClick={() => handleResolveConflict('user')}>
+                    تایید انتخاب من
+                </AlertDialogAction>
+                <Button variant="secondary" onClick={() => handleResolveConflict('ai')}>
+                    استفاده از پیشنهاد AI
+                </Button>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
     </form>
   );
 }

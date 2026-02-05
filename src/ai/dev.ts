@@ -5,3 +5,4 @@ import '@/ai/flows/analyze-property-image.ts';
 import '@/ai/flows/semantic-search.ts';
 import '@/ai/flows/property-chat.ts';
 import '@/ai/flows/expert-property-analysis.ts';
+import '@/ai/flows/geocode-property-description.ts';
