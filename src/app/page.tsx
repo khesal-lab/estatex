@@ -5,59 +5,38 @@ import { Mic, Search, Loader2 } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import PropertyCard from '@/components/property-card';
 import { Button } from '@/components/ui/button';
-import { useActionState } from 'react';
+import { useActionState, useMemo, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { semanticSearch } from '@/ai/flows/semantic-search';
+import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
-import { useMemo, useEffect, useState } from 'react';
 import { useLanguage } from '@/context/language-context';
 
+// The new search state holds the query embedding
 type SearchState = {
-  sortedIds: string[] | null;
+  queryEmbedding: number[] | null;
   message?: string | null;
 };
 
+// The action now only generates an embedding for the query
 async function searchAction(prevState: SearchState, formData: FormData): Promise<SearchState> {
   const query = formData.get('query') as string;
-  const allPropertiesJson = formData.get('allProperties') as string;
-  const language = formData.get('language') as 'fa' | 'en' | 'ar' | 'tr' | 'ru';
-  const allProperties: Property[] = JSON.parse(allPropertiesJson);
 
   if (!query || query.trim() === '') {
-    return { sortedIds: null };
+    return { queryEmbedding: null, message: null }; // Reset search
   }
 
   try {
-    const searchProperties = allProperties
-      .map(({ id, title, description }) => {
-        if (!title || typeof title !== 'object') {
-          return null;
-        }
-        const propertyTitle = title[language] || title.fa;
-        if (!propertyTitle) {
-          // A property must have a title to be included in the search.
-          return null;
-        }
-        return {
-          id,
-          title: propertyTitle,
-          description: description?.[language] || description?.fa || '',
-        };
-      })
-      .filter((p): p is { id: string; title: string; description: string } => p !== null);
-
-    const result = await semanticSearch({ query, properties: searchProperties });
-
-    if (result && result.sortedIds && result.sortedIds.length > 0) {
-      return { sortedIds: result.sortedIds };
+    const queryEmbedding = await generateEmbedding(query);
+    if (!queryEmbedding) {
+        return { queryEmbedding: null, message: 'home.search_error' };
     }
-    return { sortedIds: [], message: 'home.search_no_results' };
+    return { queryEmbedding, message: null };
 
   } catch (error) {
-    console.error('Semantic search failed:', error);
-    return { sortedIds: null, message: 'home.search_error' };
+    console.error('Embedding generation failed:', error);
+    return { queryEmbedding: null, message: 'home.search_error' };
   }
 }
 
@@ -70,17 +49,66 @@ function SearchButton() {
   );
 }
 
+// Helper function to calculate cosine similarity on the client
+function cosineSimilarity(vecA: number[], vecB: number[]): number {
+  if (!vecA || !vecB || vecA.length !== vecB.length) {
+    return 0;
+  }
+  let dotProduct = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < vecA.length; i++) {
+    dotProduct += vecA[i] * vecB[i];
+    normA += vecA[i] * vecA[i];
+    normB += vecB[i] * vecB[i];
+  }
+  if (normA === 0 || normB === 0) {
+    return 0;
+  }
+  return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
+}
+
+
 export default function Home() {
   const firestore = useFirestore();
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   
   const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
   const { data: allProperties, isLoading } = useCollection<Property>(propertiesRef);
 
   const [userMap, setUserMap] = useState<Map<string, any>>(new Map());
+  const [sortedProperties, setSortedProperties] = useState<Property[] | null>(null);
 
-  const initialState: SearchState = { sortedIds: null };
+  const initialState: SearchState = { queryEmbedding: null, message: null };
   const [state, formAction] = useActionState(searchAction, initialState);
+
+  // This effect performs the client-side vector search
+  useEffect(() => {
+    // If there's no query embedding, reset the sorted list
+    if (!state.queryEmbedding || !allProperties) {
+      setSortedProperties(null);
+      return;
+    }
+
+    const queryEmbedding = state.queryEmbedding;
+
+    // 1. Calculate similarity for each property that has an embedding
+    const propertiesWithScores = allProperties
+      .map(p => ({
+        property: p,
+        score: p.embedding ? cosineSimilarity(queryEmbedding, p.embedding) : -1,
+      }));
+
+    // 2. Sort by score descending
+    propertiesWithScores.sort((a, b) => b.score - a.score);
+    
+    // 3. Create the final sorted list
+    const finalSortedList = propertiesWithScores.map(item => item.property);
+
+    setSortedProperties(finalSortedList);
+
+  }, [state.queryEmbedding, allProperties]);
+
 
   useEffect(() => {
     if (!allProperties || allProperties.length === 0) return;
@@ -91,7 +119,6 @@ export default function Home() {
 
       try {
         const usersRef = collection(firestore, 'users');
-        // Firestore 'in' queries are limited to 30 items. For a larger app, this would need batching.
         const q = query(usersRef, where(documentId(), 'in', userIds.slice(0, 30)));
         const userSnap = await getDocs(q);
         const newUserMap = new Map();
@@ -108,23 +135,14 @@ export default function Home() {
   }, [allProperties, firestore]);
 
   const displayedProperties = useMemo(() => {
-    if (!allProperties) return [];
+    const propertiesToList = sortedProperties ?? allProperties ?? [];
     
-    let sortedProperties = allProperties;
-    
-    if (state.sortedIds) {
-      const propertyMap = new Map(allProperties.map(p => [p.id, p]));
-      const sorted = state.sortedIds.map(id => propertyMap.get(id)).filter((p): p is Property => p !== undefined);
-      const remaining = allProperties.filter(p => !state.sortedIds!.includes(p.id));
-      sortedProperties = [...sorted, ...remaining];
-    }
-    
-    return sortedProperties.map(prop => ({
+    return propertiesToList.map(prop => ({
       ...prop,
       creatorPhotoURL: userMap.get(prop.userId)?.photoURL,
       creatorDisplayName: userMap.get(prop.userId)?.displayName,
     }));
-  }, [state.sortedIds, allProperties, userMap]);
+  }, [sortedProperties, allProperties, userMap]);
   
   if (isLoading) {
     return (
@@ -133,13 +151,13 @@ export default function Home() {
       </div>
     );
   }
+  
+  const noResults = sortedProperties !== null && sortedProperties.length === 0;
 
   return (
     <div className="flex flex-col">
       <main className="flex-grow p-4">
         <form action={formAction} className="relative mb-6">
-          <input type="hidden" name="allProperties" value={JSON.stringify(allProperties || [])} />
-          <input type="hidden" name="language" value={language} />
           <Input
             type="search"
             name="query"
@@ -156,6 +174,8 @@ export default function Home() {
           </div>
         </form>
          {state.message && <p className="text-center text-muted-foreground my-4">{t(state.message)}</p>}
+         {noResults && <p className="text-center text-muted-foreground my-4">{t('home.search_no_results')}</p>}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {displayedProperties.map((property) => (
             <PropertyCard key={property.id} property={property} />

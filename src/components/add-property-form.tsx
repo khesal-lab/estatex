@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { z } from 'zod';
 import { collection, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/firestore';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
+import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import Image from 'next/image';
 import { Property } from '@/lib/property-data';
 import Map, { Marker, type MapRef } from 'react-map-gl';
@@ -301,6 +302,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             description,
             photoDataUris: imagePreviews.length > 0 ? imagePreviews : undefined,
         });
+
+        const textToEmbed = `${analysisResult.title.fa}\n${analysisResult.description.fa}`;
+        const embedding = await generateEmbedding(textToEmbed);
         
         setSubmissionStep('saving');
         
@@ -313,6 +317,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             features: analysisResult.suggestedFeatures,
             aiAnalysis: analysisResult.analysis,
             aiSummary: analysisResult.summary,
+            embedding: embedding,
         };
 
         if (isEditMode) {

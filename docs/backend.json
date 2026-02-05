@@ -136,6 +136,13 @@
             "tr": { "type": "string" },
             "ru": { "type": "string" }
           }
+        },
+        "embedding": {
+          "type": "array",
+          "description": "The vector embedding of the property's title and description for semantic search.",
+          "items": {
+            "type": "number"
+          }
         }
       },
       "required": [

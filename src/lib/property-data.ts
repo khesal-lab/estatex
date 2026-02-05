@@ -44,4 +44,5 @@ export type Property = {
   createdAt: Timestamp;
   aiAnalysis?: AIAnalysis;
   aiSummary?: LocalizedString;
+  embedding?: number[];
 };
