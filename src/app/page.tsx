@@ -5,109 +5,82 @@ import { Search, Loader2 } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import PropertyCard from '@/components/property-card';
 import { Button } from '@/components/ui/button';
-import { useMemo, useEffect, useState } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
-import { generateEmbedding } from '@/ai/flows/generate-embedding';
+import { useMemo, useEffect, useState, FormEvent } from 'react';
+import { semanticSearch } from '@/ai/flows/semantic-search';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
-
-// The new search state holds the query embedding
-type SearchState = {
-  queryEmbedding: number[] | null;
-  message?: string | null;
-};
-
-// The action now only generates an embedding for the query
-async function searchAction(prevState: SearchState, formData: FormData): Promise<SearchState> {
-  const query = formData.get('query') as string;
-
-  if (!query || query.trim() === '') {
-    return { queryEmbedding: null, message: null }; // Reset search
-  }
-
-  try {
-    const queryEmbedding = await generateEmbedding(query);
-    if (!queryEmbedding) {
-        return { queryEmbedding: null, message: 'home.search_error' };
-    }
-    return { queryEmbedding, message: null };
-
-  } catch (error) {
-    console.error('Embedding generation failed:', error);
-    return { queryEmbedding: null, message: 'home.search_error' };
-  }
-}
-
-function SearchButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" size="icon" className="h-12 w-12 rounded-full" disabled={pending} aria-label="Search">
-      {pending ? <Loader2 className="h-6 w-6 animate-spin" /> : <Search className="h-6 w-6" />}
-    </Button>
-  );
-}
-
-// Helper function to calculate cosine similarity on the client
-function cosineSimilarity(vecA: number[], vecB: number[]): number {
-  if (!vecA || !vecB || vecA.length !== vecB.length) {
-    return 0;
-  }
-  let dotProduct = 0;
-  let normA = 0;
-  let normB = 0;
-  for (let i = 0; i < vecA.length; i++) {
-    dotProduct += vecA[i] * vecB[i];
-    normA += vecA[i] * vecA[i];
-    normB += vecB[i] * vecB[i];
-  }
-  if (normA === 0 || normB === 0) {
-    return 0;
-  }
-  return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
-}
+import { useToast } from '@/hooks/use-toast';
 
 
 export default function Home() {
   const firestore = useFirestore();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { toast } = useToast();
   
   const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
-  const { data: allProperties, isLoading } = useCollection<Property>(propertiesRef);
+  const { data: allProperties, isLoading: isLoadingProperties } = useCollection<Property>(propertiesRef);
 
   const [userMap, setUserMap] = useState<Map<string, any>>(new Map());
   const [sortedProperties, setSortedProperties] = useState<Property[] | null>(null);
 
-  const initialState: SearchState = { queryEmbedding: null, message: null };
-  const [state, formAction] = useFormState(searchAction, initialState);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
 
-  // This effect performs the client-side vector search
-  useEffect(() => {
-    // If there's no query embedding, reset the sorted list
-    if (!state.queryEmbedding || !allProperties) {
+  const handleSearch = async (e: FormEvent) => {
+    e.preventDefault();
+    
+    if (!searchQuery.trim()) {
       setSortedProperties(null);
       return;
     }
+    
+    if (!allProperties) {
+      toast({
+        variant: "destructive",
+        title: t('home.search_error'),
+        description: "Properties not loaded yet."
+      });
+      return;
+    }
 
-    const queryEmbedding = state.queryEmbedding;
-
-    // 1. Calculate similarity for each property that has an embedding
-    const propertiesWithScores = allProperties
-      .map(p => ({
-        property: p,
-        score: p.embedding ? cosineSimilarity(queryEmbedding, p.embedding) : -1,
+    setIsSearching(true);
+    try {
+      const searchProperties = allProperties.map(p => ({
+        id: p.id,
+        title: p.title[language] || p.title.fa,
+        description: p.description?.[language] || p.description?.fa || '',
       }));
 
-    // 2. Sort by score descending
-    propertiesWithScores.sort((a, b) => b.score - a.score);
-    
-    // 3. Create the final sorted list
-    const finalSortedList = propertiesWithScores.map(item => item.property);
+      const result = await semanticSearch({
+        query: searchQuery,
+        properties: searchProperties,
+      });
 
-    setSortedProperties(finalSortedList);
-
-  }, [state.queryEmbedding, allProperties]);
+      if (result && result.sortedIds) {
+        const propertyMap = new Map(allProperties.map(p => [p.id, p]));
+        const newSortedList = result.sortedIds.map(id => propertyMap.get(id)).filter(Boolean) as Property[];
+        setSortedProperties(newSortedList);
+      } else {
+         toast({
+            variant: "destructive",
+            title: t('home.search_error'),
+         });
+         setSortedProperties(allProperties); // Fallback to showing all properties
+      }
+    } catch (error) {
+      console.error("Semantic search failed:", error);
+      toast({
+        variant: "destructive",
+        title: t('home.search_error'),
+        description: error instanceof Error ? error.message : "An unknown error occurred.",
+      });
+      setSortedProperties(allProperties); // Fallback to showing all properties
+    } finally {
+      setIsSearching(false);
+    }
+  };
 
 
   useEffect(() => {
@@ -144,7 +117,7 @@ export default function Home() {
     }));
   }, [sortedProperties, allProperties, userMap]);
   
-  if (isLoading) {
+  if (isLoadingProperties) {
     return (
       <div className="flex justify-center items-center h-screen">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -157,18 +130,21 @@ export default function Home() {
   return (
     <div className="flex flex-col">
       <main className="flex-grow p-4">
-        <form action={formAction} className="relative w-full max-w-xl mx-auto my-8">
+        <form onSubmit={handleSearch} className="relative w-full max-w-xl mx-auto my-8">
           <Input
             type="search"
             name="query"
             placeholder={t('home.search_placeholder')}
             className="w-full h-16 rounded-full bg-card border-2 border-border ps-6 pe-20 text-base shadow-md focus:border-primary/50 focus:ring-0"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
           />
           <div className="absolute inset-y-0 end-0 flex items-center p-2">
-            <SearchButton />
+            <Button type="submit" size="icon" className="h-12 w-12 rounded-full" disabled={isSearching} aria-label="Search">
+              {isSearching ? <Loader2 className="h-6 w-6 animate-spin" /> : <Search className="h-6 w-6" />}
+            </Button>
           </div>
         </form>
-         {state.message && <p className="text-center text-muted-foreground my-4">{t(state.message)}</p>}
          {noResults && <p className="text-center text-muted-foreground my-4">{t('home.search_no_results')}</p>}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
