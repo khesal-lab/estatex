@@ -5,8 +5,8 @@ import { Search, Loader2 } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import PropertyCard from '@/components/property-card';
 import { Button } from '@/components/ui/button';
-import { useActionState, useMemo, useEffect, useState } from 'react';
-import { useFormStatus } from 'react-dom';
+import { useMemo, useEffect, useState } from 'react';
+import { useFormState, useFormStatus } from 'react-dom';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
@@ -80,7 +80,7 @@ export default function Home() {
   const [sortedProperties, setSortedProperties] = useState<Property[] | null>(null);
 
   const initialState: SearchState = { queryEmbedding: null, message: null };
-  const [state, formAction] = useActionState(searchAction, initialState);
+  const [state, formAction] = useFormState(searchAction, initialState);
 
   // This effect performs the client-side vector search
   useEffect(() => {
