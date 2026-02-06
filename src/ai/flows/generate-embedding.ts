@@ -28,10 +28,15 @@ const generateEmbeddingFlow = ai.defineFlow(
     outputSchema: GenerateEmbeddingOutputSchema,
   },
   async (content) => {
-    const { embedding } = await ai.embed({
+    const result = await ai.embed({
       model: 'googleai/text-embedding-004',
       content,
     });
-    return embedding;
+
+    if (!result || !result.embedding) {
+      throw new Error('Embedding generation failed: AI service returned an invalid response.');
+    }
+
+    return result.embedding;
   }
 );
