@@ -25,7 +25,7 @@ export default function MapPage() {
 
   if (!mapboxToken || mapboxToken === 'YOUR_MAPBOX_TOKEN_HERE') {
     return (
-      <div className="flex flex-col justify-center items-center h-[calc(100vh-9rem)] text-center p-4">
+      <div className="fixed top-16 left-0 right-0 bottom-20 flex flex-col justify-center items-center text-center p-4">
         <h2 className="text-2xl font-bold mb-2">{t('map.token_not_found_title')}</h2>
         <p className="text-muted-foreground max-w-md">
           {t('map.token_not_found_description_p1')}
@@ -42,14 +42,14 @@ export default function MapPage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-[calc(100vh-9rem)]">
+      <div className="fixed top-16 left-0 right-0 bottom-20 flex justify-center items-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
   
   return (
-    <div className="h-full w-full relative">
+    <div className="fixed top-16 left-0 right-0 bottom-20">
       <PropertiesMap properties={propertiesWithLocation || []} token={mapboxToken} />
     </div>
   );
