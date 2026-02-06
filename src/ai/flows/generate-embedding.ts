@@ -33,8 +33,16 @@ const generateEmbeddingFlow = ai.defineFlow(
       content,
     });
 
-    if (!result || !result.embedding) {
-      throw new Error('Embedding generation failed: AI service returned an invalid response.');
+    // Defensive check 1: Ensure the result object itself is not null or undefined.
+    if (!result) {
+      throw new Error('Embedding generation failed: AI service returned an empty or null response.');
+    }
+
+    // Defensive check 2: Ensure the 'embedding' property exists on the result.
+    if (!result.embedding) {
+      // Try to provide more context about what was received instead of an embedding.
+      const responseInfo = typeof result === 'object' ? `Received an object with keys: ${Object.keys(result).join(', ')}` : 'The response was not an object.';
+      throw new Error(`Embedding generation failed: The AI response did not contain an 'embedding' property. ${responseInfo}`);
     }
 
     return result.embedding;
