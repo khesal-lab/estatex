@@ -40,8 +40,13 @@ const generateEmbeddingFlow = ai.defineFlow(
 
     // Defensive check 2: Ensure the 'embedding' property exists on the result.
     if (!result.embedding) {
-      // Try to provide more context about what was received instead of an embedding.
-      const responseInfo = typeof result === 'object' ? `Received an object with keys: ${Object.keys(result).join(', ')}` : 'The response was not an object.';
+      // Provide more context about what was received instead of an embedding.
+      let responseInfo = 'The response was not a standard object.';
+       if (result && typeof result === 'object') {
+        responseInfo = `Received an object with keys: ${Object.keys(result).join(', ')}`;
+      } else if (result) {
+        responseInfo = `Received a non-object response: ${String(result)}`;
+      }
       throw new Error(`Embedding generation failed: The AI response did not contain an 'embedding' property. ${responseInfo}`);
     }
 
