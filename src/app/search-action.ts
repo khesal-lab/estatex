@@ -33,12 +33,13 @@ export async function searchAction(
       queryEmbedding: embedding,
       message: null,
     };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error generating embedding for search:', error);
-    // In a real app, you might want a more user-friendly error message
+    // Provide a more detailed error message for debugging
+    const detailedMessage = error.message || 'An unknown error occurred with the AI service.';
     return {
       queryEmbedding: null,
-      message: 'Failed to connect to the AI service for search. Please try again later.',
+      message: `Failed to connect to the AI service for search. Please try again later. Reason: ${detailedMessage}`,
     };
   }
 }
