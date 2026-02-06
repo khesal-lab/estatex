@@ -139,7 +139,7 @@
         },
         "embedding": {
           "type": "array",
-          "description": "The vector embedding of the property's title and description for semantic search.",
+          "description": "The 768-dimension vector embedding of the property's title and description for deep semantic search.",
           "items": {
             "type": "number"
           }
