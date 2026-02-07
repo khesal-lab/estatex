@@ -33,8 +33,10 @@ const nextConfig = {
     config.externals.push('pino-pretty', 'lokijs', 'encoding');
     return config;
   },
-  serverActions: {
-    bodySizeLimit: 30 * 1024 * 1024, // 30MB
+  experimental: {
+    serverActions: {
+      bodySizeLimit: 30 * 1024 * 1024, // 30MB
+    },
   }
 };
 
