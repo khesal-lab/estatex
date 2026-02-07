@@ -1,0 +1,18 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // User avatars: anyone can read, only the owner can write
+    match /users/{userId}/avatar {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Property images: any authenticated user can write, anyone can read.
+    // Note: The app currently stores property images in Firestore, but this rule is
+    // added for future compatibility if property images are moved to Storage.
+    match /properties/{propertyId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
