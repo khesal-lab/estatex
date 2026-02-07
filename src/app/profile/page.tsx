@@ -46,68 +46,68 @@ function UserProfileCard() {
   };
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!user) {
+    if (!user || !auth.currentUser) {
       toast({
         variant: 'destructive',
-        title: "Not Logged In",
+        title: t('profile.avatar_error_title'),
         description: "You must be logged in to upload a picture.",
       });
       return;
     }
-    console.log("User object is available:", user);
 
     if (!event.target.files || event.target.files.length === 0) {
-      console.log("No file selected.");
-      return;
+      return; // No file selected
     }
 
     const file = event.target.files[0];
-    console.log("File selected:", file);
-
+    
+    // File validation
     if (!file.type.startsWith('image/')) {
-      toast({ variant: 'destructive', title: "Invalid File Type", description: "Only image files are allowed." });
+      toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_type') });
       return;
     }
     if (file.size > 2 * 1024 * 1024) { // 2MB limit
-      toast({ variant: 'destructive', title: "File Too Large", description: "File size must be less than 2MB." });
+      toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_size') });
       return;
     }
     
     setIsUploading(true);
     
     try {
+      // Step 1: Upload to Storage
       const storagePath = `users/${user.uid}/avatar`;
-      console.log("Preparing to upload to:", storagePath);
       const storageRef = ref(storage, storagePath);
-      
-      console.log("Calling uploadBytes...");
       const snapshot = await uploadBytes(storageRef, file);
-      console.log("Upload successful:", snapshot);
 
+      // Step 2: Get download URL
       const downloadURL = await getDownloadURL(snapshot.ref);
-      console.log("Got download URL:", downloadURL);
       
+      // Step 3: Update Firestore (most critical for UI)
       const userDocRef = doc(firestore, 'users', user.uid);
-
-      console.log("Updating Firebase Auth profile...");
-      await updateProfile(user, { photoURL: downloadURL });
-      
-      console.log("Updating Firestore document...");
       await updateDoc(userDocRef, { photoURL: downloadURL });
+      
+      // Step 4: Update Firebase Auth (non-blocking)
+      updateProfile(auth.currentUser, { photoURL: downloadURL }).catch(authError => {
+          console.warn("Non-critical error: Could not update Firebase Auth profile photo:", authError);
+      });
       
       toast({ title: t('profile.avatar_success_title') });
 
     } catch (error: any) {
-      console.error("--- UPLOAD FAILED ---", error);
-      alert(`Upload failed! Code: ${error.code}\nMessage: ${error.message}`);
+      console.error("Avatar upload failed:", error);
+      
+      let description = t('profile.avatar_error_generic');
+      if (error.code === 'storage/unauthorized') {
+          description = "Permission denied. Your security rules might be incorrect.";
+      }
+      
       toast({
         variant: 'destructive',
-        title: 'Upload Error',
-        description: `Could not update profile picture. (Code: ${error.code || 'UNKNOWN'})`,
+        title: t('profile.avatar_error_title'),
+        description: `${description} (Code: ${error.code || 'UNKNOWN'})`,
         duration: 9000,
       });
     } finally {
-      console.log("Upload process finished (finally block).");
       setIsUploading(false);
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
