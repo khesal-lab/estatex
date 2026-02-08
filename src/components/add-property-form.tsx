@@ -71,20 +71,29 @@ function SubmitButton({ isSubmitting, submissionStep, isEditMode, t }: { isSubmi
   );
 }
 
-
-const persianToArabic = (str: string) => str.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d).toString());
+const normalizeDigitsToEN = (str: string): string => {
+  if (typeof str !== 'string') return '';
+  let normalized = str;
+  const digitMap: { [key: string]: string } = {
+    '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4', '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+    '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+  };
+  // Replace Persian and Arabic digits
+  normalized = normalized.replace(/[۰-۹٠-٩]/g, d => digitMap[d]);
+  // Remove any non-numeric characters (commas, currency symbols, etc.)
+  return normalized.replace(/[^0-9]/g, '');
+};
 
 const createFormSchema = (t: (key: string) => string) => z.object({
   title: z.string().min(3, { message: t('add_property_form.error_title_min') }),
   price: z.preprocess(
     (val) => {
-        if (typeof val !== 'string') return 0;
-        const cleaned = val.replace(/,|٬|تومان/g, '').trim();
-        if (cleaned === '') return 0;
-        const arabicNumerals = persianToArabic(cleaned);
-        return Number(arabicNumerals);
+        if (typeof val !== 'string' || val.trim() === '') return NaN;
+        const normalized = normalizeDigitsToEN(val);
+        return normalized === '' ? NaN : Number(normalized);
     },
-    z.number({invalid_type_error: t('add_property_form.error_price_invalid')}).min(0, { message: t('add_property_form.error_price_negative') })
+    z.number({invalid_type_error: t('add_property_form.error_price_invalid')})
+     .positive({ message: t('add_property_form.error_price_positive') })
   ),
   description: z.string().optional(),
 });
@@ -153,6 +162,10 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
 
     const newPreviews: string[] = [];
     newFiles.forEach(file => {
+        if (!file.type.startsWith('image/')) {
+            // Optional: Add a toast message for invalid file types
+            return;
+        }
         const reader = new FileReader();
         reader.onloadend = () => {
            newPreviews.push(reader.result as string);
@@ -282,6 +295,15 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
+    if (imagePreviews.length === 0) {
+      toast({
+        variant: "destructive",
+        title: t('add_property_form.error_validation_title'),
+        description: t('add_property_form.error_min_images_desc'),
+      });
+      return;
+    }
+    
     if (!user) {
         toast({ variant: "destructive", title: t('add_property_form.error_unauthorized_title'), description: t('add_property_form.error_unauthorized_desc') });
         return;
@@ -301,26 +323,56 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     }
 
     setIsSubmitting(true);
+    setSubmissionStep('saving');
     
     try {
       const { price, description } = validatedFields.data;
       const persianTitle = validatedFields.data.title;
       
       const propertyId = isEditMode ? propertyToEdit.id : doc(collection(firestore, 'properties')).id;
-      setSubmissionStep('saving');
-
+      
       // 1. Upload new images (if any)
-      const newImagesBase64 = imagePreviews.filter(p => p.startsWith('data:'));
+      const newImagesBase64 = imagePreviews.filter(p => p.startsWith('data:image/'));
       const uploadPromises = newImagesBase64.map((base64, index) => {
-          const imagePath = `properties/${propertyId}/image_${Date.now()}_${index}.jpg`;
+          const randomSuffix = Math.random().toString(36).substring(2, 9);
+          const imagePath = `properties/${propertyId}/image_${Date.now()}_${index}_${randomSuffix}.jpg`;
           const storageRef = ref(storage, imagePath);
           return uploadString(storageRef, base64, 'data_url').then(() => getDownloadURL(storageRef));
       });
-      const newImageUrls = await Promise.all(uploadPromises);
+
+      let newImageUrls: string[] = [];
+      try {
+        newImageUrls = await Promise.all(uploadPromises);
+      } catch (uploadError: any) {
+        console.error("Image upload failed:", uploadError);
+        let errorDesc = t('add_property_form.error_image_upload_generic');
+        if (uploadError.code === 'storage/unauthorized') {
+            errorDesc = t('add_property_form.error_image_upload_unauthorized');
+        }
+        toast({
+            variant: 'destructive',
+            title: t('add_property_form.error_image_upload_title'),
+            description: `${errorDesc} (Code: ${uploadError.code || 'UNKNOWN'})`,
+        });
+        setIsSubmitting(false);
+        setSubmissionStep('');
+        return;
+      }
 
       // 2. Combine with existing images
       const existingImageUrls = imagePreviews.filter(p => p.startsWith('https://'));
       const finalImageUrls = [...existingImageUrls, ...newImageUrls];
+      
+      if (finalImageUrls.length === 0) {
+        toast({
+          variant: "destructive",
+          title: t('add_property_form.error_validation_title'),
+          description: t('add_property_form.error_min_images_desc'),
+        });
+        setIsSubmitting(false);
+        setSubmissionStep('');
+        return;
+      }
 
       // 3. Delete removed images (in edit mode)
       if (isEditMode && propertyToEdit.imageUrls) {
@@ -340,11 +392,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
 
       if (isEditMode) {
           // --- EDIT LOGIC ---
-          // Just update user-facing fields and embedding. Don't re-run the full AI analysis.
           const newTextToEmbed = `${persianTitle}\n${description || ''}`;
           const embedding = await generateEmbedding(newTextToEmbed);
           
-          // We can't re-translate without the AI flow. So we just update the 'fa' field.
           const updatedTitle = { ...propertyToEdit.title, fa: persianTitle };
           const updatedDescription = { ...propertyToEdit.description, fa: description || '' };
 
@@ -384,13 +434,13 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               createdAt: serverTimestamp(),
               price,
               imageUrls: finalImageUrls,
-              location: markerLocation,
               title: analysisResult.title,
               description: analysisResult.description,
               features: analysisResult.suggestedFeatures,
               aiAnalysis: analysisResult.analysis,
               aiSummary: analysisResult.summary,
               embedding: embedding,
+              ...(markerLocation && { location: markerLocation }),
           };
           
           const docRef = doc(firestore, 'properties', propertyId);
