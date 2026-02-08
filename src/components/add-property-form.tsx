@@ -357,11 +357,11 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           const analysisResult = await expertPropertyAnalysis({
               title: persianTitle,
               price,
-              description,
+              description: description || '',
               photoDataUris: newImagesBase64.length > 0 ? newImagesBase64 : undefined,
           });
 
-          if (!analysisResult || !analysisResult.title || !analysisResult.description) {
+          if (!analysisResult) {
             throw new Error(t('add_property_form.error_ai_response'));
           }
 
