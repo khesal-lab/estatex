@@ -95,6 +95,7 @@
     "success_create_desc": "İlanınızı ana sayfada görüntüleyebilirsiniz.",
     "error_submission_title": "Gönderme veya analiz etme hatası",
     "error_submission_desc": "Beklenmedik bir hata oluştu. Lütfen tekrar deneyin.",
+    "error_ai_response": "Yapay zeka analizi başarılı olmadı. Lütfen tekrar deneyin. Sorun devam ederse yapay zeka hizmeti geçici olarak kullanılamıyor olabilir.",
     "success_card_title": "İlan başarıyla gönderildi!",
     "success_card_desc": "İlanınız akıllı analiz ve çeviriden sonra gönderildi.",
     "success_card_add_new": "Yeni Bir İlan Ekle",

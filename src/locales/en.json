@@ -95,6 +95,7 @@
     "success_create_desc": "You can view your listing on the home page.",
     "error_submission_title": "Error submitting or analyzing",
     "error_submission_desc": "An unexpected error occurred. Please try again.",
+    "error_ai_response": "The AI analysis was not successful. Please try again. If the problem persists, the AI service may be temporarily unavailable.",
     "success_card_title": "Listing submitted successfully!",
     "success_card_desc": "Your listing was submitted after smart analysis and translation.",
     "success_card_add_new": "Add a New Listing",

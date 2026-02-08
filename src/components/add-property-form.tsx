@@ -361,6 +361,10 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               photoDataUris: newImagesBase64.length > 0 ? newImagesBase64 : undefined,
           });
 
+          if (!analysisResult || !analysisResult.title || !analysisResult.description) {
+            throw new Error(t('add_property_form.error_ai_response'));
+          }
+
           const textToEmbed = `${analysisResult.title.fa}\n${analysisResult.description.fa}`;
           const embedding = await generateEmbedding(textToEmbed);
           
