@@ -32,17 +32,23 @@ export async function generateEmbedding(
 
   try {
     // 2. Use Genkit's unified embedder
-    // This automatically uses the configured model (e.g., text-embedding-004)
-    // and handles authentication.
-    const { embedding } = await ai.embed({
+    const response = await ai.embed({
         content: input,
     });
     
-    // 3. Return the resulting vector
-    return embedding;
+    // 3. Add defensive check for the response from the AI service.
+    // This prevents "Cannot convert undefined or null to object" errors.
+    if (!response || !response.embedding) {
+      throw new Error(`AI service returned an invalid or empty embedding response. Response was: ${JSON.stringify(response)}`);
+    }
+    
+    // 4. Return the resulting vector
+    return response.embedding;
+
   } catch (error: any) {
-    // 4. Provide robust error logging for debugging
+    // 5. Provide robust error logging for debugging
     console.error(`[Embedding] Genkit embedding failed:`, error);
-    throw new Error(`Embedding generation failed: The AI service could not process the text. Please try again. (Details: ${error.message || 'Unknown Genkit Error'})`);
+    const errorMessage = error.message || 'Unknown Genkit Error';
+    throw new Error(`Embedding generation failed: The AI service could not process the text. Please try again. (Details: ${errorMessage})`);
   }
 }
