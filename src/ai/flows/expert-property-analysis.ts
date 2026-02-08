@@ -101,6 +101,10 @@ const expertPropertyAnalysisFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    if (!output) {
+      // This can happen if the model's response doesn't conform to the Zod schema.
+      throw new Error('AI analysis failed to produce a valid structured response.');
+    }
+    return output;
   }
 );
