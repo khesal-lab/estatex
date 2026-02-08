@@ -56,6 +56,11 @@ const geocodePropertyDescriptionFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    if (!output) {
+      // This can happen if the model fails to produce a parsable JSON response.
+      // Gracefully fail by returning an object that indicates no location was found.
+      return { location: null };
+    }
+    return output;
   }
 );

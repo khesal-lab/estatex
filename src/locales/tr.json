@@ -123,7 +123,11 @@
     "dialog_conflict_desc": "Haritada seçtiğiniz konum, yapay zekanın bulduğu konumdan farklı. Hangisini kaydetmek istersiniz?",
     "dialog_conflict_cancel": "İptal",
     "dialog_conflict_confirm_user": "Seçimimi Onayla",
-    "dialog_conflict_confirm_ai": "Yapay Zekanın Önerisini Kullan"
+    "dialog_conflict_confirm_ai": "Yapay Zekanın Önerisini Kullan",
+    "error_geocoding_title": "Coğrafi Kodlama Hatası",
+    "error_geocoding_desc": "Akıllı coğrafi kodlama hizmeti bir sorunla karşılaştı. Lütfen tekrar deneyin.",
+    "info_geocoding_not_found_title": "Konum Bulunamadı",
+    "info_geocoding_not_found_desc": "Yapay zeka, açıklamanızdan belirli bir konum bulamadı. Haritada manuel olarak seçebilirsiniz."
   },
   "about": {
     "page_title": "Hakkımızda",

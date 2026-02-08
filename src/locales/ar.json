@@ -123,7 +123,11 @@
     "dialog_conflict_desc": "الموقع الذي حددته على الخريطة يختلف عن الموقع الذي عثر عليه الذكاء الاصطناعي. أي واحد تريد حفظه؟",
     "dialog_conflict_cancel": "إلغاء",
     "dialog_conflict_confirm_user": "تأكيد اختياري",
-    "dialog_conflict_confirm_ai": "استخدام اقتراح الذكاء الاصطناعي"
+    "dialog_conflict_confirm_ai": "استخدام اقتراح الذكاء الاصطناعي",
+    "error_geocoding_title": "خطأ في تحديد الموقع الجغرافي",
+    "error_geocoding_desc": "واجهت خدمة تحديد المواقع الجغرافية الذكية مشكلة. يرجى المحاولة مرة أخرى.",
+    "info_geocoding_not_found_title": "لم يتم العثور على الموقع",
+    "info_geocoding_not_found_desc": "لم يتمكن الذكاء الاصطناعي من العثور على موقع محدد من وصفك. يمكنك تحديده يدويًا على الخريطة."
   },
   "about": {
     "page_title": "عن شركتنا",

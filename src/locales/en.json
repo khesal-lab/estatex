@@ -123,7 +123,11 @@
     "dialog_conflict_desc": "The location you selected on the map differs from the location found by the AI. Which one do you want to save?",
     "dialog_conflict_cancel": "Cancel",
     "dialog_conflict_confirm_user": "Confirm My Selection",
-    "dialog_conflict_confirm_ai": "Use AI's Suggestion"
+    "dialog_conflict_confirm_ai": "Use AI's Suggestion",
+    "error_geocoding_title": "Geocoding Error",
+    "error_geocoding_desc": "The smart geocoding service encountered an issue. Please try again.",
+    "info_geocoding_not_found_title": "Location Not Found",
+    "info_geocoding_not_found_desc": "The AI could not find a specific location from your description. You can select it manually on the map."
   },
   "about": {
     "page_title": "About Us",

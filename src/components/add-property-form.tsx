@@ -235,10 +235,19 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             title: t('add_property_form.success_geocoding_title'),
             description: t('add_property_form.success_geocoding_desc'),
         });
+      } else {
+         toast({
+            title: t('add_property_form.info_geocoding_not_found_title'),
+            description: t('add_property_form.info_geocoding_not_found_desc'),
+        });
       }
     } catch (error) {
       console.error("Geocoding failed:", error);
-      // Do not toast an error, it's not a critical failure
+      toast({
+        variant: "destructive",
+        title: t('add_property_form.error_geocoding_title'),
+        description: t('add_property_form.error_geocoding_desc'),
+      });
     } finally {
       setIsGeocoding(false);
     }

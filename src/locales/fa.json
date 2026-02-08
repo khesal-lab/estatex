@@ -123,7 +123,11 @@
     "dialog_conflict_desc": "موقعیت انتخابی شما روی نقشه با موقعیت یافت‌شده توسط هوش مصنوعی تفاوت دارد. کدام یک را می‌خواهید ثبت کنید؟",
     "dialog_conflict_cancel": "انصراف",
     "dialog_conflict_confirm_user": "تایید انتخاب من",
-    "dialog_conflict_confirm_ai": "استفاده از پیشنهاد AI"
+    "dialog_conflict_confirm_ai": "استفاده از پیشنهاد AI",
+    "error_geocoding_title": "خطا در موقعیت‌یابی",
+    "error_geocoding_desc": "سرویس موقعیت‌یابی هوشمند با مشکل مواجه شد. لطفا دوباره تلاش کنید.",
+    "info_geocoding_not_found_title": "موقعیت مکانی یافت نشد",
+    "info_geocoding_not_found_desc": "هوش مصنوعی نتوانست موقعیت مکانی مشخصی از توضیحات شما پیدا کند. می‌توانید به صورت دستی روی نقشه انتخاب کنید."
   },
   "about": {
     "page_title": "درباره ما",
