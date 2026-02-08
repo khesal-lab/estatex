@@ -9,11 +9,12 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore } from '@/firebase/provider';
+import { useUser, useFirestore, useStorage } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import Link from 'next/link';
 import { z } from 'zod';
-import { collection, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import Image from 'next/image';
@@ -92,6 +93,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const isEditMode = !!propertyToEdit;
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const storage = useStorage();
   const { toast } = useToast();
   const router = useRouter();
   const { t } = useLanguage();
@@ -123,7 +125,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       setTitle(propertyToEdit.title.fa);
       setPrice(propertyToEdit.price.toString());
       setDescription(propertyToEdit.description?.fa || '');
-      setImagePreviews(propertyToEdit.imageDataUris || []);
+      setImagePreviews(propertyToEdit.imageUrls || []);
       if(propertyToEdit.location) {
         setMarkerLocation(propertyToEdit.location);
       }
@@ -292,59 +294,98 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setIsSubmitting(true);
     
     try {
-        const { price, description } = validatedFields.data;
-        const persianTitle = validatedFields.data.title;
-        
-        setSubmissionStep('analyzing');
-        const analysisResult = await expertPropertyAnalysis({
-            title: persianTitle,
-            price,
-            description,
-            photoDataUris: imagePreviews.length > 0 ? imagePreviews : undefined,
-        });
+      const { price, description } = validatedFields.data;
+      const persianTitle = validatedFields.data.title;
+      
+      const propertyId = isEditMode ? propertyToEdit.id : doc(collection(firestore, 'properties')).id;
+      setSubmissionStep('saving');
 
-        const textToEmbed = `${analysisResult.title.fa}\n${analysisResult.description.fa}`;
-        const embedding = await generateEmbedding(textToEmbed);
-        
-        setSubmissionStep('saving');
-        
-        const propertyData = {
-            price,
-            imageDataUris: imagePreviews,
-            location: markerLocation,
-            title: analysisResult.title,
-            description: analysisResult.description,
-            features: analysisResult.suggestedFeatures,
-            aiAnalysis: analysisResult.analysis,
-            aiSummary: analysisResult.summary,
-            embedding: embedding,
-        };
+      // 1. Upload new images (if any)
+      const newImagesBase64 = imagePreviews.filter(p => p.startsWith('data:'));
+      const uploadPromises = newImagesBase64.map((base64, index) => {
+          const imagePath = `properties/${propertyId}/image_${Date.now()}_${index}.jpg`;
+          const storageRef = ref(storage, imagePath);
+          return uploadString(storageRef, base64, 'data_url').then(() => getDownloadURL(storageRef));
+      });
+      const newImageUrls = await Promise.all(uploadPromises);
 
-        if (isEditMode) {
-            const docRef = doc(firestore, 'properties', propertyToEdit.id);
-            await updateDoc(docRef, {
-                ...propertyData,
-                userId: propertyToEdit.userId, // ensure userId is preserved
-                createdAt: propertyToEdit.createdAt // ensure createdAt is preserved
-            });
-            toast({
-                title: t('add_property_form.success_update_title'),
-                description: t('add_property_form.success_update_desc'),
-            });
-            router.push('/profile');
-        } else {
-            const finalData = {
-                ...propertyData,
-                userId: user.uid,
-                createdAt: serverTimestamp(),
-            }
-            await addDoc(collection(firestore, 'properties'), finalData);
-            setIsSuccess(true);
-            toast({
-                title: t('add_property_form.success_create_title'),
-                description: t('add_property_form.success_create_desc'),
-            });
-        }
+      // 2. Combine with existing images
+      const existingImageUrls = imagePreviews.filter(p => p.startsWith('https://'));
+      const finalImageUrls = [...existingImageUrls, ...newImageUrls];
+
+      // 3. Delete removed images (in edit mode)
+      if (isEditMode && propertyToEdit.imageUrls) {
+          const originalUrls = propertyToEdit.imageUrls;
+          const urlsToDelete = originalUrls.filter(url => !finalImageUrls.includes(url));
+          const deletePromises = urlsToDelete.map(url => {
+              try {
+                  const imageRef = ref(storage, url);
+                  return deleteObject(imageRef);
+              } catch (e) {
+                  console.warn(`Could not create ref to delete image: ${url}`, e);
+                  return Promise.resolve(); // Don't fail the whole submission
+              }
+          });
+          await Promise.all(deletePromises);
+      }
+
+      if (isEditMode) {
+          // --- EDIT LOGIC ---
+          // Just update user-facing fields and embedding. Don't re-run the full AI analysis.
+          const newTextToEmbed = `${persianTitle}\n${description || ''}`;
+          const embedding = await generateEmbedding(newTextToEmbed);
+          
+          // We can't re-translate without the AI flow. So we just update the 'fa' field.
+          const updatedTitle = { ...propertyToEdit.title, fa: persianTitle };
+          const updatedDescription = { ...propertyToEdit.description, fa: description || '' };
+
+          const docRef = doc(firestore, 'properties', propertyToEdit.id);
+          await updateDoc(docRef, {
+              title: updatedTitle,
+              price: validatedFields.data.price,
+              description: updatedDescription,
+              imageUrls: finalImageUrls,
+              location: markerLocation,
+              embedding: embedding,
+          });
+          toast({ title: t('add_property_form.success_update_title'), description: t('add_property_form.success_update_desc') });
+          router.push('/profile');
+
+      } else {
+          // --- CREATE LOGIC ---
+          setSubmissionStep('analyzing');
+          const analysisResult = await expertPropertyAnalysis({
+              title: persianTitle,
+              price,
+              description,
+              photoDataUris: newImagesBase64.length > 0 ? newImagesBase64 : undefined,
+          });
+
+          const textToEmbed = `${analysisResult.title.fa}\n${analysisResult.description.fa}`;
+          const embedding = await generateEmbedding(textToEmbed);
+          
+          setSubmissionStep('saving');
+          
+          const propertyData = {
+              userId: user.uid,
+              createdAt: serverTimestamp(),
+              price,
+              imageUrls: finalImageUrls,
+              location: markerLocation,
+              title: analysisResult.title,
+              description: analysisResult.description,
+              features: analysisResult.suggestedFeatures,
+              aiAnalysis: analysisResult.analysis,
+              aiSummary: analysisResult.summary,
+              embedding: embedding,
+          };
+          
+          const docRef = doc(firestore, 'properties', propertyId);
+          await setDoc(docRef, propertyData);
+          
+          setIsSuccess(true);
+          toast({ title: t('add_property_form.success_create_title'), description: t('add_property_form.success_create_desc') });
+      }
 
     } catch (e: any) {
         console.error("Submission error:", e);

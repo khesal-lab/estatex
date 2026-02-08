@@ -31,7 +31,7 @@ export type Property = {
   title: LocalizedString;
   price: number;
   imageUrl?: string; // from placeholder
-  imageDataUris?: string[]; // from firestore
+  imageUrls?: string[]; // from firestore
   imageHint?: string;
   aiBadges?: string[]; // from placeholder
   features?: LocalizedStringArray;

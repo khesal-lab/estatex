@@ -138,7 +138,7 @@ export default function PropertyDetailPage() {
     ? `${new Intl.NumberFormat(locale).format(property.price)} ${t('currency')}`
     : t('property_card.negotiable');
   
-  const images = property.imageDataUris && property.imageDataUris.length > 0 ? property.imageDataUris : ['https://placehold.co/1280x720?text=Image+Not+Available'];
+  const images = property.imageUrls && property.imageUrls.length > 0 ? property.imageUrls : ['https://placehold.co/1280x720?text=Image+Not+Available'];
 
   return (
     <div className="container mx-auto max-w-4xl py-8 px-4">

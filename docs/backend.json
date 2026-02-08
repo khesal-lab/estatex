@@ -72,9 +72,9 @@
           "type": "number",
           "description": "The price of the property."
         },
-        "imageDataUris": {
+        "imageUrls": {
           "type": "array",
-          "description": "Data URIs of the property images.",
+          "description": "Public URLs of the property images stored in Firebase Storage.",
           "items": {
             "type": "string",
             "format": "uri"

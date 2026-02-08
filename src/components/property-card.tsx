@@ -39,7 +39,7 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
   const { language, t, locale } = useLanguage();
   const title = property.title[language] || property.title.fa;
 
-  const imageUrl = property.imageUrl || (property.imageDataUris && property.imageDataUris[0]) || 'https://placehold.co/600x400?text=No+Image';
+  const imageUrl = property.imageUrl || (property.imageUrls && property.imageUrls[0]) || 'https://placehold.co/600x400?text=No+Image';
   
   const formattedPrice = property.price > 0 
     ? `${new Intl.NumberFormat(locale).format(property.price)} ${t('currency')}`
