@@ -71,16 +71,16 @@ function SubmitButton({ isSubmitting, submissionStep, isEditMode, t }: { isSubmi
   );
 }
 
+
 const normalizeDigitsToEN = (str: string): string => {
   if (typeof str !== 'string') return '';
-  let normalized = str;
   const digitMap: { [key: string]: string } = {
-    '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4', '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
-    '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+    '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+    '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+    '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+    '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
   };
-  // Replace Persian and Arabic digits
-  normalized = normalized.replace(/[۰-۹٠-٩]/g, d => digitMap[d]);
-  // Remove any non-numeric characters (commas, currency symbols, etc.)
+  let normalized = str.replace(/[۰-۹٠-٩]/g, d => digitMap[d] || d);
   return normalized.replace(/[^0-9]/g, '');
 };
 
@@ -97,6 +97,49 @@ const createFormSchema = (t: (key: string) => string) => z.object({
   ),
   description: z.string().optional(),
 });
+
+const normalizeLocalizedString = (value: Partial<Record<'fa' | 'en' | 'ar' | 'tr' | 'ru', string>> | undefined | null) => ({
+  fa: value?.fa ?? '',
+  en: value?.en ?? '',
+  ar: value?.ar ?? '',
+  tr: value?.tr ?? '',
+  ru: value?.ru ?? '',
+});
+
+const normalizeLocalizedStringArray = (value: Partial<Record<'fa' | 'en' | 'ar' | 'tr' | 'ru', string[]>> | undefined | null) => ({
+  fa: value?.fa ?? [],
+  en: value?.en ?? [],
+  ar: value?.ar ?? [],
+  tr: value?.tr ?? [],
+  ru: value?.ru ?? [],
+});
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> => {
+  if (!value || typeof value !== 'object') return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+};
+
+const removeUndefinedDeep = (input: unknown): unknown => {
+  if (input === undefined) return undefined;
+  if (input === null) return null;
+
+  if (Array.isArray(input)) {
+    return input
+      .map(item => removeUndefinedDeep(item))
+      .filter(item => item !== undefined);
+  }
+
+  if (isPlainObject(input)) {
+    const entries = Object.entries(input)
+      .map(([key, value]) => [key, removeUndefinedDeep(value)] as const)
+      .filter(([, value]) => value !== undefined);
+    return Object.fromEntries(entries);
+  }
+
+  // Do not traverse non-plain objects (e.g., Firestore FieldValue sentinels)
+  return input;
+};
 
 export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const isEditMode = !!propertyToEdit;
@@ -162,10 +205,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
 
     const newPreviews: string[] = [];
     newFiles.forEach(file => {
-        if (!file.type.startsWith('image/')) {
-            // Optional: Add a toast message for invalid file types
-            return;
-        }
         const reader = new FileReader();
         reader.onloadend = () => {
            newPreviews.push(reader.result as string);
@@ -295,15 +334,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
-    if (imagePreviews.length === 0) {
-      toast({
-        variant: "destructive",
-        title: t('add_property_form.error_validation_title'),
-        description: t('add_property_form.error_min_images_desc'),
-      });
-      return;
-    }
-    
     if (!user) {
         toast({ variant: "destructive", title: t('add_property_form.error_unauthorized_title'), description: t('add_property_form.error_unauthorized_desc') });
         return;
@@ -323,56 +353,26 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     }
 
     setIsSubmitting(true);
-    setSubmissionStep('saving');
     
     try {
       const { price, description } = validatedFields.data;
       const persianTitle = validatedFields.data.title;
       
       const propertyId = isEditMode ? propertyToEdit.id : doc(collection(firestore, 'properties')).id;
-      
+      setSubmissionStep('saving');
+
       // 1. Upload new images (if any)
-      const newImagesBase64 = imagePreviews.filter(p => p.startsWith('data:image/'));
+      const newImagesBase64 = imagePreviews.filter(p => p.startsWith('data:'));
       const uploadPromises = newImagesBase64.map((base64, index) => {
-          const randomSuffix = Math.random().toString(36).substring(2, 9);
-          const imagePath = `properties/${propertyId}/image_${Date.now()}_${index}_${randomSuffix}.jpg`;
+          const imagePath = `properties/${propertyId}/image_${Date.now()}_${index}.jpg`;
           const storageRef = ref(storage, imagePath);
           return uploadString(storageRef, base64, 'data_url').then(() => getDownloadURL(storageRef));
       });
-
-      let newImageUrls: string[] = [];
-      try {
-        newImageUrls = await Promise.all(uploadPromises);
-      } catch (uploadError: any) {
-        console.error("Image upload failed:", uploadError);
-        let errorDesc = t('add_property_form.error_image_upload_generic');
-        if (uploadError.code === 'storage/unauthorized') {
-            errorDesc = t('add_property_form.error_image_upload_unauthorized');
-        }
-        toast({
-            variant: 'destructive',
-            title: t('add_property_form.error_image_upload_title'),
-            description: `${errorDesc} (Code: ${uploadError.code || 'UNKNOWN'})`,
-        });
-        setIsSubmitting(false);
-        setSubmissionStep('');
-        return;
-      }
+      const newImageUrls = await Promise.all(uploadPromises);
 
       // 2. Combine with existing images
       const existingImageUrls = imagePreviews.filter(p => p.startsWith('https://'));
       const finalImageUrls = [...existingImageUrls, ...newImageUrls];
-      
-      if (finalImageUrls.length === 0) {
-        toast({
-          variant: "destructive",
-          title: t('add_property_form.error_validation_title'),
-          description: t('add_property_form.error_min_images_desc'),
-        });
-        setIsSubmitting(false);
-        setSubmissionStep('');
-        return;
-      }
 
       // 3. Delete removed images (in edit mode)
       if (isEditMode && propertyToEdit.imageUrls) {
@@ -392,11 +392,17 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
 
       if (isEditMode) {
           // --- EDIT LOGIC ---
+          console.log('Edit mode: propertyToEdit =', propertyToEdit);
           const newTextToEmbed = `${persianTitle}\n${description || ''}`;
+          console.log('Generating embedding for:', newTextToEmbed);
           const embedding = await generateEmbedding(newTextToEmbed);
+          console.log('Embedding generated:', embedding?.length, 'dimensions');
           
-          const updatedTitle = { ...propertyToEdit.title, fa: persianTitle };
-          const updatedDescription = { ...propertyToEdit.description, fa: description || '' };
+          // We can't re-translate without the AI flow. So we just update the 'fa' field.
+          const updatedTitle = propertyToEdit.title ? { ...propertyToEdit.title, fa: persianTitle } : { fa: persianTitle, en: '', ar: '', tr: '', ru: '' };
+          const updatedDescription = propertyToEdit.description ? { ...propertyToEdit.description, fa: description || '' } : { fa: description || '', en: '', ar: '', tr: '', ru: '' };
+          console.log('Updated title:', updatedTitle);
+          console.log('Updated description:', updatedDescription);
 
           const docRef = doc(firestore, 'properties', propertyToEdit.id);
           await updateDoc(docRef, {
@@ -413,49 +419,107 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       } else {
           // --- CREATE LOGIC ---
           setSubmissionStep('analyzing');
+          console.log('Calling expertPropertyAnalysis with:', { title: persianTitle, price, description, imageCount: newImagesBase64.length });
           const analysisResult = await expertPropertyAnalysis({
               title: persianTitle,
               price,
               description: description || '',
               photoDataUris: newImagesBase64.length > 0 ? newImagesBase64 : undefined,
           });
+          console.log('Analysis result received:', analysisResult);
 
-          if (!analysisResult) {
+          if (!analysisResult || !analysisResult.title || !analysisResult.description || 
+              !analysisResult.title.fa || !analysisResult.description.fa) {
+            console.error('Invalid AI analysis result:', analysisResult);
             throw new Error(t('add_property_form.error_ai_response'));
           }
 
           const textToEmbed = `${analysisResult.title.fa}\n${analysisResult.description.fa}`;
+          console.log('Text to embed:', textToEmbed, 'Length:', textToEmbed.length);
+          
+          if (!textToEmbed || textToEmbed.trim().length === 0) {
+            throw new Error('Cannot generate embedding: text is empty');
+          }
+          
+          console.log('Calling generateEmbedding...');
           const embedding = await generateEmbedding(textToEmbed);
+          
+          if (!embedding || !Array.isArray(embedding) || embedding.length === 0) {
+            throw new Error('Embedding generation returned invalid data');
+          }
+          
+          console.log('Embedding generated successfully:', embedding.length, 'dimensions');
           
           setSubmissionStep('saving');
           
-          const propertyData = {
+          // Build propertyData without undefined values (Firestore doesn't accept undefined)
+          console.log('Step 1: Raw analysis result:', JSON.parse(JSON.stringify(analysisResult)));
+          
+          const normalizedTitle = normalizeLocalizedString(analysisResult.title);
+          console.log('Step 2: Normalized title:', normalizedTitle);
+          
+          const normalizedDescription = normalizeLocalizedString(analysisResult.description);
+          console.log('Step 3: Normalized description:', normalizedDescription);
+          
+          const normalizedFeatures = normalizeLocalizedStringArray(analysisResult.suggestedFeatures);
+          console.log('Step 4: Normalized features:', normalizedFeatures);
+          
+          const normalizedSummary = normalizeLocalizedString(analysisResult.summary);
+          console.log('Step 5: Normalized summary:', normalizedSummary);
+          
+            const propertyData: any = {
               userId: user.uid,
               createdAt: serverTimestamp(),
               price,
               imageUrls: finalImageUrls,
-              title: analysisResult.title,
-              description: analysisResult.description,
-              features: analysisResult.suggestedFeatures,
-              aiAnalysis: analysisResult.analysis,
-              aiSummary: analysisResult.summary,
+              title: normalizedTitle,
+              description: normalizedDescription,
+              features: normalizedFeatures,
+              aiSummary: normalizedSummary,
               embedding: embedding,
-              ...(markerLocation && { location: markerLocation }),
           };
           
+          console.log('Step 6: Property data before aiAnalysis:', JSON.parse(JSON.stringify(propertyData, (k, v) => v === undefined ? null : v)));
+          
+          // Add optional fields only if they exist
+            if (analysisResult.analysis) {
+              console.log('Step 7: Adding aiAnalysis:', analysisResult.analysis);
+              propertyData.aiAnalysis = analysisResult.analysis;
+            }
+          if (markerLocation) {
+              propertyData.location = markerLocation;
+          }
+          
+          console.log('Step 8: Property data before sanitize (keys):', Object.keys(propertyData));
+          
+            const sanitizedPropertyData = removeUndefinedDeep(propertyData) as typeof propertyData;
+            console.log('Step 9: Sanitized property data (keys):', Object.keys(sanitizedPropertyData));
+          
           const docRef = doc(firestore, 'properties', propertyId);
-          await setDoc(docRef, propertyData);
+            
+          console.log('About to save with setDoc:', {
+            docRef: docRef.path,
+            dataKeys: Object.keys(sanitizedPropertyData),
+            dataValues: Object.entries(sanitizedPropertyData).map(([k, v]) => `${k}: ${typeof v} = ${v instanceof Object ? JSON.stringify(v).substring(0, 50) : v}`),
+          });
+          
+            await setDoc(docRef, sanitizedPropertyData);
           
           setIsSuccess(true);
           toast({ title: t('add_property_form.success_create_title'), description: t('add_property_form.success_create_desc') });
       }
 
     } catch (e: any) {
-        console.error("Submission error:", e);
+        console.error("Submission error full:", {
+          message: e.message,
+          code: e.code,
+          stack: e.stack,
+          toString: e.toString(),
+        });
          toast({
           variant: 'destructive',
           title: t('add_property_form.error_submission_title'),
-          description: e.message || t('add_property_form.error_submission_desc'),
+          description: `${e.message || t('add_property_form.error_submission_desc')} [Code: ${e.code || 'UNKNOWN'}]`,
         });
     } finally {
         setIsSubmitting(false);

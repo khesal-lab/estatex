@@ -15,41 +15,34 @@ export type GenerateEmbeddingInput = z.infer<typeof GenerateEmbeddingInputSchema
 const GenerateEmbeddingOutputSchema = z.array(z.number());
 export type GenerateEmbeddingOutput = z.infer<typeof GenerateEmbeddingOutputSchema>;
 
+/**
+ * Generates a vector embedding for the given text content using the Genkit AI framework.
+ *
+ * @param input The text content to be embedded.
+ * @returns A promise that resolves to an array of numbers representing the vector embedding.
+ * @throws An error if the input is invalid or if the embedding generation service fails.
+ */
 export async function generateEmbedding(
   input: GenerateEmbeddingInput
 ): Promise<GenerateEmbeddingOutput> {
-  return generateEmbeddingFlow(input);
-}
-
-const generateEmbeddingFlow = ai.defineFlow(
-  {
-    name: 'generateEmbeddingFlow',
-    inputSchema: GenerateEmbeddingInputSchema,
-    outputSchema: GenerateEmbeddingOutputSchema,
-  },
-  async (content) => {
-    const result = await ai.embed({
-      model: 'googleai/text-embedding-004',
-      content,
-    });
-
-    // Defensive check 1: Ensure the result object itself is not null or undefined.
-    if (!result) {
-      throw new Error('Embedding generation failed: AI service returned an empty or null response.');
-    }
-
-    // Defensive check 2: Ensure the 'embedding' property exists on the result.
-    if (!result.embedding) {
-      // Provide more context about what was received instead of an embedding.
-      let responseInfo = 'The response was not a standard object.';
-       if (result && typeof result === 'object') {
-        responseInfo = `Received an object with keys: ${Object.keys(result).join(', ')}`;
-      } else if (result) {
-        responseInfo = `Received a non-object response: ${String(result)}`;
-      }
-      throw new Error(`Embedding generation failed: The AI response did not contain an 'embedding' property. ${responseInfo}`);
-    }
-
-    return result.embedding;
+  // 1. Validate Input
+  if (!input || typeof input !== 'string' || input.trim().length === 0) {
+    throw new Error(`Embedding generation failed: Invalid or empty input provided.`);
   }
-);
+
+  try {
+    // 2. Use Genkit's unified embedder
+    // This automatically uses the configured model (e.g., text-embedding-004)
+    // and handles authentication.
+    const { embedding } = await ai.embed({
+        content: input,
+    });
+    
+    // 3. Return the resulting vector
+    return embedding;
+  } catch (error: any) {
+    // 4. Provide robust error logging for debugging
+    console.error(`[Embedding] Genkit embedding failed:`, error);
+    throw new Error(`Embedding generation failed: The AI service could not process the text. Please try again. (Details: ${error.message || 'Unknown Genkit Error'})`);
+  }
+}
