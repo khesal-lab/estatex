@@ -3,7 +3,7 @@
       "origin": [
         "http://localhost:9002",
         "http://127.0.0.1:9002",
-        "https://your-production-app-url.com"
+        "https://studio--studio-6815627299-30065.us-central1.hosted.app"
       ],
       "method": [
         "GET",
