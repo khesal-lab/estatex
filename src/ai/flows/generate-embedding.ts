@@ -1,51 +1,18 @@
 'use server';
 
 /**
- * @fileOverview Generates a vector embedding for a given text using a Genkit flow.
+ * @fileOverview Generates a vector embedding for a given text.
  *
  * - generateEmbedding - A function that creates a vector embedding from a string.
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'zod';
 
-// Define the schema for the flow's input and output.
-const GenerateEmbeddingInputSchema = z.string();
-export type GenerateEmbeddingInput = z.infer<typeof GenerateEmbeddingInputSchema>;
-
-const GenerateEmbeddingOutputSchema = z.array(z.number());
-export type GenerateEmbeddingOutput = z.infer<typeof GenerateEmbeddingOutputSchema>;
+export type GenerateEmbeddingInput = string;
+export type GenerateEmbeddingOutput = number[];
 
 /**
- * Defines a Genkit flow to encapsulate the embedding generation logic.
- * This aligns with other AI interactions in the app and can be more robust.
- */
-const embeddingFlow = ai.defineFlow(
-  {
-    name: 'embeddingFlow',
-    inputSchema: GenerateEmbeddingInputSchema,
-    outputSchema: GenerateEmbeddingOutputSchema,
-  },
-  async (content) => {
-    // Within the flow, call the embedding model.
-    const { embedding } = await ai.embed({
-      model: 'googleai/text-embedding-004', // Explicitly use the correct model
-      content,
-    });
-
-    // The response from `ai.embed` might not contain an embedding if the API call fails.
-    if (!embedding || embedding.length === 0) {
-      throw new Error('The embedding generation service returned an empty or invalid response.');
-    }
-
-    return embedding;
-  }
-);
-
-
-/**
- * Generates a vector embedding for the given text content by invoking the embeddingFlow.
- * This function acts as a robust wrapper around the Genkit flow.
+ * Generates a vector embedding for the given text content.
  *
  * @param input The text content to be embedded.
  * @returns A promise that resolves to an array of numbers representing the vector embedding.
@@ -60,12 +27,21 @@ export async function generateEmbedding(
   }
 
   try {
-    // Execute the defined flow with the provided input.
-    const result = await embeddingFlow(trimmedInput);
-    return result;
+    const response = await ai.embed({
+      model: 'googleai/text-embedding-004',
+      content: trimmedInput,
+    });
+
+    // Defensive check: Ensure the response and its embedding property exist.
+    // This handles cases where the service fails and returns a null/undefined response.
+    if (!response || !response.embedding || !Array.isArray(response.embedding) || response.embedding.length === 0) {
+      console.error('[Embedding] AI service returned an invalid response. Raw response:', JSON.stringify(response, null, 2));
+      throw new Error('The embedding generation service returned an empty or invalid response.');
+    }
+
+    return response.embedding;
   } catch (error: any) {
-    // This will catch errors from the flow's execution, including network issues or API failures.
-    console.error(`[Embedding Flow] An error occurred: ${error.message}`, { rawError: error });
+    console.error(`[Embedding] An error occurred during embedding generation: ${error.message}`, { rawError: error });
     
     // Re-throw a more user-friendly error to be caught by the form.
     throw new Error(`Embedding generation failed. The AI service did not respond correctly. Details: ${error.message || 'Unknown error'}`);
