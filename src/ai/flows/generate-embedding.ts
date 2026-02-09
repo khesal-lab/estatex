@@ -2,30 +2,45 @@
 
 import { ai } from '@/ai/genkit';
 
-export type GenerateEmbeddingInput = string;
-export type GenerateEmbeddingOutput = number[];
-
 /**
- * Generates a vector embedding for the given text content by calling the AI service.
- * This function relies on the caller for comprehensive validation and error handling.
+ * Generates a vector embedding for the given text content.
+ * This is a simplified and robust version to isolate the persistent error.
  *
- * @param input The text content to be embedded.
+ * @param input The text content to be embedded. Must be a non-empty string.
  * @returns A promise that resolves to an array of numbers representing the vector embedding.
- * @throws An error if the AI service call fails.
+ * @throws An error if the input is invalid, the API key is missing, or the service call fails.
  */
-export async function generateEmbedding(
-  input: GenerateEmbeddingInput
-): Promise<GenerateEmbeddingOutput> {
+export async function generateEmbedding(input: string): Promise<number[]> {
+  // 1. Explicitly check for the API key at the point of use.
+  if (!process.env.GEMINI_API_KEY) {
+    console.error('[generateEmbedding] Critical Error: GEMINI_API_KEY is not set.');
+    throw new Error('AI Service is not configured. The API key is missing.');
+  }
+
+  // 2. Validate input.
+  if (!input || typeof input !== 'string' || !input.trim()) {
+    throw new Error('Invalid input for embedding. A non-empty string is required.');
+  }
+
   try {
+    // 3. Make the direct call to the AI service.
     const response = await ai.embed({
-      model: 'googleai/text-embedding-004',
+      model: 'googleai/text-embedding-004', // Explicitly specify the model
       content: input,
     });
-    // The response or its embedding property can be null/undefined if the service fails.
-    return response?.embedding;
+
+    // 4. Validate the output robustly.
+    if (!response?.embedding || response.embedding.length === 0) {
+      // This indicates the service responded but the data is not in the expected format.
+      console.error('[generateEmbedding] Invalid response from AI service:', response);
+      throw new Error('The AI service returned an invalid or empty embedding.');
+    }
+
+    return response.embedding;
   } catch (error: any) {
-    console.error(`[generateEmbedding] AI service call failed: ${error.message}`);
-    // Re-throw the error to be caught by the calling action/function.
-    throw new Error(`AI service call failed. Details: ${error.message}`);
+    // 5. Catch any other error, including internal errors from the library.
+    console.error(`[generateEmbedding] AI service call failed catastrophically. Error: ${error.message}`, error);
+    // Create a more informative error message.
+    throw new Error(`Embedding generation failed. The AI service did not respond correctly. Details: ${error.message}`);
   }
 }
