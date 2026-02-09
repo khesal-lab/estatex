@@ -41,6 +41,9 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
   return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
+// Define a more specific type for properties that might have a similarity score
+type PropertyWithSimilarity = Property & { similarity?: number };
+
 
 export default function Home() {
   const firestore = useFirestore();
@@ -51,7 +54,7 @@ export default function Home() {
   const { data: allProperties, isLoading: isLoadingProperties } = useCollection<Property>(propertiesRef);
 
   const [userMap, setUserMap] = useState<Map<string, any>>(new Map());
-  const [searchResults, setSearchResults] = useState<Property[] | null>(null);
+  const [searchResults, setSearchResults] = useState<PropertyWithSimilarity[] | null>(null);
   const [currentQuery, setCurrentQuery] = useState('');
   
   const initialState: SearchState = { query: null, embedding: null, message: null };
@@ -63,14 +66,14 @@ export default function Home() {
     if (state.embedding && allProperties) {
       const propertiesWithSimilarity = allProperties
         .map(property => ({
-          property,
+          ...property,
           // Ensure both the query embedding and the property embedding exist before calculating
           similarity: (state.embedding && property.embedding) ? cosineSimilarity(state.embedding, property.embedding) : 0,
         }))
         .filter(item => item.similarity > 0.5) // Threshold can be adjusted
         .sort((a, b) => b.similarity - a.similarity);
 
-      setSearchResults(propertiesWithSimilarity.map(item => item.property));
+      setSearchResults(propertiesWithSimilarity);
 
     } else if (state.query) { // Fallback to simple text search if embedding fails or is not present
       const lowerCaseQuery = state.query.toLowerCase();

@@ -23,7 +23,8 @@
   "home": {
     "search_placeholder": "Örn: şehir merkezine yakın bahçeli ev",
     "search_no_results": "Sonuç bulunamadı. Lütfen başka bir sorgu deneyin.",
-    "search_error": "Akıllı arama sırasında hata oluştu."
+    "search_error": "Akıllı arama sırasında hata oluştu.",
+    "similarity": "Benzerlik: {score}%"
   },
   "property_card": {
     "negotiable": "Pazarlık Payı Var",

@@ -22,6 +22,7 @@ type PropertyCardProps = {
   property: Property & {
     creatorPhotoURL?: string;
     creatorDisplayName?: string;
+    similarity?: number;
   };
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
@@ -52,6 +53,8 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
       { category: t('property_card.analysis.luxury'), value: property.aiAnalysis.luxuryLevel, fullMark: 10 },
   ] : [];
 
+  const similarityPercentage = property.similarity != null ? Math.round(property.similarity * 100) : null;
+
   return (
     <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group relative">
         {property.creatorPhotoURL && (
@@ -61,6 +64,11 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
                 <AvatarFallback>{property.creatorDisplayName?.[0]}</AvatarFallback>
             </Avatar>
           </div>
+        )}
+        {similarityPercentage !== null && (
+          <Badge variant="default" className="z-10 absolute top-3 left-3 border border-background/50 shadow-md">
+            {t('home.similarity').replace('{score}', similarityPercentage.toString())}
+          </Badge>
         )}
         <div className="relative w-full h-48">
           <Link href={`/property/${property.id}`}>
