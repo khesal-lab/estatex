@@ -23,58 +23,41 @@ function SearchButton() {
   );
 }
 
-function dotProduct(vecA: number[], vecB: number[]): number {
-  if (!vecA || !vecB || vecA.length !== vecB.length) {
-    return 0;
-  }
-  let product = 0;
-  for (let i = 0; i < vecA.length; i++) {
-    product += vecA[i] * vecB[i];
-  }
-  return product;
-}
-
-
 export default function Home() {
   const firestore = useFirestore();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
   
   const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
   const { data: allProperties, isLoading: isLoadingProperties } = useCollection<Property>(propertiesRef);
 
   const [userMap, setUserMap] = useState<Map<string, any>>(new Map());
-  const [sortedProperties, setSortedProperties] = useState<Property[] | null>(null);
+  const [searchResults, setSearchResults] = useState<Property[] | null>(null);
   const [currentQuery, setCurrentQuery] = useState('');
   
-  // useFormState hook to manage search
-  const initialState: SearchState = { query: null, vector: null, message: null };
+  const initialState: SearchState = { query: null, message: null };
   const [state, formAction] = useFormState(searchAction, initialState);
 
-  // This effect performs the client-side vector search
+  // This effect performs the client-side text search
   useEffect(() => {
-    if (!state.vector) {
-       if (state.query === null) {
-         setSortedProperties(null);
-       }
-       return;
+    if (state.query === null) {
+      setSearchResults(null);
+      return;
     }
     
-    if (allProperties && state.vector) {
-      const queryVector = state.vector;
-
-      const scoredProperties = allProperties
-        .map(property => ({
-            ...property,
-            score: dotProduct(queryVector, property.embedding || []),
-        }))
-        .filter(p => p.score > 0) 
-        .sort((a, b) => b.score - a.score);
-
-      setSortedProperties(scoredProperties);
+    if (allProperties && state.query) {
+      const lowerCaseQuery = state.query.toLowerCase();
+      const filtered = allProperties.filter(property => {
+        const title = (property.title[language] || property.title.fa || '').toLowerCase();
+        const description = (property.description?.[language] || property.description?.fa || '').toLowerCase();
+        return title.includes(lowerCaseQuery) || description.includes(lowerCaseQuery);
+      });
+      setSearchResults(filtered);
+    } else {
+      setSearchResults(null);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.vector, allProperties]);
+  }, [state.query, allProperties, language]);
 
 
   // Effect for showing error messages from the action
@@ -115,14 +98,14 @@ export default function Home() {
   }, [allProperties, firestore]);
 
   const displayedProperties = useMemo(() => {
-    const propertiesToList = sortedProperties ?? allProperties ?? [];
+    const propertiesToList = searchResults ?? allProperties ?? [];
     
     return propertiesToList.map(prop => ({
       ...prop,
       creatorPhotoURL: userMap.get(prop.userId)?.photoURL,
       creatorDisplayName: userMap.get(prop.userId)?.displayName,
     }));
-  }, [sortedProperties, allProperties, userMap]);
+  }, [searchResults, allProperties, userMap]);
   
   if (isLoadingProperties) {
     return (
@@ -132,15 +115,24 @@ export default function Home() {
     );
   }
   
-  const noResults = sortedProperties !== null && sortedProperties.length === 0;
+  const noResults = searchResults !== null && searchResults.length === 0;
 
   return (
     <div className="flex flex-col">
       <main className="flex-grow p-4">
         <form action={(formData) => {
-          const query = formData.get('query') as string;
-          setCurrentQuery(query);
-          formAction(formData);
+          const queryValue = formData.get('query') as string;
+          setCurrentQuery(queryValue);
+          if (!queryValue.trim()) {
+            // Manually reset state for empty query
+            // This is a workaround because useFormState doesn't automatically clear on empty submission
+            setSearchResults(null);
+            // We can call the action with an empty FormData to clear its state
+            const emptyFormData = new FormData();
+            formAction(emptyFormData);
+          } else {
+            formAction(formData);
+          }
         }} className="relative w-full max-w-xl mx-auto my-8">
           <Input
             type="search"

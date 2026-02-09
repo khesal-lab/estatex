@@ -1,16 +1,14 @@
 'use server';
 
 import { z } from 'zod';
-import { generateEmbedding } from '@/ai/flows/generate-embedding';
 
 export interface SearchState {
   query: string | null;
-  vector: number[] | null;
   message: string | null;
 }
 
 const SearchSchema = z.object({
-  query: z.string().min(1, 'Search query cannot be empty.'),
+  query: z.string().optional(),
 });
 
 export async function searchAction(
@@ -25,26 +23,20 @@ export async function searchAction(
   if (!validatedFields.success) {
     return {
       query: null,
-      vector: null,
       message: validatedFields.error.issues[0].message,
     };
   }
   
   const queryText = validatedFields.data.query;
 
-  try {
-    const queryVector = await generateEmbedding(queryText);
-    return {
-      query: queryText,
-      vector: queryVector,
-      message: null,
-    };
-  } catch (error: any) {
-    console.error("Embedding generation failed in search action:", error);
-    return {
-      query: queryText,
-      vector: null,
-      message: error.message || "Failed to generate search vector.",
-    }
+  // Simple text search: just return the validated query.
+  // The actual filtering will happen on the client.
+  if (!queryText) {
+    return { query: null, message: null };
   }
+
+  return {
+    query: queryText,
+    message: null,
+  };
 }
