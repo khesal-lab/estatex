@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { collection, addDoc, updateDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
+import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import Image from 'next/image';
 import { Property } from '@/lib/property-data';
 import Map, { Marker, type MapRef } from 'react-map-gl';
@@ -356,6 +357,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           // --- EDIT LOGIC ---
           const updatedTitle = { ...propertyToEdit.title, fa: persianTitle };
           const updatedDescription = { ...propertyToEdit.description, fa: description || '' };
+          
+          const embeddingText = `${persianTitle} - ${description || ''}`;
+          const propertyEmbedding = await generateEmbedding(embeddingText);
 
           const docRef = doc(firestore, 'properties', propertyToEdit.id);
           await updateDoc(docRef, {
@@ -364,6 +368,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               description: updatedDescription,
               imageUrls: finalImageUrls,
               location: markerLocation,
+              embedding: propertyEmbedding,
           });
           toast({ title: t('add_property_form.success_update_title'), description: t('add_property_form.success_update_desc') });
           router.push('/profile');
@@ -381,6 +386,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           if (!analysisResult) {
             throw new Error(t('add_property_form.error_ai_response'));
           }
+
+          const embeddingText = `${analysisResult.title?.fa || persianTitle} - ${analysisResult.description?.fa || description}`;
+          const propertyEmbedding = await generateEmbedding(embeddingText);
           
           setSubmissionStep('saving');
           
@@ -417,6 +425,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                 tr: analysisResult.summary?.tr ?? '',
                 ru: analysisResult.summary?.ru ?? '',
             },
+            embedding: propertyEmbedding,
             ...(analysisResult.analysis && { aiAnalysis: analysisResult.analysis }),
             ...(markerLocation && { location: markerLocation }),
           };

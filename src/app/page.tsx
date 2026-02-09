@@ -23,6 +23,17 @@ function SearchButton() {
   );
 }
 
+function dotProduct(vecA: number[], vecB: number[]): number {
+  if (!vecA || !vecB || vecA.length !== vecB.length) {
+    return 0;
+  }
+  let product = 0;
+  for (let i = 0; i < vecA.length; i++) {
+    product += vecA[i] * vecB[i];
+  }
+  return product;
+}
+
 
 export default function Home() {
   const firestore = useFirestore();
@@ -37,34 +48,33 @@ export default function Home() {
   const [currentQuery, setCurrentQuery] = useState('');
   
   // useFormState hook to manage search
-  const initialState: SearchState = { query: null, message: null };
+  const initialState: SearchState = { query: null, vector: null, message: null };
   const [state, formAction] = useFormState(searchAction, initialState);
 
-  // This effect performs the client-side text search
+  // This effect performs the client-side vector search
   useEffect(() => {
-    // If there's no query, we show the default list (all properties)
-    if (state.query === null || state.query === undefined) {
-      setSortedProperties(null); // Use null to indicate no search is active
-      return;
+    if (!state.vector) {
+       if (state.query === null) {
+         setSortedProperties(null);
+       }
+       return;
     }
     
-    if (allProperties) {
-       if (state.query === '') {
-        setSortedProperties(allProperties);
-        return;
-      }
+    if (allProperties && state.vector) {
+      const queryVector = state.vector;
 
-      const searchQuery = state.query.toLowerCase();
-      const filteredProperties = allProperties.filter(property => {
-        const title = (property.title.fa || '').toLowerCase();
-        const description = (property.description?.fa || '').toLowerCase();
-        return title.includes(searchQuery) || description.includes(searchQuery);
-      });
+      const scoredProperties = allProperties
+        .map(property => ({
+            ...property,
+            score: dotProduct(queryVector, property.embedding || []),
+        }))
+        .filter(p => p.score > 0) 
+        .sort((a, b) => b.score - a.score);
 
-      setSortedProperties(filteredProperties);
+      setSortedProperties(scoredProperties);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.query, allProperties]);
+  }, [state.vector, allProperties]);
 
 
   // Effect for showing error messages from the action
