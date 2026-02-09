@@ -60,33 +60,49 @@ export default function Home() {
   const initialState: SearchState = { query: null, embedding: null, message: null };
   const [state, formAction] = useFormState(searchAction, initialState);
 
-  // This effect performs the semantic search
+  // This effect performs the hybrid search
   useEffect(() => {
-    // If there is an embedding in the state, perform semantic search
-    if (state.embedding && allProperties) {
-      const propertiesWithSimilarity = allProperties
+    if (!state.query || !allProperties) {
+      setSearchResults(null);
+      return;
+    }
+
+    // Hybrid Search Logic:
+    // If query embedding is available, perform semantic search on items that have embeddings,
+    // and a text search on items that don't.
+    if (state.embedding) {
+      // 1. Semantic search for properties with embeddings
+      const semanticResults = allProperties
+        .filter(p => p.embedding && p.embedding.length > 0) // Ensure property has an embedding
         .map(property => ({
           ...property,
-          // Ensure both the query embedding and the property embedding exist before calculating
-          similarity: (state.embedding && property.embedding) ? cosineSimilarity(state.embedding, property.embedding) : 0,
+          similarity: cosineSimilarity(state.embedding!, property.embedding!),
         }))
-        .filter(item => item.similarity > 0.5) // Threshold can be adjusted
+        .filter(item => item.similarity > 0.5) // Adjust threshold as needed
         .sort((a, b) => b.similarity - a.similarity);
 
-      setSearchResults(propertiesWithSimilarity);
-
-    } else if (state.query) { // Fallback to simple text search if embedding fails or is not present
+      // 2. Text search for properties WITHOUT embeddings
       const lowerCaseQuery = state.query.toLowerCase();
-      const filtered = allProperties?.filter(property => {
+      const textResults = allProperties
+        .filter(p => !p.embedding || p.embedding.length === 0) // Find properties missing an embedding
+        .filter(property => {
+          const title = (property.title[language] || property.title.fa || '').toLowerCase();
+          const description = (property.description?.[language] || property.description?.fa || '').toLowerCase();
+          return title.includes(lowerCaseQuery) || description.includes(lowerCaseQuery);
+        });
+
+      // 3. Combine results, with semantic matches first
+      setSearchResults([...semanticResults, ...textResults]);
+
+    } else {
+      // Fallback to simple text search on all properties if embedding generation failed for the query
+      const lowerCaseQuery = state.query.toLowerCase();
+      const filtered = allProperties.filter(property => {
         const title = (property.title[language] || property.title.fa || '').toLowerCase();
         const description = (property.description?.[language] || property.description?.fa || '').toLowerCase();
         return title.includes(lowerCaseQuery) || description.includes(lowerCaseQuery);
-      }) || [];
+      });
       setSearchResults(filtered);
-
-    } else {
-      // If no query, clear results
-      setSearchResults(null);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, allProperties, language]);
