@@ -26,41 +26,29 @@ export type GenerateEmbeddingOutput = z.infer<typeof GenerateEmbeddingOutputSche
 export async function generateEmbedding(
   input: GenerateEmbeddingInput
 ): Promise<GenerateEmbeddingOutput> {
-  // 1. Stricter Input Validation
-  if (!input || typeof input !== 'string' || input.trim().length === 0) {
+  const trimmedInput = input ? input.trim() : '';
+  if (!trimmedInput) {
     throw new Error('Embedding generation failed: Invalid or empty input provided.');
   }
 
-  let response;
   try {
-    // 2. Use Genkit's unified embedder
-    response = await ai.embed({
-      content: input,
+    const response = await ai.embed({
+      content: trimmedInput,
     });
 
-    // 3. Defensive Check for the response from the AI service.
-    // This is crucial because the service might return a successful status code
-    // but an empty or malformed payload.
-    if (!response || !response.embedding || !Array.isArray(response.embedding) || response.embedding.length === 0) {
+    // Defensive check: Ensure the service returned a valid, non-empty embedding array.
+    if (!response?.embedding?.length) {
       console.error('[Embedding] AI service returned an invalid or empty embedding response. Raw Response:', JSON.stringify(response, null, 2));
-      throw new Error(`AI service returned an invalid or empty embedding response. Raw Response: ${JSON.stringify(response)}`);
+      throw new Error('AI service returned an invalid or empty embedding.');
     }
     
-    // 4. Return the resulting vector if everything is valid
     return response.embedding;
 
   } catch (error: any) {
-    // 5. Provide robust error logging for debugging.
-    // This will help us see exactly what the AI service or Genkit library is returning on failure.
-    console.error('[Embedding] Raw error object from AI service/Genkit:', JSON.stringify(error, null, 2));
+    // Catch any error during the `ai.embed` call, which could be a network issue or an internal library error.
+    console.error('[Embedding] Raw error object from AI service/Genkit:', error);
     
-    let detailedMessage = 'An unknown error occurred.';
-    if (error) {
-        // We construct a detailed message, prioritizing the error's own message property.
-        detailedMessage = error.message || JSON.stringify(error);
-    }
-    
-    // Throw a new, more informative error that will be displayed to the user.
-    throw new Error(`Embedding generation failed. The AI service did not respond correctly. Raw error: ${detailedMessage}`);
+    const detailedMessage = error.message || 'An unknown error occurred inside the AI library.';
+    throw new Error(`Embedding generation failed. The AI service did not respond correctly. Details: ${detailedMessage}`);
   }
 }

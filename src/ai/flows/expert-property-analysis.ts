@@ -24,19 +24,19 @@ export type ExpertAnalysisInput = z.infer<typeof ExpertAnalysisInputSchema>;
 
 
 const LocalizedStringSchema = z.object({
-    fa: z.string(),
-    en: z.string(),
-    ar: z.string(),
-    tr: z.string(),
-    ru: z.string(),
+    fa: z.string().optional(),
+    en: z.string().optional(),
+    ar: z.string().optional(),
+    tr: z.string().optional(),
+    ru: z.string().optional(),
 });
 
 const LocalizedStringArraySchema = z.object({
-    fa: z.array(z.string()),
-    en: z.array(z.string()),
-    ar: z.array(z.string()),
-    tr: z.array(z.string()),
-    ru: z.array(z.string()),
+    fa: z.array(z.string()).optional(),
+    en: z.array(z.string()).optional(),
+    ar: z.array(z.string()).optional(),
+    tr: z.array(z.string()).optional(),
+    ru: z.array(z.string()).optional(),
 });
 
 const ExpertAnalysisOutputSchema = z.object({
@@ -105,7 +105,8 @@ const expertPropertyAnalysisFlow = ai.defineFlow(
     // Defensive check: Ensure the result and its output property exist.
     // This can happen if the model's response doesn't conform to the Zod schema, or if the service fails.
     if (!result || !result.output) {
-      throw new Error('AI analysis failed to produce a valid structured response. The model may have returned an unparsable format.');
+      console.error('[Analysis] AI analysis failed to produce a valid structured response. Raw Result:', JSON.stringify(result, null, 2));
+      throw new Error('AI analysis failed to produce a valid structured response. The model may have returned an unparsable format or timed out.');
     }
     
     return result.output;
