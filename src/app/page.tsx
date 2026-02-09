@@ -14,29 +14,6 @@ import { useFormState, useFormStatus } from 'react-dom';
 import { searchAction, type SearchState } from './search-action';
 
 
-// Cosine Similarity function for vector comparison
-function cosineSimilarity(vecA: number[], vecB: number[]): number {
-  if (!vecA || !vecB || vecA.length !== vecB.length) {
-    return 0;
-  }
-
-  let dotProduct = 0;
-  let normA = 0;
-  let normB = 0;
-  for (let i = 0; i < vecA.length; i++) {
-    dotProduct += vecA[i] * vecB[i];
-    normA += vecA[i] * vecA[i];
-    normB += vecB[i] * vecB[i];
-  }
-
-  if (normA === 0 || normB === 0) {
-    return 0;
-  }
-
-  return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
-}
-
-
 function SearchButton() {
   const { pending } = useFormStatus();
   return (
@@ -60,36 +37,34 @@ export default function Home() {
   const [currentQuery, setCurrentQuery] = useState('');
   
   // useFormState hook to manage search
-  const initialState: SearchState = { queryEmbedding: null, message: null };
+  const initialState: SearchState = { query: null, message: null };
   const [state, formAction] = useFormState(searchAction, initialState);
 
-  // This effect performs the client-side vector search
+  // This effect performs the client-side text search
   useEffect(() => {
-    // If there's no query embedding, we show the default list (all properties)
-    if (!state.queryEmbedding) {
+    // If there's no query, we show the default list (all properties)
+    if (state.query === null || state.query === undefined) {
       setSortedProperties(null); // Use null to indicate no search is active
       return;
     }
     
-    if (state.queryEmbedding && allProperties) {
-      const queryEmbedding = state.queryEmbedding;
+    if (allProperties) {
+       if (state.query === '') {
+        setSortedProperties(allProperties);
+        return;
+      }
 
-      const scoredProperties = allProperties
-        .map(property => ({
-          property,
-          // Ensure property has an embedding before calculating
-          score: property.embedding ? cosineSimilarity(queryEmbedding, property.embedding) : 0
-        }))
-        .filter(item => item.score > 0.3); // Threshold to filter out irrelevant results
+      const searchQuery = state.query.toLowerCase();
+      const filteredProperties = allProperties.filter(property => {
+        const title = (property.title.fa || '').toLowerCase();
+        const description = (property.description?.fa || '').toLowerCase();
+        return title.includes(searchQuery) || description.includes(searchQuery);
+      });
 
-      // Sort by score descending
-      scoredProperties.sort((a, b) => b.score - a.score);
-
-      const newSortedList = scoredProperties.map(item => item.property);
-      setSortedProperties(newSortedList);
+      setSortedProperties(filteredProperties);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.queryEmbedding, allProperties]);
+  }, [state.query, allProperties]);
 
 
   // Effect for showing error messages from the action
