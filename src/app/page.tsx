@@ -23,6 +23,25 @@ function SearchButton() {
   );
 }
 
+function cosineSimilarity(vecA: number[], vecB: number[]): number {
+  if (!vecA || !vecB || vecA.length !== vecB.length) {
+    return 0;
+  }
+  let dotProduct = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < vecA.length; i++) {
+    dotProduct += vecA[i] * vecB[i];
+    normA += vecA[i] * vecA[i];
+    normB += vecB[i] * vecB[i];
+  }
+  if (normA === 0 || normB === 0) {
+    return 0;
+  }
+  return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
+}
+
+
 export default function Home() {
   const firestore = useFirestore();
   const { t, language } = useLanguage();
@@ -35,29 +54,39 @@ export default function Home() {
   const [searchResults, setSearchResults] = useState<Property[] | null>(null);
   const [currentQuery, setCurrentQuery] = useState('');
   
-  const initialState: SearchState = { query: null, message: null };
+  const initialState: SearchState = { query: null, embedding: null, message: null };
   const [state, formAction] = useFormState(searchAction, initialState);
 
-  // This effect performs the client-side text search
+  // This effect performs the semantic search
   useEffect(() => {
-    if (state.query === null) {
-      setSearchResults(null);
-      return;
-    }
-    
-    if (allProperties && state.query) {
+    // If there is an embedding in the state, perform semantic search
+    if (state.embedding && allProperties) {
+      const propertiesWithSimilarity = allProperties
+        .map(property => ({
+          property,
+          // Ensure both the query embedding and the property embedding exist before calculating
+          similarity: (state.embedding && property.embedding) ? cosineSimilarity(state.embedding, property.embedding) : 0,
+        }))
+        .filter(item => item.similarity > 0.5) // Threshold can be adjusted
+        .sort((a, b) => b.similarity - a.similarity);
+
+      setSearchResults(propertiesWithSimilarity.map(item => item.property));
+
+    } else if (state.query) { // Fallback to simple text search if embedding fails or is not present
       const lowerCaseQuery = state.query.toLowerCase();
-      const filtered = allProperties.filter(property => {
+      const filtered = allProperties?.filter(property => {
         const title = (property.title[language] || property.title.fa || '').toLowerCase();
         const description = (property.description?.[language] || property.description?.fa || '').toLowerCase();
         return title.includes(lowerCaseQuery) || description.includes(lowerCaseQuery);
-      });
+      }) || [];
       setSearchResults(filtered);
+
     } else {
+      // If no query, clear results
       setSearchResults(null);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.query, allProperties, language]);
+  }, [state, allProperties, language]);
 
 
   // Effect for showing error messages from the action

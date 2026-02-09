@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { collection, addDoc, updateDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
+import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import Image from 'next/image';
 import { Property } from '@/lib/property-data';
 import Map, { Marker, type MapRef } from 'react-map-gl';
@@ -393,6 +394,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           // --- EDIT LOGIC ---
           const updatedTitle = propertyToEdit.title ? { ...propertyToEdit.title, fa: persianTitle } : { fa: persianTitle, en: '', ar: '', tr: '', ru: '' };
           const updatedDescription = propertyToEdit.description ? { ...propertyToEdit.description, fa: description || '' } : { fa: description || '', en: '', ar: '', tr: '', ru: '' };
+          
+          const textToEmbed = `${persianTitle} - ${description || ''}`;
+          const embedding = await generateEmbedding(textToEmbed);
 
           const docRef = doc(firestore, 'properties', propertyToEdit.id);
           await updateDoc(docRef, {
@@ -401,6 +405,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               description: updatedDescription,
               imageUrls: finalImageUrls,
               location: markerLocation,
+              embedding: embedding,
           });
           toast({ title: t('add_property_form.success_update_title'), description: t('add_property_form.success_update_desc') });
           router.push('/profile');
@@ -420,6 +425,11 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             console.error('Invalid AI analysis result:', analysisResult);
             throw new Error(t('add_property_form.error_ai_response'));
           }
+          
+          // Generate embedding from the primary (Persian) title and description
+          const textToEmbed = `${analysisResult.title.fa} - ${analysisResult.description.fa}`;
+          const embedding = await generateEmbedding(textToEmbed);
+
 
           setSubmissionStep('saving');
           
@@ -437,6 +447,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               description: normalizedDescription,
               features: normalizedFeatures,
               aiSummary: normalizedSummary,
+              embedding: embedding,
           };
           
           if (analysisResult.analysis) {
