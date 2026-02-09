@@ -1,46 +1,75 @@
 'use server';
 
-import { ai } from '@/ai/genkit';
-
 /**
- * Generates a vector embedding for the given text content.
- * This is a simplified and robust version to isolate the persistent error.
+ * @fileOverview Generates a vector embedding for a given text.
  *
- * @param input The text content to be embedded. Must be a non-empty string.
- * @returns A promise that resolves to an array of numbers representing the vector embedding.
- * @throws An error if the input is invalid, the API key is missing, or the service call fails.
+ * - generateEmbedding - A function that creates a vector embedding from a string.
  */
-export async function generateEmbedding(input: string): Promise<number[]> {
-  // 1. Explicitly check for the API key at the point of use.
-  if (!process.env.GEMINI_API_KEY) {
-    console.error('[generateEmbedding] Critical Error: GEMINI_API_KEY is not set.');
-    throw new Error('AI Service is not configured. The API key is missing.');
+
+import { z } from 'zod';
+
+const GenerateEmbeddingInputSchema = z.string();
+export type GenerateEmbeddingInput = z.infer<typeof GenerateEmbeddingInputSchema>;
+
+const GenerateEmbeddingOutputSchema = z.array(z.number());
+export type GenerateEmbeddingOutput = z.infer<typeof GenerateEmbeddingOutputSchema>;
+
+export async function generateEmbedding(
+  input: GenerateEmbeddingInput
+): Promise<GenerateEmbeddingOutput> {
+  if (!input || typeof input !== 'string') {
+    throw new Error(`Embedding generation failed: Invalid input. Expected string, got ${typeof input}`);
   }
 
-  // 2. Validate input.
-  if (!input || typeof input !== 'string' || !input.trim()) {
-    throw new Error('Invalid input for embedding. A non-empty string is required.');
+  const trimmedContent = input.trim();
+  if (trimmedContent.length === 0) {
+    throw new Error('Embedding generation failed: Content is empty');
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error('Embedding generation failed: GEMINI_API_KEY environment variable is not set');
   }
 
   try {
-    // 3. Make the direct call to the AI service.
-    const response = await ai.embed({
-      model: 'googleai/text-embedding-004', // Explicitly specify the model
-      content: input,
-    });
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'models/gemini-embedding-001',
+          content: {
+            parts: [
+              {
+                text: trimmedContent,
+              },
+            ],
+          },
+        }),
+      }
+    );
 
-    // 4. Validate the output robustly.
-    if (!response?.embedding || response.embedding.length === 0) {
-      // This indicates the service responded but the data is not in the expected format.
-      console.error('[generateEmbedding] Invalid response from AI service:', response);
-      throw new Error('The AI service returned an invalid or empty embedding.');
+    if (!response.ok) {
+      const errorData = await response.text();
+      throw new Error(`API responded with status ${response.status}: ${errorData}`);
     }
 
-    return response.embedding;
+    const data = await response.json();
+
+    if (!data.embedding || !Array.isArray(data.embedding.values)) {
+      throw new Error(
+        `Embedding generation failed: Invalid response format. Expected embedding.values array, got: ${JSON.stringify(data)}`
+      );
+    }
+
+    return data.embedding.values as GenerateEmbeddingOutput;
   } catch (error: any) {
-    // 5. Catch any other error, including internal errors from the library.
-    console.error(`[generateEmbedding] AI service call failed catastrophically. Error: ${error.message}`, error);
-    // Create a more informative error message.
-    throw new Error(`Embedding generation failed. The AI service did not respond correctly. Details: ${error.message}`);
+    if (error.message && error.message.includes('Embedding generation failed')) {
+      throw error;
+    }
+    throw new Error(`Embedding generation failed: ${error.message || String(error)}`);
   }
 }
