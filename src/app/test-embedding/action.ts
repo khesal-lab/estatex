@@ -14,35 +14,40 @@ export async function testEmbeddingAction(
 ): Promise<TestState> {
   const text = formData.get('text') as string;
 
-  if (!text || text.trim() === '') {
-    return { error: 'Input text is empty', submittedText: text };
-  }
-
   try {
+    // 1. Input Validation (as per user's example)
+    if (!text || text.trim() === "") {
+      throw new Error("Input Validation Failed: The text field cannot be empty.");
+    }
+
     console.log(`[Test Action] Calling generateEmbedding with text: "${text}"`);
     const embedding = await generateEmbedding(text);
-    console.log('[Test Action] Embedding generated successfully.');
+    console.log('[Test Action] Received response from generateEmbedding.');
 
+    // 2. Output Validation (as per user's example)
+    if (!embedding || !Array.isArray(embedding) || embedding.length === 0) {
+      // The raw response might be useful for debugging why the embedding is invalid
+      throw new Error("Output Validation Failed: The AI service returned an empty or invalid embedding.");
+    }
+
+    // 3. Success
+    console.log('[Test Action] Embedding is valid.');
     return {
       submittedText: text,
       result: {
-        message: 'Embedding generated successfully!',
+        message: 'Test Successful: Embedding generated!',
         embedding_length: embedding.length,
-        embedding_preview: embedding.slice(0, 5), // Show first 5 values
+        embedding_preview: embedding.slice(0, 5),
       },
     };
+
   } catch (err: any) {
-    console.error('[Test Action] Error caught:', err);
-    // We want to return as much info as possible, stringified.
-    const errorDetails = {
-      message: err.message,
-      name: err.name,
-      stack: err.stack,
-      stringified: err.toString(),
-    };
+    // This catches errors from input validation, output validation, or the service call itself.
+    console.error('[Test Action] An exception was caught:', err);
     return {
       submittedText: text,
-      error: JSON.stringify(errorDetails, null, 2),
+      // Return the specific error message thrown in the try block.
+      error: `Test Failed: ${err.message}`,
     };
   }
 }
