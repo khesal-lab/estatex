@@ -32,7 +32,9 @@ export async function generateEmbedding(
   }
 
   try {
+    // Explicitly specify the model to prevent resolution issues.
     const response = await ai.embed({
+      model: 'googleai/text-embedding-004',
       content: trimmedInput,
     });
 
@@ -48,7 +50,7 @@ export async function generateEmbedding(
     // Catch any error during the `ai.embed` call, which could be a network issue or an internal library error.
     console.error('[Embedding] Raw error object from AI service/Genkit:', error);
     
-    const detailedMessage = error.message || 'An unknown error occurred inside the AI library.';
+    const detailedMessage = error.message || String(error);
     throw new Error(`Embedding generation failed. The AI service did not respond correctly. Details: ${detailedMessage}`);
   }
 }
