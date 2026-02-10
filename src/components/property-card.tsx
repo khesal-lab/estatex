@@ -40,8 +40,11 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
   const { language, t, locale } = useLanguage();
   const title = property.title[language] || property.title.fa;
 
-  const imageUrl = property.imageUrl || (property.imageUrls && property.imageUrls[0]) || 'https://picsum.photos/seed/no-image/600/400';
-  
+  // اولویت را به آرایه ای که در تصویر دیتابیس دیدیم بدهید
+  const imageUrl = (property.imageUrls && property.imageUrls.length > 0) 
+    ? property.imageUrls[0] 
+    : (property.imageUrl || 'https://placehold.co/600x400?text=No+Image');
+
   const formattedPrice = property.price > 0 
     ? `${new Intl.NumberFormat(locale).format(property.price)} ${t('currency')}`
     : t('property_card.negotiable');

@@ -5,18 +5,14 @@
         "http://127.0.0.1:9002",
         "https://studio--studio-6815627299-30065.us-central1.hosted.app"
       ],
-      "method": [
-        "GET",
-        "POST",
-        "PUT",
-        "HEAD",
-        "DELETE",
-        "OPTIONS"
-      ],
-      "responseHeader": [
-        "Content-Type",
-        "x-goog-resumable"
-      ],
-      "maxAgeSeconds": 3600
-    }
-  ]
+        "method": ["GET", "POST", "PUT", "HEAD", "DELETE", "OPTIONS"],
+        "responseHeader": [
+          "Content-Type",
+          "Authorization",
+          "Content-Length",
+          "User-Agent",
+          "x-goog-resumable"
+        ],
+        "maxAgeSeconds": 3600
+  }
+]
