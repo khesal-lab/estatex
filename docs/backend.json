@@ -157,7 +157,38 @@
         "currency",
         "createdAt"
       ]
-    }
+    },
+    "ContentPage": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Content Page",
+        "type": "object",
+        "description": "Represents the editable content for a static page.",
+        "properties": {
+          "title": {
+            "type": "object",
+            "description": "The multilingual title of the page.",
+            "properties": {
+              "fa": { "type": "string" },
+              "en": { "type": "string" },
+              "ar": { "type": "string" },
+              "tr": { "type": "string" },
+              "ru": { "type": "string" }
+            }
+          },
+          "body": {
+            "type": "object",
+            "description": "The multilingual body content of the page.",
+            "properties": {
+              "fa": { "type": "string" },
+              "en": { "type": "string" },
+              "ar": { "type": "string" },
+              "tr": { "type": "string" },
+              "ru": { "type": "string" }
+            }
+          }
+        },
+        "required": ["title", "body"]
+      }
   },
   "auth": {
     "providers": [
@@ -176,6 +207,12 @@
         "name": "users",
         "schema": {
           "$ref": "#/entities/User"
+        }
+      },
+      {
+        "name": "content",
+        "schema": {
+            "$ref": "#/entities/ContentPage"
         }
       }
     ]

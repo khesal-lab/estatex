@@ -8,18 +8,20 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Menu, Home, Star, Info, LogIn, Building2, Handshake, Landmark } from 'lucide-react';
+import { Menu, Home, Star, Info, LogIn, Building2, Handshake, Landmark, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useUser } from '@/firebase/provider';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Separator } from './ui/separator';
 import { LanguageSwitcher } from './language-switcher';
 import { useLanguage } from '@/context/language-context';
+import { useAdmin } from '@/hooks/use-admin';
 
 
 export default function Header() {
   const { user } = useUser();
   const { t } = useLanguage();
+  const { isAdmin } = useAdmin();
 
   const menuItems = [
     { href: '/co-construction', icon: Handshake, labelKey: 'header.menu.co_construction' },
@@ -73,6 +75,15 @@ export default function Header() {
               </SheetHeader>
               <Separator className="my-4" />
               <nav className="flex flex-col gap-2">
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    className="flex items-center gap-3 rounded-lg px-3 py-3 text-primary transition-all bg-primary/10 hover:bg-primary/20"
+                  >
+                    <ShieldAlert className="h-5 w-5" />
+                    <span>Admin Panel</span>
+                  </Link>
+                )}
                 {menuItems.map((item) => (
                   <Link
                     key={item.labelKey}

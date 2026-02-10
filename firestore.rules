@@ -7,17 +7,31 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Properties can be read by anyone, but only created/modified/deleted by the owner
+    function isAdmin() {
+      // For production, it's recommended to use custom claims for role management.
+      return request.auth.token.email == 'sedmohammad@gmail.com';
+    }
+
+    // Properties can be read by anyone.
+    // Creation requires being signed in.
+    // Update/delete requires ownership OR admin role.
     match /properties/{propertyId} {
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow update, delete: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
     }
 
-    // User data can be read by anyone, but only written by the owner
+    // User data can be read by anyone.
+    // Write requires ownership OR admin role.
     match /users/{userId} {
       allow read: if true;
-      allow write: if isSignedIn() && request.auth.uid == userId;
+      allow write: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
+    }
+
+    // Content pages can be read by anyone, but only written by an admin.
+    match /content/{pageSlug} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
   }
 }
