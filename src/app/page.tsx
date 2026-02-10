@@ -4,13 +4,14 @@ import { Input } from '@/components/ui/input';
 import { Search, Loader2 } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import PropertyCard from '@/components/property-card';
-import { useMemo, useEffect, useState } from 'react';
+import { useMemo, useEffect, useState, useActionState } from 'react';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
+import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 import { useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import { useToast } from '@/hooks/use-toast';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { searchAction, type SearchState } from './search-action';
 
 
@@ -56,13 +57,40 @@ export default function Home() {
   const [userMap, setUserMap] = useState<Map<string, any>>(new Map());
   const [searchResults, setSearchResults] = useState<PropertyWithSimilarity[] | null>(null);
   const [currentQuery, setCurrentQuery] = useState('');
+  const [propertiesWithImageUrls, setPropertiesWithImageUrls] = useState<Property[]>([]);
   
   const initialState: SearchState = { query: null, embedding: null, message: null };
-  const [state, formAction] = useFormState(searchAction, initialState);
+  const [state, formAction] = useActionState(searchAction, initialState);
+
+  useEffect(() => {
+    if (!allProperties) return;
+
+    const resolveImageUrls = async () => {
+      const storage = getStorage();
+      const updatedProperties = await Promise.all(
+        allProperties.map(async (prop) => {
+          if (prop.imageUrls && prop.imageUrls.length > 0) {
+            try {
+              const imageUrl = await getDownloadURL(ref(storage, prop.imageUrls[0]));
+              return { ...prop, imageUrls: [imageUrl] };
+            } catch (error) {
+              console.error('Error getting download URL:', error);
+              // Keep original (potentially broken) URL to avoid breaking the UI
+              return prop;
+            }
+          }
+          return prop;
+        })
+      );
+      setPropertiesWithImageUrls(updatedProperties);
+    };
+
+    resolveImageUrls();
+  }, [allProperties]);
 
   // This effect performs the hybrid search
   useEffect(() => {
-    if (!state.query || !allProperties) {
+    if (!state.query || !propertiesWithImageUrls) {
       setSearchResults(null);
       return;
     }
@@ -146,14 +174,14 @@ export default function Home() {
   }, [allProperties, firestore]);
 
   const displayedProperties = useMemo(() => {
-    const propertiesToList = searchResults ?? allProperties ?? [];
+    const propertiesToList = searchResults ?? propertiesWithImageUrls ?? [];
     
     return propertiesToList.map(prop => ({
       ...prop,
       creatorPhotoURL: userMap.get(prop.userId)?.photoURL,
       creatorDisplayName: userMap.get(prop.userId)?.displayName,
     }));
-  }, [searchResults, allProperties, userMap]);
+  }, [searchResults, propertiesWithImageUrls, userMap]);
   
   if (isLoadingProperties) {
     return (
