@@ -16,6 +16,7 @@ const PropertyContextSchema = z.object({
     title: z.string(),
     description: z.string().optional(),
     price: z.number(),
+    currency: z.string(),
     features: z.array(z.string()).optional(),
     aiSummary: z.string().optional(),
     aiAnalysis: AIAnalysisSchema.optional(),
@@ -59,7 +60,7 @@ const prompt = ai.definePrompt({
 اطلاعات ملک:
 - عنوان: {{{property.title}}}
 - توضیحات: {{{property.description}}}
-- قیمت: {{{property.price}}} تومان
+- قیمت: {{{property.price}}} {{{property.currency}}}
 - ویژگی‌ها: {{#if property.features}}{{#each property.features}}
     - {{{this}}}
   {{/each}}{{else}}ویژگی خاصی ثبت نشده.{{/if}}

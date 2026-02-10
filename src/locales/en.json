@@ -5,7 +5,15 @@
     "add": "Add",
     "profile": "Profile"
   },
-  "currency": "Toman",
+  "currency_label": "Currency",
+  "currencies": {
+    "toman": "Toman",
+    "lira": "Turkish Lira",
+    "usd": "US Dollar",
+    "eur": "Euro",
+    "aed": "UAE Dirham",
+    "rub": "Russian Ruble"
+  },
   "header": {
     "open_menu": "Open menu",
     "menu": {

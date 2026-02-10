@@ -5,7 +5,15 @@
     "add": "Ekle",
     "profile": "Profil"
   },
-  "currency": "Tümen",
+  "currency_label": "Para Birimi",
+  "currencies": {
+    "toman": "Tümen",
+    "lira": "Türk Lirası",
+    "usd": "ABD Doları",
+    "eur": "Euro",
+    "aed": "BAE Dirhemi",
+    "rub": "Rus Rublesi"
+  },
   "header": {
     "open_menu": "Menüyü aç",
     "menu": {

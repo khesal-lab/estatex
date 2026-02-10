@@ -72,6 +72,11 @@
           "type": "number",
           "description": "The price of the property."
         },
+        "currency": {
+          "type": "string",
+          "description": "The currency of the property price.",
+          "enum": ["toman", "lira", "usd", "eur", "aed", "rub"]
+        },
         "imageUrls": {
           "type": "array",
           "description": "Public URLs of the property images stored in Firebase Storage.",
@@ -149,6 +154,7 @@
         "userId",
         "title",
         "price",
+        "currency",
         "createdAt"
       ]
     }

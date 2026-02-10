@@ -30,6 +30,7 @@ export type Property = {
   id: string;
   title: LocalizedString;
   price: number;
+  currency: 'toman' | 'lira' | 'usd' | 'eur' | 'aed' | 'rub';
   imageUrl?: string; // from placeholder
   imageUrls?: string[]; // from firestore
   imageHint?: string;

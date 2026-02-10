@@ -45,8 +45,8 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
     ? property.imageUrls[0] 
     : (property.imageUrl || 'https://placehold.co/600x400?text=No+Image');
 
-  const formattedPrice = property.price > 0 
-    ? `${new Intl.NumberFormat(locale).format(property.price)} ${t('currency')}`
+  const formattedPrice = property.price > 0
+    ? `${new Intl.NumberFormat(locale).format(property.price)} ${t(`currencies.${property.currency || 'toman'}`)}`
     : t('property_card.negotiable');
   
   const analysisData = property.aiAnalysis ? [

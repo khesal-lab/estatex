@@ -42,6 +42,7 @@ function PropertyChat({ property }: { property: Property }) {
                     title: property.title[language] || property.title.fa,
                     description: property.description?.[language] || property.description?.fa || '',
                     price: property.price,
+                    currency: t(`currencies.${property.currency || 'toman'}`),
                     features: property.features?.[language] || property.features?.fa || [],
                     aiAnalysis: property.aiAnalysis,
                     aiSummary: property.aiSummary?.[language] || property.aiSummary?.fa,
@@ -134,8 +135,8 @@ export default function PropertyDetailPage() {
     return <div className="text-center text-muted-foreground py-8">{t('property_detail.not_found')}</div>;
   }
 
-  const formattedPrice = property.price > 0 
-    ? `${new Intl.NumberFormat(locale).format(property.price)} ${t('currency')}`
+  const formattedPrice = property.price > 0
+    ? `${new Intl.NumberFormat(locale).format(property.price)} ${t(`currencies.${property.currency || 'toman'}`)}`
     : t('property_card.negotiable');
   
   const images = property.imageUrls && property.imageUrls.length > 0 ? property.imageUrls : ['https://picsum.photos/seed/not-available/1280/720'];

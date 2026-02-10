@@ -31,6 +31,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 type SubmissionStep = '' | 'analyzing' | 'saving';
 type PropertyFormProps = {
@@ -152,6 +153,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
 
   const [title, setTitle] = useState('');
   const [price, setPrice] = useState('');
+  const [currency, setCurrency] = useState('toman');
   const [description, setDescription] = useState('');
   const [markerLocation, setMarkerLocation] = useState<({ lat: number; lng: number }) | null>(null);
   const [aiSuggestedLocation, setAiSuggestedLocation] = useState<({ lat: number; lng: number; }) | null>(null);
@@ -176,6 +178,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     if (propertyToEdit) {
       setTitle(propertyToEdit.title.fa);
       setPrice(propertyToEdit.price.toString());
+      setCurrency(propertyToEdit.currency || 'toman');
       setDescription(propertyToEdit.description?.fa || '');
       setImagePreviews(propertyToEdit.imageUrls || []);
       if(propertyToEdit.location) {
@@ -402,6 +405,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           await updateDoc(docRef, {
               title: updatedTitle,
               price: validatedFields.data.price,
+              currency: currency,
               description: updatedDescription,
               imageUrls: finalImageUrls,
               location: markerLocation,
@@ -416,6 +420,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           const analysisResult = await expertPropertyAnalysis({
               title: persianTitle,
               price,
+              currency: t(`currencies.${currency}`),
               description: description || '',
               photoDataUris: newImagesBase64.length > 0 ? newImagesBase64 : undefined,
           });
@@ -442,6 +447,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               userId: user.uid,
               createdAt: serverTimestamp(),
               price,
+              currency,
               imageUrls: finalImageUrls,
               title: normalizedTitle,
               description: normalizedDescription,
@@ -513,6 +519,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setIsSuccess(false);
     setTitle('');
     setPrice('');
+    setCurrency('toman');
     setDescription('');
     setImagePreviews([]);
     setMarkerLocation(null);
@@ -549,9 +556,27 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             <Input id="title" name="title" placeholder={t('add_property_form.placeholder_title')} required value={title} onChange={e => setTitle(e.target.value)} />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="price">{t('add_property_form.label_price')}</Label>
-            <Input id="price" name="price" placeholder={t('add_property_form.placeholder_price')} required type="text" inputMode='numeric' value={price} onChange={e => setPrice(e.target.value)} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="price">{t('add_property_form.label_price')}</Label>
+              <Input id="price" name="price" placeholder={t('add_property_form.placeholder_price')} required type="text" inputMode='numeric' value={price} onChange={e => setPrice(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="currency">{t('currency_label')}</Label>
+              <Select value={currency} onValueChange={(value) => setCurrency(value as any)} required>
+                <SelectTrigger id="currency">
+                  <SelectValue placeholder={t('currency_label')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="toman">{t('currencies.toman')}</SelectItem>
+                  <SelectItem value="lira">{t('currencies.lira')}</SelectItem>
+                  <SelectItem value="usd">{t('currencies.usd')}</SelectItem>
+                  <SelectItem value="eur">{t('currencies.eur')}</SelectItem>
+                  <SelectItem value="aed">{t('currencies.aed')}</SelectItem>
+                  <SelectItem value="rub">{t('currencies.rub')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           
           <div className="space-y-2">

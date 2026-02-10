@@ -16,6 +16,7 @@ const ExpertAnalysisInputSchema = z.object({
   title: z.string(),
   description: z.string(),
   price: z.number(),
+  currency: z.string(),
   photoDataUris: z
     .array(z.string().describe('A photo of the property as a data URI.'))
     .optional(),
@@ -63,7 +64,7 @@ const prompt = ai.definePrompt({
 First, analyze the following property details. **You must first identify the language** of the provided title and description.
 - Title: {{{title}}}
 - Description: {{{description}}}
-- Price: {{{price}}}
+- Price: {{{price}}} {{{currency}}}
 {{#if photoDataUris}}
 - Photos:
 {{#each photoDataUris}}
