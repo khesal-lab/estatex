@@ -12,7 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'zod';
 
 const GeocodeInputSchema = z.object({
-  description: z.string().describe('The property description, likely containing an address or neighborhood in Persian.'),
+  description: z.string().describe('The property description, which may contain an address or location name in any language.'),
 });
 export type GeocodeInput = z.infer<typeof GeocodeInputSchema>;
 
@@ -34,12 +34,12 @@ const prompt = ai.definePrompt({
   name: 'geocodePropertyDescriptionPrompt',
   input: {schema: GeocodeInputSchema},
   output: {schema: GeocodeOutputSchema},
-  prompt: `You are an expert geocoding assistant for Tehran, Iran. Your task is to extract the geographical coordinates (latitude and longitude) from a property description written in Persian.
+  prompt: `You are an expert geocoding assistant. Your task is to extract the geographical coordinates (latitude and longitude) from a property description. The description can be in any language.
 
 Analyze the following description:
 "{{{description}}}"
 
-- Identify any mention of a street, neighborhood, district, or landmark in Tehran.
+- Identify any mention of a street, neighborhood, city, country, or landmark.
 - Based on the identified location, determine its most likely latitude and longitude.
 - If a clear location can be determined, return the coordinates in the 'location' object.
 - If no specific location is mentioned or the location is too vague, return null for the 'location' field.
