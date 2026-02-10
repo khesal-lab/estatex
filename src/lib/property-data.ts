@@ -29,7 +29,20 @@ export type LocalizedStringArray = {
 export type Property = {
   id: string;
   title: LocalizedString;
-  price: number;
+  transactionType: 'sale' | 'rent';
+  propertyType: 'apartment' | 'villa' | 'office' | 'shop' | 'land';
+  bedrooms: number;
+  bathrooms: number;
+  size: number;
+  isFurnished: boolean;
+  deedStatus?: 'ready' | 'under_construction' | 'not_applicable';
+  suitableForCitizenship?: boolean;
+  reraPermitNumber?: string;
+  
+  price: number; // Sale price
+  rentPrice?: number; // Rent price per month
+  deposit?: number; // Security deposit
+
   currency: 'toman' | 'lira' | 'usd' | 'eur' | 'aed' | 'rub';
   imageUrl?: string; // from placeholder
   imageUrls?: string[]; // from firestore

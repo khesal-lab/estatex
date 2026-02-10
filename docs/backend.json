@@ -45,6 +45,45 @@
           "type": "string",
           "description": "The UID of the user who created the property listing."
         },
+        "transactionType": {
+          "type": "string",
+          "description": "The type of transaction, either for sale or for rent.",
+          "enum": ["sale", "rent"]
+        },
+        "propertyType": {
+          "type": "string",
+          "description": "The type of the property.",
+          "enum": ["apartment", "villa", "office", "shop", "land"]
+        },
+        "bedrooms": {
+          "type": "number",
+          "description": "Number of bedrooms."
+        },
+        "bathrooms": {
+          "type": "number",
+          "description": "Number of bathrooms."
+        },
+        "size": {
+          "type": "number",
+          "description": "The area of the property in square meters."
+        },
+        "isFurnished": {
+          "type": "boolean",
+          "description": "Indicates if the property is furnished."
+        },
+        "deedStatus": {
+          "type": "string",
+          "description": "The status of the property's title deed.",
+          "enum": ["ready", "under_construction", "not_applicable"]
+        },
+        "suitableForCitizenship": {
+          "type": "boolean",
+          "description": "Indicates if the property is suitable for obtaining citizenship."
+        },
+        "reraPermitNumber": {
+            "type": "string",
+            "description": "RERA permit number, especially for properties in Dubai."
+        },
         "title": {
           "type": "object",
           "description": "The multilingual title of the property listing.",
@@ -70,7 +109,15 @@
         },
         "price": {
           "type": "number",
-          "description": "The price of the property."
+          "description": "The price of the property (sale price)."
+        },
+        "rentPrice": {
+            "type": "number",
+            "description": "The monthly rent price of the property."
+        },
+        "deposit": {
+            "type": "number",
+            "description": "The security deposit for a rental property."
         },
         "currency": {
           "type": "string",
@@ -152,6 +199,11 @@
       },
       "required": [
         "userId",
+        "transactionType",
+        "propertyType",
+        "bedrooms",
+        "bathrooms",
+        "size",
         "title",
         "price",
         "currency",

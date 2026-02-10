@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin } from 'lucide-react';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin, Info, HelpCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useStorage } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -32,6 +32,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { RadioGroup, RadioGroupItem } from './ui/radio-group';
+import { Switch } from './ui/switch';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+
 
 type SubmissionStep = '' | 'analyzing' | 'saving';
 type PropertyFormProps = {
@@ -85,19 +89,39 @@ const normalizeDigitsToEN = (str: string): string => {
   return normalized.replace(/[^0-9]/g, '');
 };
 
-const createFormSchema = (t: (key: string) => string) => z.object({
-  title: z.string().min(3, { message: t('add_property_form.error_title_min') }),
-  price: z.preprocess(
-    (val) => {
-        if (typeof val !== 'string' || val.trim() === '') return NaN;
-        const normalized = normalizeDigitsToEN(val);
-        return normalized === '' ? NaN : Number(normalized);
-    },
-    z.number({invalid_type_error: t('add_property_form.error_price_invalid')})
-     .positive({ message: t('add_property_form.error_price_positive') })
-  ),
-  description: z.string().optional(),
-});
+const createFormSchema = (t: (key: string) => string, transactionType: 'sale' | 'rent') => {
+    const baseSchema = {
+        title: z.string().min(3, { message: t('add_property_form.error_title_min') }),
+        description: z.string().optional(),
+        size: z.preprocess(val => Number(String(val).trim() || '0'), z.number().positive({ message: t('add_property_form.error_size_positive') })),
+        bedrooms: z.preprocess(val => Number(String(val).trim() || '0'), z.number().min(0)),
+        bathrooms: z.preprocess(val => Number(String(val).trim() || '0'), z.number().min(0)),
+    };
+
+    if (transactionType === 'sale') {
+        return z.object({
+            ...baseSchema,
+            price: z.preprocess(
+                (val) => Number(normalizeDigitsToEN(String(val))),
+                z.number({ invalid_type_error: t('add_property_form.error_price_invalid') })
+                 .positive({ message: t('add_property_form.error_price_positive') })
+            ),
+        });
+    } else { // rent
+        return z.object({
+            ...baseSchema,
+            rentPrice: z.preprocess(
+                (val) => Number(normalizeDigitsToEN(String(val))),
+                z.number({ invalid_type_error: t('add_property_form.error_rent_price_invalid') })
+                 .positive({ message: t('add_property_form.error_rent_price_positive') })
+            ),
+            deposit: z.preprocess(
+                (val) => Number(normalizeDigitsToEN(String(val))),
+                z.number().min(0, { message: t('add_property_form.error_deposit_negative') }).optional()
+            ),
+        });
+    }
+};
 
 const normalizeLocalizedString = (value: Partial<Record<'fa' | 'en' | 'ar' | 'tr' | 'ru', string>> | undefined | null) => ({
   fa: value?.fa ?? '',
@@ -151,10 +175,25 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const router = useRouter();
   const { t } = useLanguage();
 
+  // Form fields state
+  const [transactionType, setTransactionType] = useState<'sale' | 'rent'>('sale');
+  const [propertyType, setPropertyType] = useState('apartment');
   const [title, setTitle] = useState('');
   const [price, setPrice] = useState('');
+  const [rentPrice, setRentPrice] = useState('');
+  const [deposit, setDeposit] = useState('');
   const [currency, setCurrency] = useState('toman');
+  const [size, setSize] = useState('');
+  const [bedrooms, setBedrooms] = useState('');
+  const [bathrooms, setBathrooms] = useState('');
+  const [isFurnished, setIsFurnished] = useState(false);
+  const [deedStatus, setDeedStatus] = useState('ready');
+  const [suitableForCitizenship, setSuitableForCitizenship] = useState(false);
+  const [reraPermitNumber, setReraPermitNumber] = useState('');
   const [description, setDescription] = useState('');
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  
+  // Location state
   const [markerLocation, setMarkerLocation] = useState<({ lat: number; lng: number }) | null>(null);
   const [aiSuggestedLocation, setAiSuggestedLocation] = useState<({ lat: number; lng: number; }) | null>(null);
   const [isGeocoding, setIsGeocoding] = useState(false);
@@ -164,7 +203,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionStep, setSubmissionStep] = useState<SubmissionStep>('');
   const [isSuccess, setIsSuccess] = useState(false);
-  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   
   const [isRecording, setIsRecording] = useState(false);
   const speechRecognitionRef = useRef<SpeechRecognition | null>(null);
@@ -177,8 +215,19 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   useEffect(() => {
     if (propertyToEdit) {
       setTitle(propertyToEdit.title.fa);
-      setPrice(propertyToEdit.price.toString());
+      setTransactionType(propertyToEdit.transactionType || 'sale');
+      setPropertyType(propertyToEdit.propertyType || 'apartment');
+      setPrice(propertyToEdit.price?.toString() || '');
+      setRentPrice(propertyToEdit.rentPrice?.toString() || '');
+      setDeposit(propertyToEdit.deposit?.toString() || '');
       setCurrency(propertyToEdit.currency || 'toman');
+      setSize(propertyToEdit.size?.toString() || '');
+      setBedrooms(propertyToEdit.bedrooms?.toString() || '');
+      setBathrooms(propertyToEdit.bathrooms?.toString() || '');
+      setIsFurnished(propertyToEdit.isFurnished || false);
+      setDeedStatus(propertyToEdit.deedStatus || 'ready');
+      setSuitableForCitizenship(propertyToEdit.suitableForCitizenship || false);
+      setReraPermitNumber(propertyToEdit.reraPermitNumber || '');
       setDescription(propertyToEdit.description?.fa || '');
       setImagePreviews(propertyToEdit.imageUrls || []);
       if(propertyToEdit.location) {
@@ -342,8 +391,13 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         return;
     }
     
-    const FormSchema = createFormSchema(t);
-    const validatedFields = FormSchema.safeParse({ title, price, description });
+    const FormSchema = createFormSchema(t, transactionType);
+    const dataToValidate = {
+        title, description, size, bedrooms, bathrooms,
+        ...(transactionType === 'sale' ? { price } : { rentPrice, deposit })
+    };
+    const validatedFields = FormSchema.safeParse(dataToValidate);
+
 
     if (!validatedFields.success) {
         const firstError = Object.values(validatedFields.error.flatten().fieldErrors)[0]?.[0];
@@ -358,7 +412,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setIsSubmitting(true);
     
     try {
-      const { price, description } = validatedFields.data;
+      const { description } = validatedFields.data;
       const persianTitle = validatedFields.data.title;
       
       const propertyId = isEditMode ? propertyToEdit.id : doc(collection(firestore, 'properties')).id;
@@ -402,15 +456,28 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           const embedding = await generateEmbedding(textToEmbed);
 
           const docRef = doc(firestore, 'properties', propertyToEdit.id);
-          await updateDoc(docRef, {
+          const dataToUpdate = {
               title: updatedTitle,
-              price: validatedFields.data.price,
-              currency: currency,
               description: updatedDescription,
               imageUrls: finalImageUrls,
               location: markerLocation,
               embedding: embedding,
-          });
+              transactionType,
+              propertyType,
+              size: validatedFields.data.size,
+              bedrooms: validatedFields.data.bedrooms,
+              bathrooms: validatedFields.data.bathrooms,
+              isFurnished,
+              deedStatus,
+              suitableForCitizenship,
+              reraPermitNumber,
+              currency,
+              price: transactionType === 'sale' ? (validatedFields.data as any).price : 0,
+              rentPrice: transactionType === 'rent' ? (validatedFields.data as any).rentPrice : 0,
+              deposit: transactionType === 'rent' ? (validatedFields.data as any).deposit || 0 : 0,
+          };
+
+          await updateDoc(docRef, dataToUpdate);
           toast({ title: t('add_property_form.success_update_title'), description: t('add_property_form.success_update_desc') });
           router.push('/profile');
 
@@ -419,7 +486,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           setSubmissionStep('analyzing');
           const analysisResult = await expertPropertyAnalysis({
               title: persianTitle,
-              price,
+              price: transactionType === 'sale' ? (validatedFields.data as any).price : (validatedFields.data as any).rentPrice,
               currency: t(`currencies.${currency}`),
               description: description || '',
               photoDataUris: newImagesBase64.length > 0 ? newImagesBase64 : undefined,
@@ -446,14 +513,25 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             const propertyData: any = {
               userId: user.uid,
               createdAt: serverTimestamp(),
-              price,
-              currency,
               imageUrls: finalImageUrls,
               title: normalizedTitle,
               description: normalizedDescription,
               features: normalizedFeatures,
               aiSummary: normalizedSummary,
               embedding: embedding,
+              transactionType,
+              propertyType,
+              size: validatedFields.data.size,
+              bedrooms: validatedFields.data.bedrooms,
+              bathrooms: validatedFields.data.bathrooms,
+              isFurnished,
+              deedStatus,
+              suitableForCitizenship,
+              reraPermitNumber,
+              currency,
+              price: transactionType === 'sale' ? (validatedFields.data as any).price : 0,
+              rentPrice: transactionType === 'rent' ? (validatedFields.data as any).rentPrice : 0,
+              deposit: transactionType === 'rent' ? (validatedFields.data as any).deposit || 0 : 0,
           };
           
           if (analysisResult.analysis) {
@@ -548,58 +626,201 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   }
 
   return (
+    <TooltipProvider>
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
       <Card>
+        <CardHeader>
+            <CardTitle>{t('add_property_form.section_title_basic')}</CardTitle>
+        </CardHeader>
         <CardContent className="p-6 space-y-4">
+          
+          <div className="space-y-2">
+            <Label>{t('add_property_form.label_transaction_type')}</Label>
+            <RadioGroup value={transactionType} onValueChange={(v) => setTransactionType(v as any)} className="flex gap-4">
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="sale" id="sale" />
+                    <Label htmlFor="sale">{t('add_property_form.label_sale')}</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="rent" id="rent" />
+                    <Label htmlFor="rent">{t('add_property_form.label_rent')}</Label>
+                </div>
+            </RadioGroup>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="propertyType">{t('add_property_form.label_property_type')}</Label>
+            <Select value={propertyType} onValueChange={(v) => setPropertyType(v)} required>
+                <SelectTrigger id="propertyType"><SelectValue/></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="apartment">{t('property_types.apartment')}</SelectItem>
+                    <SelectItem value="villa">{t('property_types.villa')}</SelectItem>
+                    <SelectItem value="office">{t('property_types.office')}</SelectItem>
+                    <SelectItem value="shop">{t('property_types.shop')}</SelectItem>
+                    <SelectItem value="land">{t('property_types.land')}</SelectItem>
+                </SelectContent>
+            </Select>
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="title">{t('add_property_form.label_title')}</Label>
             <Input id="title" name="title" placeholder={t('add_property_form.placeholder_title')} required value={title} onChange={e => setTitle(e.target.value)} />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="price">{t('add_property_form.label_price')}</Label>
-              <Input id="price" name="price" placeholder={t('add_property_form.placeholder_price')} required type="text" inputMode='numeric' value={price} onChange={e => setPrice(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="currency">{t('currency_label')}</Label>
-              <Select value={currency} onValueChange={(value) => setCurrency(value as any)} required>
-                <SelectTrigger id="currency">
-                  <SelectValue placeholder={t('currency_label')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="toman">{t('currencies.toman')}</SelectItem>
-                  <SelectItem value="lira">{t('currencies.lira')}</SelectItem>
-                  <SelectItem value="usd">{t('currencies.usd')}</SelectItem>
-                  <SelectItem value="eur">{t('currencies.eur')}</SelectItem>
-                  <SelectItem value="aed">{t('currencies.aed')}</SelectItem>
-                  <SelectItem value="rub">{t('currencies.rub')}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <div className="flex justify-between items-center">
-                <Label htmlFor="description">{t('add_property_form.label_description')}</Label>
-                <Button type="button" variant="ghost" size="icon" onClick={handleToggleRecording} className="h-9 w-9">
-                    {isRecording ? <Square className="h-5 w-5 text-red-500 fill-current" /> : <Mic className="h-5 w-5" />}
-                    <span className="sr-only">{t('add_property_form.label_voice_record')}</span>
-                </Button>
-            </div>
-            <Textarea 
-                id="description" 
-                name="description" 
-                placeholder={t('add_property_form.placeholder_description')} 
-                rows={5} 
-                value={description} 
-                onChange={(e) => setDescription(e.target.value)}
-                onBlur={handleDescriptionBlur}
-            />
-            {isRecording && <p className="text-sm text-primary/80 animate-pulse text-center">{t('add_property_form.recording_status')}</p>}
-            {isGeocoding && <p className="text-sm text-primary/80 animate-pulse text-center">{t('add_property_form.geocoding_status')}</p>}
-           </div>
+        </CardContent>
+      </Card>
+      
+      <Card>
+         <CardHeader>
+            <CardTitle>{t('add_property_form.section_title_pricing')}</CardTitle>
+        </CardHeader>
+        <CardContent className="p-6 space-y-4">
+            {transactionType === 'sale' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="price">{t('add_property_form.label_price_sale')}</Label>
+                        <Input id="price" name="price" placeholder={t('add_property_form.placeholder_price')} required type="text" inputMode='numeric' value={price} onChange={e => setPrice(e.target.value)} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="currency">{t('currency_label')}</Label>
+                        <Select value={currency} onValueChange={(value) => setCurrency(value as any)} required>
+                            <SelectTrigger id="currency"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="toman">{t('currencies.toman')}</SelectItem>
+                                <SelectItem value="lira">{t('currencies.lira')}</SelectItem>
+                                <SelectItem value="usd">{t('currencies.usd')}</SelectItem>
+                                <SelectItem value="eur">{t('currencies.eur')}</SelectItem>
+                                <SelectItem value="aed">{t('currencies.aed')}</SelectItem>
+                                <SelectItem value="rub">{t('currencies.rub')}</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+            ) : (
+                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                     <div className="space-y-2">
+                        <Label htmlFor="rentPrice">{t('add_property_form.label_price_rent')}</Label>
+                        <Input id="rentPrice" name="rentPrice" placeholder={t('add_property_form.placeholder_price_rent')} required type="text" inputMode='numeric' value={rentPrice} onChange={e => setRentPrice(e.target.value)} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="deposit">{t('add_property_form.label_deposit')}</Label>
+                        <Input id="deposit" name="deposit" placeholder={t('add_property_form.placeholder_deposit')} type="text" inputMode='numeric' value={deposit} onChange={e => setDeposit(e.target.value)} />
+                    </div>
+                     <div className="space-y-2 sm:col-span-2">
+                        <Label htmlFor="currency_rent">{t('currency_label')}</Label>
+                        <Select value={currency} onValueChange={(value) => setCurrency(value as any)} required>
+                            <SelectTrigger id="currency_rent"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="toman">{t('currencies.toman')}</SelectItem>
+                                <SelectItem value="lira">{t('currencies.lira')}</SelectItem>
+                                <SelectItem value="usd">{t('currencies.usd')}</SelectItem>
+                                <SelectItem value="eur">{t('currencies.eur')}</SelectItem>
+                                <SelectItem value="aed">{t('currencies.aed')}</SelectItem>
+                                <SelectItem value="rub">{t('currencies.rub')}</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+            )}
+        </CardContent>
+      </Card>
 
+      <Card>
+        <CardHeader>
+            <CardTitle>{t('add_property_form.section_title_details')}</CardTitle>
+        </CardHeader>
+        <CardContent className="p-6 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                 <div className="space-y-2">
+                    <Label htmlFor="size">{t('add_property_form.label_size')}</Label>
+                    <Input id="size" name="size" type="number" placeholder="120" required value={size} onChange={e => setSize(e.target.value)} />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="bedrooms">{t('add_property_form.label_bedrooms')}</Label>
+                    <Input id="bedrooms" name="bedrooms" type="number" placeholder="2" required value={bedrooms} onChange={e => setBedrooms(e.target.value)} />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="bathrooms">{t('add_property_form.label_bathrooms')}</Label>
+                    <Input id="bathrooms" name="bathrooms" type="number" placeholder="1" required value={bathrooms} onChange={e => setBathrooms(e.target.value)} />
+                </div>
+            </div>
+
+            <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
+                <div className="space-y-0.5">
+                    <Label htmlFor="isFurnished">{t('add_property_form.label_is_furnished')}</Label>
+                </div>
+                <Switch id="isFurnished" checked={isFurnished} onCheckedChange={setIsFurnished} />
+            </div>
+
+            <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                    <Label htmlFor="deedStatus">{t('add_property_form.label_deed_status')}</Label>
+                    <Tooltip>
+                        <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
+                        <TooltipContent><p>{t('add_property_form.tooltip_deed_status')}</p></TooltipContent>
+                    </Tooltip>
+                </div>
+                <Select value={deedStatus} onValueChange={(v) => setDeedStatus(v)} required>
+                    <SelectTrigger id="deedStatus"><SelectValue/></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="ready">{t('deed_statuses.ready')}</SelectItem>
+                        <SelectItem value="under_construction">{t('deed_statuses.under_construction')}</SelectItem>
+                        <SelectItem value="not_applicable">{t('deed_statuses.not_applicable')}</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+            
+             <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
+                <div className="flex items-center gap-2">
+                    <Label htmlFor="suitableForCitizenship">{t('add_property_form.label_suitable_for_citizenship')}</Label>
+                     <Tooltip>
+                        <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
+                        <TooltipContent><p>{t('add_property_form.tooltip_suitable_for_citizenship')}</p></TooltipContent>
+                    </Tooltip>
+                </div>
+                <Switch id="suitableForCitizenship" checked={suitableForCitizenship} onCheckedChange={setSuitableForCitizenship} />
+            </div>
+
+            <div className="space-y-2">
+                 <div className="flex items-center gap-2">
+                    <Label htmlFor="reraPermitNumber">{t('add_property_form.label_rera')}</Label>
+                     <Tooltip>
+                        <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
+                        <TooltipContent><p>{t('add_property_form.tooltip_rera')}</p></TooltipContent>
+                    </Tooltip>
+                </div>
+                <Input id="reraPermitNumber" name="reraPermitNumber" value={reraPermitNumber} onChange={e => setReraPermitNumber(e.target.value)} />
+            </div>
+
+        </CardContent>
+      </Card>
+      
+      <Card>
+          <CardHeader>
+            <CardTitle>{t('add_property_form.section_title_desc_photos')}</CardTitle>
+        </CardHeader>
+        <CardContent className="p-6 space-y-4">
+            <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                    <Label htmlFor="description">{t('add_property_form.label_description')}</Label>
+                    <Button type="button" variant="ghost" size="icon" onClick={handleToggleRecording} className="h-9 w-9">
+                        {isRecording ? <Square className="h-5 w-5 text-red-500 fill-current" /> : <Mic className="h-5 w-5" />}
+                        <span className="sr-only">{t('add_property_form.label_voice_record')}</span>
+                    </Button>
+                </div>
+                <Textarea 
+                    id="description" 
+                    name="description" 
+                    placeholder={t('add_property_form.placeholder_description')} 
+                    rows={5} 
+                    value={description} 
+                    onChange={(e) => setDescription(e.target.value)}
+                    onBlur={handleDescriptionBlur}
+                />
+                {isRecording && <p className="text-sm text-primary/80 animate-pulse text-center">{t('add_property_form.recording_status')}</p>}
+                {isGeocoding && <p className="text-sm text-primary/80 animate-pulse text-center">{t('add_property_form.geocoding_status')}</p>}
+           </div>
+           
            <div className="space-y-2">
             <Label htmlFor="image">{t('add_property_form.label_images')}</Label>
             <Input 
@@ -678,10 +899,12 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             </div>
 
         </CardContent>
-        <CardFooter>
-            <SubmitButton isSubmitting={isSubmitting} submissionStep={submissionStep} isEditMode={isEditMode} t={t} />
-        </CardFooter>
       </Card>
+      
+      <div className="px-6">
+        <SubmitButton isSubmitting={isSubmitting} submissionStep={submissionStep} isEditMode={isEditMode} t={t} />
+      </div>
+
       <AlertDialog open={isLocationConflictDialogOpen} onOpenChange={setIsLocationConflictDialogOpen}>
         <AlertDialogContent>
             <AlertDialogHeader>
@@ -702,5 +925,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         </AlertDialogContent>
     </AlertDialog>
     </form>
+    </TooltipProvider>
   );
 }

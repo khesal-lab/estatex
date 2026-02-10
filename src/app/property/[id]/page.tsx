@@ -7,7 +7,7 @@ import { useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import { doc } from 'firebase/firestore';
 import Image from 'next/image';
-import { Loader2, MessageSquare, Send, Sparkles } from 'lucide-react';
+import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
@@ -134,17 +134,45 @@ export default function PropertyDetailPage() {
   if (!property) {
     return <div className="text-center text-muted-foreground py-8">{t('property_detail.not_found')}</div>;
   }
+  
+  let formattedPrice: string;
+  if (property.transactionType === 'rent') {
+    const rentPrice = property.rentPrice || 0;
+    const deposit = property.deposit || 0;
+    const priceParts = [];
+    if (rentPrice > 0) {
+      priceParts.push(`${new Intl.NumberFormat(locale).format(rentPrice)} ${t(`currencies.${property.currency || 'toman'}`)} / ${t('property_card.monthly')}`);
+    }
+    if (deposit > 0) {
+      priceParts.push(`${t('property_detail.deposit')}: ${new Intl.NumberFormat(locale).format(deposit)} ${t(`currencies.${property.currency || 'toman'}`)}`);
+    }
+    formattedPrice = priceParts.length > 0 ? priceParts.join(' - ') : t('property_card.negotiable');
+  } else {
+    const salePrice = property.price || 0;
+    formattedPrice = salePrice > 0
+      ? `${new Intl.NumberFormat(locale).format(salePrice)} ${t(`currencies.${property.currency || 'toman'}`)}`
+      : t('property_card.negotiable');
+  }
 
-  const formattedPrice = property.price > 0
-    ? `${new Intl.NumberFormat(locale).format(property.price)} ${t(`currencies.${property.currency || 'toman'}`)}`
-    : t('property_card.negotiable');
   
   const images = property.imageUrls && property.imageUrls.length > 0 ? property.imageUrls : ['https://picsum.photos/seed/not-available/1280/720'];
+  const keyDetails = [
+    { icon: BedDouble, label: t('property_detail.bedrooms'), value: property.bedrooms },
+    { icon: Bath, label: t('property_detail.bathrooms'), value: property.bathrooms },
+    { icon: Ruler, label: t('property_detail.size'), value: `${property.size} m²` },
+    { icon: Building, label: t('property_detail.property_type'), value: t(`property_types.${property.propertyType}`) },
+    { icon: Check, label: t('property_detail.furnished'), value: property.isFurnished ? t('yes') : t('no'), highlight: property.isFurnished },
+  ];
 
   return (
     <div className="container mx-auto max-w-4xl py-8 px-4">
       <Card className="overflow-hidden">
-        <CardHeader className="p-0">
+        <CardHeader className="p-0 relative">
+            <div className="absolute top-4 left-4 z-10">
+                <Badge variant="secondary" className="capitalize text-base py-1 px-3 shadow-md">
+                    {t(`transaction_types.${property.transactionType || 'sale'}`)}
+                </Badge>
+            </div>
            <Carousel className="w-full" opts={{ direction: 'rtl', loop: true }}>
               <CarouselContent>
                 {images.map((url, index) => (
@@ -167,12 +195,62 @@ export default function PropertyDetailPage() {
         </CardHeader>
         <CardContent className="p-6">
             <CardTitle className="text-3xl font-bold">{property.title[language] || property.title.fa}</CardTitle>
-            <p className="text-2xl text-teal-600 font-semibold mt-2">{formattedPrice}</p>
+            <p className="text-2xl text-primary font-semibold mt-2">{formattedPrice}</p>
             
+            <div className="mt-6">
+                <h3 className="font-bold text-lg mb-3">{t('property_detail.key_details')}</h3>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 rounded-lg border p-4">
+                    {keyDetails.map(detail => (
+                        <div key={detail.label} className="flex items-center gap-3">
+                            <detail.icon className={`h-6 w-6 ${detail.highlight ? 'text-primary' : 'text-muted-foreground'}`} />
+                            <div>
+                                <p className="text-sm text-muted-foreground">{detail.label}</p>
+                                <p className="font-semibold">{detail.value}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
             {property.aiSummary?.[language] && (
                 <div className="mt-6 p-4 bg-muted/50 rounded-lg">
                     <h3 className="font-bold text-lg flex items-center gap-2"><Sparkles className="text-primary" /> {t('property_detail.ai_analysis_title')}</h3>
                     <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.aiSummary[language]}</p>
+                </div>
+            )}
+            
+            {(property.suitableForCitizenship || property.deedStatus || property.reraPermitNumber) && (
+                <div className="mt-6">
+                    <h3 className="font-bold text-lg mb-3">{t('property_detail.investment_title')}</h3>
+                     <div className="space-y-3">
+                        {property.suitableForCitizenship && (
+                             <div className="flex items-start gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                                <ShieldCheck className="h-6 w-6 text-green-600 mt-1 flex-shrink-0" />
+                                <div>
+                                    <p className="font-semibold text-green-800">{t('add_property_form.label_suitable_for_citizenship')}</p>
+                                    <p className="text-sm text-green-700">{t('add_property_form.tooltip_suitable_for_citizenship')}</p>
+                                </div>
+                            </div>
+                        )}
+                        {property.deedStatus && property.deedStatus !== 'not_applicable' && (
+                             <div className="flex items-start gap-3">
+                                <FileText className="h-5 w-5 text-muted-foreground mt-1 flex-shrink-0" />
+                                <div>
+                                    <p className="font-semibold">{t('add_property_form.label_deed_status')}: <span className="font-normal">{t(`deed_statuses.${property.deedStatus}`)}</span></p>
+                                    <p className="text-sm text-muted-foreground">{t('add_property_form.tooltip_deed_status')}</p>
+                                </div>
+                            </div>
+                        )}
+                        {property.reraPermitNumber && (
+                             <div className="flex items-start gap-3">
+                                <Landmark className="h-5 w-5 text-muted-foreground mt-1 flex-shrink-0" />
+                                <div>
+                                    <p className="font-semibold">{t('add_property_form.label_rera')}: <span className="font-mono text-sm">{property.reraPermitNumber}</span></p>
+                                    <p className="text-sm text-muted-foreground">{t('add_property_form.tooltip_rera')}</p>
+                                </div>
+                            </div>
+                        )}
+                    </div>
                 </div>
             )}
 
