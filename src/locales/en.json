@@ -115,8 +115,24 @@
     "active_stories": "Active Stories",
     "no_active_stories": "You have no active stories.",
     "upload_story": "Upload New Story",
-    "story_limit_reached": "You have reached your daily upload limit (3 stories).",
-    "close": "Close"
+    "story_limit_reached": "You have reached your daily upload limit.",
+    "story_limit_desc": "You can upload a maximum of 3 stories every 24 hours.",
+    "close": "Close",
+    "link_to_property": "Link to a Property",
+    "select_story_file": "Select Image or Video",
+    "file_limit_desc": "Files up to 5MB.",
+    "upload": "Upload",
+    "uploading": "Uploading...",
+    "select_property_optional": "Select a property (optional)",
+    "story_upload_success": "Story uploaded successfully!",
+    "story_upload_fail": "Failed to upload story.",
+    "story_delete_success": "Story deleted.",
+    "story_delete_fail": "Failed to delete story.",
+    "story_delete_confirm_title": "Delete Story?",
+    "story_delete_confirm_desc": "This action cannot be undone."
+  },
+  "story_viewer": {
+    "view_listing": "View Listing"
   },
   "add_property_page_title": "List a New Property with AI",
   "edit_property_page_title": "Edit Property Listing",

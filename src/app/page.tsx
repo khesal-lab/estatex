@@ -13,6 +13,7 @@ import { useLanguage } from '@/context/language-context';
 import { useToast } from '@/hooks/use-toast';
 import { useFormStatus } from 'react-dom';
 import { searchAction, type SearchState } from './search-action';
+import { useSearchParams } from 'next/navigation';
 
 
 function SearchButton() {
@@ -61,6 +62,9 @@ export default function Home() {
   
   const initialState: SearchState = { query: null, embedding: null, message: null };
   const [state, formAction] = useActionState(searchAction, initialState);
+
+  const searchParams = useSearchParams();
+  const transactionTypeFilter = searchParams.get('transactionType');
 
   useEffect(() => {
     if (!allProperties) return;
@@ -176,12 +180,20 @@ export default function Home() {
   const displayedProperties = useMemo(() => {
     const propertiesToList = searchResults ?? propertiesWithImageUrls ?? [];
     
-    return propertiesToList.map(prop => ({
+    // Apply filters
+    const filteredProperties = propertiesToList.filter(prop => {
+      if (!transactionTypeFilter || transactionTypeFilter === 'all') {
+        return true;
+      }
+      return prop.transactionType === transactionTypeFilter;
+    });
+
+    return filteredProperties.map(prop => ({
       ...prop,
       creatorPhotoURL: userMap.get(prop.userId)?.photoURL,
       creatorDisplayName: userMap.get(prop.userId)?.displayName,
     }));
-  }, [searchResults, propertiesWithImageUrls, userMap]);
+  }, [searchResults, propertiesWithImageUrls, userMap, transactionTypeFilter]);
   
   if (isLoadingProperties) {
     return (

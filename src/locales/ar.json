@@ -116,7 +116,23 @@
     "no_active_stories": "ليس لديك قصص نشطة.",
     "upload_story": "تحميل قصة جديدة",
     "story_limit_reached": "لقد وصلت إلى الحد الأقصى للتحميل اليومي (3 قصص).",
-    "close": "إغلاق"
+    "story_limit_desc": "يمكنك تحميل 3 قصص كحد أقصى كل 24 ساعة.",
+    "close": "إغلاق",
+    "link_to_property": "ربط بقائمة عقار",
+    "select_story_file": "اختيار صورة أو فيديو",
+    "file_limit_desc": "ملفات تصل إلى 5 ميغابايت.",
+    "upload": "تحميل",
+    "uploading": "جاري التحميل...",
+    "select_property_optional": "اختيار عقار (اختياري)",
+    "story_upload_success": "تم تحميل القصة بنجاح!",
+    "story_upload_fail": "فشل تحميل القصة.",
+    "story_delete_success": "تم حذف القصة.",
+    "story_delete_fail": "فشل حذف القصة.",
+    "story_delete_confirm_title": "حذف القصة؟",
+    "story_delete_confirm_desc": "لا يمكن التراجع عن هذا الإجراء."
+  },
+  "story_viewer": {
+    "view_listing": "عرض الإعلان"
   },
   "add_property_page_title": "إدراج عقار جديد بمساعدة الذكاء الاصطناعي",
   "edit_property_page_title": "تعديل قائمة العقارات",

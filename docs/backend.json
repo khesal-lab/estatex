@@ -406,6 +406,10 @@
             "video"
           ]
         },
+        "propertyId": {
+          "type": "string",
+          "description": "The ID of the property this story is linked to."
+        },
         "createdAt": {
           "type": "string",
           "description": "Date the story was created.",

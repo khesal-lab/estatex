@@ -68,4 +68,12 @@ export type Story = {
   mediaType: 'image' | 'video';
   createdAt: Timestamp;
   expiresAt: Timestamp;
+  propertyId?: string;
+};
+
+export type User = {
+  uid: string;
+  displayName: string;
+  email: string;
+  photoURL: string;
 };

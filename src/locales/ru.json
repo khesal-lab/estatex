@@ -115,8 +115,24 @@
     "active_stories": "Активные истории",
     "no_active_stories": "У вас нет активных историй.",
     "upload_story": "Загрузить новую историю",
-    "story_limit_reached": "Вы достигли дневного лимита загрузки (3 истории).",
-    "close": "Закрыть"
+    "story_limit_reached": "Вы достигли дневного лимита загрузки.",
+    "story_limit_desc": "Вы можете загружать не более 3 историй каждые 24 часа.",
+    "close": "Закрыть",
+    "link_to_property": "Привязать к объявлению",
+    "select_story_file": "Выбрать изображение или видео",
+    "file_limit_desc": "Файлы до 5 МБ.",
+    "upload": "Загрузить",
+    "uploading": "Загрузка...",
+    "select_property_optional": "Выбрать объект (необязательно)",
+    "story_upload_success": "История успешно загружена!",
+    "story_upload_fail": "Не удалось загрузить историю.",
+    "story_delete_success": "История удалена.",
+    "story_delete_fail": "Не удалось удалить историю.",
+    "story_delete_confirm_title": "Удалить историю?",
+    "story_delete_confirm_desc": "Это действие необратимо."
+  },
+  "story_viewer": {
+    "view_listing": "Посмотреть объявление"
   },
   "add_property_page_title": "Разместить новое объявление с помощью ИИ",
   "edit_property_page_title": "Редактировать объявление о недвижимости",

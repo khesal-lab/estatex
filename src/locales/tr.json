@@ -115,8 +115,24 @@
     "active_stories": "Aktif Hikayeler",
     "no_active_stories": "Aktif hikayeniz yok.",
     "upload_story": "Yeni Hikaye Yükle",
-    "story_limit_reached": "Günlük yükleme limitinize (3 hikaye) ulaştınız.",
-    "close": "Kapat"
+    "story_limit_reached": "Günlük yükleme limitinize ulaştınız.",
+    "story_limit_desc": "Her 24 saatte en fazla 3 hikaye yükleyebilirsiniz.",
+    "close": "Kapat",
+    "link_to_property": "Bir İlanla İlişkilendir",
+    "select_story_file": "Resim veya Video Seç",
+    "file_limit_desc": "5MB'a kadar dosyalar.",
+    "upload": "Yükle",
+    "uploading": "Yükleniyor...",
+    "select_property_optional": "Bir mülk seçin (isteğe bağlı)",
+    "story_upload_success": "Hikaye başarıyla yüklendi!",
+    "story_upload_fail": "Hikaye yüklenemedi.",
+    "story_delete_success": "Hikaye silindi.",
+    "story_delete_fail": "Hikaye silinemedi.",
+    "story_delete_confirm_title": "Hikayeyi Sil?",
+    "story_delete_confirm_desc": "Bu işlem geri alınamaz."
+  },
+  "story_viewer": {
+    "view_listing": "İlanı Görüntüle"
   },
   "add_property_page_title": "Yapay Zeka ile Yeni Bir Mülk Listeleyin",
   "edit_property_page_title": "Mülk İlanını Düzenle",

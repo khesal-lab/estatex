@@ -115,8 +115,24 @@
     "active_stories": "استوری‌های فعال",
     "no_active_stories": "شما هیچ استوری فعالی ندارید.",
     "upload_story": "آپلود استوری جدید",
-    "story_limit_reached": "شما به حد مجاز آپلود روزانه (۳ استوری) رسیده‌اید.",
-    "close": "بستن"
+    "story_limit_reached": "شما به حد مجاز آپلود روزانه خود رسیده‌اید.",
+    "story_limit_desc": "شما در هر ۲۴ ساعت می‌توانید حداکثر ۳ استوری آپلود کنید.",
+    "close": "بستن",
+    "link_to_property": "اتصال به یک آگهی",
+    "select_story_file": "انتخاب عکس یا ویدیو",
+    "file_limit_desc": "فایل تا حجم ۵ مگابایت",
+    "upload": "آپلود",
+    "uploading": "در حال آپلود...",
+    "select_property_optional": "انتخاب آگهی (اختیاری)",
+    "story_upload_success": "استوری با موفقیت آپلود شد!",
+    "story_upload_fail": "آپلود استوری ناموفق بود.",
+    "story_delete_success": "استوری حذف شد.",
+    "story_delete_fail": "حذف استوری ناموفق بود.",
+    "story_delete_confirm_title": "حذف استوری؟",
+    "story_delete_confirm_desc": "این عمل قابل بازگشت نیست."
+  },
+  "story_viewer": {
+    "view_listing": "مشاهده آگهی"
   },
   "add_property_page_title": "ثبت آگهی جدید با کمک هوش مصنوعی",
   "edit_property_page_title": "ویرایش آگهی",
