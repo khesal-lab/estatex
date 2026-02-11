@@ -26,7 +26,7 @@ export function Stories() {
              aria-hidden="true"
           ></div>
           <div 
-            className="fixed top-[4.5rem] left-1/2 -translate-x-1/2 w-[calc(100vw-2rem)] max-w-lg p-2 rounded-xl border bg-card shadow-lg animate-in fade-in-0 zoom-in-95"
+            className="fixed top-[4.5rem] inset-x-4 mx-auto max-w-lg p-2 rounded-xl border bg-card shadow-lg animate-in fade-in-0 zoom-in-95"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative">
@@ -60,7 +60,7 @@ export function Stories() {
         // Collapsed View: Stacked avatars button
         <div
           onClick={() => setIsExpanded(true)}
-          className="h-10 w-auto px-2 flex items-center justify-center cursor-pointer hover:bg-muted/50 rounded-l-full"
+          className="h-10 w-auto px-2 flex items-center justify-center cursor-pointer hover:bg-muted/50"
           aria-label="Open Stories"
         >
           <div className="flex -space-x-4 rtl:space-x-reverse">
