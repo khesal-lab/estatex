@@ -50,16 +50,17 @@ service cloud.firestore {
 
     // Support tickets:
     match /supportTickets/{ticketId} {
-      // Admins or owners can get/update a single ticket.
-      allow get, update: if isOwner(resource.data.userId) || isAdmin();
-      // ONLY admins can list the entire collection.
-      allow list: if request.auth.token.email == 'sedmohammad@gmail.com';
-      // Owners can create tickets.
+      // Grant blanket access to admins first.
+      allow read, write: if isAdmin();
+
+      // Granular rules for non-admin users.
+      allow get, update: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId);
 
-      // Messages within a ticket: readable/writable by owner or admin.
+      // Messages within a ticket:
       match /messages/{messageId} {
-        allow read, create: if isOwner(get(/databases/$(database)/documents/supportTickets/$(ticketId)).data.userId) || isAdmin();
+        // Admin can read/write any message. Owner can read/create in their own ticket.
+        allow read, create: if isAdmin() || isOwner(get(/databases/$(database)/documents/supportTickets/$(ticketId)).data.userId);
         // Users should not be able to update/delete messages. Only admin for moderation.
         allow update, delete: if isAdmin();
       }
