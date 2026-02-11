@@ -101,6 +101,8 @@
     "my_stories": "Hikayelerim",
     "favorites": "Favoriler",
     "investment_plans": "Yatırım Planları",
+    "contact_support": "Destekle İletişime Geçin",
+    "property_usage_status": "Listelenen mülkler: {count} / {limit}",
     "edit_profile": "Profili Düzenle",
     "display_name": "Görünen Ad",
     "phone_number": "Telefon Numarası",
@@ -203,7 +205,10 @@
     "error_geocoding_title": "Coğrafi Kodlama Hatası",
     "error_geocoding_desc": "Akıllı coğrafi kodlama hizmeti bir sorunla karşılaştı. Lütfen tekrar deneyin.",
     "info_geocoding_not_found_title": "Konum Bulunamadı",
-    "info_geocoding_not_found_desc": "Yapay zeka, açıklamanızdan belirli bir konum bulamadı. Haritada manuel olarak seçebilirsiniz."
+    "info_geocoding_not_found_desc": "Yapay zeka, açıklamanızdan belirli bir konum bulamadı. Haritada manuel olarak seçebilirsiniz.",
+    "limit_reached_title": "İlan Limitine Ulaştınız",
+    "limit_reached_desc": "{limit} mülk sınırınıza ulaştınız. Limitinizi artırmak için lütfen destek ile iletişime geçin.",
+    "limit_reached_contact": "Destekle İletişime Geçin"
   },
   "about": {
     "page_title": "Hakkımızda",
@@ -267,5 +272,16 @@
     "all": "Tümü",
     "more_filters_soon": "Yakında daha fazla filtre eklenecektir.",
     "apply_filters": "Filtreleri Uygula"
+  },
+  "admin": {
+    "users": {
+        "limit_column": "Mülk Limiti",
+        "edit_limit_dialog_title": "{email} için limiti düzenle",
+        "edit_limit_dialog_desc": "Bu kullanıcının listeleyebileceği mülk sayısını ayarlayın.",
+        "edit_limit_new_limit": "Yeni Mülk Limiti",
+        "save_button": "Kaydet",
+        "update_success": "Kullanıcı limiti başarıyla güncellendi.",
+        "update_error": "Kullanıcı limiti güncellenirken hata oluştu."
+    }
   }
 }

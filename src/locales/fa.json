@@ -101,6 +101,8 @@
     "my_stories": "استوری‌های من",
     "favorites": "آگهی‌های مورد علاقه",
     "investment_plans": "طرح‌های سرمایه‌گذاری",
+    "contact_support": "تماس با پشتیبانی",
+    "property_usage_status": "تعداد آگهی ثبت شده: {count} از {limit}",
     "edit_profile": "ویرایش پروفایل",
     "display_name": "نام نمایشی",
     "phone_number": "شماره موبایل",
@@ -203,7 +205,10 @@
     "error_geocoding_title": "خطا در موقعیت‌یابی",
     "error_geocoding_desc": "سرویس موقعیت‌یابی هوشمند با مشکل مواجه شد. لطفا دوباره تلاش کنید.",
     "info_geocoding_not_found_title": "موقعیت مکانی یافت نشد",
-    "info_geocoding_not_found_desc": "هوش مصنوعی نتوانست موقعیت مکانی مشخصی از توضیحات شما پیدا کند. می‌توانید به صورت دستی روی نقشه انتخاب کنید."
+    "info_geocoding_not_found_desc": "هوش مصنوعی نتوانست موقعیت مکانی مشخصی از توضیحات شما پیدا کند. می‌توانید به صورت دستی روی نقشه انتخاب کنید.",
+    "limit_reached_title": "ظرفیت ثبت آگهی شما تکمیل شده است",
+    "limit_reached_desc": "شما به حد مجاز {limit} آگهی خود رسیده‌اید. برای افزایش ظرفیت، لطفا با پشتیبانی تماس بگیرید.",
+    "limit_reached_contact": "تماس با پشتیبانی"
   },
   "about": {
     "page_title": "درباره ما",
@@ -267,5 +272,16 @@
     "all": "همه",
     "more_filters_soon": "فیلترهای بیشتر به زودی اضافه خواهد شد.",
     "apply_filters": "اعمال فیلترها"
+  },
+  "admin": {
+    "users": {
+        "limit_column": "ظرفیت آگهی",
+        "edit_limit_dialog_title": "ویرایش ظرفیت کاربر {email}",
+        "edit_limit_dialog_desc": "تعداد آگهی‌هایی که این کاربر می‌تواند ثبت کند را مشخص کنید.",
+        "edit_limit_new_limit": "ظرفیت جدید آگهی",
+        "save_button": "ذخیره",
+        "update_success": "ظرفیت کاربر با موفقیت به‌روز شد.",
+        "update_error": "خطا در به‌روزرسانی ظرفیت کاربر."
+    }
   }
 }

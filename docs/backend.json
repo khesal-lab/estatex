@@ -70,6 +70,10 @@
               "type": "string"
             }
           }
+        },
+        "propertyLimit": {
+          "type": "number",
+          "description": "The maximum number of properties this user can list."
         }
       },
       "required": [

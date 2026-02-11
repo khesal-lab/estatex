@@ -1,19 +1,19 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin, Info, HelpCircle } from 'lucide-react';
+import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin, Info, HelpCircle, LifeBuoy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useStorage } from '@/firebase/provider';
-import { useLanguage } from '@/context/language-context';
+import { Language, useLanguage } from '@/context/language-context';
 import Link from 'next/link';
 import { z } from 'zod';
-import { collection, addDoc, updateDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, doc, serverTimestamp, setDoc, query, where } from 'firebase/firestore';
 import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
@@ -35,6 +35,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Switch } from './ui/switch';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { useDoc } from '@/firebase/firestore/use-doc';
+import { useCollection } from '@/firebase/firestore/use-collection';
+import type { UserProfile } from '@/app/profile/page';
 
 
 type SubmissionStep = '' | 'analyzing' | 'saving';
@@ -168,12 +171,19 @@ const removeUndefinedDeep = (input: unknown): unknown => {
 
 export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const isEditMode = !!propertyToEdit;
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading: isUserAuthLoading } = useUser();
   const firestore = useFirestore();
   const storage = useStorage();
   const { toast } = useToast();
   const router = useRouter();
   const { t } = useLanguage();
+
+  // Data fetching
+  const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
+  const { data: userProfile, isLoading: isLoadingProfile } = useDoc<UserProfile>(userDocRef);
+
+  const propertiesQuery = useMemo(() => user ? query(collection(firestore, 'properties'), where('userId', '==', user.uid)) : null, [firestore, user]);
+  const { data: userProperties, isLoading: isLoadingProperties } = useCollection<Property>(propertiesQuery);
 
   // Form fields state
   const [transactionType, setTransactionType] = useState<'sale' | 'rent'>('sale');
@@ -569,8 +579,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     }
 };
 
+  const isLoading = isUserAuthLoading || isLoadingProfile || isLoadingProperties;
 
-  if (isUserLoading) {
+  if (isLoading) {
      return <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
 
@@ -624,6 +635,29 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         </Card>
     );
   }
+
+  const propertyCount = userProperties?.length ?? 0;
+  const propertyLimit = userProfile?.propertyLimit ?? 3;
+
+  if (propertyCount >= propertyLimit && !isEditMode) {
+    return (
+        <Card className="w-full text-center">
+            <CardHeader>
+                <LifeBuoy className="mx-auto h-12 w-12 text-destructive" />
+                <CardTitle className="mt-4">{t('add_property_form.limit_reached_title')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p>{t('add_property_form.limit_reached_desc').replace('{limit}', propertyLimit.toString())}</p>
+            </CardContent>
+            <CardFooter>
+                <Button asChild className="w-full">
+                    <a href='mailto:sedmohammad@gmail.com'>{t('profile.contact_support')}</a>
+                </Button>
+            </CardFooter>
+        </Card>
+    );
+  }
+
 
   return (
     <TooltipProvider>

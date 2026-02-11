@@ -101,6 +101,8 @@
     "my_stories": "My Stories",
     "favorites": "Favorites",
     "investment_plans": "Investment Plans",
+    "contact_support": "Contact Support",
+    "property_usage_status": "Properties listed: {count} / {limit}",
     "edit_profile": "Edit Profile",
     "display_name": "Display Name",
     "phone_number": "Phone Number",
@@ -203,7 +205,10 @@
     "error_geocoding_title": "Geocoding Error",
     "error_geocoding_desc": "The smart geocoding service encountered an issue. Please try again.",
     "info_geocoding_not_found_title": "Location Not Found",
-    "info_geocoding_not_found_desc": "The AI could not find a specific location from your description. You can select it manually on the map."
+    "info_geocoding_not_found_desc": "The AI could not find a specific location from your description. You can select it manually on the map.",
+    "limit_reached_title": "You Have Reached Your Listing Limit",
+    "limit_reached_desc": "You have reached your limit of {limit} properties. To increase your limit, please contact support.",
+    "limit_reached_contact": "Contact Support"
   },
   "about": {
     "page_title": "About Us",
@@ -267,5 +272,16 @@
     "all": "All",
     "more_filters_soon": "More filters will be added soon.",
     "apply_filters": "Apply Filters"
+  },
+  "admin": {
+    "users": {
+        "limit_column": "Property Limit",
+        "edit_limit_dialog_title": "Edit limit for {email}",
+        "edit_limit_dialog_desc": "Set the number of properties this user can list.",
+        "edit_limit_new_limit": "New Property Limit",
+        "save_button": "Save",
+        "update_success": "User limit updated successfully.",
+        "update_error": "Error updating user limit."
+    }
   }
 }

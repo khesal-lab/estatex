@@ -2,9 +2,9 @@
 
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useFirestore } from '@/firebase/provider';
-import { collection } from 'firebase/firestore';
-import { useMemo } from 'react';
-import { Loader2 } from 'lucide-react';
+import { collection, doc, updateDoc } from 'firebase/firestore';
+import { useMemo, useState } from 'react';
+import { Loader2, Pencil } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   Table,
@@ -15,21 +15,99 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/context/language-context';
 
 type User = {
     id: string;
     uid: string;
-    displayName: string;
+    displayName: any;
     email: string;
     photoURL: string;
+    propertyLimit?: number;
 };
+
+function EditLimitDialog({ user, open, onOpenChange, onUpdate }: { user: User, open: boolean, onOpenChange: (open: boolean) => void, onUpdate: () => void }) {
+    const firestore = useFirestore();
+    const { t } = useLanguage();
+    const { toast } = useToast();
+    const [limit, setLimit] = useState(user.propertyLimit ?? 3);
+    const [isSaving, setIsSaving] = useState(false);
+
+    const handleSave = async () => {
+        setIsSaving(true);
+        const userDocRef = doc(firestore, 'users', user.id);
+        try {
+            await updateDoc(userDocRef, {
+                propertyLimit: Number(limit)
+            });
+            toast({ title: t('admin.users.update_success') });
+            onUpdate();
+            onOpenChange(false);
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: t('admin.users.update_error'), description: error.message });
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{t('admin.users.edit_limit_dialog_title').replace('{email}', user.email)}</DialogTitle>
+                    <DialogDescription>
+                        {t('admin.users.edit_limit_dialog_desc')}
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-4">
+                    <Label htmlFor="limit">{t('admin.users.edit_limit_new_limit')}</Label>
+                    <Input 
+                        id="limit" 
+                        type="number"
+                        value={limit}
+                        onChange={(e) => setLimit(Number(e.target.value))}
+                    />
+                </div>
+                <DialogFooter>
+                    <Button variant="ghost" onClick={() => onOpenChange(false)}>{t('profile.cancel')}</Button>
+                    <Button onClick={handleSave} disabled={isSaving}>
+                        {isSaving && <Loader2 className="ms-2 h-4 w-4 animate-spin" />}
+                        {t('admin.users.save_button')}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
 
 export default function AdminUsersPage() {
   const firestore = useFirestore();
+  const { language } = useLanguage();
   const usersRef = useMemo(() => collection(firestore, 'users'), [firestore]);
-  const { data: users, isLoading } = useCollection<User>(usersRef);
+  const { data: users, isLoading, refetch } = useCollection<User>(usersRef);
+
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+
+  const handleEditClick = (user: User) => {
+    setSelectedUser(user);
+    setIsDialogOpen(true);
+  };
 
   return (
+    <>
     <Card>
       <CardHeader>
         <CardTitle>Manage Users</CardTitle>
@@ -46,6 +124,8 @@ export default function AdminUsersPage() {
                   <TableHead>Display Name</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>User ID</TableHead>
+                  <TableHead>Property Limit</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -53,13 +133,19 @@ export default function AdminUsersPage() {
                   <TableRow key={user.id}>
                     <TableCell>
                       <Avatar>
-                        <AvatarImage src={user.photoURL} alt={user.displayName} />
-                        <AvatarFallback>{user.displayName?.[0]}</AvatarFallback>
+                        <AvatarImage src={user.photoURL} alt={user.displayName?.[language] || user.displayName?.['fa']} />
+                        <AvatarFallback>{user.displayName?.[language]?.[0] || user.displayName?.['fa']?.[0]}</AvatarFallback>
                       </Avatar>
                     </TableCell>
-                    <TableCell className="font-medium">{user.displayName}</TableCell>
+                    <TableCell className="font-medium">{user.displayName?.[language] || user.displayName?.['fa']}</TableCell>
                     <TableCell>{user.email}</TableCell>
                     <TableCell className="font-mono text-xs">{user.uid}</TableCell>
+                    <TableCell>{user.propertyLimit ?? 'Not Set'}</TableCell>
+                    <TableCell className="text-right">
+                        <Button variant="outline" size="icon" onClick={() => handleEditClick(user)}>
+                            <Pencil className="h-4 w-4" />
+                        </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -71,5 +157,14 @@ export default function AdminUsersPage() {
         )}
       </CardContent>
     </Card>
+    {selectedUser && (
+        <EditLimitDialog
+            user={selectedUser}
+            open={isDialogOpen}
+            onOpenChange={setIsDialogOpen}
+            onUpdate={refetch}
+        />
+    )}
+    </>
   );
 }

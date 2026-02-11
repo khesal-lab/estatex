@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, DollarSign } from 'lucide-react';
+import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
@@ -31,7 +31,7 @@ type LocalizedContent = {
 };
 
 // Define a type for the user profile data stored in Firestore
-type UserProfile = {
+export type UserProfile = {
     uid: string;
     displayName: LocalizedContent;
     email: string;
@@ -39,6 +39,7 @@ type UserProfile = {
     phoneNumber?: string;
     bio?: LocalizedContent;
     createdAt: any;
+    propertyLimit?: number;
 };
 
 const languages: { value: Language; label: string }[] = [
@@ -65,13 +66,14 @@ function LoginPrompt() {
             const docSnap = await getDoc(userDocRef);
 
             if (!docSnap.exists()) {
-                const userData = {
+                const userData: UserProfile = {
                     uid: user.uid,
                     displayName: { fa: user.displayName || '', en: '', ar: '', tr: '', ru: '' },
-                    email: user.email,
-                    photoURL: user.photoURL,
+                    email: user.email!,
+                    photoURL: user.photoURL!,
                     createdAt: serverTimestamp(),
                     bio: { fa: '', en: '', ar: '', tr: '', ru: '' },
+                    propertyLimit: 3, // Default property limit
                 };
                 await setDoc(userDocRef, userData);
             }
@@ -229,7 +231,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
 }
 
 // User properties section
-function UserProperties({ userId }: { userId: string }) {
+function UserProperties({ properties, isLoading }: { properties: Property[] | null, isLoading: boolean }) {
     const firestore = useFirestore();
     const storage = useStorage();
     const router = useRouter();
@@ -238,9 +240,6 @@ function UserProperties({ userId }: { userId: string }) {
 
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [propertyToDelete, setPropertyToDelete] = useState<string | null>(null);
-
-    const propertiesRef = useMemo(() => query(collection(firestore, 'properties'), where('userId', '==', userId)), [firestore, userId]);
-    const { data: properties, isLoading } = useCollection<Property>(propertiesRef);
 
     const handleDeleteRequest = (id: string) => {
         setPropertyToDelete(id);
@@ -330,7 +329,7 @@ function UserProperties({ userId }: { userId: string }) {
 
 // The main page component
 export default function ProfilePage() {
-    const { user, isUserLoading } = useUser();
+    const { user, isUserLoading: isUserAuthLoading } = useUser();
     const auth = useAuth();
     const storage = useStorage();
     const firestore = useFirestore();
@@ -342,6 +341,11 @@ export default function ProfilePage() {
 
     const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
     const { data: userProfile, isLoading: isProfileLoading, refetch } = useDoc<UserProfile>(userDocRef);
+
+    const propertiesRef = useMemo(() => user ? query(collection(firestore, 'properties'), where('userId', '==', user.uid)) : null, [firestore, user]);
+    const { data: properties, isLoading: isLoadingProperties } = useCollection<Property>(propertiesRef);
+
+    const isLoading = isUserAuthLoading || isProfileLoading || isLoadingProperties;
 
     const handleSignOut = async () => {
         try { await signOut(auth); }
@@ -371,7 +375,7 @@ export default function ProfilePage() {
         }
     };
     
-    if (isUserLoading || (user && isProfileLoading)) {
+    if (isLoading) {
         return <div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
     }
 
@@ -382,7 +386,7 @@ export default function ProfilePage() {
     const actionItems = [
         { title: t('profile.my_stories'), icon: History, action: () => setIsStoriesDialogOpen(true) },
         { title: t('profile.favorites'), icon: Heart, action: () => {} },
-        { title: t('profile.investment_plans'), icon: DollarSign, action: () => {} },
+        { title: t('profile.contact_support'), icon: LifeBuoy, action: () => { window.location.href = 'mailto:sedmohammad@gmail.com'; } },
     ];
 
     const currentDisplayName = userProfile?.displayName?.[language] || userProfile?.displayName?.fa || user.displayName;
@@ -411,6 +415,12 @@ export default function ProfilePage() {
                                 </div>
                                 <CardTitle>{currentDisplayName}</CardTitle>
                                 <CardDescription>{userProfile.email}</CardDescription>
+                                <CardDescription className="text-xs pt-2">
+                                  {t('profile.property_usage_status')
+                                    .replace('{count}', (properties?.length ?? 0).toString())
+                                    .replace('{limit}', (userProfile.propertyLimit ?? 3).toString())
+                                  }
+                                </CardDescription>
                                 {currentBio && <p className="text-sm text-muted-foreground pt-2">{currentBio}</p>}
                                 <EditProfileDialog userProfile={userProfile} onProfileUpdate={refetch} />
                             </CardHeader>
@@ -437,7 +447,7 @@ export default function ProfilePage() {
 
                 {/* Right Column: User's Properties */}
                 <div className="md:col-span-2">
-                     <UserProperties userId={user.uid} />
+                     <UserProperties properties={properties} isLoading={isLoadingProperties} />
                 </div>
             </div>
         </div>

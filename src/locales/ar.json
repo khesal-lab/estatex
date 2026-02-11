@@ -101,6 +101,8 @@
     "my_stories": "قصصي",
     "favorites": "المفضلة",
     "investment_plans": "خطط الاستثمار",
+    "contact_support": "اتصل بالدعم",
+    "property_usage_status": "العقارات المدرجة: {count} / {limit}",
     "edit_profile": "تعديل الملف الشخصي",
     "display_name": "الاسم المعروض",
     "phone_number": "رقم الهاتف",
@@ -203,7 +205,10 @@
     "error_geocoding_title": "خطأ في تحديد الموقع الجغرافي",
     "error_geocoding_desc": "واجهت خدمة تحديد المواقع الجغرافية الذكية مشكلة. يرجى المحاولة مرة أخرى.",
     "info_geocoding_not_found_title": "لم يتم العثور على الموقع",
-    "info_geocoding_not_found_desc": "لم يتمكن الذكاء الاصطناعي من العثور على موقع محدد من وصفك. يمكنك تحديده يدويًا على الخريطة."
+    "info_geocoding_not_found_desc": "لم يتمكن الذكاء الاصطناعي من العثور على موقع محدد من وصفك. يمكنك تحديده يدويًا على الخريطة.",
+    "limit_reached_title": "لقد وصلت إلى حد الإدراج الخاص بك",
+    "limit_reached_desc": "لقد وصلت إلى حد {limit} من العقارات. لزيادة الحد الخاص بك ، يرجى الاتصال بالدعم.",
+    "limit_reached_contact": "اتصل بالدعم"
   },
   "about": {
     "page_title": "عن شركتنا",
@@ -267,5 +272,16 @@
     "all": "الكل",
     "more_filters_soon": "سيتم إضافة المزيد من الفلاتر قريبًا.",
     "apply_filters": "تطبيق الفلاتر"
+  },
+  "admin": {
+    "users": {
+        "limit_column": "حد الملكية",
+        "edit_limit_dialog_title": "تحرير الحد ل {email}",
+        "edit_limit_dialog_desc": "حدد عدد الخصائص التي يمكن لهذا المستخدم سردها.",
+        "edit_limit_new_limit": "حد الملكية الجديد",
+        "save_button": "حفظ",
+        "update_success": "تم تحديث حد المستخدم بنجاح.",
+        "update_error": "خطأ في تحديث حد المستخدم."
+    }
   }
 }
