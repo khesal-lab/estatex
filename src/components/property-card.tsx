@@ -12,9 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
-import { Pencil, Trash2, BedDouble, Bath, Ruler, Building, Tag } from 'lucide-react';
+import { Pencil, Trash2, BedDouble, Bath, Ruler } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
@@ -27,13 +25,6 @@ type PropertyCardProps = {
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
 };
-
-const chartConfig = {
-  value: {
-    label: 'امتیاز',
-    color: 'hsl(var(--primary))',
-  },
-} satisfies ChartConfig;
 
 
 export default function PropertyCard({ property, onEdit, onDelete }: PropertyCardProps) {
@@ -57,31 +48,19 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
       : t('property_card.negotiable');
   }
   
-  const analysisData = property.aiAnalysis ? [
-      { category: t('property_card.analysis.student'), value: property.aiAnalysis.studentSuitability, fullMark: 10 },
-      { category: t('property_card.analysis.family'), value: property.aiAnalysis.familySuitability, fullMark: 10 },
-      { category: t('property_card.analysis.investment'), value: property.aiAnalysis.investmentPotential, fullMark: 10 },
-      { category: t('property_card.analysis.luxury'), value: property.aiAnalysis.luxuryLevel, fullMark: 10 },
-  ] : [];
-
   const similarityPercentage = property.similarity != null ? Math.round(property.similarity * 100) : null;
 
   return (
     <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group relative">
         <CardHeader className="p-0 relative">
-            <div className="absolute top-3 right-3 z-10 flex gap-2">
-                {property.creatorPhotoURL && (
-                <div title={property.creatorDisplayName}>
-                    <Avatar className="h-9 w-9 border-2 border-background shadow-sm">
-                        <AvatarImage src={property.creatorPhotoURL} alt={property.creatorDisplayName || 'User'} />
-                        <AvatarFallback>{property.creatorDisplayName?.[0]}</AvatarFallback>
-                    </Avatar>
-                </div>
-                )}
-                <Badge variant="secondary" className="capitalize shadow-sm">
-                    {t(`transaction_types.${property.transactionType || 'sale'}`)}
-                </Badge>
+            {property.creatorPhotoURL && (
+            <div className="absolute top-3 right-3 z-10" title={property.creatorDisplayName}>
+                <Avatar className="h-9 w-9 border-2 border-background shadow-sm">
+                    <AvatarImage src={property.creatorPhotoURL} alt={property.creatorDisplayName || 'User'} />
+                    <AvatarFallback>{property.creatorDisplayName?.[0]}</AvatarFallback>
+                </Avatar>
             </div>
+            )}
             {similarityPercentage !== null && (
             <Badge variant="default" className="z-10 absolute top-3 left-3 border border-background/50 shadow-md">
                 {t('home.similarity').replace('{score}', similarityPercentage.toString())}
@@ -106,12 +85,21 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
           </h3>
           <p className="text-primary font-semibold mt-1">{formattedPrice}</p>
           
-          <div className="flex-grow mt-4 flex flex-col justify-end">
-            <div className="grid grid-cols-3 gap-2 text-xs text-muted-foreground text-center">
-                <div className="flex flex-col items-center"><BedDouble className="w-4 h-4 mb-1" /><span>{property.bedrooms || 0} {t('property_card.bedrooms')}</span></div>
-                <div className="flex flex-col items-center"><Bath className="w-4 h-4 mb-1" /><span>{property.bathrooms || 0} {t('property_card.bathrooms')}</span></div>
-                <div className="flex flex-col items-center"><Ruler className="w-4 h-4 mb-1" /><span>{property.size || 0} m²</span></div>
+          {property.aiAnalysis && (
+            <div className="flex flex-wrap gap-1.5 mt-3">
+              {property.aiAnalysis.studentSuitability > 0 && <Badge variant="outline" className="text-xs font-normal">{t('property_card.analysis.student')}: {property.aiAnalysis.studentSuitability}/10</Badge>}
+              {property.aiAnalysis.familySuitability > 0 && <Badge variant="outline" className="text-xs font-normal">{t('property_card.analysis.family')}: {property.aiAnalysis.familySuitability}/10</Badge>}
+              {property.aiAnalysis.investmentPotential > 0 && <Badge variant="outline" className="text-xs font-normal">{t('property_card.analysis.investment')}: {property.aiAnalysis.investmentPotential}/10</Badge>}
+              {property.aiAnalysis.luxuryLevel > 0 && <Badge variant="outline" className="text-xs font-normal">{t('property_card.analysis.luxury')}: {property.aiAnalysis.luxuryLevel}/10</Badge>}
             </div>
+          )}
+          
+          <div className="flex-grow" />
+
+          <div className="flex flex-col gap-1.5 text-sm text-muted-foreground mt-4">
+              <div className="flex items-center gap-2"><BedDouble className="w-4 h-4 text-primary/80" /><span>{property.bedrooms || 0} {t('property_card.bedrooms')}</span></div>
+              <div className="flex items-center gap-2"><Bath className="w-4 h-4 text-primary/80" /><span>{property.bathrooms || 0} {t('property_card.bathrooms')}</span></div>
+              <div className="flex items-center gap-2"><Ruler className="w-4 h-4 text-primary/80" /><span>{property.size || 0} m²</span></div>
           </div>
         </div>
         
