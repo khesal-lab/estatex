@@ -18,38 +18,40 @@ export default function BottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 start-0 z-50 w-full h-20 bg-card border-t border-border">
-      <div className="grid h-full max-w-lg grid-cols-4 mx-auto font-medium">
-        {navItems.map((item) => {
-          const isActive = pathname === item.href;
-          const label = t(item.labelKey);
+     <nav className="fixed bottom-4 inset-x-0 z-50 h-20 drop-shadow-lg">
+      <div className="max-w-sm mx-auto h-full rounded-full bg-card/95 backdrop-blur-sm border">
+        <div className="grid h-full grid-cols-4 mx-auto font-medium">
+          {navItems.map((item) => {
+            const isActive = pathname === item.href;
+            const label = t(item.labelKey);
 
-          if (item.isCentral) {
+            if (item.isCentral) {
+              return (
+                <div key={item.href} className="flex items-center justify-center -mt-4">
+                  <Link href={item.href} className="group">
+                    <div className="flex items-center justify-center w-16 h-16 bg-primary text-primary-foreground rounded-full shadow-lg group-hover:bg-primary/90 transition-colors">
+                      <item.icon className="w-8 h-8" />
+                      <span className="sr-only">{label}</span>
+                    </div>
+                  </Link>
+                </div>
+              );
+            }
             return (
-              <div key={item.href} className="flex items-center justify-center -mt-4">
-                <Link href={item.href} className="group">
-                  <div className="flex items-center justify-center w-16 h-16 bg-primary text-primary-foreground rounded-full shadow-lg group-hover:bg-primary/90 transition-colors">
-                    <item.icon className="w-8 h-8" />
-                    <span className="sr-only">{label}</span>
-                  </div>
-                </Link>
-              </div>
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'inline-flex flex-col items-center justify-center px-5 hover:bg-muted/50 group rounded-full',
+                  isActive ? 'text-primary' : 'text-muted-foreground'
+                )}
+              >
+                <item.icon className="w-6 h-6 mb-1" />
+                <span className="text-xs">{label}</span>
+              </Link>
             );
-          }
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                'inline-flex flex-col items-center justify-center px-5 hover:bg-muted/50 group',
-                isActive ? 'text-primary' : 'text-muted-foreground'
-              )}
-            >
-              <item.icon className="w-6 h-6 mb-1" />
-              <span className="text-xs">{label}</span>
-            </Link>
-          );
-        })}
+          })}
+        </div>
       </div>
     </nav>
   );

@@ -106,5 +106,47 @@
       "name": "خانه من",
       "logoUrl": "https://picsum.photos/seed/agency6/200/100"
     }
+  ],
+  "stories": [
+    {
+      "id": "story1",
+      "username": "Ali",
+      "avatarUrl": "https://picsum.photos/seed/s1/100/100"
+    },
+    {
+      "id": "story2",
+      "username": "Sara",
+      "avatarUrl": "https://picsum.photos/seed/s2/100/100"
+    },
+    {
+      "id": "story3",
+      "username": "Reza",
+      "avatarUrl": "https://picsum.photos/seed/s3/100/100"
+    },
+    {
+      "id": "story4",
+      "username": "Maryam",
+      "avatarUrl": "https://picsum.photos/seed/s4/100/100"
+    },
+    {
+      "id": "story5",
+      "username": "Hassan",
+      "avatarUrl": "https://picsum.photos/seed/s5/100/100"
+    },
+    {
+      "id": "story6",
+      "username": "Neda",
+      "avatarUrl": "https://picsum.photos/seed/s6/100/100"
+    },
+    {
+      "id": "story7",
+      "username": "Babak",
+      "avatarUrl": "https://picsum.photos/seed/s7/100/100"
+    },
+    {
+      "id": "story8",
+      "username": "Zahra",
+      "avatarUrl": "https://picsum.photos/seed/s8/100/100"
+    }
   ]
 }

@@ -13,6 +13,7 @@ import { useLanguage } from '@/context/language-context';
 import { useToast } from '@/hooks/use-toast';
 import { useFormStatus } from 'react-dom';
 import { searchAction, type SearchState } from './search-action';
+import { Stories } from '@/components/stories';
 
 
 function SearchButton() {
@@ -195,6 +196,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
+       <Stories />
       <main className="flex-grow p-4">
         <form action={(formData) => {
           const queryValue = formData.get('query') as string;
@@ -209,7 +211,7 @@ export default function Home() {
           } else {
             formAction(formData);
           }
-        }} className="relative w-full max-w-xl mx-auto my-8">
+        }} className="relative w-full max-w-xl mx-auto my-4">
           <Input
             type="search"
             name="query"
