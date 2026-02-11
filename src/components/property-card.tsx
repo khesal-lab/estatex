@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Pencil, Trash2, BedDouble, Bath, Ruler } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { cn } from '@/lib/utils';
 
 type PropertyCardProps = {
   property: Property & {
@@ -24,6 +25,28 @@ type PropertyCardProps = {
   };
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
+};
+
+const RatingDots = ({ label, score }: { label: string; score: number }) => {
+  const maxDots = 10;
+  const filledDots = Math.round(score);
+
+  return (
+    <div className="flex items-center justify-between text-sm w-full">
+      <span className="text-muted-foreground text-xs whitespace-nowrap pr-2">{label}</span>
+      <div className="flex items-center gap-1" dir="ltr">
+        {Array.from({ length: maxDots }).map((_, i) => (
+          <div
+            key={i}
+            className={cn(
+              "h-1.5 w-1.5 rounded-full",
+              i < filledDots ? "bg-primary" : "bg-muted/50"
+            )}
+          />
+        ))}
+      </div>
+    </div>
+  );
 };
 
 
@@ -85,21 +108,25 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
           </h3>
           <p className="text-primary font-semibold mt-1">{formattedPrice}</p>
           
-          {property.aiAnalysis && (
-            <div className="flex flex-wrap gap-1.5 mt-3">
-              {property.aiAnalysis.studentSuitability > 0 && <Badge variant="outline" className="text-xs font-normal">{t('property_card.analysis.student')}: {property.aiAnalysis.studentSuitability}/10</Badge>}
-              {property.aiAnalysis.familySuitability > 0 && <Badge variant="outline" className="text-xs font-normal">{t('property_card.analysis.family')}: {property.aiAnalysis.familySuitability}/10</Badge>}
-              {property.aiAnalysis.investmentPotential > 0 && <Badge variant="outline" className="text-xs font-normal">{t('property_card.analysis.investment')}: {property.aiAnalysis.investmentPotential}/10</Badge>}
-              {property.aiAnalysis.luxuryLevel > 0 && <Badge variant="outline" className="text-xs font-normal">{t('property_card.analysis.luxury')}: {property.aiAnalysis.luxuryLevel}/10</Badge>}
-            </div>
-          )}
-          
           <div className="flex-grow" />
 
-          <div className="flex flex-col gap-1.5 text-sm text-muted-foreground mt-4">
+          <div className="grid grid-cols-2 gap-x-4 mt-4">
+            {/* Column 1: Specs */}
+            <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
               <div className="flex items-center gap-2"><BedDouble className="w-4 h-4 text-primary/80" /><span>{property.bedrooms || 0} {t('property_card.bedrooms')}</span></div>
               <div className="flex items-center gap-2"><Bath className="w-4 h-4 text-primary/80" /><span>{property.bathrooms || 0} {t('property_card.bathrooms')}</span></div>
               <div className="flex items-center gap-2"><Ruler className="w-4 h-4 text-primary/80" /><span>{property.size || 0} m²</span></div>
+            </div>
+
+            {/* Column 2: AI Ratings */}
+            {property.aiAnalysis && (
+              <div className="flex flex-col gap-1.5 border-s ps-4">
+                {property.aiAnalysis.studentSuitability > 0 && <RatingDots label={t('property_card.analysis.student')} score={property.aiAnalysis.studentSuitability} />}
+                {property.aiAnalysis.familySuitability > 0 && <RatingDots label={t('property_card.analysis.family')} score={property.aiAnalysis.familySuitability} />}
+                {property.aiAnalysis.investmentPotential > 0 && <RatingDots label={t('property_card.analysis.investment')} score={property.aiAnalysis.investmentPotential} />}
+                {property.aiAnalysis.luxuryLevel > 0 && <RatingDots label={t('property_card.analysis.luxury')} score={property.aiAnalysis.luxuryLevel} />}
+              </div>
+            )}
           </div>
         </div>
         

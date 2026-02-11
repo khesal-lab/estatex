@@ -16,6 +16,7 @@ import { Separator } from './ui/separator';
 import { LanguageSwitcher } from './language-switcher';
 import { useLanguage } from '@/context/language-context';
 import { useAdmin } from '@/hooks/use-admin';
+import { Stories } from './stories';
 
 
 export default function Header() {
@@ -39,6 +40,7 @@ export default function Header() {
           <span>SmartEstate</span>
         </Link>
         <div className="flex items-center gap-2">
+          <Stories />
           <LanguageSwitcher />
           <Sheet>
             <SheetTrigger asChild>

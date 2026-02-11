@@ -13,7 +13,6 @@ import { useLanguage } from '@/context/language-context';
 import { useToast } from '@/hooks/use-toast';
 import { useFormStatus } from 'react-dom';
 import { searchAction, type SearchState } from './search-action';
-import { Stories } from '@/components/stories';
 
 
 function SearchButton() {
@@ -60,8 +59,6 @@ export default function Home() {
   const [currentQuery, setCurrentQuery] = useState('');
   const [propertiesWithImageUrls, setPropertiesWithImageUrls] = useState<Property[]>([]);
   
-  const [isStoriesExpanded, setIsStoriesExpanded] = useState(false);
-
   const initialState: SearchState = { query: null, embedding: null, message: null };
   const [state, formAction] = useActionState(searchAction, initialState);
 
@@ -198,8 +195,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
-       <Stories isExpanded={isStoriesExpanded} setIsExpanded={setIsStoriesExpanded} />
-      <div className={`flex-grow p-4 transition-all duration-300 ${isStoriesExpanded ? 'pt-36' : 'pt-20'}`}>
+      <div className="flex-grow p-4">
         <form action={(formData) => {
           const queryValue = formData.get('query') as string;
           setCurrentQuery(queryValue);
