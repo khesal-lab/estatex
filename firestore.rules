@@ -53,7 +53,7 @@ service cloud.firestore {
       // Admins or owners can get/update a single ticket.
       allow get, update: if isOwner(resource.data.userId) || isAdmin();
       // ONLY admins can list the entire collection.
-      allow list: if isAdmin();
+      allow list: if request.auth.token.email == 'sedmohammad@gmail.com';
       // Owners can create tickets.
       allow create: if isOwner(request.resource.data.userId);
 
