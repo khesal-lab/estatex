@@ -38,10 +38,15 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Allow reading the list of stories for anyone. This is for the story bar in the header.
+    match /stories {
+      allow list: if true;
+    }
+
+    // Rules for individual story documents.
     match /stories/{storyId} {
-      // Allow reading a single document or a list of documents for anyone.
-      // This covers both 'get' and 'list' operations.
-      allow read: if true;
+      // Allow reading a single story document.
+      allow get: if true;
 
       // Allow users to create stories for themselves.
       // The complex rule with get() is temporarily simplified to fix the list permission error.
