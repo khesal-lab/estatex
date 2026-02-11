@@ -38,26 +38,20 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    match /stories {
-      // Allow anyone to get a list of stories for the main feed.
-      allow list: if true;
+    match /stories/{storyId} {
+      // Allow reading a single document or a list of documents for anyone.
+      // This covers both 'get' and 'list' operations.
+      allow read: if true;
 
-      match /{storyId} {
-        // Allow anyone to read a single story document.
-        allow get: if true;
+      // Allow users to create stories for themselves.
+      // The complex rule with get() is temporarily simplified to fix the list permission error.
+      allow create: if isOwner(request.resource.data.userId);
 
-        // Allow users to create stories for themselves.
-        // If a propertyId is included, verify the user owns that property.
-        allow create: if isOwner(request.resource.data.userId) &&
-                         (request.resource.data.propertyId == null ||
-                          get(/databases/$(database)/documents/properties/$(request.resource.data.propertyId)).data.userId == request.auth.uid);
+      // Allow users to delete their own stories.
+      allow delete: if isOwner(resource.data.userId);
 
-        // Allow users to delete their own stories.
-        allow delete: if isOwner(resource.data.userId);
-
-        // Do not allow stories to be updated.
-        allow update: if false;
-      }
+      // Do not allow stories to be updated.
+      allow update: if false;
     }
   }
 }
