@@ -168,11 +168,6 @@ export default function PropertyDetailPage() {
     <div className="container mx-auto max-w-4xl py-8 px-4">
       <Card className="overflow-hidden">
         <CardHeader className="p-0 relative">
-            <div className="absolute top-4 left-4 z-10">
-                <Badge variant="secondary" className="capitalize text-base py-1 px-3 shadow-md">
-                    {t(`transaction_types.${property.transactionType || 'sale'}`)}
-                </Badge>
-            </div>
            <Carousel className="w-full" opts={{ direction: 'rtl', loop: true }}>
               <CarouselContent>
                 {images.map((url, index) => (
@@ -194,7 +189,8 @@ export default function PropertyDetailPage() {
             </Carousel>
         </CardHeader>
         <CardContent className="p-6">
-            <CardTitle className="text-3xl font-bold">{property.title[language] || property.title.fa}</CardTitle>
+            <h2 className="text-xl font-semibold text-primary">{t(`transaction_types.${property.transactionType || 'sale'}`)}</h2>
+            <CardTitle className="text-3xl font-bold mt-1">{property.title[language] || property.title.fa}</CardTitle>
             <p className="text-2xl text-primary font-semibold mt-2">{formattedPrice}</p>
             
             <div className="mt-6">
@@ -228,7 +224,6 @@ export default function PropertyDetailPage() {
                                 <ShieldCheck className="h-6 w-6 text-green-600 mt-1 flex-shrink-0" />
                                 <div>
                                     <p className="font-semibold text-green-800">{t('add_property_form.label_suitable_for_citizenship')}</p>
-                                    <p className="text-sm text-green-700">{t('add_property_form.tooltip_suitable_for_citizenship')}</p>
                                 </div>
                             </div>
                         )}
@@ -237,7 +232,6 @@ export default function PropertyDetailPage() {
                                 <FileText className="h-5 w-5 text-muted-foreground mt-1 flex-shrink-0" />
                                 <div>
                                     <p className="font-semibold">{t('add_property_form.label_deed_status')}: <span className="font-normal">{t(`deed_statuses.${property.deedStatus}`)}</span></p>
-                                    <p className="text-sm text-muted-foreground">{t('add_property_form.tooltip_deed_status')}</p>
                                 </div>
                             </div>
                         )}
@@ -246,7 +240,6 @@ export default function PropertyDetailPage() {
                                 <Landmark className="h-5 w-5 text-muted-foreground mt-1 flex-shrink-0" />
                                 <div>
                                     <p className="font-semibold">{t('add_property_form.label_rera')}: <span className="font-mono text-sm">{property.reraPermitNumber}</span></p>
-                                    <p className="text-sm text-muted-foreground">{t('add_property_form.tooltip_rera')}</p>
                                 </div>
                             </div>
                         )}
