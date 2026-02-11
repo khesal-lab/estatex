@@ -38,10 +38,14 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Story rules are temporarily disabled for step-by-step debugging.
-    // They will be re-enabled in the next steps.
+    // Story rules:
+    // Anyone can read stories.
+    // Authenticated users can create stories for themselves.
+    // Only the owner can update/delete their own stories.
     match /stories/{storyId} {
-      allow read, write: if false;
+      allow read: if true;
+      allow create: if isSignedIn() && isOwner(request.resource.data.userId);
+      allow update, delete: if isOwner(resource.data.userId);
     }
 
     // Support tickets: readable/writable by owner or admin.
