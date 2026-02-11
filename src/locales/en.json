@@ -111,7 +111,8 @@
     "update_success_desc": "Your profile information has been saved successfully.",
     "update_error_title": "Update Error",
     "update_error_desc": "There was a problem saving your information.",
-    "close": "Close"
+    "close": "Close",
+    "stories_coming_soon": "This feature is currently under development and will be added to the app soon. Stay tuned for exciting news!"
   },
   "add_property_page_title": "List a New Property with AI",
   "edit_property_page_title": "Edit Property Listing",

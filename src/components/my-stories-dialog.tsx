@@ -16,11 +16,11 @@ export default function MyStoriesDialog({ open, onOpenChange }: { open: boolean;
         </DialogHeader>
         <div className="py-8 flex flex-col items-center justify-center text-center text-muted-foreground space-y-4">
             <Construction className="h-16 w-16" />
-            <p>این قابلیت به زودی به برنامه اضافه خواهد شد.</p>
+            <p className="px-4">{t('profile.stories_coming_soon')}</p>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            بستن
+            {t('profile.close')}
           </Button>
         </DialogFooter>
       </DialogContent>

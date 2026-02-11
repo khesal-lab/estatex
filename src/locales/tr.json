@@ -111,7 +111,8 @@
     "update_success_desc": "Profil bilgileriniz başarıyla kaydedildi.",
     "update_error_title": "Güncelleme Hatası",
     "update_error_desc": "Bilgileriniz kaydedilirken bir sorun oluştu.",
-    "close": "Kapat"
+    "close": "Kapat",
+    "stories_coming_soon": "Bu özellik şu anda geliştirme aşamasındadır ve yakında uygulamaya eklenecektir. Heyecan verici haberler için bizi izlemeye devam edin!"
   },
   "add_property_page_title": "Yapay Zeka ile Yeni Bir Mülk Listeleyin",
   "edit_property_page_title": "Mülk İlanını Düzenle",
