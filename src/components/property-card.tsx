@@ -7,15 +7,12 @@ import {
   Card,
   CardFooter,
   CardHeader,
-  CardTitle,
-  CardDescription,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Pencil, Trash2, BedDouble, Bath, Ruler } from 'lucide-react';
+import { Pencil, Trash2, BedDouble, Bath, Ruler, Heart, ThumbsUp, Scale } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { cn } from '@/lib/utils';
 
 type PropertyCardProps = {
   property: Property & {
@@ -27,26 +24,17 @@ type PropertyCardProps = {
   onDelete?: (id: string) => void;
 };
 
-const RatingDots = ({ label, score }: { label: string; score: number }) => {
-  const maxDots = 10;
-  const filledDots = Math.round(score);
-
-  return (
-    <div className="flex items-center justify-between text-sm w-full">
-      <span className="text-muted-foreground text-xs whitespace-nowrap pr-2">{label}</span>
-      <div className="flex items-center gap-1" dir="ltr">
-        {Array.from({ length: maxDots }).map((_, i) => (
-          <div
-            key={i}
-            className={cn(
-              "h-1.5 w-1.5 rounded-full",
-              i < filledDots ? "bg-primary" : "bg-muted/50"
-            )}
-          />
-        ))}
+const RatingBar = ({ label, score }: { label: string; score: number }) => {
+    const maxScore = 10;
+    const percentage = (score / maxScore) * 100;
+    return (
+      <div className="w-full">
+        <span className="text-xs text-muted-foreground">{label}</span>
+        <div className="w-full bg-muted rounded-full h-2 mt-1">
+          <div className="bg-primary h-2 rounded-full" style={{ width: `${percentage}%` }} />
+        </div>
       </div>
-    </div>
-  );
+    );
 };
 
 
@@ -74,16 +62,8 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
   const similarityPercentage = property.similarity != null ? Math.round(property.similarity * 100) : null;
 
   return (
-    <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group relative">
+    <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group">
         <CardHeader className="p-0 relative">
-            {property.creatorPhotoURL && (
-            <div className="absolute top-3 right-3 z-10" title={property.creatorDisplayName}>
-                <Avatar className="h-9 w-9 border-2 border-background shadow-sm">
-                    <AvatarImage src={property.creatorPhotoURL} alt={property.creatorDisplayName || 'User'} />
-                    <AvatarFallback>{property.creatorDisplayName?.[0]}</AvatarFallback>
-                </Avatar>
-            </div>
-            )}
             {similarityPercentage !== null && (
             <Badge variant="default" className="z-10 absolute top-3 left-3 border border-background/50 shadow-md">
                 {t('home.similarity').replace('{score}', similarityPercentage.toString())}
@@ -112,7 +92,7 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
 
           <div className="grid grid-cols-2 gap-x-4 mt-4">
             {/* Column 1: Specs */}
-            <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+            <div className="flex flex-col gap-2 text-sm text-muted-foreground">
               <div className="flex items-center gap-2"><BedDouble className="w-4 h-4 text-primary/80" /><span>{property.bedrooms || 0} {t('property_card.bedrooms')}</span></div>
               <div className="flex items-center gap-2"><Bath className="w-4 h-4 text-primary/80" /><span>{property.bathrooms || 0} {t('property_card.bathrooms')}</span></div>
               <div className="flex items-center gap-2"><Ruler className="w-4 h-4 text-primary/80" /><span>{property.size || 0} m²</span></div>
@@ -120,11 +100,11 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
 
             {/* Column 2: AI Ratings */}
             {property.aiAnalysis && (
-              <div className="flex flex-col gap-1.5 border-s ps-4">
-                {property.aiAnalysis.studentSuitability > 0 && <RatingDots label={t('property_card.analysis.student')} score={property.aiAnalysis.studentSuitability} />}
-                {property.aiAnalysis.familySuitability > 0 && <RatingDots label={t('property_card.analysis.family')} score={property.aiAnalysis.familySuitability} />}
-                {property.aiAnalysis.investmentPotential > 0 && <RatingDots label={t('property_card.analysis.investment')} score={property.aiAnalysis.investmentPotential} />}
-                {property.aiAnalysis.luxuryLevel > 0 && <RatingDots label={t('property_card.analysis.luxury')} score={property.aiAnalysis.luxuryLevel} />}
+              <div className="flex flex-col gap-2 border-s ps-4">
+                {property.aiAnalysis.studentSuitability > 0 && <RatingBar label={t('property_card.analysis.student')} score={property.aiAnalysis.studentSuitability} />}
+                {property.aiAnalysis.familySuitability > 0 && <RatingBar label={t('property_card.analysis.family')} score={property.aiAnalysis.familySuitability} />}
+                {property.aiAnalysis.investmentPotential > 0 && <RatingBar label={t('property_card.analysis.investment')} score={property.aiAnalysis.investmentPotential} />}
+                {property.aiAnalysis.luxuryLevel > 0 && <RatingBar label={t('property_card.analysis.luxury')} score={property.aiAnalysis.luxuryLevel} />}
               </div>
             )}
           </div>
@@ -142,10 +122,28 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
                 </Button>
             </CardFooter>
         ) : (
-             <CardFooter className="p-2 pt-0 justify-center">
-                 <Link href={`/property/${property.id}`} className="w-full">
-                    <Button variant="outline" className="w-full">{t('property_card.view_details')}</Button>
-                 </Link>
+             <CardFooter className="p-3 flex items-center justify-between">
+                <div className="flex items-center">
+                    <Button variant="ghost" size="icon" className="w-8 h-8">
+                        <Heart className="h-4 w-4 text-muted-foreground" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="w-8 h-8">
+                        <ThumbsUp className="h-4 w-4 text-muted-foreground" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="w-8 h-8">
+                        <Scale className="h-4 w-4 text-muted-foreground" />
+                    </Button>
+                </div>
+                 {property.creatorPhotoURL ? (
+                    <Link href={'#'} legacyBehavior>
+                        <a title={property.creatorDisplayName}>
+                            <Avatar className="h-9 w-9 border-2 border-background">
+                                <AvatarImage src={property.creatorPhotoURL} alt={property.creatorDisplayName || 'User'} />
+                                <AvatarFallback>{property.creatorDisplayName?.[0]}</AvatarFallback>
+                            </Avatar>
+                        </a>
+                    </Link>
+                ) : <div className="h-9 w-9" />}
             </CardFooter>
         )}
     </Card>
