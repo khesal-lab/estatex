@@ -5,6 +5,7 @@ import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import placeholderData from '@/lib/placeholder-images.json';
 import { useState } from 'react';
 import { X } from 'lucide-react';
+import { SheetPortal } from '@/components/ui/sheet';
 
 export function Stories() {
   const { stories } = placeholderData;
@@ -38,46 +39,48 @@ export function Stories() {
       </div>
 
       {isExpanded && (
-        // Expanded View: A full-screen overlay with a centered panel
-        <div 
-          className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4"
-          onClick={() => setIsExpanded(false)}
-          role="dialog"
-          aria-modal="true"
-        >
+        <SheetPortal>
+          {/* Expanded View: A full-screen overlay with a centered panel */}
           <div 
-             className="absolute inset-0 bg-background/80 backdrop-blur-sm"
-             aria-hidden="true"
-          ></div>
-          <div 
-            className="relative bg-card w-full max-w-xl rounded-2xl shadow-lg p-4 animate-in fade-in-0 zoom-in-95"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4"
+            onClick={() => setIsExpanded(false)}
+            role="dialog"
+            aria-modal="true"
           >
-            <ScrollArea className="w-full whitespace-nowrap">
-              <div className="flex w-max gap-6 p-4">
-                {stories.map(story => (
-                  <div key={story.id} className="flex flex-col items-center space-y-2">
-                    <button className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-full">
-                      <Avatar className="h-14 w-14 border-2 border-pink-500 p-0.5">
-                        <AvatarImage src={story.avatarUrl} alt={story.username} />
-                        <AvatarFallback>{story.username.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                    </button>
-                    <span className="text-sm text-muted-foreground">{story.username}</span>
-                  </div>
-                ))}
-              </div>
-              <ScrollBar orientation="horizontal" className="h-2" />
-            </ScrollArea>
-            <button 
-              onClick={() => setIsExpanded(false)}
-              className="absolute top-2 end-2 z-10 p-1 bg-muted/50 rounded-full hover:bg-muted"
-              aria-label="Close Stories"
+            <div 
+              className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+              aria-hidden="true"
+            ></div>
+            <div 
+              className="relative bg-card w-full max-w-xl rounded-2xl shadow-lg p-4 animate-in fade-in-0 zoom-in-95"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X className="h-4 w-4 text-muted-foreground"/>
-            </button>
+              <ScrollArea className="w-full whitespace-nowrap">
+                <div className="flex w-max gap-6 p-4">
+                  {stories.map(story => (
+                    <div key={story.id} className="flex flex-col items-center space-y-2">
+                      <button className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-full">
+                        <Avatar className="h-14 w-14 border-2 border-pink-500 p-0.5">
+                          <AvatarImage src={story.avatarUrl} alt={story.username} />
+                          <AvatarFallback>{story.username.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                      </button>
+                      <span className="text-sm text-muted-foreground">{story.username}</span>
+                    </div>
+                  ))}
+                </div>
+                <ScrollBar orientation="horizontal" className="h-2" />
+              </ScrollArea>
+              <button 
+                onClick={() => setIsExpanded(false)}
+                className="absolute top-2 end-2 z-10 p-1 bg-muted/50 rounded-full hover:bg-muted"
+                aria-label="Close Stories"
+              >
+                <X className="h-4 w-4 text-muted-foreground"/>
+              </button>
+            </div>
           </div>
-        </div>
+        </SheetPortal>
       )}
     </>
   );
