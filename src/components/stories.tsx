@@ -4,85 +4,70 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import placeholderData from '@/lib/placeholder-images.json';
 import { useState } from 'react';
-import { cn } from '@/lib/utils';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { X } from 'lucide-react';
+import { useLanguage } from '@/context/language-context';
 
 export function Stories() {
   const { stories } = placeholderData;
   const [isExpanded, setIsExpanded] = useState(false);
+  const { t } = useLanguage();
 
-  // Add a placeholder for subtitle for the expanded view, mimicking a chat list
-  const storiesWithDetails = stories.map((story, index) => ({
-      ...story,
-      lastMessage: `Check out the latest from ${story.username}`,
-      timestamp: `10:${20 + index} PM`
-  }));
+  // Take the first few stories for the stacked view
+  const stackedStories = stories.slice(0, 4);
 
   return (
-    <div className="w-full pt-4 px-2 sm:px-4">
-        <div 
-            className={cn(
-                "rounded-xl border bg-card/80 backdrop-blur-sm transition-all duration-300 ease-in-out",
-                isExpanded ? "p-2" : "p-0 h-32 cursor-pointer"
-            )}
-            onClick={() => !isExpanded && setIsExpanded(true)}
-        >
-            {isExpanded ? (
-                // Expanded View
-                <div>
-                    <button 
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setIsExpanded(false);
-                        }}
-                        className="w-full flex items-center justify-between text-sm font-medium text-muted-foreground p-2 rounded-lg hover:bg-muted"
-                    >
-                        <span>Stories</span>
-                        <ChevronUp className="h-5 w-5" />
+    <div className="fixed top-20 right-4 z-50">
+      {isExpanded ? (
+        // Expanded View: Horizontal scrollable list
+        <div className="w-[calc(100vw-2rem)] max-w-lg p-2 rounded-xl border bg-card/80 backdrop-blur-sm shadow-lg animate-in fade-in-0 zoom-in-95">
+          <div className="relative">
+            <ScrollArea className="w-full whitespace-nowrap">
+              <div className="flex w-max gap-4 p-4">
+                {stories.map(story => (
+                  <div key={story.id} className="flex flex-col items-center space-y-2">
+                    <button className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-full">
+                      <Avatar className="h-16 w-16 border-2 border-pink-500 p-0.5">
+                        <AvatarImage src={story.avatarUrl} alt={story.username} />
+                        <AvatarFallback>{story.username.charAt(0)}</AvatarFallback>
+                      </Avatar>
                     </button>
-                    <div className="flex flex-col gap-1 mt-1 max-h-96 overflow-y-auto">
-                        {storiesWithDetails.map(story => (
-                            <button key={story.id} className="w-full text-left p-2 rounded-lg hover:bg-muted flex items-center gap-3">
-                                <Avatar className="h-14 w-14 border-2 border-pink-500 p-0.5">
-                                    <AvatarImage src={story.avatarUrl} alt={story.username} />
-                                    <AvatarFallback>{story.username.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <div className="flex-grow overflow-hidden">
-                                    <p className="font-semibold truncate">{story.username}</p>
-                                    <p className="text-sm text-muted-foreground truncate">{story.lastMessage}</p>
-                                </div>
-                                <div className="text-xs text-muted-foreground self-start">{story.timestamp}</div>
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            ) : (
-                // Collapsed View
-                <div className="relative h-full w-full">
-                     <ScrollArea className="w-full h-full whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex w-max gap-4 p-4">
-                        {stories.map(story => (
-                            <div key={story.id} className="flex flex-col items-center space-y-2">
-                            <button className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-full">
-                                <Avatar className="h-16 w-16 border-2 border-pink-500 p-0.5">
-                                <AvatarImage src={story.avatarUrl} alt={story.username} />
-                                <AvatarFallback>{story.username.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                            </button>
-                            <span className="text-xs text-muted-foreground">{story.username}</span>
-                            </div>
-                        ))}
-                        </div>
-                        <ScrollBar orientation="horizontal" className="h-2" />
-                    </ScrollArea>
-                    <div 
-                        className="absolute inset-x-0 bottom-0 h-6 flex justify-center items-end bg-gradient-to-t from-card/80 to-transparent pointer-events-none"
-                    >
-                        <ChevronDown className="h-5 w-5 text-muted-foreground/70" />
-                    </div>
-                </div>
-            )}
+                    <span className="text-xs text-muted-foreground">{story.username}</span>
+                  </div>
+                ))}
+              </div>
+              <ScrollBar orientation="horizontal" className="h-2" />
+            </ScrollArea>
+            <button 
+              onClick={() => setIsExpanded(false)}
+              className="absolute top-0 right-0 z-10 p-1 bg-muted/50 rounded-full hover:bg-muted"
+            >
+              <X className="h-4 w-4 text-muted-foreground"/>
+              <span className="sr-only">Close Stories</span>
+            </button>
+          </div>
         </div>
+      ) : (
+        // Collapsed View: Stacked avatars
+        <button 
+          onClick={() => setIsExpanded(true)}
+          className="h-12 w-auto px-2 flex items-center justify-center rounded-full bg-card/80 backdrop-blur-sm border shadow-lg hover:shadow-xl transition-shadow focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          aria-label="Open Stories"
+        >
+          <div className="flex -space-x-4 rtl:space-x-reverse">
+             {stackedStories.map((story) => (
+                <Avatar key={story.id} className="h-10 w-10 border-2 border-background">
+                    <AvatarImage src={story.avatarUrl} alt={story.username} />
+                    <AvatarFallback>{story.username.charAt(0)}</AvatarFallback>
+                </Avatar>
+             ))}
+             {stories.length > stackedStories.length && (
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-background bg-muted text-xs font-medium text-muted-foreground">
+                    +{stories.length - stackedStories.length}
+                </div>
+             )}
+          </div>
+        </button>
+      )}
     </div>
   );
 }
