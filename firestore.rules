@@ -38,25 +38,10 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Allow reading the list of stories for anyone. This is for the story bar in the header.
-    match /stories {
-      allow list: if true;
-    }
-
-    // Rules for individual story documents.
+    // Story rules are temporarily disabled for step-by-step debugging.
+    // They will be re-enabled in the next steps.
     match /stories/{storyId} {
-      // Allow reading a single story document.
-      allow get: if true;
-
-      // Allow users to create stories for themselves.
-      // The complex rule with get() is temporarily simplified to fix the list permission error.
-      allow create: if isOwner(request.resource.data.userId);
-
-      // Allow users to delete their own stories.
-      allow delete: if isOwner(resource.data.userId);
-
-      // Do not allow stories to be updated.
-      allow update: if false;
+      allow read, write: if false;
     }
   }
 }
