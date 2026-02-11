@@ -237,7 +237,8 @@
     "size": "Площадь",
     "property_type": "Тип недвижимости",
     "furnished": "Меблирована",
-    "deposit": "Залог"
+    "deposit": "Залог",
+    "similar_properties_title": "Похожие объекты"
   },
   "property_chat": {
     "title": "Спросите умного помощника",

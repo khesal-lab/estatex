@@ -237,7 +237,8 @@
     "size": "Size",
     "property_type": "Property Type",
     "furnished": "Furnished",
-    "deposit": "Deposit"
+    "deposit": "Deposit",
+    "similar_properties_title": "Similar Properties"
   },
   "property_chat": {
     "title": "Ask the Smart Assistant",

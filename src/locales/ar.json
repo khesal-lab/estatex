@@ -237,7 +237,8 @@
     "size": "المساحة",
     "property_type": "نوع العقار",
     "furnished": "مفروش",
-    "deposit": "تأمين"
+    "deposit": "تأمين",
+    "similar_properties_title": "عقارات مشابهة"
   },
   "property_chat": {
     "title": "اسأل المساعد الذكي",

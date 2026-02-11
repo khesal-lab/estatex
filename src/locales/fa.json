@@ -237,7 +237,8 @@
     "size": "متراژ",
     "property_type": "نوع ملک",
     "furnished": "مبله",
-    "deposit": "ودیعه"
+    "deposit": "ودیعه",
+    "similar_properties_title": "آگهی‌های مشابه"
   },
   "property_chat": {
     "title": "از دستیار هوشمند بپرسید",

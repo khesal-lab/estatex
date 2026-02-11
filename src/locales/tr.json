@@ -237,7 +237,8 @@
     "size": "Metrekare",
     "property_type": "Mülk Tipi",
     "furnished": "Eşyalı",
-    "deposit": "Depozito"
+    "deposit": "Depozito",
+    "similar_properties_title": "Benzer İlanlar"
   },
   "property_chat": {
     "title": "Akıllı Asistana Sorun",

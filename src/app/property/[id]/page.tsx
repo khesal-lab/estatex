@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import { useDoc } from '@/firebase/firestore/use-doc';
+import { useCollection } from '@/firebase/firestore/use-collection';
 import { useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
-import { doc } from 'firebase/firestore';
+import { doc, collection } from 'firebase/firestore';
 import Image from 'next/image';
 import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark } from 'lucide-react';
 import { Property } from '@/lib/property-data';
@@ -15,6 +16,8 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { propertyChat, PropertyChatInput } from '@/ai/flows/property-chat';
+import PropertyCard from '@/components/property-card';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 type Message = {
     role: 'user' | 'assistant';
@@ -106,6 +109,18 @@ function PropertyChat({ property }: { property: Property }) {
     );
 }
 
+function cosineSimilarity(vecA: number[], vecB: number[]): number {
+    if (!vecA || !vecB || vecA.length !== vecB.length) return 0;
+    let dotProduct = 0, normA = 0, normB = 0;
+    for (let i = 0; i < vecA.length; i++) {
+        dotProduct += vecA[i] * vecB[i];
+        normA += vecA[i] * vecA[i];
+        normB += vecB[i] * vecB[i];
+    }
+    if (normA === 0 || normB === 0) return 0;
+    return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
+}
+
 export default function PropertyDetailPage() {
   const params = useParams();
   const id = params.id as string;
@@ -118,6 +133,28 @@ export default function PropertyDetailPage() {
   }, [firestore, id]);
 
   const { data: property, isLoading, error } = useDoc<Property>(propertyRef);
+  
+  const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
+  const { data: allProperties } = useCollection<Property>(propertiesRef);
+
+  const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
+
+  useEffect(() => {
+    if (property && property.embedding && allProperties) {
+        const similar = allProperties
+            .filter(p => p.id !== property.id && p.embedding)
+            .map(p => ({
+                ...p,
+                similarity: cosineSimilarity(property.embedding!, p.embedding!)
+            }))
+            .filter(p => p.similarity > 0.7) // Similarity threshold
+            .sort((a, b) => b.similarity - a.similarity)
+            .slice(0, 10); // Take top 10
+
+        setSimilarProperties(similar);
+    }
+  }, [property, allProperties]);
+
 
   if (isLoading) {
     return (
@@ -267,6 +304,22 @@ export default function PropertyDetailPage() {
         </CardContent>
       </Card>
       <PropertyChat property={property} />
+
+       {similarProperties.length > 0 && (
+        <div className="mt-12">
+            <h3 className="text-2xl font-bold mb-4">{t('property_detail.similar_properties_title')}</h3>
+            <ScrollArea className="w-full whitespace-nowrap rounded-md">
+                <div className="flex w-max space-x-4 pb-4">
+                    {similarProperties.map(p => (
+                        <div key={p.id} className="w-[320px] sm:w-[350px]">
+                            <PropertyCard property={p} />
+                        </div>
+                    ))}
+                </div>
+                <ScrollBar orientation="horizontal" />
+            </ScrollArea>
+        </div>
+    )}
     </div>
   );
 }
