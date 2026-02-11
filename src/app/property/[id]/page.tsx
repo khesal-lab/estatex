@@ -157,11 +157,11 @@ export default function PropertyDetailPage() {
   
   const images = property.imageUrls && property.imageUrls.length > 0 ? property.imageUrls : ['https://picsum.photos/seed/not-available/1280/720'];
   const keyDetails = [
-    { icon: BedDouble, label: t('property_detail.bedrooms'), value: property.bedrooms },
-    { icon: Bath, label: t('property_detail.bathrooms'), value: property.bathrooms },
-    { icon: Ruler, label: t('property_detail.size'), value: `${property.size} m²` },
-    { icon: Building, label: t('property_detail.property_type'), value: t(`property_types.${property.propertyType}`) },
-    { icon: Check, label: t('property_detail.furnished'), value: property.isFurnished ? t('yes') : t('no'), highlight: property.isFurnished },
+    { icon: BedDouble, label: t('property_detail.bedrooms'), value: property.bedrooms ?? '-' },
+    { icon: Bath, label: t('property_detail.bathrooms'), value: property.bathrooms ?? '-' },
+    { icon: Ruler, label: t('property_detail.size'), value: property.size ? `${property.size} m²` : '- m²' },
+    { icon: Building, label: t('property_detail.property_type'), value: property.propertyType ? t(`property_types.${property.propertyType}`) : '-' },
+    { icon: Check, label: t('property_detail.furnished'), value: !!property.isFurnished ? t('yes') : t('no'), highlight: !!property.isFurnished },
   ];
 
   return (
