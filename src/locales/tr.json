@@ -63,7 +63,10 @@
       "student": "Öğrenci",
       "family": "Aile",
       "investment": "Yatırım",
-      "luxury": "Lüks"
+      "luxury": "Lüks",
+      "score": "Puan",
+      "no_data": "Yapay zeka analizi mevcut değil",
+      "not_enough_data": "Grafik için yeterli veri yok"
     },
     "edit": "Düzenle",
     "delete": "Sil"

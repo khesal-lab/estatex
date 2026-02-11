@@ -7,12 +7,16 @@ import {
   Card,
   CardFooter,
   CardHeader,
+  CardContent
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Pencil, Trash2, BedDouble, Bath, Ruler, Heart, ThumbsUp, Scale } from 'lucide-react';
+import { Pencil, Trash2, BedDouble, Bath, Ruler, Heart, ThumbsUp, Scale, Sparkles } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { PolarGrid, PolarAngleAxis, Radar, RadarChart } from "recharts"
+import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import { AIAnalysis } from '@/lib/property-data';
 
 type PropertyCardProps = {
   property: Property & {
@@ -24,18 +28,54 @@ type PropertyCardProps = {
   onDelete?: (id: string) => void;
 };
 
-const RatingBar = ({ label, score }: { label: string; score: number }) => {
-    const maxScore = 10;
-    const percentage = (score / maxScore) * 100;
+function PropertyRadarChart({ analysis, t }: { analysis: AIAnalysis; t: (key: string) => string; }) {
+    const chartData = [
+      { metric: t('property_card.analysis.student'), score: analysis.studentSuitability, fullMark: 10 },
+      { metric: t('property_card.analysis.family'), score: analysis.familySuitability, fullMark: 10 },
+      { metric: t('property_card.analysis.investment'), score: analysis.investmentPotential, fullMark: 10 },
+      { metric: t('property_card.analysis.luxury'), score: analysis.luxuryLevel, fullMark: 10 },
+    ].filter(item => item.score > 0); // Filter out items with a score of 0
+
+    if (chartData.length < 3) { // Radar chart needs at least 3 points to render correctly
+        return (
+             <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-full p-4">
+                <Sparkles className="w-8 h-8 mb-2" />
+                <p className="text-xs">{t('property_card.analysis.not_enough_data')}</p>
+            </div>
+        )
+    }
+
+    const chartConfig = {
+      score: {
+        label: t('property_card.analysis.score'),
+        color: "hsl(var(--primary))",
+      },
+    } satisfies ChartConfig;
+
     return (
-      <div className="w-full">
-        <span className="text-xs text-muted-foreground">{label}</span>
-        <div className="w-full bg-muted rounded-full h-2 mt-1">
-          <div className="bg-primary h-2 rounded-full" style={{ width: `${percentage}%` }} />
-        </div>
-      </div>
+        <ChartContainer config={chartConfig} className="mx-auto aspect-square h-40">
+            <RadarChart data={chartData} margin={{ top: 10, right: 10, bottom: 10, left: 10 }}>
+                <ChartTooltip
+                    cursor={false}
+                    content={<ChartTooltipContent indicator="dot" />}
+                />
+                <PolarAngleAxis dataKey="metric" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                <PolarGrid gridType="polygon" />
+                <Radar
+                    dataKey="score"
+                    fill="var(--color-score)"
+                    fillOpacity={0.6}
+                    stroke="var(--color-score)"
+                    dot={{
+                        r: 2,
+                        fill: "var(--color-score)",
+                    }}
+                    domain={[0, 10]}
+                />
+            </RadarChart>
+        </ChartContainer>
     );
-};
+}
 
 
 export default function PropertyCard({ property, onEdit, onDelete }: PropertyCardProps) {
@@ -60,6 +100,8 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
   }
   
   const similarityPercentage = property.similarity != null ? Math.round(property.similarity * 100) : null;
+  const features = property.features?.[language]?.slice(0, 3) ?? [];
+
 
   return (
     <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group">
@@ -82,33 +124,45 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
                 </Link>
             </div>
         </CardHeader>
-        <div className="p-4 flex flex-col flex-grow">
+        <CardContent className="p-4 flex flex-col flex-grow">
           <h3 className="font-bold text-lg leading-tight truncate">
             <Link href={`/property/${property.id}`} className="hover:underline">{title}</Link>
           </h3>
           <p className="text-primary font-semibold mt-1">{formattedPrice}</p>
           
-          <div className="flex-grow" />
-
-          <div className="grid grid-cols-2 gap-x-4 mt-4">
-            {/* Column 1: Specs */}
-            <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-              <div className="flex items-center gap-2"><BedDouble className="w-4 h-4 text-primary/80" /><span>{property.bedrooms || 0} {t('property_card.bedrooms')}</span></div>
-              <div className="flex items-center gap-2"><Bath className="w-4 h-4 text-primary/80" /><span>{property.bathrooms || 0} {t('property_card.bathrooms')}</span></div>
-              <div className="flex items-center gap-2"><Ruler className="w-4 h-4 text-primary/80" /><span>{property.size || 0} m²</span></div>
+          <div className="mt-4 flex-grow grid grid-cols-2 gap-x-4">
+            {/* Column 1: Radar Chart */}
+            <div className="flex flex-col items-center justify-center">
+                {property.aiAnalysis ? (
+                    <PropertyRadarChart analysis={property.aiAnalysis} t={t} />
+                ) : (
+                    <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-full p-4">
+                        <Sparkles className="w-8 h-8 mb-2" />
+                        <p className="text-xs">{t('property_card.analysis.no_data')}</p>
+                    </div>
+                )}
             </div>
 
-            {/* Column 2: AI Ratings */}
-            {property.aiAnalysis && (
-              <div className="flex flex-col gap-2 border-s ps-4">
-                {property.aiAnalysis.studentSuitability > 0 && <RatingBar label={t('property_card.analysis.student')} score={property.aiAnalysis.studentSuitability} />}
-                {property.aiAnalysis.familySuitability > 0 && <RatingBar label={t('property_card.analysis.family')} score={property.aiAnalysis.familySuitability} />}
-                {property.aiAnalysis.investmentPotential > 0 && <RatingBar label={t('property_card.analysis.investment')} score={property.aiAnalysis.investmentPotential} />}
-                {property.aiAnalysis.luxuryLevel > 0 && <RatingBar label={t('property_card.analysis.luxury')} score={property.aiAnalysis.luxuryLevel} />}
-              </div>
-            )}
-          </div>
+            {/* Column 2: Specs and Features */}
+            <div className="flex flex-col justify-center gap-4 border-s ps-4">
+                {/* Specs */}
+                <div className="flex flex-col gap-2 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2"><BedDouble className="w-4 h-4 text-primary/80" /><span>{property.bedrooms || 0} {t('property_card.bedrooms')}</span></div>
+                  <div className="flex items-center gap-2"><Bath className="w-4 h-4 text-primary/80" /><span>{property.bathrooms || 0} {t('property_card.bathrooms')}</span></div>
+                  <div className="flex items-center gap-2"><Ruler className="w-4 h-4 text-primary/80" /><span>{property.size || 0} m²</span></div>
+                </div>
+                {/* Features */}
+                {features.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                        {features.map((feature, index) => (
+                            <Badge key={index} variant="secondary" className="text-xs">{feature}</Badge>
+                        ))}
+                    </div>
+                )}
+            </div>
         </div>
+
+        </CardContent>
         
         {(onEdit && onDelete) ? (
             <CardFooter className="flex justify-end gap-2 p-3 bg-muted/50">

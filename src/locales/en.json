@@ -63,7 +63,10 @@
       "student": "Student",
       "family": "Family",
       "investment": "Investment",
-      "luxury": "Luxury"
+      "luxury": "Luxury",
+      "score": "Score",
+      "no_data": "No AI analysis available",
+      "not_enough_data": "Not enough data for chart"
     },
     "edit": "Edit",
     "delete": "Delete"
