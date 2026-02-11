@@ -2,245 +2,186 @@
 
 import { useUser, useAuth, useFirestore, useStorage } from '@/firebase/provider';
 import { useCollection } from '@/firebase/firestore/use-collection';
+import { useDoc } from '@/firebase/firestore/use-doc';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { GoogleAuthProvider, signInWithPopup, signOut, updateProfile } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home } from 'lucide-react';
+import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, DollarSign } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
 import { Property } from '@/lib/property-data';
-import { useMemo, useState, useRef } from 'react';
+import { useMemo, useState, useRef, useEffect, ChangeEvent, FormEvent } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useLanguage } from '@/context/language-context';
-import { Progress } from '@/components/ui/progress';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
-function UserProfileCard() {
-  const auth = useAuth();
-  const firestore = useFirestore();
-  const storage = useStorage();
-  const { user, isUserLoading } = useUser();
-  const { toast } = useToast();
-  const { t } = useLanguage();
-  
-  const [isUploading, setIsUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+// Define a type for the user profile data stored in Firestore
+type UserProfile = {
+    uid: string;
+    displayName: string;
+    email: string;
+    photoURL: string;
+    phoneNumber?: string;
+    bio?: string;
+    createdAt: any;
+};
 
-  const handleAvatarClick = () => {
-    if (isUploading) return;
-    fileInputRef.current?.click();
-  };
+// Component to show when the user is not logged in
+function LoginPrompt() {
+    const auth = useAuth();
+    const firestore = useFirestore();
+    const { toast } = useToast();
+    const { t } = useLanguage();
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!user || !auth.currentUser) {
-      toast({
-        variant: 'destructive',
-        title: t('profile.avatar_error_title'),
-        description: "You must be logged in to upload a picture.",
-      });
-      return;
-    }
+    const handleSignIn = async () => {
+        const provider = new GoogleAuthProvider();
+        try {
+            const result = await signInWithPopup(auth, provider);
+            const user = result.user;
+            const userDocRef = doc(firestore, "users", user.uid);
+            const docSnap = await getDoc(userDocRef);
 
-    if (!event.target.files || event.target.files.length === 0) {
-      return; // No file selected
-    }
-
-    const file = event.target.files[0];
-    
-    // File validation
-    if (!file.type.startsWith('image/')) {
-      toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_type') });
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) { // 2MB limit
-      toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_size') });
-      return;
-    }
-    
-    setIsUploading(true);
-    
-    try {
-      // Step 1: Upload to Storage
-      const storagePath = `users/${user.uid}/avatar`;
-      const storageRef = ref(storage, storagePath);
-      const snapshot = await uploadBytes(storageRef, file);
-
-      // Step 2: Get download URL
-      const downloadURL = await getDownloadURL(snapshot.ref);
+            if (!docSnap.exists()) {
+                const userData = {
+                    uid: user.uid,
+                    displayName: user.displayName,
+                    email: user.email,
+                    photoURL: user.photoURL,
+                    createdAt: serverTimestamp(),
+                };
+                await setDoc(userDocRef, userData);
+            }
+        } catch (error: any) {
+             if (error.code === 'auth/popup-closed-by-user') return;
       
-      // Step 3: Update Firestore (most critical for UI)
-      const userDocRef = doc(firestore, 'users', user.uid);
-      await updateDoc(userDocRef, { photoURL: downloadURL });
+            if (error.code === 'auth/unauthorized-domain') {
+                toast({
+                    variant: "destructive",
+                    title: t('profile.signin_error_title'),
+                    description: t('profile.signin_error_unauthorized_domain'),
+                    duration: 15000,
+                });
+                return;
+            }
       
-      // Step 4: Update Firebase Auth (non-blocking)
-      updateProfile(auth.currentUser, { photoURL: downloadURL }).catch(authError => {
-          console.warn("Non-critical error: Could not update Firebase Auth profile photo:", authError);
-      });
-      
-      toast({ title: t('profile.avatar_success_title') });
-
-    } catch (error: any) {
-      console.error("Avatar upload failed:", error);
-      
-      let description = t('profile.avatar_error_generic');
-      if (error.code === 'storage/unauthorized') {
-          description = "Permission denied. Your security rules might be incorrect.";
-      }
-      
-      toast({
-        variant: 'destructive',
-        title: t('profile.avatar_error_title'),
-        description: `${description} (Code: ${error.code || 'UNKNOWN'})`,
-        duration: 9000,
-      });
-    } finally {
-      setIsUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    }
-  };
-
-
-  const handleSignIn = async () => {
-    const provider = new GoogleAuthProvider();
-    try {
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-      const userDocRef = doc(firestore, "users", user.uid);
-      const docSnap = await getDoc(userDocRef);
-
-      if (!docSnap.exists()) {
-        const userData = {
-          uid: user.uid,
-          displayName: user.displayName,
-          email: user.email,
-          photoURL: user.photoURL,
-          createdAt: serverTimestamp(),
-        };
-        await setDoc(userDocRef, userData);
-      }
-    } catch (error: any) {
-       if (error.code === 'auth/popup-closed-by-user') {
-          console.log("Sign-in popup closed by user.");
-          return;
-      }
-      
-      if (error.code === 'auth/unauthorized-domain') {
-          toast({
-              variant: "destructive",
-              title: t('profile.signin_error_title'),
-              description: t('profile.signin_error_unauthorized_domain'),
-              duration: 15000,
-          });
-          return;
-      }
-      
-      if (error.code?.includes('permission-denied')) {
-          const uid = auth.currentUser?.uid || 'unknown_user';
-          const userDocRef = doc(firestore, 'users', uid);
-          const permissionError = new FirestorePermissionError({
-              path: userDocRef.path,
-              operation: 'create',
-              requestResourceData: { uid: uid, email: auth.currentUser?.email },
-          });
-          errorEmitter.emit('permission-error', permissionError);
-      } else {
-           toast({
-              variant: "destructive",
-              title: t('profile.signin_error_title'),
-              description: t('profile.signin_error_generic').replace('{code}', error.code || 'N/A'),
-          });
-           console.error("Error during sign-in or user creation: ", error);
-      }
-    }
-  };
-
-  const handleSignOut = async () => {
-    try {
-      await signOut(auth);
-    } catch (error) {
-      console.error("Error signing out: ", error);
-       toast({
-        variant: "destructive",
-        title: t('profile.signout_error_title'),
-        description: t('profile.signout_error_description'),
-      });
-    }
-  };
-  
-  if (isUserLoading) {
-    return <Loader2 className="mx-auto h-8 w-8 animate-spin" />;
-  }
-
-  if (!user) {
+            if (error.code?.includes('permission-denied')) {
+                const uid = auth.currentUser?.uid || 'unknown_user';
+                const userDocRef = doc(firestore, 'users', uid);
+                const permissionError = new FirestorePermissionError({
+                    path: userDocRef.path,
+                    operation: 'create',
+                    requestResourceData: { uid: uid, email: auth.currentUser?.email },
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            } else {
+                 toast({
+                    variant: "destructive",
+                    title: t('profile.signin_error_title'),
+                    description: t('profile.signin_error_generic').replace('{code}', error.code || 'N/A'),
+                });
+                 console.error("Error during sign-in or user creation: ", error);
+            }
+        }
+    };
     return (
-       <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <LogIn className="mx-auto h-12 w-12 text-primary/80" />
-          <CardTitle>{t('profile.login_card_title')}</CardTitle>
-          <CardDescription>{t('profile.login_card_description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button onClick={handleSignIn} className="w-full">
-            <LogIn className="ms-2 h-5 w-5" />
-            {t('profile.login_with_google')}
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
-    <Card className="w-full max-w-md text-center">
-      <CardHeader>
-        <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
-        <div className="relative mx-auto mb-4 group">
-            <button type="button" onClick={handleAvatarClick} disabled={isUploading} className="rounded-full focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
-                <Avatar className="w-24 h-24">
-                    <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
-                    <AvatarFallback>{user.displayName?.[0]}</AvatarFallback>
-                </Avatar>
-                <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    {isUploading ? (
-                         <div className="text-center text-white">
-                            <Loader2 className="h-8 w-8 animate-spin mx-auto" />
-                        </div>
-                    ) : (
-                         <p className="text-white text-sm font-bold">{t('profile.avatar_change')}</p>
-                    )}
-                </div>
-            </button>
+        <div className="container mx-auto max-w-md py-8 px-4 flex flex-col items-center">
+            <Card className="w-full text-center">
+                <CardHeader>
+                    <LogIn className="mx-auto h-12 w-12 text-primary/80" />
+                    <CardTitle>{t('profile.login_card_title')}</CardTitle>
+                    <CardDescription>{t('profile.login_card_description')}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button onClick={handleSignIn} className="w-full">
+                        <LogIn className="ms-2 h-5 w-5" />
+                        {t('profile.login_with_google')}
+                    </Button>
+                </CardContent>
+            </Card>
         </div>
-        <CardTitle>{user.displayName}</CardTitle>
-        <CardDescription>{user.email}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Button onClick={handleSignOut} variant="destructive" className="w-full">
-          <LogOut className="ms-2 h-5 w-5" />
-          {t('profile.logout')}
-        </Button>
-      </CardContent>
-    </Card>
-  );
+    );
 }
 
-function UserProperties() {
-    const { user } = useUser();
+// Dialog for editing user profile
+function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: UserProfile, onProfileUpdate: () => void }) {
+    const firestore = useFirestore();
+    const { t } = useLanguage();
+    const { toast } = useToast();
+    const [isOpen, setIsOpen] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [displayName, setDisplayName] = useState(userProfile.displayName || '');
+    const [phoneNumber, setPhoneNumber] = useState(userProfile.phoneNumber || '');
+    const [bio, setBio] = useState(userProfile.bio || '');
+
+    const handleSave = async (e: FormEvent) => {
+        e.preventDefault();
+        setIsSaving(true);
+        const userDocRef = doc(firestore, "users", userProfile.uid);
+        try {
+            await updateDoc(userDocRef, {
+                displayName,
+                phoneNumber,
+                bio
+            });
+            toast({ title: t('profile.update_success_title'), description: t('profile.update_success_desc') });
+            onProfileUpdate(); // Notify parent to refetch
+            setIsOpen(false);
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: t('profile.update_error_title'), description: t('profile.update_error_desc') });
+            console.error("Profile update failed:", error);
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>
+                <Button variant="ghost" size="icon" className="absolute top-4 end-4 h-8 w-8 text-muted-foreground">
+                    <Pencil className="h-4 w-4" />
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{t('profile.edit_profile')}</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleSave} className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="displayName">{t('profile.display_name')}</Label>
+                        <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="phoneNumber">{t('profile.phone_number')}</Label>
+                        <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="bio">{t('profile.bio')}</Label>
+                        <Textarea id="bio" value={bio} onChange={(e) => setBio(e.target.value)} />
+                    </div>
+                    <DialogFooter>
+                        <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>{t('profile.cancel')}</Button>
+                        <Button type="submit" disabled={isSaving}>
+                            {isSaving && <Loader2 className="ms-2 h-4 w-4 animate-spin" />}
+                            {t('profile.save_changes')}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+// User properties section
+function UserProperties({ userId }: { userId: string }) {
     const firestore = useFirestore();
     const router = useRouter();
     const { toast } = useToast();
@@ -249,16 +190,8 @@ function UserProperties() {
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [propertyToDelete, setPropertyToDelete] = useState<string | null>(null);
 
-    const propertiesRef = useMemo(() => {
-        if (!user) return null;
-        return query(collection(firestore, 'properties'), where('userId', '==', user.uid));
-    }, [firestore, user]);
-
+    const propertiesRef = useMemo(() => query(collection(firestore, 'properties'), where('userId', '==', userId)), [firestore, userId]);
     const { data: properties, isLoading } = useCollection<Property>(propertiesRef);
-
-    const handleEdit = (id: string) => {
-        router.push(`/edit/${id}`);
-    };
 
     const handleDeleteRequest = (id: string) => {
         setPropertyToDelete(id);
@@ -267,59 +200,34 @@ function UserProperties() {
 
     const handleDeleteConfirm = () => {
         if (!propertyToDelete) return;
-        
         const docRef = doc(firestore, 'properties', propertyToDelete);
-
         deleteDoc(docRef)
-            .then(() => {
-                toast({
-                    title: t('profile.delete_success_title'),
-                    variant: 'default',
-                });
-            })
-            .catch((error) => {
-                const permissionError = new FirestorePermissionError({
-                    path: docRef.path,
-                    operation: 'delete',
-                });
-                errorEmitter.emit('permission-error', permissionError);
-            });
-
+            .then(() => toast({ title: t('profile.delete_success_title') }))
+            .catch(() => errorEmitter.emit('permission-error', new FirestorePermissionError({ path: docRef.path, operation: 'delete' })));
         setIsDeleteDialogOpen(false);
         setPropertyToDelete(null);
     };
 
-
-    if (isLoading) {
-        return <div className="text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>;
-    }
-
-    if (!user) return null;
-
+    if (isLoading) return <div className="text-center py-8"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>;
     if (!properties || properties.length === 0) {
         return (
-            <div className="text-center text-muted-foreground mt-8 border rounded-lg p-8">
-                <Home className="mx-auto h-12 w-12 mb-4" />
-                <p>{t('profile.no_properties')}</p>
-                <Button asChild variant="link" className="mt-2">
-                    <a href="/add">{t('profile.add_first_property')}</a>
-                </Button>
-            </div>
+            <Card className="text-center text-muted-foreground mt-8 col-span-1 md:col-span-3">
+                <CardContent className="p-8 flex flex-col items-center">
+                    <Home className="mx-auto h-12 w-12 mb-4" />
+                    <p>{t('profile.no_properties')}</p>
+                    <Button asChild variant="link" className="mt-2"><a href="/add">{t('profile.add_first_property')}</a></Button>
+                </CardContent>
+            </Card>
         )
     }
 
     return (
         <>
-            <div className="w-full mt-8">
+            <div className="col-span-1 md:col-span-3 mt-8">
                 <h2 className="text-2xl font-bold mb-4 text-center">{t('profile.my_properties')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {properties.map(p => (
-                        <PropertyCard 
-                            key={p.id} 
-                            property={p} 
-                            onEdit={() => handleEdit(p.id)}
-                            onDelete={() => handleDeleteRequest(p.id)}
-                        />
+                        <PropertyCard key={p.id} property={p} onEdit={() => router.push(`/edit/${p.id}`)} onDelete={() => handleDeleteRequest(p.id)} />
                     ))}
                 </div>
             </div>
@@ -327,15 +235,11 @@ function UserProperties() {
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>{t('profile.delete_dialog_title')}</AlertDialogTitle>
-                        <AlertDialogDescription>
-                           {t('profile.delete_dialog_description')}
-                        </AlertDialogDescription>
+                        <AlertDialogDescription>{t('profile.delete_dialog_description')}</AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>{t('profile.delete_dialog_cancel')}</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive hover:bg-destructive/90">
-                            {t('profile.delete_dialog_confirm')}
-                        </AlertDialogAction>
+                        <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive hover:bg-destructive/90">{t('profile.delete_dialog_confirm')}</AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
@@ -343,13 +247,115 @@ function UserProperties() {
     );
 }
 
-
+// The main page component
 export default function ProfilePage() {
-    const { user } = useUser();
+    const { user, isUserLoading } = useUser();
+    const auth = useAuth();
+    const storage = useStorage();
+    const firestore = useFirestore();
+    const { t } = useLanguage();
+    const { toast } = useToast();
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [isUploading, setIsUploading] = useState(false);
+
+    const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
+    const { data: userProfile, isLoading: isProfileLoading, refetch } = useDoc<UserProfile>(userDocRef);
+
+    const handleSignOut = async () => {
+        try { await signOut(auth); }
+        catch (error) { toast({ variant: "destructive", title: t('profile.signout_error_title'), description: t('profile.signout_error_description') }); }
+    };
+    
+    const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+        if (!user || !auth.currentUser) return;
+        const file = event.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) { toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_type') }); return; }
+        if (file.size > 2 * 1024 * 1024) { toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_size') }); return; }
+
+        setIsUploading(true);
+        try {
+            const storagePath = `users/${user.uid}/avatar`;
+            const storageRef = ref(storage, storagePath);
+            const snapshot = await uploadBytes(storageRef, file);
+            const downloadURL = await getDownloadURL(snapshot.ref);
+            await updateDoc(doc(firestore, 'users', user.uid), { photoURL: downloadURL });
+            toast({ title: t('profile.avatar_success_title') });
+            refetch();
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_generic')});
+        } finally {
+            setIsUploading(false);
+        }
+    };
+    
+    if (isUserLoading || (user && isProfileLoading)) {
+        return <div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+    }
+
+    if (!user) {
+        return <LoginPrompt />;
+    }
+
+    const actionItems = [
+        { title: t('profile.my_stories'), icon: History, href: '#' },
+        { title: t('profile.favorites'), icon: Heart, href: '#' },
+        { title: t('profile.investment_plans'), icon: DollarSign, href: '#' },
+    ];
+
     return (
-        <div className="container mx-auto max-w-5xl py-8 px-4 flex flex-col items-center">
-            <UserProfileCard />
-            {user && <UserProperties />}
+        <div className="container mx-auto max-w-5xl py-8 px-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {/* Left Column: Profile & Actions */}
+                <div className="md:col-span-1 space-y-8">
+                    {userProfile && (
+                        <Card className="text-center relative">
+                            <CardHeader>
+                                <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
+                                <div className="relative mx-auto mb-4 group w-28 h-28">
+                                    <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="rounded-full focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 w-full h-full">
+                                        <Avatar className="w-full h-full text-4xl">
+                                            <AvatarImage src={userProfile.photoURL || undefined} alt={userProfile.displayName || 'User'} />
+                                            <AvatarFallback>{userProfile.displayName?.[0]}</AvatarFallback>
+                                        </Avatar>
+                                        <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                            {isUploading ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Pencil className="h-8 w-8 text-white" />}
+                                        </div>
+                                    </button>
+                                </div>
+                                <CardTitle>{userProfile.displayName}</CardTitle>
+                                <CardDescription>{userProfile.email}</CardDescription>
+                                {userProfile.bio && <p className="text-sm text-muted-foreground pt-2">{userProfile.bio}</p>}
+                                <EditProfileDialog userProfile={userProfile} onProfileUpdate={refetch} />
+                            </CardHeader>
+                            <CardFooter>
+                                <Button onClick={handleSignOut} variant="outline" className="w-full">
+                                    <LogOut className="ms-2 h-4 w-4" />
+                                    {t('profile.logout')}
+                                </Button>
+                            </CardFooter>
+                        </Card>
+                    )}
+
+                    <Card>
+                        <CardContent className="p-4 space-y-2">
+                             {actionItems.map(item => (
+                                <Button key={item.title} variant="ghost" className="w-full justify-start text-base" asChild>
+                                    <a href={item.href}>
+                                        <item.icon className="ms-2 h-5 w-5 text-muted-foreground" />
+                                        {item.title}
+                                    </a>
+                                </Button>
+                            ))}
+                        </CardContent>
+                    </Card>
+                </div>
+
+                {/* Right Column: User's Properties */}
+                <div className="md:col-span-2">
+                     <UserProperties userId={user.uid} />
+                </div>
+            </div>
         </div>
     );
 }
