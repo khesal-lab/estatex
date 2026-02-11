@@ -35,17 +35,17 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
       <div className="container flex h-16 items-center justify-between px-4 mx-auto">
-        <Link href="/" className="flex items-center gap-2 text-lg font-bold text-primary">
+        <Link href="/" className="flex items-center gap-2 text-md font-bold text-primary">
           <Building className="h-6 w-6" />
           <span>SmartEstate</span>
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 rounded-full bg-card/90 backdrop-blur-sm border shadow-sm">
           <Stories />
           <LanguageSwitcher />
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <MoreVertical className="h-6 w-6" />
+              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full">
+                <MoreVertical className="h-5 w-5" />
                 <span className="sr-only">{t('header.open_menu')}</span>
               </Button>
             </SheetTrigger>

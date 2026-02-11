@@ -27,8 +27,8 @@ export function LanguageSwitcher() {
 
   return (
     <Select value={language} onValueChange={handleValueChange}>
-      <SelectTrigger className="w-auto gap-1 border-0 bg-transparent shadow-none focus:ring-0 h-8 px-1">
-        <Globe className="h-4 w-4 text-muted-foreground" />
+      <SelectTrigger className="w-auto gap-1 border-0 bg-transparent shadow-none focus:ring-0 h-10 px-2 hover:bg-muted/50">
+        <Globe className="h-5 w-5 text-muted-foreground" />
       </SelectTrigger>
       <SelectContent>
         {languages.map((lang) => (

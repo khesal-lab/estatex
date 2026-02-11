@@ -58,9 +58,9 @@ export function Stories() {
         </div>
       ) : (
         // Collapsed View: Stacked avatars button
-        <button 
+        <div
           onClick={() => setIsExpanded(true)}
-          className="h-10 w-auto px-1.5 flex items-center justify-center rounded-full bg-card/80 backdrop-blur-sm border shadow-sm hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          className="h-10 w-auto px-2 flex items-center justify-center cursor-pointer hover:bg-muted/50 rounded-l-full"
           aria-label="Open Stories"
         >
           <div className="flex -space-x-4 rtl:space-x-reverse">
@@ -76,7 +76,7 @@ export function Stories() {
                 </div>
              )}
           </div>
-        </button>
+        </div>
       )}
     </div>
   );
