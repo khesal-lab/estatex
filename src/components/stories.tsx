@@ -14,12 +14,36 @@ export function Stories() {
   const stackedStories = stories.slice(0, 4);
 
   return (
-    <div className="relative">
-      {isExpanded ? (
+    <>
+      {/* Collapsed View: Stacked avatars button in the header */}
+      <div
+        onClick={() => setIsExpanded(true)}
+        className="h-10 w-auto px-2 flex items-center justify-center cursor-pointer hover:bg-muted/50 rounded-full"
+        aria-label="Open Stories"
+        role="button"
+      >
+        <div className="flex -space-x-4 rtl:space-x-reverse">
+            {stackedStories.map((story) => (
+              <Avatar key={story.id} className="h-8 w-8 border-2 border-background">
+                  <AvatarImage src={story.avatarUrl} alt={story.username} />
+                  <AvatarFallback>{story.username.charAt(0)}</AvatarFallback>
+              </Avatar>
+            ))}
+            {stories.length > stackedStories.length && (
+              <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-background bg-muted text-xs font-medium text-muted-foreground">
+                  +{stories.length - stackedStories.length}
+              </div>
+            )}
+        </div>
+      </div>
+
+      {isExpanded && (
         // Expanded View: A full-screen overlay with a centered panel
         <div 
           className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4"
           onClick={() => setIsExpanded(false)}
+          role="dialog"
+          aria-modal="true"
         >
           <div 
              className="absolute inset-0 bg-background/80 backdrop-blur-sm"
@@ -47,35 +71,14 @@ export function Stories() {
             </ScrollArea>
             <button 
               onClick={() => setIsExpanded(false)}
-              className="absolute top-2 right-2 z-10 p-1 bg-muted/50 rounded-full hover:bg-muted"
+              className="absolute top-2 end-2 z-10 p-1 bg-muted/50 rounded-full hover:bg-muted"
+              aria-label="Close Stories"
             >
               <X className="h-4 w-4 text-muted-foreground"/>
-              <span className="sr-only">Close Stories</span>
             </button>
           </div>
         </div>
-      ) : (
-        // Collapsed View: Stacked avatars button in the header
-        <div
-          onClick={() => setIsExpanded(true)}
-          className="h-10 w-auto px-2 flex items-center justify-center cursor-pointer hover:bg-muted/50"
-          aria-label="Open Stories"
-        >
-          <div className="flex -space-x-4 rtl:space-x-reverse">
-             {stackedStories.map((story) => (
-                <Avatar key={story.id} className="h-8 w-8 border-2 border-background">
-                    <AvatarImage src={story.avatarUrl} alt={story.username} />
-                    <AvatarFallback>{story.username.charAt(0)}</AvatarFallback>
-                </Avatar>
-             ))}
-             {stories.length > stackedStories.length && (
-                <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-background bg-muted text-xs font-medium text-muted-foreground">
-                    +{stories.length - stackedStories.length}
-                </div>
-             )}
-          </div>
-        </div>
       )}
-    </div>
+    </>
   );
 }
