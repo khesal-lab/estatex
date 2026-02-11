@@ -8,7 +8,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Menu, Home, Star, Info, LogIn, Building2, Handshake, Landmark, ShieldAlert } from 'lucide-react';
+import { MoreVertical, Building, Star, Info, LogIn, Building2, Handshake, Landmark, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useUser } from '@/firebase/provider';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -35,8 +35,8 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
       <div className="container flex h-16 items-center justify-between px-4 mx-auto">
-        <Link href="/" className="flex items-center gap-2 text-xl font-bold text-primary">
-          <Home className="h-6 w-6" />
+        <Link href="/" className="flex items-center gap-2 text-lg font-bold text-primary">
+          <Building className="h-6 w-6" />
           <span>SmartEstate</span>
         </Link>
         <div className="flex items-center gap-2">
@@ -45,7 +45,7 @@ export default function Header() {
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
-                <Menu className="h-6 w-6" />
+                <MoreVertical className="h-6 w-6" />
                 <span className="sr-only">{t('header.open_menu')}</span>
               </Button>
             </SheetTrigger>
