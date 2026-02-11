@@ -16,9 +16,9 @@ export function Stories() {
   return (
     <div className="relative">
       {isExpanded ? (
-        // Expanded View: A fixed panel that overlays content
+        // Expanded View: A full-screen overlay with a centered panel
         <div 
-          className="fixed inset-0 z-50"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4"
           onClick={() => setIsExpanded(false)}
         >
           <div 
@@ -26,38 +26,36 @@ export function Stories() {
              aria-hidden="true"
           ></div>
           <div 
-            className="fixed top-[4.5rem] inset-x-4 mx-auto max-w-lg p-2 rounded-xl border bg-card shadow-lg animate-in fade-in-0 zoom-in-95"
+            className="relative bg-card w-full max-w-xl rounded-2xl shadow-lg p-4 animate-in fade-in-0 zoom-in-95"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative">
-              <ScrollArea className="w-full whitespace-nowrap">
-                <div className="flex w-max gap-4 p-4">
-                  {stories.map(story => (
-                    <div key={story.id} className="flex flex-col items-center space-y-2">
-                      <button className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-full">
-                        <Avatar className="h-16 w-16 border-2 border-pink-500 p-0.5">
-                          <AvatarImage src={story.avatarUrl} alt={story.username} />
-                          <AvatarFallback>{story.username.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                      </button>
-                      <span className="text-xs text-muted-foreground">{story.username}</span>
-                    </div>
-                  ))}
-                </div>
-                <ScrollBar orientation="horizontal" className="h-2" />
-              </ScrollArea>
-              <button 
-                onClick={() => setIsExpanded(false)}
-                className="absolute -top-1 -right-1 z-10 p-1 bg-muted/50 rounded-full hover:bg-muted"
-              >
-                <X className="h-4 w-4 text-muted-foreground"/>
-                <span className="sr-only">Close Stories</span>
-              </button>
-            </div>
+            <ScrollArea className="w-full whitespace-nowrap">
+              <div className="flex w-max gap-6 p-4">
+                {stories.map(story => (
+                  <div key={story.id} className="flex flex-col items-center space-y-2">
+                    <button className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-full">
+                      <Avatar className="h-14 w-14 border-2 border-pink-500 p-0.5">
+                        <AvatarImage src={story.avatarUrl} alt={story.username} />
+                        <AvatarFallback>{story.username.charAt(0)}</AvatarFallback>
+                      </Avatar>
+                    </button>
+                    <span className="text-sm text-muted-foreground">{story.username}</span>
+                  </div>
+                ))}
+              </div>
+              <ScrollBar orientation="horizontal" className="h-2" />
+            </ScrollArea>
+            <button 
+              onClick={() => setIsExpanded(false)}
+              className="absolute top-2 right-2 z-10 p-1 bg-muted/50 rounded-full hover:bg-muted"
+            >
+              <X className="h-4 w-4 text-muted-foreground"/>
+              <span className="sr-only">Close Stories</span>
+            </button>
           </div>
         </div>
       ) : (
-        // Collapsed View: Stacked avatars button
+        // Collapsed View: Stacked avatars button in the header
         <div
           onClick={() => setIsExpanded(true)}
           className="h-10 w-auto px-2 flex items-center justify-center cursor-pointer hover:bg-muted/50"
