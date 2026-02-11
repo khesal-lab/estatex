@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, DollarSign } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
 import { Property } from '@/lib/property-data';
 import { useMemo, useState, useRef, useEffect, ChangeEvent, FormEvent } from 'react';
@@ -231,6 +231,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
 // User properties section
 function UserProperties({ userId }: { userId: string }) {
     const firestore = useFirestore();
+    const storage = useStorage();
     const router = useRouter();
     const { toast } = useToast();
     const { t } = useLanguage();
@@ -246,14 +247,46 @@ function UserProperties({ userId }: { userId: string }) {
         setIsDeleteDialogOpen(true);
     };
 
-    const handleDeleteConfirm = () => {
+    const handleDeleteConfirm = async () => {
         if (!propertyToDelete) return;
         const docRef = doc(firestore, 'properties', propertyToDelete);
-        deleteDoc(docRef)
-            .then(() => toast({ title: t('profile.delete_success_title') }))
-            .catch(() => errorEmitter.emit('permission-error', new FirestorePermissionError({ path: docRef.path, operation: 'delete' })));
-        setIsDeleteDialogOpen(false);
-        setPropertyToDelete(null);
+        
+        try {
+            const docSnap = await getDoc(docRef);
+            if (!docSnap.exists()) {
+                 toast({ variant: 'destructive', title: t('profile.delete_error_title'), description: "Property not found." });
+                 setIsDeleteDialogOpen(false);
+                 setPropertyToDelete(null);
+                 return;
+            }
+
+            const propertyData = docSnap.data() as Property;
+            const imageUrls = propertyData.imageUrls || [];
+
+            const deleteImagePromises = imageUrls.map(url => {
+                try {
+                    const imageRef = ref(storage, url);
+                    return deleteObject(imageRef);
+                } catch (e) {
+                    console.warn(`Could not create ref to delete image: ${url}`, e);
+                    return Promise.resolve();
+                }
+            });
+
+            await Promise.all([
+                ...deleteImagePromises,
+                deleteDoc(docRef)
+            ]);
+
+            toast({ title: t('profile.delete_success_title') });
+
+        } catch (error) {
+            console.error("Failed to delete property:", error);
+            errorEmitter.emit('permission-error', new FirestorePermissionError({ path: docRef.path, operation: 'delete' }));
+        } finally {
+            setIsDeleteDialogOpen(false);
+            setPropertyToDelete(null);
+        }
     };
 
     if (isLoading) return <div className="text-center py-8"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>;

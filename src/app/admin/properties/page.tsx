@@ -1,8 +1,9 @@
 'use client';
 
 import { useCollection } from '@/firebase/firestore/use-collection';
-import { useFirestore } from '@/firebase/provider';
-import { collection, doc, deleteDoc } from 'firebase/firestore';
+import { useFirestore, useStorage } from '@/firebase/provider';
+import { collection, doc, deleteDoc, getDoc } from 'firebase/firestore';
+import { ref, deleteObject } from 'firebase/storage';
 import { useMemo, useState } from 'react';
 import { Loader2, Trash2, Pencil } from 'lucide-react';
 import {
@@ -35,6 +36,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function AdminPropertiesPage() {
   const firestore = useFirestore();
+  const storage = useStorage();
   const router = useRouter();
   const { toast } = useToast();
   const { language, t, locale } = useLanguage();
@@ -54,25 +56,49 @@ export default function AdminPropertiesPage() {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
     if (!propertyToDelete) return;
     
     const docRef = doc(firestore, 'properties', propertyToDelete);
 
-    deleteDoc(docRef)
-        .then(() => {
-            toast({ title: "Property deleted successfully." });
-        })
-        .catch((error) => {
-            const permissionError = new FirestorePermissionError({
-                path: docRef.path,
-                operation: 'delete',
-            });
-            errorEmitter.emit('permission-error', permissionError);
+    try {
+        const docSnap = await getDoc(docRef);
+        if (!docSnap.exists()) {
+            toast({ variant: "destructive", title: "Error", description: "Property not found." });
+            return;
+        }
+
+        const propertyData = docSnap.data() as Property;
+        const imageUrls = propertyData.imageUrls || [];
+
+        const deleteImagePromises = imageUrls.map(url => {
+            try {
+                const imageRef = ref(storage, url);
+                return deleteObject(imageRef);
+            } catch(e) {
+                console.warn('Could not create ref to delete image from URL', e);
+                return Promise.resolve();
+            }
         });
 
-    setIsDeleteDialogOpen(false);
-    setPropertyToDelete(null);
+        // Delete firestore doc and storage objects
+        await Promise.all([
+            ...deleteImagePromises,
+            deleteDoc(docRef),
+        ]);
+        
+        toast({ title: "Property deleted successfully." });
+
+    } catch (error) {
+        const permissionError = new FirestorePermissionError({
+            path: docRef.path,
+            operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    } finally {
+        setIsDeleteDialogOpen(false);
+        setPropertyToDelete(null);
+    }
   };
 
   return (
