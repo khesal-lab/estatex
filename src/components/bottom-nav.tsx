@@ -18,7 +18,7 @@ export default function BottomNav() {
   ];
 
   return (
-     <nav className="fixed bottom-4 inset-x-0 z-50 h-20 drop-shadow-lg">
+     <nav className="fixed bottom-4 inset-x-0 z-50 h-16 drop-shadow-lg">
       <div className="max-w-sm mx-auto h-full rounded-full bg-card/95 backdrop-blur-sm border">
         <div className="grid h-full grid-cols-4 mx-auto font-medium">
           {navItems.map((item) => {

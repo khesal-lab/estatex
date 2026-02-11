@@ -3,13 +3,17 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import placeholderData from '@/lib/placeholder-images.json';
-import { useState } from 'react';
+import { Dispatch, SetStateAction } from 'react';
 import { X } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 
-export function Stories() {
+interface StoriesProps {
+  isExpanded: boolean;
+  setIsExpanded: Dispatch<SetStateAction<boolean>>;
+}
+
+export function Stories({ isExpanded, setIsExpanded }: StoriesProps) {
   const { stories } = placeholderData;
-  const [isExpanded, setIsExpanded] = useState(false);
   const { t } = useLanguage();
 
   // Take the first few stories for the stacked view

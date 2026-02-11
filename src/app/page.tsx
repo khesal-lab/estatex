@@ -60,6 +60,8 @@ export default function Home() {
   const [currentQuery, setCurrentQuery] = useState('');
   const [propertiesWithImageUrls, setPropertiesWithImageUrls] = useState<Property[]>([]);
   
+  const [isStoriesExpanded, setIsStoriesExpanded] = useState(false);
+
   const initialState: SearchState = { query: null, embedding: null, message: null };
   const [state, formAction] = useActionState(searchAction, initialState);
 
@@ -196,8 +198,8 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
-       <Stories />
-      <main className="flex-grow p-4">
+       <Stories isExpanded={isStoriesExpanded} setIsExpanded={setIsStoriesExpanded} />
+      <div className={`flex-grow p-4 transition-all duration-300 ${isStoriesExpanded ? 'pt-36' : 'pt-20'}`}>
         <form action={(formData) => {
           const queryValue = formData.get('query') as string;
           setCurrentQuery(queryValue);
@@ -231,7 +233,7 @@ export default function Home() {
             <PropertyCard key={property.id} property={property} />
           ))}
         </div>
-      </main>
+      </div>
     </div>
   );
 }
