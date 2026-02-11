@@ -135,13 +135,11 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
                     </Button>
                 </div>
                  {property.creatorPhotoURL ? (
-                    <Link href={'#'} legacyBehavior>
-                        <a title={property.creatorDisplayName}>
-                            <Avatar className="h-9 w-9 border-2 border-background">
-                                <AvatarImage src={property.creatorPhotoURL} alt={property.creatorDisplayName || 'User'} />
-                                <AvatarFallback>{property.creatorDisplayName?.[0]}</AvatarFallback>
-                            </Avatar>
-                        </a>
+                    <Link href={'#'} title={property.creatorDisplayName}>
+                        <Avatar className="h-9 w-9 border-2 border-background">
+                            <AvatarImage src={property.creatorPhotoURL} alt={property.creatorDisplayName || 'User'} />
+                            <AvatarFallback>{property.creatorDisplayName?.[0]}</AvatarFallback>
+                        </Avatar>
                     </Link>
                 ) : <div className="h-9 w-9" />}
             </CardFooter>
