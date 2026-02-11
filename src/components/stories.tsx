@@ -10,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { X } from 'lucide-react';
 
 export function Stories() {
   const { stories } = placeholderData;
@@ -40,10 +41,8 @@ export function Stories() {
       </DialogTrigger>
       
       <DialogContent className="max-w-xl p-0 top-[5.5rem] translate-y-0 bg-transparent border-none shadow-none">
+         <DialogTitle className="sr-only">Stories</DialogTitle>
           <div className="relative bg-card w-full rounded-2xl shadow-lg p-4 animate-in fade-in-0 zoom-in-95">
-            <DialogHeader>
-              <DialogTitle className="sr-only">Stories</DialogTitle>
-            </DialogHeader>
             <ScrollArea className="w-full whitespace-nowrap">
                 <div className="flex w-max gap-6 p-4">
                 {stories.map(story => (
@@ -54,7 +53,7 @@ export function Stories() {
                         <AvatarFallback>{story.username.charAt(0)}</AvatarFallback>
                         </Avatar>
                     </button>
-                    <span className="text-sm text-muted-foreground">{story.username}</span>
+                    <span className="text-xs font-medium text-foreground">{story.username}</span>
                     </div>
                 ))}
                 </div>
