@@ -101,7 +101,7 @@
     "my_stories": "قصصي",
     "favorites": "المفضلة",
     "investment_plans": "خطط الاستثمار",
-    "contact_support": "اتصل بالدعم",
+    "contact_support": "تذاكر الدعم",
     "property_usage_status": "العقارات المدرجة: {count} / {limit}",
     "edit_profile": "تعديل الملف الشخصي",
     "display_name": "الاسم المعروض",
@@ -275,13 +275,40 @@
   },
   "admin": {
     "users": {
-        "limit_column": "حد الملكية",
-        "edit_limit_dialog_title": "تحرير الحد ل {email}",
-        "edit_limit_dialog_desc": "حدد عدد الخصائص التي يمكن لهذا المستخدم سردها.",
-        "edit_limit_new_limit": "حد الملكية الجديد",
-        "save_button": "حفظ",
-        "update_success": "تم تحديث حد المستخدم بنجاح.",
-        "update_error": "خطأ في تحديث حد المستخدم."
+      "limit_column": "حد الملكية",
+      "edit_limit_dialog_title": "تحرير الحد ل {email}",
+      "edit_limit_dialog_desc": "حدد عدد الخصائص التي يمكن لهذا المستخدم سردها.",
+      "edit_limit_new_limit": "حد الملكية الجديد",
+      "save_button": "حفظ",
+      "update_success": "تم تحديث حد المستخدم بنجاح.",
+      "update_error": "خطأ في تحديث حد المستخدم."
+    },
+    "support": {
+      "page_title": "صندوق الدعم",
+      "user_column": "المستخدم",
+      "subject_column": "الموضوع",
+      "status_column": "الحالة",
+      "last_updated_column": "آخر تحديث",
+      "view_ticket_button": "عرض",
+      "no_tickets": "لا توجد تذاكر دعم.",
+      "resolve_ticket_button": "وضع علامة كمحلول",
+      "reopen_ticket_button": "إعادة فتح التذكرة",
+      "chat_title": "التحدث مع {user}"
     }
+  },
+  "support": {
+    "page_title": "تذاكر الدعم الخاصة بي",
+    "new_ticket": "إنشاء تذكرة جديدة",
+    "new_ticket_dialog_title": "طلب دعم جديد",
+    "subject": "الموضوع",
+    "message": "رسالتك",
+    "send": "إرسال",
+    "no_tickets": "ليس لديك تذاكر دعم مفتوحة.",
+    "status": "الحالة",
+    "status_open": "مفتوح",
+    "status_closed": "مغلق",
+    "create_ticket_success": "تم إنشاء تذكرة الدعم بنجاح.",
+    "create_ticket_error": "خطأ في إنشاء تذكرة الدعم.",
+    "send_message_error": "خطأ في إرسال الرسالة."
   }
 }

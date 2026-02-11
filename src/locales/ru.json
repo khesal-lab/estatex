@@ -101,7 +101,7 @@
     "my_stories": "Мои истории",
     "favorites": "Избранное",
     "investment_plans": "Инвестиционные планы",
-    "contact_support": "Связаться со службой поддержки",
+    "contact_support": "Тикеты в техподдержку",
     "property_usage_status": "Объектов в списке: {count} / {limit}",
     "edit_profile": "Редактировать профиль",
     "display_name": "Отображаемое имя",
@@ -275,13 +275,40 @@
   },
   "admin": {
     "users": {
-        "limit_column": "Лимит объектов",
-        "edit_limit_dialog_title": "Изменить лимит для {email}",
-        "edit_limit_dialog_desc": "Установите количество объектов, которые может разместить этот пользователь.",
-        "edit_limit_new_limit": "Новый лимит объектов",
-        "save_button": "Сохранить",
-        "update_success": "Лимит пользователя успешно обновлен.",
-        "update_error": "Ошибка при обновлении лимита пользователя."
+      "limit_column": "Лимит объектов",
+      "edit_limit_dialog_title": "Изменить лимит для {email}",
+      "edit_limit_dialog_desc": "Установите количество объектов, которые может разместить этот пользователь.",
+      "edit_limit_new_limit": "Новый лимит объектов",
+      "save_button": "Сохранить",
+      "update_success": "Лимит пользователя успешно обновлен.",
+      "update_error": "Ошибка при обновлении лимита пользователя."
+    },
+    "support": {
+      "page_title": "Входящие сообщения поддержки",
+      "user_column": "Пользователь",
+      "subject_column": "Тема",
+      "status_column": "Статус",
+      "last_updated_column": "Последнее обновление",
+      "view_ticket_button": "Просмотр",
+      "no_tickets": "Нет тикетов поддержки.",
+      "resolve_ticket_button": "Отметить как решенное",
+      "reopen_ticket_button": "Возобновить тикет",
+      "chat_title": "Чат с {user}"
     }
+  },
+  "support": {
+    "page_title": "Мои тикеты в техподдержку",
+    "new_ticket": "Создать новый тикет",
+    "new_ticket_dialog_title": "Новый запрос в техподдержку",
+    "subject": "Тема",
+    "message": "Ваше сообщение",
+    "send": "Отправить",
+    "no_tickets": "У вас нет открытых тикетов в техподдержку.",
+    "status": "Статус",
+    "status_open": "Открыто",
+    "status_closed": "Закрыто",
+    "create_ticket_success": "Тикет в техподдержку успешно создан.",
+    "create_ticket_error": "Ошибка при создании тикета в техподдержку.",
+    "send_message_error": "Ошибка при отправке сообщения."
   }
 }

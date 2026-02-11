@@ -101,7 +101,7 @@
     "my_stories": "استوری‌های من",
     "favorites": "آگهی‌های مورد علاقه",
     "investment_plans": "طرح‌های سرمایه‌گذاری",
-    "contact_support": "تماس با پشتیبانی",
+    "contact_support": "تیکت‌های پشتیبانی",
     "property_usage_status": "تعداد آگهی ثبت شده: {count} از {limit}",
     "edit_profile": "ویرایش پروفایل",
     "display_name": "نام نمایشی",
@@ -275,13 +275,40 @@
   },
   "admin": {
     "users": {
-        "limit_column": "ظرفیت آگهی",
-        "edit_limit_dialog_title": "ویرایش ظرفیت کاربر {email}",
-        "edit_limit_dialog_desc": "تعداد آگهی‌هایی که این کاربر می‌تواند ثبت کند را مشخص کنید.",
-        "edit_limit_new_limit": "ظرفیت جدید آگهی",
-        "save_button": "ذخیره",
-        "update_success": "ظرفیت کاربر با موفقیت به‌روز شد.",
-        "update_error": "خطا در به‌روزرسانی ظرفیت کاربر."
+      "limit_column": "ظرفیت آگهی",
+      "edit_limit_dialog_title": "ویرایش ظرفیت کاربر {email}",
+      "edit_limit_dialog_desc": "تعداد آگهی‌هایی که این کاربر می‌تواند ثبت کند را مشخص کنید.",
+      "edit_limit_new_limit": "ظرفیت جدید آگهی",
+      "save_button": "ذخیره",
+      "update_success": "ظرفیت کاربر با موفقیت به‌روز شد.",
+      "update_error": "خطا در به‌روزرسانی ظرفیت کاربر."
+    },
+    "support": {
+      "page_title": "صندوق ورودی پشتیبانی",
+      "user_column": "کاربر",
+      "subject_column": "موضوع",
+      "status_column": "وضعیت",
+      "last_updated_column": "آخرین بروزرسانی",
+      "view_ticket_button": "مشاهده",
+      "no_tickets": "هیچ تیکت پشتیبانی وجود ندارد.",
+      "resolve_ticket_button": "علامت‌گذاری به عنوان حل شده",
+      "reopen_ticket_button": "بازگشایی تیکت",
+      "chat_title": "گفتگو با {user}"
     }
+  },
+  "support": {
+    "page_title": "تیکت‌های پشتیبانی من",
+    "new_ticket": "ایجاد تیکت جدید",
+    "new_ticket_dialog_title": "درخواست پشتیبانی جدید",
+    "subject": "موضوع",
+    "message": "پیام شما",
+    "send": "ارسال",
+    "no_tickets": "شما هیچ تیکت پشتیبانی باز ندارید.",
+    "status": "وضعیت",
+    "status_open": "باز",
+    "status_closed": "بسته",
+    "create_ticket_success": "تیکت پشتیبانی با موفقیت ایجاد شد.",
+    "create_ticket_error": "خطا در ایجاد تیکت پشتیبانی.",
+    "send_message_error": "خطا در ارسال پیام."
   }
 }

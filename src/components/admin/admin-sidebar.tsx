@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Users, LayoutDashboard, Newspaper, ShieldAlert } from 'lucide-react';
+import { Home, Users, LayoutDashboard, Newspaper, ShieldAlert, Inbox } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function AdminSidebar() {
@@ -13,6 +13,7 @@ export default function AdminSidebar() {
     { href: '/admin/properties', icon: Home, label: 'Properties' },
     { href: '/admin/users', icon: Users, label: 'Users' },
     { href: '/admin/content', icon: Newspaper, label: 'Pages' },
+    { href: '/admin/support', icon: Inbox, label: 'Support Inbox' },
   ];
 
   return (

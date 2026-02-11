@@ -428,6 +428,80 @@
         "createdAt",
         "expiresAt"
       ]
+    },
+    "SupportTicket": {
+      "title": "Support Ticket",
+      "type": "object",
+      "description": "Represents a support conversation thread between a user and an admin.",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The UID of the user who initiated the ticket."
+        },
+        "userEmail": {
+          "type": "string",
+          "description": "The email of the user for admin reference."
+        },
+        "userDisplayName": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string",
+          "description": "The subject or title of the support ticket."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the ticket.",
+          "enum": [
+            "open",
+            "closed"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastMessage": {
+          "type": "string",
+          "description": "A snippet of the last message for list previews."
+        }
+      },
+      "required": [
+        "userId",
+        "userEmail",
+        "subject",
+        "status",
+        "createdAt",
+        "lastUpdatedAt"
+      ]
+    },
+    "SupportMessage": {
+      "title": "Support Message",
+      "type": "object",
+      "description": "A single message within a support ticket.",
+      "properties": {
+        "senderId": {
+          "type": "string",
+          "description": "The UID of the message sender (user or admin)."
+        },
+        "text": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "senderId",
+        "text",
+        "createdAt"
+      ]
     }
   },
   "auth": {
@@ -459,6 +533,12 @@
         "name": "stories",
         "schema": {
           "$ref": "#/entities/Story"
+        }
+      },
+      {
+        "name": "supportTickets",
+        "schema": {
+          "$ref": "#/entities/SupportTicket"
         }
       }
     ]

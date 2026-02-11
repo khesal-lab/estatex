@@ -1,0 +1,89 @@
+'use client';
+
+import { useMemo } from 'react';
+import { useCollection } from '@/firebase/firestore/use-collection';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { useFirestore } from '@/firebase/provider';
+import { Loader2 } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/context/language-context';
+import { formatDistanceToNow } from 'date-fns';
+import { fa, enUS, ar, tr, ru } from 'date-fns/locale';
+
+type SupportTicket = {
+  id: string;
+  userEmail: string;
+  userDisplayName: string;
+  subject: string;
+  status: 'open' | 'closed';
+  lastUpdatedAt: {
+    toDate: () => Date;
+  };
+};
+
+const dateLocales = { fa, en: enUS, ar, tr, ru };
+
+export default function AdminSupportPage() {
+  const firestore = useFirestore();
+  const { t, language } = useLanguage();
+  const ticketsRef = useMemo(() => query(collection(firestore, 'supportTickets'), orderBy('lastUpdatedAt', 'desc')), [firestore]);
+  const { data: tickets, isLoading } = useCollection<SupportTicket>(ticketsRef);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('admin.support.page_title')}</CardTitle>
+        <CardDescription>View and respond to user support requests.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {isLoading && <div className="flex justify-center py-8"><Loader2 className="h-8 w-8 animate-spin" /></div>}
+        {tickets && tickets.length > 0 && (
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('admin.support.user_column')}</TableHead>
+                  <TableHead>{t('admin.support.subject_column')}</TableHead>
+                  <TableHead>{t('admin.support.status_column')}</TableHead>
+                  <TableHead>{t('admin.support.last_updated_column')}</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {tickets.map((ticket) => (
+                  <TableRow key={ticket.id}>
+                    <TableCell>
+                      <div className="font-medium">{ticket.userDisplayName}</div>
+                      <div className="text-sm text-muted-foreground">{ticket.userEmail}</div>
+                    </TableCell>
+                    <TableCell>{ticket.subject}</TableCell>
+                    <TableCell>
+                      <Badge variant={ticket.status === 'open' ? 'destructive' : 'secondary'}>
+                        {t(`support.status_${ticket.status}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {formatDistanceToNow(ticket.lastUpdatedAt.toDate(), { addSuffix: true, locale: dateLocales[language] })}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={`/admin/support/${ticket.id}`}>{t('admin.support.view_ticket_button')}</Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+        {tickets && tickets.length === 0 && !isLoading && (
+          <div className="text-center text-muted-foreground py-8">{t('admin.support.no_tickets')}</div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

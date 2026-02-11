@@ -43,5 +43,18 @@ service cloud.firestore {
     match /stories/{storyId} {
       allow read, write: if false;
     }
+
+    // Support tickets: readable/writable by owner or admin.
+    match /supportTickets/{ticketId} {
+      allow read, update: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isOwner(request.resource.data.userId);
+
+      // Messages within a ticket: readable/writable by owner or admin.
+      match /messages/{messageId} {
+        allow read, create: if isOwner(get(/databases/$(database)/documents/supportTickets/$(ticketId)).data.userId) || isAdmin();
+        // Users should not be able to update/delete messages. Only admin for moderation.
+        allow update, delete: if isAdmin();
+      }
+    }
   }
 }

@@ -333,6 +333,7 @@ export default function ProfilePage() {
     const auth = useAuth();
     const storage = useStorage();
     const firestore = useFirestore();
+    const router = useRouter();
     const { language, t } = useLanguage();
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -386,7 +387,7 @@ export default function ProfilePage() {
     const actionItems = [
         { title: t('profile.my_stories'), icon: History, action: () => setIsStoriesDialogOpen(true) },
         { title: t('profile.favorites'), icon: Heart, action: () => {} },
-        { title: t('profile.contact_support'), icon: LifeBuoy, action: () => { window.location.href = 'mailto:sedmohammad@gmail.com'; } },
+        { title: t('profile.contact_support'), icon: LifeBuoy, action: () => router.push('/profile/support') },
     ];
 
     const currentDisplayName = userProfile?.displayName?.[language] || userProfile?.displayName?.fa || user.displayName;

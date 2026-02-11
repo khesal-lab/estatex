@@ -101,7 +101,7 @@
     "my_stories": "Hikayelerim",
     "favorites": "Favoriler",
     "investment_plans": "Yatırım Planları",
-    "contact_support": "Destekle İletişime Geçin",
+    "contact_support": "Destek Talepleri",
     "property_usage_status": "Listelenen mülkler: {count} / {limit}",
     "edit_profile": "Profili Düzenle",
     "display_name": "Görünen Ad",
@@ -275,13 +275,40 @@
   },
   "admin": {
     "users": {
-        "limit_column": "Mülk Limiti",
-        "edit_limit_dialog_title": "{email} için limiti düzenle",
-        "edit_limit_dialog_desc": "Bu kullanıcının listeleyebileceği mülk sayısını ayarlayın.",
-        "edit_limit_new_limit": "Yeni Mülk Limiti",
-        "save_button": "Kaydet",
-        "update_success": "Kullanıcı limiti başarıyla güncellendi.",
-        "update_error": "Kullanıcı limiti güncellenirken hata oluştu."
+      "limit_column": "Mülk Limiti",
+      "edit_limit_dialog_title": "{email} için limiti düzenle",
+      "edit_limit_dialog_desc": "Bu kullanıcının listeleyebileceği mülk sayısını ayarlayın.",
+      "edit_limit_new_limit": "Yeni Mülk Limiti",
+      "save_button": "Kaydet",
+      "update_success": "Kullanıcı limiti başarıyla güncellendi.",
+      "update_error": "Kullanıcı limiti güncellenirken hata oluştu."
+    },
+    "support": {
+      "page_title": "Destek Gelen Kutusu",
+      "user_column": "Kullanıcı",
+      "subject_column": "Konu",
+      "status_column": "Durum",
+      "last_updated_column": "Son Güncelleme",
+      "view_ticket_button": "Görüntüle",
+      "no_tickets": "Destek talebi yok.",
+      "resolve_ticket_button": "Çözüldü Olarak İşaretle",
+      "reopen_ticket_button": "Talebi Yeniden Aç",
+      "chat_title": "{user} ile sohbet et"
     }
+  },
+  "support": {
+    "page_title": "Destek Taleplerim",
+    "new_ticket": "Yeni Talep Oluştur",
+    "new_ticket_dialog_title": "Yeni Destek Talebi",
+    "subject": "Konu",
+    "message": "Mesajınız",
+    "send": "Gönder",
+    "no_tickets": "Açık destek talebiniz yok.",
+    "status": "Durum",
+    "status_open": "Açık",
+    "status_closed": "Kapalı",
+    "create_ticket_success": "Destek talebi başarıyla oluşturuldu.",
+    "create_ticket_error": "Destek talebi oluşturulurken hata oluştu.",
+    "send_message_error": "Mesaj gönderilirken hata oluştu."
   }
 }
