@@ -110,7 +110,13 @@
     "update_success_title": "Profile Updated",
     "update_success_desc": "Your profile information has been saved successfully.",
     "update_error_title": "Update Error",
-    "update_error_desc": "There was a problem saving your information."
+    "update_error_desc": "There was a problem saving your information.",
+    "stories_description": "Manage your active stories and upload new ones.",
+    "active_stories": "Active Stories",
+    "no_active_stories": "You have no active stories.",
+    "upload_story": "Upload New Story",
+    "story_limit_reached": "You have reached your daily upload limit (3 stories).",
+    "close": "Close"
   },
   "add_property_page_title": "List a New Property with AI",
   "edit_property_page_title": "Edit Property Listing",
@@ -259,5 +265,11 @@
     "placeholder": "e.g., Is this property a good investment?",
     "thinking": "Thinking...",
     "error": "I'm sorry, I can't respond right now. Please try again later."
+  },
+  "filter": {
+    "description": "Narrow down the results based on your criteria.",
+    "all": "All",
+    "more_filters_soon": "More filters will be added soon.",
+    "apply_filters": "Apply Filters"
   }
 }

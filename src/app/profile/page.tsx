@@ -18,22 +18,36 @@ import { useMemo, useState, useRef, useEffect, ChangeEvent, FormEvent } from 're
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { useLanguage } from '@/context/language-context';
+import { Language, useLanguage } from '@/context/language-context';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import MyStoriesDialog from '@/components/my-stories-dialog';
+
+type LocalizedContent = {
+    [key in Language]?: string;
+};
 
 // Define a type for the user profile data stored in Firestore
 type UserProfile = {
     uid: string;
-    displayName: string;
+    displayName: LocalizedContent;
     email: string;
     photoURL: string;
     phoneNumber?: string;
-    bio?: string;
+    bio?: LocalizedContent;
     createdAt: any;
 };
+
+const languages: { value: Language; label: string }[] = [
+    { value: 'fa', label: 'فارسی' },
+    { value: 'en', label: 'English' },
+    { value: 'ar', label: 'العربية' },
+    { value: 'tr', label: 'Türkçe' },
+    { value: 'ru', label: 'Русский' },
+];
 
 // Component to show when the user is not logged in
 function LoginPrompt() {
@@ -53,10 +67,11 @@ function LoginPrompt() {
             if (!docSnap.exists()) {
                 const userData = {
                     uid: user.uid,
-                    displayName: user.displayName,
+                    displayName: { fa: user.displayName || '', en: '', ar: '', tr: '', ru: '' },
                     email: user.email,
                     photoURL: user.photoURL,
                     createdAt: serverTimestamp(),
+                    bio: { fa: '', en: '', ar: '', tr: '', ru: '' },
                 };
                 await setDoc(userDocRef, userData);
             }
@@ -114,13 +129,22 @@ function LoginPrompt() {
 // Dialog for editing user profile
 function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: UserProfile, onProfileUpdate: () => void }) {
     const firestore = useFirestore();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const { toast } = useToast();
     const [isOpen, setIsOpen] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
-    const [displayName, setDisplayName] = useState(userProfile.displayName || '');
+
+    const [displayNames, setDisplayNames] = useState<LocalizedContent>(userProfile.displayName || {});
+    const [bios, setBios] = useState<LocalizedContent>(userProfile.bio || {});
     const [phoneNumber, setPhoneNumber] = useState(userProfile.phoneNumber || '');
-    const [bio, setBio] = useState(userProfile.bio || '');
+    
+    useEffect(() => {
+        if(isOpen) {
+            setDisplayNames(userProfile.displayName || {});
+            setBios(userProfile.bio || {});
+            setPhoneNumber(userProfile.phoneNumber || '');
+        }
+    }, [isOpen, userProfile]);
 
     const handleSave = async (e: FormEvent) => {
         e.preventDefault();
@@ -128,9 +152,9 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
         const userDocRef = doc(firestore, "users", userProfile.uid);
         try {
             await updateDoc(userDocRef, {
-                displayName,
+                displayName: displayNames,
+                bio: bios,
                 phoneNumber,
-                bio
             });
             toast({ title: t('profile.update_success_title'), description: t('profile.update_success_desc') });
             onProfileUpdate(); // Notify parent to refetch
@@ -150,22 +174,46 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                     <Pencil className="h-4 w-4" />
                 </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-w-lg">
                 <DialogHeader>
                     <DialogTitle>{t('profile.edit_profile')}</DialogTitle>
                 </DialogHeader>
-                <form onSubmit={handleSave} className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="displayName">{t('profile.display_name')}</Label>
-                        <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="phoneNumber">{t('profile.phone_number')}</Label>
-                        <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="bio">{t('profile.bio')}</Label>
-                        <Textarea id="bio" value={bio} onChange={(e) => setBio(e.target.value)} />
+                <form onSubmit={handleSave}>
+                     <div className="space-y-4 py-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="phoneNumber">{t('profile.phone_number')}</Label>
+                            <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                        </div>
+                        <Tabs defaultValue={language} className="w-full">
+                             <TabsList className="grid w-full grid-cols-5">
+                                {languages.map(lang => (
+                                    <TabsTrigger key={lang.value} value={lang.value}>{lang.label}</TabsTrigger>
+                                ))}
+                            </TabsList>
+                            {languages.map(lang => (
+                                <TabsContent key={lang.value} value={lang.value} className="mt-4">
+                                     <div className="space-y-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor={`displayName-${lang.value}`}>{t('profile.display_name')} ({lang.label})</Label>
+                                            <Input
+                                                id={`displayName-${lang.value}`}
+                                                value={displayNames[lang.value] || ''}
+                                                onChange={e => setDisplayNames(prev => ({...prev, [lang.value]: e.target.value}))}
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor={`bio-${lang.value}`}>{t('profile.bio')} ({lang.label})</Label>
+                                            <Textarea
+                                                id={`bio-${lang.value}`}
+                                                value={bios[lang.value] || ''}
+                                                onChange={e => setBios(prev => ({...prev, [lang.value]: e.target.value}))}
+                                                rows={3}
+                                            />
+                                        </div>
+                                    </div>
+                                </TabsContent>
+                            ))}
+                        </Tabs>
                     </div>
                     <DialogFooter>
                         <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>{t('profile.cancel')}</Button>
@@ -223,8 +271,8 @@ function UserProperties({ userId }: { userId: string }) {
 
     return (
         <>
-            <div className="col-span-1 md:col-span-3 mt-8">
-                <h2 className="text-2xl font-bold mb-4 text-center">{t('profile.my_properties')}</h2>
+            <div className="col-span-1 md:col-span-3 mt-8 md:mt-0">
+                <h2 className="text-2xl font-bold mb-4 text-center md:text-start">{t('profile.my_properties')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {properties.map(p => (
                         <PropertyCard key={p.id} property={p} onEdit={() => router.push(`/edit/${p.id}`)} onDelete={() => handleDeleteRequest(p.id)} />
@@ -253,10 +301,11 @@ export default function ProfilePage() {
     const auth = useAuth();
     const storage = useStorage();
     const firestore = useFirestore();
-    const { t } = useLanguage();
+    const { language, t } = useLanguage();
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isUploading, setIsUploading] = useState(false);
+    const [isStoriesDialogOpen, setIsStoriesDialogOpen] = useState(false);
 
     const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
     const { data: userProfile, isLoading: isProfileLoading, refetch } = useDoc<UserProfile>(userDocRef);
@@ -298,12 +347,16 @@ export default function ProfilePage() {
     }
 
     const actionItems = [
-        { title: t('profile.my_stories'), icon: History, href: '#' },
-        { title: t('profile.favorites'), icon: Heart, href: '#' },
-        { title: t('profile.investment_plans'), icon: DollarSign, href: '#' },
+        { title: t('profile.my_stories'), icon: History, action: () => setIsStoriesDialogOpen(true) },
+        { title: t('profile.favorites'), icon: Heart, action: () => {} },
+        { title: t('profile.investment_plans'), icon: DollarSign, action: () => {} },
     ];
 
+    const currentDisplayName = userProfile?.displayName?.[language] || userProfile?.displayName?.fa || user.displayName;
+    const currentBio = userProfile?.bio?.[language] || userProfile?.bio?.fa;
+
     return (
+        <>
         <div className="container mx-auto max-w-5xl py-8 px-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {/* Left Column: Profile & Actions */}
@@ -315,17 +368,17 @@ export default function ProfilePage() {
                                 <div className="relative mx-auto mb-4 group w-28 h-28">
                                     <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="rounded-full focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 w-full h-full">
                                         <Avatar className="w-full h-full text-4xl">
-                                            <AvatarImage src={userProfile.photoURL || undefined} alt={userProfile.displayName || 'User'} />
-                                            <AvatarFallback>{userProfile.displayName?.[0]}</AvatarFallback>
+                                            <AvatarImage src={userProfile.photoURL || undefined} alt={currentDisplayName || 'User'} />
+                                            <AvatarFallback>{currentDisplayName?.[0]}</AvatarFallback>
                                         </Avatar>
                                         <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                             {isUploading ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Pencil className="h-8 w-8 text-white" />}
                                         </div>
                                     </button>
                                 </div>
-                                <CardTitle>{userProfile.displayName}</CardTitle>
+                                <CardTitle>{currentDisplayName}</CardTitle>
                                 <CardDescription>{userProfile.email}</CardDescription>
-                                {userProfile.bio && <p className="text-sm text-muted-foreground pt-2">{userProfile.bio}</p>}
+                                {currentBio && <p className="text-sm text-muted-foreground pt-2">{currentBio}</p>}
                                 <EditProfileDialog userProfile={userProfile} onProfileUpdate={refetch} />
                             </CardHeader>
                             <CardFooter>
@@ -340,11 +393,9 @@ export default function ProfilePage() {
                     <Card>
                         <CardContent className="p-4 space-y-2">
                              {actionItems.map(item => (
-                                <Button key={item.title} variant="ghost" className="w-full justify-start text-base" asChild>
-                                    <a href={item.href}>
-                                        <item.icon className="ms-2 h-5 w-5 text-muted-foreground" />
-                                        {item.title}
-                                    </a>
+                                <Button key={item.title} variant="ghost" className="w-full justify-start text-base" onClick={item.action}>
+                                    <item.icon className="ms-2 h-5 w-5 text-muted-foreground" />
+                                    {item.title}
                                 </Button>
                             ))}
                         </CardContent>
@@ -357,5 +408,7 @@ export default function ProfilePage() {
                 </div>
             </div>
         </div>
+        <MyStoriesDialog open={isStoriesDialogOpen} onOpenChange={setIsStoriesDialogOpen} />
+        </>
     );
 }

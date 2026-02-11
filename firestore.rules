@@ -33,5 +33,16 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+
+    // Stories:
+    // - Anyone can read stories.
+    // - Authenticated users can create stories for themselves.
+    // - The owner can update (renew) or delete their story.
+    // - Daily creation limit should be handled client-side or with a function.
+    match /stories/{storyId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
   }
 }

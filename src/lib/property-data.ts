@@ -60,3 +60,12 @@ export type Property = {
   aiSummary?: LocalizedString;
   embedding?: number[];
 };
+
+export type Story = {
+  id: string;
+  userId: string;
+  mediaUrl: string;
+  mediaType: 'image' | 'video';
+  createdAt: Timestamp;
+  expiresAt: Timestamp;
+};

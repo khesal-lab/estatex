@@ -11,8 +11,25 @@
           "description": "Unique identifier for the user from Firebase Auth."
         },
         "displayName": {
-          "type": "string",
-          "description": "The display name of the user."
+          "type": "object",
+          "description": "The multilingual display name of the user.",
+          "properties": {
+            "fa": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            },
+            "ar": {
+              "type": "string"
+            },
+            "tr": {
+              "type": "string"
+            },
+            "ru": {
+              "type": "string"
+            }
+          }
         },
         "email": {
           "type": "string",
@@ -34,8 +51,25 @@
           "description": "The user's contact phone number."
         },
         "bio": {
-          "type": "string",
-          "description": "A short bio or description about the user."
+          "type": "object",
+          "description": "A short multilingual bio or description about the user.",
+          "properties": {
+            "fa": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            },
+            "ar": {
+              "type": "string"
+            },
+            "tr": {
+              "type": "string"
+            },
+            "ru": {
+              "type": "string"
+            }
+          }
         }
       },
       "required": [
@@ -56,12 +90,21 @@
         "transactionType": {
           "type": "string",
           "description": "The type of transaction, either for sale or for rent.",
-          "enum": ["sale", "rent"]
+          "enum": [
+            "sale",
+            "rent"
+          ]
         },
         "propertyType": {
           "type": "string",
           "description": "The type of the property.",
-          "enum": ["apartment", "villa", "office", "shop", "land"]
+          "enum": [
+            "apartment",
+            "villa",
+            "office",
+            "shop",
+            "land"
+          ]
         },
         "bedrooms": {
           "type": "number",
@@ -82,55 +125,88 @@
         "deedStatus": {
           "type": "string",
           "description": "The status of the property's title deed.",
-          "enum": ["ready", "under_construction", "not_applicable"]
+          "enum": [
+            "ready",
+            "under_construction",
+            "not_applicable"
+          ]
         },
         "suitableForCitizenship": {
           "type": "boolean",
           "description": "Indicates if the property is suitable for obtaining citizenship."
         },
         "reraPermitNumber": {
-            "type": "string",
-            "description": "RERA permit number, especially for properties in Dubai."
+          "type": "string",
+          "description": "RERA permit number, especially for properties in Dubai."
         },
         "title": {
           "type": "object",
           "description": "The multilingual title of the property listing.",
           "properties": {
-            "fa": { "type": "string" },
-            "en": { "type": "string" },
-            "ar": { "type": "string" },
-            "tr": { "type": "string" },
-            "ru": { "type": "string" }
+            "fa": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            },
+            "ar": {
+              "type": "string"
+            },
+            "tr": {
+              "type": "string"
+            },
+            "ru": {
+              "type": "string"
+            }
           }
         },
         "description": {
           "type": "object",
           "description": "The multilingual detailed description of the property.",
           "properties": {
-            "fa": { "type": "string" },
-            "en": { "type": "string" },
-            "ar": { "type": "string" },
-            "tr": { "type": "string" },
-            "ru": { "type": "string" }
+            "fa": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            },
+            "ar": {
+              "type": "string"
+            },
+            "tr": {
+              "type": "string"
+            },
+            "ru": {
+              "type": "string"
+            }
           },
-          "required": ["fa"]
+          "required": [
+            "fa"
+          ]
         },
         "price": {
           "type": "number",
           "description": "The price of the property (sale price)."
         },
         "rentPrice": {
-            "type": "number",
-            "description": "The monthly rent price of the property."
+          "type": "number",
+          "description": "The monthly rent price of the property."
         },
         "deposit": {
-            "type": "number",
-            "description": "The security deposit for a rental property."
+          "type": "number",
+          "description": "The security deposit for a rental property."
         },
         "currency": {
           "type": "string",
           "description": "The currency of the property price.",
-          "enum": ["toman", "lira", "usd", "eur", "aed", "rub"]
+          "enum": [
+            "toman",
+            "lira",
+            "usd",
+            "eur",
+            "aed",
+            "rub"
+          ]
         },
         "imageUrls": {
           "type": "array",
@@ -144,11 +220,36 @@
           "type": "object",
           "description": "The multilingual list of AI-suggested features for the property.",
           "properties": {
-            "fa": { "type": "array", "items": { "type": "string" } },
-            "en": { "type": "array", "items": { "type": "string" } },
-            "ar": { "type": "array", "items": { "type": "string" } },
-            "tr": { "type": "array", "items": { "type": "string" } },
-            "ru": { "type": "array", "items": { "type": "string" } }
+            "fa": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "en": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "ar": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tr": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "ru": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         },
         "location": {
@@ -190,11 +291,21 @@
           "type": "object",
           "description": "A short, expert multilingual summary of the property generated by AI.",
           "properties": {
-            "fa": { "type": "string" },
-            "en": { "type": "string" },
-            "ar": { "type": "string" },
-            "tr": { "type": "string" },
-            "ru": { "type": "string" }
+            "fa": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            },
+            "ar": {
+              "type": "string"
+            },
+            "tr": {
+              "type": "string"
+            },
+            "ru": {
+              "type": "string"
+            }
           }
         },
         "embedding": {
@@ -219,36 +330,101 @@
       ]
     },
     "ContentPage": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "title": "Content Page",
-        "type": "object",
-        "description": "Represents the editable content for a static page.",
-        "properties": {
-          "title": {
-            "type": "object",
-            "description": "The multilingual title of the page.",
-            "properties": {
-              "fa": { "type": "string" },
-              "en": { "type": "string" },
-              "ar": { "type": "string" },
-              "tr": { "type": "string" },
-              "ru": { "type": "string" }
-            }
-          },
-          "body": {
-            "type": "object",
-            "description": "The multilingual body content of the page.",
-            "properties": {
-              "fa": { "type": "string" },
-              "en": { "type": "string" },
-              "ar": { "type": "string" },
-              "tr": { "type": "string" },
-              "ru": { "type": "string" }
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Content Page",
+      "type": "object",
+      "description": "Represents the editable content for a static page.",
+      "properties": {
+        "title": {
+          "type": "object",
+          "description": "The multilingual title of the page.",
+          "properties": {
+            "fa": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            },
+            "ar": {
+              "type": "string"
+            },
+            "tr": {
+              "type": "string"
+            },
+            "ru": {
+              "type": "string"
             }
           }
         },
-        "required": ["title", "body"]
-      }
+        "body": {
+          "type": "object",
+          "description": "The multilingual body content of the page.",
+          "properties": {
+            "fa": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            },
+            "ar": {
+              "type": "string"
+            },
+            "tr": {
+              "type": "string"
+            },
+            "ru": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "title",
+        "body"
+      ]
+    },
+    "Story": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Story",
+      "type": "object",
+      "description": "Represents a user's story, which is a short-lived media post.",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The UID of the user who created the story."
+        },
+        "mediaUrl": {
+          "type": "string",
+          "description": "Public URL of the story media (image/video) stored in Firebase Storage.",
+          "format": "uri"
+        },
+        "mediaType": {
+          "type": "string",
+          "description": "The type of media.",
+          "enum": [
+            "image",
+            "video"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Date the story was created.",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "description": "Date the story will expire.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "mediaUrl",
+        "mediaType",
+        "createdAt",
+        "expiresAt"
+      ]
+    }
   },
   "auth": {
     "providers": [
@@ -272,7 +448,13 @@
       {
         "name": "content",
         "schema": {
-            "$ref": "#/entities/ContentPage"
+          "$ref": "#/entities/ContentPage"
+        }
+      },
+      {
+        "name": "stories",
+        "schema": {
+          "$ref": "#/entities/Story"
         }
       }
     ]

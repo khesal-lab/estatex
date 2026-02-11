@@ -110,7 +110,13 @@
     "update_success_title": "Profil Güncellendi",
     "update_success_desc": "Profil bilgileriniz başarıyla kaydedildi.",
     "update_error_title": "Güncelleme Hatası",
-    "update_error_desc": "Bilgileriniz kaydedilirken bir sorun oluştu."
+    "update_error_desc": "Bilgileriniz kaydedilirken bir sorun oluştu.",
+    "stories_description": "Aktif hikayelerinizi yönetin ve yenilerini yükleyin.",
+    "active_stories": "Aktif Hikayeler",
+    "no_active_stories": "Aktif hikayeniz yok.",
+    "upload_story": "Yeni Hikaye Yükle",
+    "story_limit_reached": "Günlük yükleme limitinize (3 hikaye) ulaştınız.",
+    "close": "Kapat"
   },
   "add_property_page_title": "Yapay Zeka ile Yeni Bir Mülk Listeleyin",
   "edit_property_page_title": "Mülk İlanını Düzenle",
@@ -259,5 +265,11 @@
     "placeholder": "Örn: Bu mülk iyi bir yatırım mı?",
     "thinking": "Düşünüyorum...",
     "error": "Üzgünüm, şu an yanıt veremiyorum. Lütfen daha sonra tekrar deneyin."
+  },
+  "filter": {
+    "description": "Sonuçları kriterlerinize göre daraltın.",
+    "all": "Tümü",
+    "more_filters_soon": "Yakında daha fazla filtre eklenecektir.",
+    "apply_filters": "Filtreleri Uygula"
   }
 }
