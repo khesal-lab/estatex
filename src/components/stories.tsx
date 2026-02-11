@@ -6,6 +6,8 @@ import placeholderData from '@/lib/placeholder-images.json';
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 
@@ -37,13 +39,11 @@ export function Stories() {
         </div>
       </DialogTrigger>
       
-      {/* 
-        By default DialogContent is centered. We override the styles to place it at the top.
-        We also remove the default padding, border, and background to make our custom panel seamless.
-        The DialogOverlay (the blurred background) is rendered automatically by DialogContent.
-      */}
       <DialogContent className="max-w-xl p-0 top-[5.5rem] translate-y-0 bg-transparent border-none shadow-none">
           <div className="relative bg-card w-full rounded-2xl shadow-lg p-4 animate-in fade-in-0 zoom-in-95">
+            <DialogHeader>
+              <DialogTitle className="sr-only">Stories</DialogTitle>
+            </DialogHeader>
             <ScrollArea className="w-full whitespace-nowrap">
                 <div className="flex w-max gap-6 p-4">
                 {stories.map(story => (
