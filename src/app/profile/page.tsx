@@ -90,7 +90,7 @@ function LoginPrompt() {
                 return;
             }
       
-            if (error.code?.includes('permission-denied')) {
+            if (String(error.code)?.includes('permission-denied')) {
                 const uid = auth.currentUser?.uid || 'unknown_user';
                 const userDocRef = doc(firestore, 'users', uid);
                 const permissionError = new FirestorePermissionError({

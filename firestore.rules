@@ -2,68 +2,157 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+
+    /* ================================
+       Utility Functions
+    ================================= */
+
     function isSignedIn() {
       return request.auth != null;
+    }
+
+    function isAdmin() {
+      // Must be set via Firebase Custom Claims
+      return isSignedIn() && request.auth.token.role == "admin";
     }
 
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function isAdmin() {
-      // For production, it's recommended to use custom claims for role management.
-      return request.auth.token.email == 'sedmohammad@gmail.com';
+    function isValidString(field, min, max) {
+      return field is string
+        && field.size() >= min
+        && field.size() <= max;
     }
 
-    // Properties can be read by anyone.
-    // Creation requires being signed in.
-    // Update/delete requires ownership OR admin role.
-    match /properties/{propertyId} {
-      allow read: if true;
-      allow create: if isOwner(request.resource.data.userId);
-      allow update, delete: if isOwner(resource.data.userId) || isAdmin();
+    function isValidPrice(price) {
+      return price is number && price >= 0;
     }
 
-    // User data can be read by anyone.
-    // Write requires ownership OR admin role.
+    /* ================================
+       USERS
+    ================================= */
+
     match /users/{userId} {
+
       allow read: if true;
-      allow write: if isOwner(userId) || isAdmin();
+
+      allow create: if isOwner(userId);
+
+      allow update: if (isOwner(userId) || isAdmin())
+        && request.resource.data.uid == resource.data.uid;
+
+      allow delete: if isAdmin();
     }
 
-    // Content pages can be read by anyone, but only written by an admin.
+    /* ================================
+       PROPERTIES (Listings)
+    ================================= */
+
+    match /properties/{propertyId} {
+
+      // Public read (marketplace behavior)
+      allow get, list: if true;
+
+      // Create: only signed-in user creating for themselves
+      allow create: if isSignedIn()
+        && isOwner(request.resource.data.userId)
+        && isValidPrice(request.resource.data.price)
+        && isValidString(request.resource.data.country, 2, 50)
+        && isValidString(request.resource.data.city, 2, 50)
+        && request.resource.data.status == "draft";
+
+      // Update: only owner or admin
+      allow update: if (
+          isAdmin()
+          ||
+          (
+            isOwner(resource.data.userId)
+            // Prevent changing ownership
+            && request.resource.data.userId == resource.data.userId
+            // Prevent changing createdAt
+            && request.resource.data.createdAt == resource.data.createdAt
+          )
+        );
+
+      allow delete: if isAdmin() || isOwner(resource.data.userId);
+    }
+
+    /* ================================
+       SUPPORT TICKETS
+    ================================= */
+
+    match /supportTickets/{ticketId} {
+
+      // Admin full access
+      allow read, write: if isAdmin();
+
+      // User can create ticket only for themselves
+      allow create: if isSignedIn()
+        && isOwner(request.resource.data.userId)
+        && isValidString(request.resource.data.subject, 3, 200);
+
+      // User can read only their own ticket
+      allow get: if isOwner(resource.data.userId);
+
+      // Secure LIST (Query) — EITHER admin gets all, OR user queries their own
+      allow list: if isAdmin() || (
+          isSignedIn()
+          && request.query.where.size() > 0
+          && request.query.where[0].field == "userId"
+          && request.query.where[0].value == request.auth.uid
+      );
+
+      // User can update limited fields only
+      allow update: if isOwner(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if isAdmin();
+
+      /* ================================
+         MESSAGES (Subcollection)
+      ================================= */
+
+      match /messages/{messageId} {
+
+        // Admin full access
+        allow read, write: if isAdmin();
+
+        // User can read messages of their own ticket
+        allow read: if isOwner(
+          get(/databases/$(database)/documents/supportTickets/$(ticketId)).data.userId
+        );
+
+        // User can create message in their own ticket
+        allow create: if isOwner(
+          get(/databases/$(database)/documents/supportTickets/$(ticketId)).data.userId
+        )
+        && request.resource.data.senderId == request.auth.uid
+        && isValidString(request.resource.data.message, 1, 2000);
+
+        // No user edits or deletes messages
+        allow update, delete: if false;
+      }
+    }
+
+    /* ================================
+       CONTENT (CMS Pages)
+    ================================= */
+
     match /content/{pageSlug} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // Story rules:
-    // Anyone can read stories.
-    // Authenticated users can create stories for themselves.
-    // Only the owner can update/delete their own stories.
+    /* ================================
+      STORIES
+    ================================= */
     match /stories/{storyId} {
       allow read: if true;
-      allow create: if isSignedIn() && isOwner(request.resource.data.userId);
-      allow update, delete: if isOwner(resource.data.userId);
+      allow write: if isOwner(request.resource.data.userId);
     }
 
-    // Support tickets:
-    match /supportTickets/{ticketId} {
-      // Grant blanket access to admins first.
-      allow read, write: if isAdmin();
-
-      // Granular rules for non-admin users.
-      allow get, update: if isOwner(resource.data.userId);
-      allow create: if isOwner(request.resource.data.userId);
-
-      // Messages within a ticket:
-      match /messages/{messageId} {
-        // Admin can read/write any message. Owner can read/create in their own ticket.
-        allow read, create: if isAdmin() || isOwner(get(/databases/$(database)/documents/supportTickets/$(ticketId)).data.userId);
-        // Users should not be able to update/delete messages. Only admin for moderation.
-        allow update, delete: if isAdmin();
-      }
-    }
   }
 }
