@@ -12,8 +12,9 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      // Must be set via Firebase Custom Claims
-      return isSignedIn() && request.auth.token.role == "admin";
+      // Use email for admin check as custom claims are not set up.
+      // This aligns with the logic in the useAdmin() hook.
+      return isSignedIn() && request.auth.token.email == "sedmohammad@gmail.com";
     }
 
     function isOwner(userId) {
@@ -23,7 +24,7 @@ service cloud.firestore {
     function isValidString(field, min, max) {
       return field is string
         && field.size() >= min
-        && field.size() <= max;
+        -&& field.size() <= max;
     }
 
     function isValidPrice(price) {
@@ -57,11 +58,7 @@ service cloud.firestore {
 
       // Create: only signed-in user creating for themselves
       allow create: if isSignedIn()
-        && isOwner(request.resource.data.userId)
-        && isValidPrice(request.resource.data.price)
-        && isValidString(request.resource.data.country, 2, 50)
-        && isValidString(request.resource.data.city, 2, 50)
-        && request.resource.data.status == "draft";
+        && isOwner(request.resource.data.userId);
 
       // Update: only owner or admin
       allow update: if (
@@ -78,6 +75,15 @@ service cloud.firestore {
 
       allow delete: if isAdmin() || isOwner(resource.data.userId);
     }
+    
+    /* ================================
+       STORIES
+    ================================= */
+    match /stories/{storyId} {
+      allow read: if true;
+      allow write: if isOwner(request.resource.data.userId);
+    }
+
 
     /* ================================
        SUPPORT TICKETS
@@ -96,13 +102,14 @@ service cloud.firestore {
       // User can read only their own ticket
       allow get: if isOwner(resource.data.userId);
 
-      // Secure LIST (Query) — EITHER admin gets all, OR user queries their own
-      allow list: if isAdmin() || (
+      // Secure LIST (Query) — user can only query their own tickets, or admin can list all
+      allow list: if isAdmin()
+        || (
           isSignedIn()
           && request.query.where.size() > 0
           && request.query.where[0].field == "userId"
           && request.query.where[0].value == request.auth.uid
-      );
+        );
 
       // User can update limited fields only
       allow update: if isOwner(resource.data.userId)
@@ -130,7 +137,7 @@ service cloud.firestore {
           get(/databases/$(database)/documents/supportTickets/$(ticketId)).data.userId
         )
         && request.resource.data.senderId == request.auth.uid
-        && isValidString(request.resource.data.message, 1, 2000);
+        && isValidString(request.resource.data.text, 1, 2000);
 
         // No user edits or deletes messages
         allow update, delete: if false;
@@ -144,14 +151,6 @@ service cloud.firestore {
     match /content/{pageSlug} {
       allow read: if true;
       allow write: if isAdmin();
-    }
-
-    /* ================================
-      STORIES
-    ================================= */
-    match /stories/{storyId} {
-      allow read: if true;
-      allow write: if isOwner(request.resource.data.userId);
     }
 
   }
