@@ -102,7 +102,7 @@ service cloud.firestore {
       // User can read only their own ticket
       allow get: if isOwner(resource.data.userId);
 
-      // Secure LIST (Query) — user can only query their own tickets, or admin can list all
+      // Secure LIST (Query) — admin can list all, or user can list their own
       allow list: if isAdmin()
         || (
           isSignedIn()
