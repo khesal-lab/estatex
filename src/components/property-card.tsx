@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Pencil, Trash2, BedDouble, Bath, Ruler, Heart, Sparkles, Clock, RefreshCw, Eye } from 'lucide-react';
+import { Pencil, Trash2, BedDouble, Bath, Ruler, Heart, Sparkles, Clock, RefreshCw, Eye, Repeat } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { PolarGrid, PolarAngleAxis, Radar, RadarChart } from "recharts"
@@ -21,6 +21,9 @@ import { formatDistanceToNow } from 'date-fns';
 import { enUS, ar, tr, ru } from 'date-fns/locale';
 import { faIR } from 'date-fns/locale/fa-IR';
 import type { Locale } from 'date-fns';
+import { useFirestore } from '@/firebase/provider';
+import { doc, updateDoc, increment } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 
 const dateLocales: Record<string, Locale> = {
@@ -95,6 +98,8 @@ function PropertyRadarChart({ analysis, t }: { analysis: AIAnalysis; t: (key: st
 
 export default function PropertyCard({ property, onEdit, onDelete, isExpired, onRenew }: PropertyCardProps) {
   const { language, t, locale } = useLanguage();
+  const firestore = useFirestore();
+  const { toast } = useToast();
   const title = property.title[language] || property.title.fa;
 
   const imageUrl = (property.imageUrls && property.imageUrls.length > 0) 
@@ -120,6 +125,27 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
   const timeSinceCreation = property.createdAt
     ? formatDistanceToNow(property.createdAt.toDate(), { addSuffix: true, locale: dateLocales[language] })
     : '';
+    
+  const handleLike = async (e: React.MouseEvent) => {
+    e.stopPropagation(); // prevent navigation
+    if (!property.id) return;
+    const propertyRef = doc(firestore, 'properties', property.id);
+    try {
+      // Optimistically increment on client? For now, just fire and forget.
+      await updateDoc(propertyRef, {
+        likeCount: increment(1)
+      });
+    } catch (error) {
+      console.error("Error liking property:", error);
+      toast({variant: 'destructive', title: "Error", description: "Could not like property."})
+    }
+  };
+
+  const handleCompare = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toast({title: "Coming Soon!", description: "Compare functionality will be added in a future update."});
+  };
+
 
   return (
     <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group relative">
@@ -211,24 +237,33 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
             </CardFooter>
         ) : (
              <CardFooter className="p-3 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <div className="flex items-center text-muted-foreground" title="Likes">
-                        <Heart className="h-4 w-4 text-red-500" />
-                        <span className="text-xs ms-1">{property.likeCount ?? 0}</span>
-                    </div>
-                    <div className="flex items-center text-muted-foreground" title="Views">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-1" title="Views">
                         <Eye className="h-4 w-4" />
-                        <span className="text-xs ms-1">{property.viewCount ?? 0}</span>
+                        <span>{property.viewCount ?? 0}</span>
+                    </div>
+                     <div className="flex items-center gap-1" title="Likes">
+                        <Heart className="h-4 w-4" />
+                        <span>{property.likeCount ?? 0}</span>
                     </div>
                 </div>
-                 {property.creatorPhotoURL ? (
-                    <Link href={'#'} title={property.creatorDisplayName}>
-                        <Avatar className="h-9 w-9 border-2 border-background">
-                            <AvatarImage src={property.creatorPhotoURL} alt={property.creatorDisplayName || 'User'} />
-                            <AvatarFallback>{property.creatorDisplayName?.[0]}</AvatarFallback>
-                        </Avatar>
-                    </Link>
-                ) : <div className="h-9 w-9" />}
+
+                <div className="flex items-center gap-1">
+                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleLike} title={t('profile.favorites')}>
+                        <Heart className="h-4 w-4 text-muted-foreground hover:text-red-500 hover:fill-red-500/20 transition-colors" />
+                     </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleCompare} title="مقایسه">
+                        <Repeat className="h-4 w-4 text-muted-foreground" />
+                     </Button>
+                    {property.creatorPhotoURL ? (
+                        <Link href={'#'} title={property.creatorDisplayName?.[language] || property.creatorDisplayName?.['fa']}>
+                            <Avatar className="h-9 w-9 border-2 border-background">
+                                <AvatarImage src={property.creatorPhotoURL} alt={property.creatorDisplayName?.[language] || property.creatorDisplayName?.['fa']} />
+                                <AvatarFallback>{property.creatorDisplayName?.[language]?.[0] || property.creatorDisplayName?.['fa']?.[0]}</AvatarFallback>
+                            </Avatar>
+                        </Link>
+                    ) : <div className="h-9 w-9" />}
+                </div>
             </CardFooter>
         )}
     </Card>

@@ -60,20 +60,29 @@ service cloud.firestore {
       allow create: if isSignedIn()
         && isOwner(request.resource.data.userId);
 
-      // Update: only owner or admin, plus allow anyone to increment viewCount
-      allow update: if (
-          isAdmin()
-          ||
-          (
-            isOwner(resource.data.userId)
-            // Prevent changing ownership
-            && request.resource.data.userId == resource.data.userId
-          )
-        ) || (
-          // Allow anyone to increment viewCount by 1, and only viewCount
-          request.resource.data.viewCount == resource.data.viewCount + 1 &&
+      // Update: owner/admin can edit. Anyone can increment viewCount or likeCount.
+      allow update: if
+        isAdmin() || (
+          isOwner(resource.data.userId) &&
+          // Prevent changing ownership
+          request.resource.data.userId == resource.data.userId &&
+          // Allow renewal (updating timestamp)
+          (request.resource.data.diff(resource.data).changedKeys().hasOnly(['createdAt']) ||
+           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description', 'imageUrls', 'location', 'embedding', 'transactionType', 'propertyType', 'size', 'bedrooms', 'bathrooms', 'isFurnished', 'deedStatus', 'suitableForCitizenship', 'reraPermitNumber', 'currency', 'price', 'rentPrice', 'deposit']))
+        )
+      ||
+        // Allow incrementing viewCount
+        (
+          request.resource.data.viewCount == (resource.data.viewCount || 0) + 1 &&
           request.resource.data.diff(resource.data).changedKeys().hasOnly(['viewCount'])
+        )
+      ||
+        // Allow incrementing likeCount
+        (
+          request.resource.data.likeCount == (resource.data.likeCount || 0) + 1 &&
+          request.resource.data.diff(resource.data).changedKeys().hasOnly(['likeCount'])
         );
+
 
       allow delete: if isAdmin() || isOwner(resource.data.userId);
     }
