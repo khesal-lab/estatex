@@ -1,12 +1,12 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
-import { doc, collection } from 'firebase/firestore';
+import { doc, collection, updateDoc, increment } from 'firebase/firestore';
 import Image from 'next/image';
 import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark } from 'lucide-react';
 import { Property } from '@/lib/property-data';
@@ -138,6 +138,21 @@ export default function PropertyDetailPage() {
   const { data: allProperties } = useCollection<Property>(propertiesRef);
 
   const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
+  const viewCountedRef = useRef(false);
+
+  useEffect(() => {
+    // Increment view count once per page load when data is available
+    if (propertyRef && !isLoading && !viewCountedRef.current) {
+      viewCountedRef.current = true; // Mark as attempted to prevent re-triggering
+      updateDoc(propertyRef, {
+        viewCount: increment(1)
+      }).catch(err => {
+        // This is a non-critical operation, so we can fail silently.
+        // Log to console for debugging purposes.
+        console.warn("Failed to increment view count:", err.message);
+      });
+    }
+  }, [propertyRef, isLoading]);
 
   useEffect(() => {
     if (property && property.embedding && allProperties) {

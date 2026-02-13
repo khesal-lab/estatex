@@ -60,7 +60,7 @@ service cloud.firestore {
       allow create: if isSignedIn()
         && isOwner(request.resource.data.userId);
 
-      // Update: only owner or admin
+      // Update: only owner or admin, plus allow anyone to increment viewCount
       allow update: if (
           isAdmin()
           ||
@@ -69,6 +69,10 @@ service cloud.firestore {
             // Prevent changing ownership
             && request.resource.data.userId == resource.data.userId
           )
+        ) || (
+          // Allow anyone to increment viewCount by 1, and only viewCount
+          request.resource.data.viewCount == resource.data.viewCount + 1 &&
+          request.resource.data.diff(resource.data).changedKeys().hasOnly(['viewCount'])
         );
 
       allow delete: if isAdmin() || isOwner(resource.data.userId);

@@ -59,6 +59,8 @@ export type Property = {
   aiAnalysis?: AIAnalysis;
   aiSummary?: LocalizedString;
   embedding?: number[];
+  viewCount?: number;
+  likeCount?: number;
 };
 
 export type Story = {

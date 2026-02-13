@@ -318,6 +318,14 @@
           "items": {
             "type": "number"
           }
+        },
+        "viewCount": {
+          "type": "number",
+          "description": "The number of times the property listing has been viewed."
+        },
+        "likeCount": {
+          "type": "number",
+          "description": "The number of times the property listing has been liked."
         }
       },
       "required": [

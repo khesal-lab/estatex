@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Pencil, Trash2, BedDouble, Bath, Ruler, Heart, ThumbsUp, Scale, Sparkles, Clock, RefreshCw } from 'lucide-react';
+import { Pencil, Trash2, BedDouble, Bath, Ruler, Heart, Sparkles, Clock, RefreshCw, Eye } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { PolarGrid, PolarAngleAxis, Radar, RadarChart } from "recharts"
@@ -55,7 +55,7 @@ function PropertyRadarChart({ analysis, t }: { analysis: AIAnalysis; t: (key: st
         return (
              <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-full p-4">
                 <Sparkles className="w-8 h-8 mb-2" />
-                <p className="text-xs">{t('property_card.analysis.not_enough_data')}</p>
+                <p className="text-xs">{t('property_card.analysis.no_data')}</p>
             </div>
         )
     }
@@ -211,16 +211,15 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
             </CardFooter>
         ) : (
              <CardFooter className="p-3 flex items-center justify-between">
-                <div className="flex items-center">
-                    <Button variant="ghost" size="icon" className="w-8 h-8">
-                        <Heart className="h-4 w-4 text-muted-foreground" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="w-8 h-8">
-                        <ThumbsUp className="h-4 w-4 text-muted-foreground" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="w-8 h-8">
-                        <Scale className="h-4 w-4 text-muted-foreground" />
-                    </Button>
+                <div className="flex items-center gap-4">
+                    <div className="flex items-center text-muted-foreground" title="Likes">
+                        <Heart className="h-4 w-4 text-red-500" />
+                        <span className="text-xs ms-1">{property.likeCount ?? 0}</span>
+                    </div>
+                    <div className="flex items-center text-muted-foreground" title="Views">
+                        <Eye className="h-4 w-4" />
+                        <span className="text-xs ms-1">{property.viewCount ?? 0}</span>
+                    </div>
                 </div>
                  {property.creatorPhotoURL ? (
                     <Link href={'#'} title={property.creatorDisplayName}>
