@@ -124,7 +124,17 @@
     "stories_coming_soon": "Bu özellik şu anda geliştirme aşamasındadır ve yakında uygulamaya eklenecektir. Heyecan verici haberler için bizi izlemeye devam edin!",
     "renew_success_title": "İlan başarıyla yenilendi!",
     "renew_error_title": "İlan yenilenirken hata oluştu",
-    "expired_properties_title": "Süresi Dolan İlanlar"
+    "expired_properties_title": "Süresi Dolan İlanlar",
+    "voucher_card_title": "Kupon Kullan",
+    "voucher_card_desc": "İlan limitinizi artırmak için kodunuzu girin.",
+    "voucher_placeholder": "Aktivasyon kodu...",
+    "voucher_redeem_button": "Kullan",
+    "voucher_empty_title": "Kodu girin",
+    "voucher_invalid_title": "Geçersiz kod",
+    "voucher_used_title": "Bu kod zaten kullanılmış",
+    "voucher_success_title": "Kod başarıyla kullanıldı!",
+    "voucher_success_desc": "Mülk limitiniz {limit} olarak artırıldı.",
+    "voucher_error_title": "Kod kullanılırken hata oluştu"
   },
   "add_property_page_title": "Yapay Zeka ile Yeni Bir Mülk Listeleyin",
   "edit_property_page_title": "Mülk İlanını Düzenle",
@@ -304,6 +314,25 @@
       "resolve_ticket_button": "Çözüldü Olarak İşaretle",
       "reopen_ticket_button": "Talebi Yeniden Aç",
       "chat_title": "{user} ile sohbet et"
+    },
+    "vouchers": {
+      "page_title": "Kuponları Yönet",
+      "create_title": "Yeni Kupon Oluştur",
+      "create_desc": "Bir kullanıcının mülk listeleme limitini artırmak için bir kupon kodu oluşturun.",
+      "list_title": "Kupon Listesi",
+      "list_desc": "Oluşturulan kuponları görüntüleyin ve yönetin.",
+      "code": "Kupon Kodu",
+      "property_limit": "Mülk Limiti",
+      "status": "Durum",
+      "used_by": "Kullanan",
+      "generate_new": "Yeni Oluştur",
+      "create_button": "Kupon Oluştur",
+      "invalid_input": "Kod ve limit geçerli olmalıdır.",
+      "create_success": "Kupon başarıyla oluşturuldu.",
+      "create_error": "Kupon oluşturulurken hata oluştu.",
+      "status_used": "Kullanıldı",
+      "status_available": "Mevcut",
+      "no_vouchers": "Hiç kupon oluşturulmadı."
     }
   },
   "support": {

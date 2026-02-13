@@ -124,7 +124,17 @@
     "stories_coming_soon": "این قابلیت در حال حاضر در دست توسعه است و به زودی به برنامه اضافه خواهد شد. منتظر خبرهای هیجان‌انگیز باشید!",
     "renew_success_title": "آگهی با موفقیت تمدید شد!",
     "renew_error_title": "خطا در تمدید آگهی",
-    "expired_properties_title": "آگهی‌های منقضی شده"
+    "expired_properties_title": "آگهی‌های منقضی شده",
+    "voucher_card_title": "فعال‌سازی کد ووچر",
+    "voucher_card_desc": "برای افزایش ظرفیت ثبت آگهی، کد خود را وارد کنید.",
+    "voucher_placeholder": "کد فعال‌سازی...",
+    "voucher_redeem_button": "فعال‌سازی",
+    "voucher_empty_title": "کد را وارد کنید",
+    "voucher_invalid_title": "کد نامعتبر است",
+    "voucher_used_title": "این کد قبلا استفاده شده است",
+    "voucher_success_title": "کد با موفقیت فعال شد!",
+    "voucher_success_desc": "ظرفیت آگهی شما به {limit} عدد افزایش یافت.",
+    "voucher_error_title": "خطا در فعال‌سازی کد"
   },
   "add_property_page_title": "ثبت آگهی جدید با کمک هوش مصنوعی",
   "edit_property_page_title": "ویرایش آگهی",
@@ -304,6 +314,25 @@
       "resolve_ticket_button": "علامت‌گذاری به عنوان حل شده",
       "reopen_ticket_button": "بازگشایی تیکت",
       "chat_title": "گفتگو با {user}"
+    },
+    "vouchers": {
+      "page_title": "مدیریت ووچرها",
+      "create_title": "ایجاد ووچر جدید",
+      "create_desc": "یک کد ووچر برای افزایش ظرفیت ثبت آگهی کاربران ایجاد کنید.",
+      "list_title": "لیست ووچرها",
+      "list_desc": "ووچرهای ایجاد شده را مشاهده و مدیریت کنید.",
+      "code": "کد ووچر",
+      "property_limit": "ظرفیت آگهی",
+      "status": "وضعیت",
+      "used_by": "استفاده شده توسط",
+      "generate_new": "ایجاد کد جدید",
+      "create_button": "ایجاد ووچر",
+      "invalid_input": "کد و ظرفیت باید معتبر باشند.",
+      "create_success": "ووچر با موفقیت ایجاد شد.",
+      "create_error": "خطا در ایجاد ووچر.",
+      "status_used": "استفاده شده",
+      "status_available": "موجود",
+      "no_vouchers": "هیچ ووچری ایجاد نشده است."
     }
   },
   "support": {

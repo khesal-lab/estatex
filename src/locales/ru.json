@@ -124,7 +124,17 @@
     "stories_coming_soon": "Эта функция в настоящее время находится в разработке и скоро будет добавлена в приложение. Следите за новостями!",
     "renew_success_title": "Объявление успешно обновлено!",
     "renew_error_title": "Ошибка при обновлении объявления",
-    "expired_properties_title": "Истекшие объявления"
+    "expired_properties_title": "Истекшие объявления",
+    "voucher_card_title": "Активировать ваучер",
+    "voucher_card_desc": "Введите свой код, чтобы увеличить лимит объявлений.",
+    "voucher_placeholder": "Код активации...",
+    "voucher_redeem_button": "Активировать",
+    "voucher_empty_title": "Введите код",
+    "voucher_invalid_title": "Неверный код",
+    "voucher_used_title": "Этот код уже использован",
+    "voucher_success_title": "Код успешно активирован!",
+    "voucher_success_desc": "Ваш лимит объектов увеличен до {limit}.",
+    "voucher_error_title": "Ошибка при активации кода"
   },
   "add_property_page_title": "Разместить новое объявление с помощью ИИ",
   "edit_property_page_title": "Редактировать объявление о недвижимости",
@@ -304,6 +314,25 @@
       "resolve_ticket_button": "Отметить как решенное",
       "reopen_ticket_button": "Возобновить тикет",
       "chat_title": "Чат с {user}"
+    },
+    "vouchers": {
+      "page_title": "Управление ваучерами",
+      "create_title": "Создать новый ваучер",
+      "create_desc": "Создайте код ваучера, чтобы увеличить лимит объявлений пользователя.",
+      "list_title": "Список ваучеров",
+      "list_desc": "Просмотр и управление созданными ваучерами.",
+      "code": "Код ваучера",
+      "property_limit": "Лимит объектов",
+      "status": "Статус",
+      "used_by": "Использовано",
+      "generate_new": "Сгенерировать новый",
+      "create_button": "Создать ваучер",
+      "invalid_input": "Код и лимит должны быть действительными.",
+      "create_success": "Ваучер успешно создан.",
+      "create_error": "Ошибка при создании ваучера.",
+      "status_used": "Использован",
+      "status_available": "Доступен",
+      "no_vouchers": "Ваучеры не созданы."
     }
   },
   "support": {

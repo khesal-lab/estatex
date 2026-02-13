@@ -124,7 +124,17 @@
     "stories_coming_soon": "هذه الميزة قيد التطوير حاليًا وستتم إضافتها إلى التطبيق قريبًا. ترقبوا الأخبار المثيرة!",
     "renew_success_title": "تم تجديد الإعلان بنجاح!",
     "renew_error_title": "خطأ في تجديد الإعلان",
-    "expired_properties_title": "الإعلانات منتهية الصلاحية"
+    "expired_properties_title": "الإعلانات منتهية الصلاحية",
+    "voucher_card_title": "استرداد القسيمة",
+    "voucher_card_desc": "أدخل الرمز الخاص بك لزيادة حد قائمتك.",
+    "voucher_placeholder": "رمز التفعيل...",
+    "voucher_redeem_button": "استرداد",
+    "voucher_empty_title": "أدخل الرمز",
+    "voucher_invalid_title": "رمز غير صالح",
+    "voucher_used_title": "هذا الرمز مستخدم بالفعل",
+    "voucher_success_title": "تم استرداد الرمز بنجاح!",
+    "voucher_success_desc": "تمت زيادة حد الممتلكات الخاصة بك إلى {limit}.",
+    "voucher_error_title": "خطأ في استرداد الرمز"
   },
   "add_property_page_title": "إدراج عقار جديد بمساعدة الذكاء الاصطناعي",
   "edit_property_page_title": "تعديل قائمة العقارات",
@@ -304,6 +314,25 @@
       "resolve_ticket_button": "وضع علامة كمحلول",
       "reopen_ticket_button": "إعادة فتح التذكرة",
       "chat_title": "التحدث مع {user}"
+    },
+    "vouchers": {
+      "page_title": "إدارة القسائم",
+      "create_title": "إنشاء قسيمة جديدة",
+      "create_desc": "إنشاء رمز قسيمة لزيادة حد قائمة عقارات المستخدم.",
+      "list_title": "قائمة القسائم",
+      "list_desc": "عرض وإدارة القسائم التي تم إنشاؤها.",
+      "code": "رمز القسيمة",
+      "property_limit": "حد العقارات",
+      "status": "الحالة",
+      "used_by": "مستخدمة من قبل",
+      "generate_new": "إنشاء جديد",
+      "create_button": "إنشاء قسيمة",
+      "invalid_input": "يجب أن يكون الرمز والحد صالحين.",
+      "create_success": "تم إنشاء القسيمة بنجاح.",
+      "create_error": "خطأ في إنشاء القسيمة.",
+      "status_used": "مستخدم",
+      "status_available": "متاح",
+      "no_vouchers": "لم يتم إنشاء أي قسائم."
     }
   },
   "support": {

@@ -9,11 +9,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy } from 'lucide-react';
-import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket } from 'lucide-react';
+import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
-import { Property } from '@/lib/property-data';
+import { Property, VoucherCode } from '@/lib/property-data';
 import { useMemo, useState, useRef, useEffect, ChangeEvent, FormEvent } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -49,6 +49,87 @@ const languages: { value: Language; label: string }[] = [
     { value: 'tr', label: 'Türkçe' },
     { value: 'ru', label: 'Русский' },
 ];
+
+function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: () => void }) {
+    const firestore = useFirestore();
+    const { t } = useLanguage();
+    const { toast } = useToast();
+    const [code, setCode] = useState('');
+    const [isRedeeming, setIsRedeeming] = useState(false);
+
+    const handleRedeem = async () => {
+        if (!code.trim()) {
+            toast({ variant: 'destructive', title: t('profile.voucher_empty_title') });
+            return;
+        }
+        setIsRedeeming(true);
+
+        const voucherRef = doc(firestore, 'voucherCodes', code);
+        const userRef = doc(firestore, 'users', user.uid);
+
+        try {
+            const voucherSnap = await getDoc(voucherRef);
+
+            if (!voucherSnap.exists()) {
+                toast({ variant: 'destructive', title: t('profile.voucher_invalid_title') });
+                setIsRedeeming(false);
+                return;
+            }
+
+            const voucherData = voucherSnap.data() as VoucherCode;
+
+            if (voucherData.isUsed) {
+                toast({ variant: 'destructive', title: t('profile.voucher_used_title') });
+                setIsRedeeming(false);
+                return;
+            }
+
+            const batch = writeBatch(firestore);
+
+            batch.update(voucherRef, {
+                isUsed: true,
+                usedBy: user.uid,
+            });
+
+            batch.update(userRef, {
+                propertyLimit: voucherData.propertyLimit
+            });
+            
+            await batch.commit();
+
+            toast({ title: t('profile.voucher_success_title'), description: t('profile.voucher_success_desc').replace('{limit}', voucherData.propertyLimit.toString()) });
+            onUpdate(); // Refetch user profile data
+            setCode('');
+
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: t('profile.voucher_error_title') });
+            console.error("Voucher redemption failed:", error);
+        } finally {
+            setIsRedeeming(false);
+        }
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Ticket className="h-5 w-5"/>
+                    {t('profile.voucher_card_title')}
+                </CardTitle>
+                <CardDescription>{t('profile.voucher_card_desc')}</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className='flex gap-2'>
+                    <Input placeholder={t('profile.voucher_placeholder')} value={code} onChange={e => setCode(e.target.value)} />
+                    <Button onClick={handleRedeem} disabled={isRedeeming}>
+                        {isRedeeming && <Loader2 className="ms-2 h-4 w-4 animate-spin" />}
+                        {t('profile.voucher_redeem_button')}
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
 
 // Component to show when the user is not logged in
 function LoginPrompt() {
@@ -477,6 +558,8 @@ export default function ProfilePage() {
                             </CardFooter>
                         </Card>
                     )}
+
+                    {userProfile && <RedeemVoucherCard user={userProfile} onUpdate={refetch} />}
 
                     <Card>
                         <CardContent className="p-4 space-y-2">

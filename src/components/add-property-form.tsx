@@ -34,7 +34,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Switch } from './ui/switch';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import type { UserProfile } from '@/app/profile/page';
@@ -651,7 +651,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             </CardContent>
             <CardFooter>
                 <Button asChild className="w-full">
-                    <a href='mailto:sedmohammad@gmail.com'>{t('profile.contact_support')}</a>
+                    <Link href="/profile/support">{t('profile.contact_support')}</Link>
                 </Button>
             </CardFooter>
         </Card>

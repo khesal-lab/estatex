@@ -78,3 +78,11 @@ export type User = {
   email: string;
   photoURL: string;
 };
+
+export type VoucherCode = {
+  id: string;
+  propertyLimit: number;
+  isUsed: boolean;
+  usedBy: string | null;
+  createdAt: Timestamp;
+};

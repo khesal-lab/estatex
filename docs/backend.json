@@ -510,6 +510,38 @@
         "text",
         "createdAt"
       ]
+    },
+    "VoucherCode": {
+      "title": "Voucher Code",
+      "type": "object",
+      "description": "Represents a voucher code for increasing property listing limits.",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "The unique voucher code string."
+        },
+        "propertyLimit": {
+          "type": "number",
+          "description": "The new property limit this voucher grants."
+        },
+        "isUsed": {
+          "type": "boolean",
+          "description": "Whether the voucher has been redeemed."
+        },
+        "usedBy": {
+          "type": "string",
+          "description": "The UID of the user who redeemed the voucher."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "propertyLimit",
+        "isUsed"
+      ]
     }
   },
   "auth": {
@@ -547,6 +579,12 @@
         "name": "supportTickets",
         "schema": {
           "$ref": "#/entities/SupportTicket"
+        }
+      },
+      {
+        "name": "voucherCodes",
+        "schema": {
+          "$ref": "#/entities/VoucherCode"
         }
       }
     ]

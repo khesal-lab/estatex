@@ -24,7 +24,7 @@ service cloud.firestore {
     function isValidString(field, min, max) {
       return field is string
         && field.size() >= min
-        -&& field.size() <= max;
+        && field.size() <= max;
     }
 
     function isValidPrice(price) {
@@ -41,11 +41,29 @@ service cloud.firestore {
 
       allow create: if isOwner(userId);
 
-      allow update: if (isOwner(userId) || isAdmin())
-        && request.resource.data.uid == resource.data.uid;
+      allow update: if (isOwner(userId) || isAdmin());
+        
 
       allow delete: if isAdmin();
     }
+    
+    /* ================================
+       VOUCHER CODES
+    ================================= */
+    
+    match /voucherCodes/{codeId} {
+      // Admins have full access
+      allow read, write: if isAdmin();
+      
+      // Allow a signed-in user to redeem a voucher.
+      // They can only set isUsed to true if it was false,
+      // and must set usedBy to their own UID.
+      allow update: if isSignedIn()
+        && request.resource.data.isUsed == true
+        && resource.data.isUsed == false
+        && request.resource.data.usedBy == request.auth.uid;
+    }
+
 
     /* ================================
        PROPERTIES (Listings)

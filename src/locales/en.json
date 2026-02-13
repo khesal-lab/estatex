@@ -124,7 +124,17 @@
     "stories_coming_soon": "This feature is currently under development and will be added to the app soon. Stay tuned for exciting news!",
     "renew_success_title": "Listing renewed successfully!",
     "renew_error_title": "Error renewing listing",
-    "expired_properties_title": "Expired Listings"
+    "expired_properties_title": "Expired Listings",
+    "voucher_card_title": "Redeem Voucher",
+    "voucher_card_desc": "Enter your code to increase your listing limit.",
+    "voucher_placeholder": "Activation code...",
+    "voucher_redeem_button": "Redeem",
+    "voucher_empty_title": "Enter code",
+    "voucher_invalid_title": "Invalid code",
+    "voucher_used_title": "This code has already been used",
+    "voucher_success_title": "Code redeemed successfully!",
+    "voucher_success_desc": "Your property limit has been increased to {limit}.",
+    "voucher_error_title": "Error redeeming code"
   },
   "add_property_page_title": "List a New Property with AI",
   "edit_property_page_title": "Edit Property Listing",
@@ -304,6 +314,25 @@
       "resolve_ticket_button": "Mark as Resolved",
       "reopen_ticket_button": "Re-open Ticket",
       "chat_title": "Chat with {user}"
+    },
+    "vouchers": {
+      "page_title": "Manage Vouchers",
+      "create_title": "Create New Voucher",
+      "create_desc": "Create a voucher code to increase a user's property listing limit.",
+      "list_title": "Voucher List",
+      "list_desc": "View and manage created vouchers.",
+      "code": "Voucher Code",
+      "property_limit": "Property Limit",
+      "status": "Status",
+      "used_by": "Used By",
+      "generate_new": "Generate New",
+      "create_button": "Create Voucher",
+      "invalid_input": "Code and limit must be valid.",
+      "create_success": "Voucher created successfully.",
+      "create_error": "Error creating voucher.",
+      "status_used": "Used",
+      "status_available": "Available",
+      "no_vouchers": "No vouchers have been created."
     }
   },
   "support": {
