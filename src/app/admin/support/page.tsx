@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/context/language-context';
 import { formatDistanceToNow } from 'date-fns';
 import { fa, enUS, ar, tr, ru } from 'date-fns/locale';
+import type { Locale } from 'date-fns';
 
 type SupportTicket = {
   id: string;
@@ -25,7 +26,13 @@ type SupportTicket = {
   };
 };
 
-const dateLocales = { fa, en: enUS, ar, tr, ru };
+const dateLocales: Record<string, Locale> = {
+  fa: fa,
+  en: enUS,
+  ar: ar,
+  tr: tr,
+  ru: ru,
+};
 
 export default function AdminSupportPage() {
   const firestore = useFirestore();

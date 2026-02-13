@@ -17,6 +17,7 @@ import { Loader2, PlusCircle, ChevronRight, MessageSquare, Ticket } from 'lucide
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { fa, enUS, ar, tr, ru } from 'date-fns/locale';
+import type { Locale } from 'date-fns';
 
 type SupportTicket = {
   id: string;
@@ -25,7 +26,13 @@ type SupportTicket = {
   lastUpdatedAt: { toDate: () => Date };
 };
 
-const dateLocales = { fa, en: enUS, ar, tr, ru };
+const dateLocales: Record<string, Locale> = {
+  fa: fa,
+  en: enUS,
+  ar: ar,
+  tr: tr,
+  ru: ru,
+};
 
 function NewTicketDialog({ onTicketCreated }: { onTicketCreated: () => void }) {
   const { t } = useLanguage();
