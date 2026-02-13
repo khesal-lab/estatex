@@ -69,7 +69,10 @@
       "not_enough_data": "Not enough data for chart"
     },
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "expired": "Expired",
+    "expired_desc": "To show this listing again, renew it.",
+    "renew": "Renew Listing"
   },
   "profile": {
     "my_properties": "My Properties",
@@ -114,7 +117,10 @@
     "update_error_title": "Update Error",
     "update_error_desc": "There was a problem saving your information.",
     "close": "Close",
-    "stories_coming_soon": "This feature is currently under development and will be added to the app soon. Stay tuned for exciting news!"
+    "stories_coming_soon": "This feature is currently under development and will be added to the app soon. Stay tuned for exciting news!",
+    "renew_success_title": "Listing renewed successfully!",
+    "renew_error_title": "Error renewing listing",
+    "expired_properties_title": "Expired Listings"
   },
   "add_property_page_title": "List a New Property with AI",
   "edit_property_page_title": "Edit Property Listing",

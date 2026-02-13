@@ -287,6 +287,20 @@ function UserProperties({ properties, isLoading }: { properties: Property[] | nu
             setPropertyToDelete(null);
         }
     };
+    
+    const handleRenew = async (propertyId: string) => {
+        const docRef = doc(firestore, 'properties', propertyId);
+        try {
+          await updateDoc(docRef, {
+            createdAt: serverTimestamp()
+          });
+          toast({ title: t('profile.renew_success_title') });
+        } catch (error) {
+          console.error("Failed to renew property:", error);
+          toast({ variant: 'destructive', title: t('profile.renew_error_title') });
+        }
+    };
+
 
     if (isLoading) return <div className="text-center py-8"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>;
     if (!properties || properties.length === 0) {
@@ -300,16 +314,46 @@ function UserProperties({ properties, isLoading }: { properties: Property[] | nu
             </Card>
         )
     }
+    
+    const now = new Date();
+    const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
+    const activeProperties: Property[] = [];
+    const expiredProperties: Property[] = [];
+
+    properties.forEach(p => {
+        if (!p.createdAt) {
+            activeProperties.push(p);
+            return;
+        }
+        const isExpired = now.getTime() > (p.createdAt.toDate().getTime() + thirtyDaysInMs);
+        if (isExpired) {
+            expiredProperties.push(p);
+        } else {
+            activeProperties.push(p);
+        }
+    });
 
     return (
         <>
             <div className="col-span-1 md:col-span-3 mt-8 md:mt-0">
                 <h2 className="text-2xl font-bold mb-4 text-center md:text-start">{t('profile.my_properties')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {properties.map(p => (
+                    {activeProperties.map(p => (
                         <PropertyCard key={p.id} property={p} onEdit={() => router.push(`/edit/${p.id}`)} onDelete={() => handleDeleteRequest(p.id)} />
                     ))}
                 </div>
+
+                {expiredProperties.length > 0 && (
+                    <>
+                        <h3 className="text-xl font-bold mt-12 mb-4 text-center md:text-start text-destructive">{t('profile.expired_properties_title')}</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {expiredProperties.map(p => (
+                                <PropertyCard key={p.id} property={p} onRenew={handleRenew} isExpired={true} />
+                            ))}
+                        </div>
+                    </>
+                )}
+
             </div>
             <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                 <AlertDialogContent>

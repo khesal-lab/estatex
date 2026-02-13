@@ -11,12 +11,17 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Pencil, Trash2, BedDouble, Bath, Ruler, Heart, ThumbsUp, Scale, Sparkles } from 'lucide-react';
+import { Pencil, Trash2, BedDouble, Bath, Ruler, Heart, ThumbsUp, Scale, Sparkles, Clock, RefreshCw } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { PolarGrid, PolarAngleAxis, Radar, RadarChart } from "recharts"
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { AIAnalysis } from '@/lib/property-data';
+import { formatDistanceToNow } from 'date-fns';
+import { fa, enUS, ar, tr, ru } from 'date-fns/locale';
+
+
+const dateLocales = { fa, en: enUS, ar, tr, ru };
 
 type PropertyCardProps = {
   property: Property & {
@@ -26,6 +31,8 @@ type PropertyCardProps = {
   };
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
+  isExpired?: boolean;
+  onRenew?: (id: string) => void;
 };
 
 function PropertyRadarChart({ analysis, t }: { analysis: AIAnalysis; t: (key: string) => string; }) {
@@ -78,7 +85,7 @@ function PropertyRadarChart({ analysis, t }: { analysis: AIAnalysis; t: (key: st
 }
 
 
-export default function PropertyCard({ property, onEdit, onDelete }: PropertyCardProps) {
+export default function PropertyCard({ property, onEdit, onDelete, isExpired, onRenew }: PropertyCardProps) {
   const { language, t, locale } = useLanguage();
   const title = property.title[language] || property.title.fa;
 
@@ -102,14 +109,33 @@ export default function PropertyCard({ property, onEdit, onDelete }: PropertyCar
   const similarityPercentage = property.similarity != null ? Math.round(property.similarity * 100) : null;
   const features = property.features?.[language]?.slice(0, 3) ?? [];
 
+  const timeSinceCreation = property.createdAt
+    ? formatDistanceToNow(property.createdAt.toDate(), { addSuffix: true, locale: dateLocales[language] })
+    : '';
 
   return (
-    <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group">
+    <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col h-full group relative">
+        {isExpired && onRenew && (
+            <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-20 flex flex-col items-center justify-center gap-4 p-4 text-center">
+                <Badge variant="destructive" className="text-base py-1 px-4">{t('property_card.expired')}</Badge>
+                <p className="text-sm text-muted-foreground">{t('property_card.expired_desc')}</p>
+                <Button onClick={() => onRenew(property.id)}>
+                    <RefreshCw className="ms-2 h-4 w-4" />
+                    {t('property_card.renew')}
+                </Button>
+            </div>
+        )}
         <CardHeader className="p-0 relative">
             {similarityPercentage !== null && (
             <Badge variant="default" className="z-10 absolute top-3 left-3 border border-background/50 shadow-md">
                 {t('home.similarity').replace('{score}', similarityPercentage.toString())}
             </Badge>
+            )}
+            {timeSinceCreation && !isExpired && (
+              <Badge variant="secondary" className="z-10 absolute top-3 end-3 border border-background/50 shadow-md flex items-center gap-1">
+                <Clock className="h-3 w-3" />
+                {timeSinceCreation}
+              </Badge>
             )}
             <div className="relative w-full h-48">
                 <Link href={`/property/${property.id}`}>

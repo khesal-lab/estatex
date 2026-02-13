@@ -68,8 +68,6 @@ service cloud.firestore {
             isOwner(resource.data.userId)
             // Prevent changing ownership
             && request.resource.data.userId == resource.data.userId
-            // Prevent changing createdAt
-            && request.resource.data.createdAt == resource.data.createdAt
           )
         );
 

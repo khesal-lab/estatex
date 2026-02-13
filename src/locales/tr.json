@@ -69,7 +69,10 @@
       "not_enough_data": "Grafik için yeterli veri yok"
     },
     "edit": "Düzenle",
-    "delete": "Sil"
+    "delete": "Sil",
+    "expired": "Süresi Doldu",
+    "expired_desc": "Bu ilanı tekrar göstermek için yenileyin.",
+    "renew": "İlanı Yenile"
   },
   "profile": {
     "my_properties": "İlanlarım",
@@ -114,7 +117,10 @@
     "update_error_title": "Güncelleme Hatası",
     "update_error_desc": "Bilgileriniz kaydedilirken bir sorun oluştu.",
     "close": "Kapat",
-    "stories_coming_soon": "Bu özellik şu anda geliştirme aşamasındadır ve yakında uygulamaya eklenecektir. Heyecan verici haberler için bizi izlemeye devam edin!"
+    "stories_coming_soon": "Bu özellik şu anda geliştirme aşamasındadır ve yakında uygulamaya eklenecektir. Heyecan verici haberler için bizi izlemeye devam edin!",
+    "renew_success_title": "İlan başarıyla yenilendi!",
+    "renew_error_title": "İlan yenilenirken hata oluştu",
+    "expired_properties_title": "Süresi Dolan İlanlar"
   },
   "add_property_page_title": "Yapay Zeka ile Yeni Bir Mülk Listeleyin",
   "edit_property_page_title": "Mülk İlanını Düzenle",
