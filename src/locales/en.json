@@ -72,7 +72,11 @@
     "delete": "Delete",
     "expired": "Expired",
     "expired_desc": "To show this listing again, renew it.",
-    "renew": "Renew Listing"
+    "renew": "Renew Listing",
+    "like_login_required": "You must be logged in to like a property.",
+    "like_success_title": "Liked!",
+    "like_error_title": "Error",
+    "like_error_desc": "Could not like the property at this time."
   },
   "profile": {
     "my_properties": "My Properties",

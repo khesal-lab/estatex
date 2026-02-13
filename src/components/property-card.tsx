@@ -21,7 +21,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { enUS, ar, tr, ru } from 'date-fns/locale';
 import { faIR } from 'date-fns/locale/fa-IR';
 import type { Locale } from 'date-fns';
-import { useFirestore } from '@/firebase/provider';
+import { useFirebase } from '@/firebase/provider';
 import { doc, updateDoc, increment } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 
@@ -98,7 +98,7 @@ function PropertyRadarChart({ analysis, t }: { analysis: AIAnalysis; t: (key: st
 
 export default function PropertyCard({ property, onEdit, onDelete, isExpired, onRenew }: PropertyCardProps) {
   const { language, t, locale } = useLanguage();
-  const firestore = useFirestore();
+  const { firestore, user } = useFirebase();
   const { toast } = useToast();
   const title = property.title[language] || property.title.fa;
 
@@ -127,17 +127,35 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
     : '';
     
   const handleLike = async (e: React.MouseEvent) => {
-    e.stopPropagation(); // prevent navigation
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (!user) {
+        toast({
+            variant: 'destructive',
+            title: t('profile.login_card_title'),
+            description: t('property_card.like_login_required'),
+        });
+        return;
+    }
+
     if (!property.id) return;
     const propertyRef = doc(firestore, 'properties', property.id);
+    
     try {
-      // Optimistically increment on client? For now, just fire and forget.
-      await updateDoc(propertyRef, {
-        likeCount: increment(1)
-      });
+        await updateDoc(propertyRef, {
+            likeCount: increment(1)
+        });
+        toast({
+            title: t('property_card.like_success_title'),
+        });
     } catch (error) {
-      console.error("Error liking property:", error);
-      toast({variant: 'destructive', title: "Error", description: "Could not like property."})
+        console.error("Error liking property:", error);
+        toast({
+            variant: 'destructive',
+            title: t('property_card.like_error_title'),
+            description: t('property_card.like_error_desc')
+        })
     }
   };
 

@@ -72,7 +72,11 @@
     "delete": "حذف",
     "expired": "منتهي الصلاحية",
     "expired_desc": "لعرض هذا الإعلان مرة أخرى، قم بتجديده.",
-    "renew": "تجديد الإعلان"
+    "renew": "تجديد الإعلان",
+    "like_login_required": "يجب عليك تسجيل الدخول لتسجيل الإعجاب بالعقار.",
+    "like_success_title": "أعجبني!",
+    "like_error_title": "خطأ",
+    "like_error_desc": "تعذر الإعجاب بالعقار في هذا الوقت."
   },
   "profile": {
     "my_properties": "قوائمي",

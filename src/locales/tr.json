@@ -72,7 +72,11 @@
     "delete": "Sil",
     "expired": "Süresi Doldu",
     "expired_desc": "Bu ilanı tekrar göstermek için yenileyin.",
-    "renew": "İlanı Yenile"
+    "renew": "İlanı Yenile",
+    "like_login_required": "Bir ilanı beğenmek için giriş yapmalısınız.",
+    "like_success_title": "Beğenildi!",
+    "like_error_title": "Hata",
+    "like_error_desc": "İlan şu anda beğenilemedi."
   },
   "profile": {
     "my_properties": "İlanlarım",
