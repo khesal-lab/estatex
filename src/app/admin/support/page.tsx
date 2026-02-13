@@ -12,7 +12,8 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/context/language-context';
 import { formatDistanceToNow } from 'date-fns';
-import { fa, enUS, ar, tr, ru } from 'date-fns/locale';
+import { enUS, ar, tr, ru } from 'date-fns/locale';
+import { faIR } from 'date-fns/locale/fa-IR';
 import type { Locale } from 'date-fns';
 
 type SupportTicket = {
@@ -27,7 +28,7 @@ type SupportTicket = {
 };
 
 const dateLocales: Record<string, Locale> = {
-  fa: fa,
+  fa: faIR,
   en: enUS,
   ar: ar,
   tr: tr,

@@ -16,7 +16,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Loader2, PlusCircle, ChevronRight, MessageSquare, Ticket } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
-import { fa, enUS, ar, tr, ru } from 'date-fns/locale';
+import { enUS, ar, tr, ru } from 'date-fns/locale';
+import { faIR } from 'date-fns/locale/fa-IR';
 import type { Locale } from 'date-fns';
 
 type SupportTicket = {
@@ -27,7 +28,7 @@ type SupportTicket = {
 };
 
 const dateLocales: Record<string, Locale> = {
-  fa: fa,
+  fa: faIR,
   en: enUS,
   ar: ar,
   tr: tr,

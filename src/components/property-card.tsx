@@ -18,12 +18,13 @@ import { PolarGrid, PolarAngleAxis, Radar, RadarChart } from "recharts"
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { AIAnalysis } from '@/lib/property-data';
 import { formatDistanceToNow } from 'date-fns';
-import { fa, enUS, ar, tr, ru } from 'date-fns/locale';
+import { enUS, ar, tr, ru } from 'date-fns/locale';
+import { faIR } from 'date-fns/locale/fa-IR';
 import type { Locale } from 'date-fns';
 
 
 const dateLocales: Record<string, Locale> = {
-  fa: fa,
+  fa: faIR,
   en: enUS,
   ar: ar,
   tr: tr,
