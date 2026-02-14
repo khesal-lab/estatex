@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket } from 'lucide-react';
-import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch, increment } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
 import { Property, VoucherCode } from '@/lib/property-data';
@@ -91,13 +91,18 @@ function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: ()
                 usedBy: user.uid,
             });
 
+            // Use increment to add to the existing limit
             batch.update(userRef, {
-                propertyLimit: voucherData.propertyLimit
+                propertyLimit: increment(voucherData.propertyLimit)
             });
             
             await batch.commit();
 
-            toast({ title: t('profile.voucher_success_title'), description: t('profile.voucher_success_desc').replace('{limit}', voucherData.propertyLimit.toString()) });
+            // Calculate the new limit for the toast message
+            const currentLimit = user.propertyLimit || 3;
+            const newLimit = currentLimit + voucherData.propertyLimit;
+
+            toast({ title: t('profile.voucher_success_title'), description: t('profile.voucher_success_desc').replace('{limit}', newLimit.toString()) });
             onUpdate(); // Refetch user profile data
             setCode('');
 
