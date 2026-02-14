@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import BottomNav from '@/components/bottom-nav';
 import Header from '@/components/header';
-import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { FirebaseProvider } from '@/firebase/provider';
 import { LanguageProvider } from '@/context/language-context';
 import { LanguageWrapper } from '@/components/language-wrapper';
 
@@ -28,7 +28,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased bg-background">
-        <FirebaseClientProvider>
+        <FirebaseProvider>
           <LanguageProvider>
             <LanguageWrapper>
               <div className="flex min-h-screen flex-col">
@@ -39,7 +39,7 @@ export default function RootLayout({
               <Toaster />
             </LanguageWrapper>
           </LanguageProvider>
-        </FirebaseClientProvider>
+        </FirebaseProvider>
       </body>
     </html>
   );
