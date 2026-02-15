@@ -34,7 +34,7 @@ export default function AdminVouchersPage() {
                 <TableHeader>
                     <TableRow>
                     <TableHead>{t('admin.vouchers.code')}</TableHead>
-                    <TableHead>{t('admin.vouchers.property_limit')}</TableHead>
+                    <TableHead>{t('admin.vouchers.credits')}</TableHead>
                     <TableHead>{t('admin.vouchers.status')}</TableHead>
                     <TableHead>{t('admin.vouchers.used_by')}</TableHead>
                     </TableRow>
@@ -43,7 +43,7 @@ export default function AdminVouchersPage() {
                     {vouchers.map((voucher) => (
                     <TableRow key={voucher.id}>
                         <TableCell className="font-mono">{voucher.id}</TableCell>
-                        <TableCell>{voucher.propertyLimit}</TableCell>
+                        <TableCell>{voucher.credits}</TableCell>
                         <TableCell>
                             {voucher.isUsed ? (
                                 <span className='flex items-center gap-2 text-destructive'><XCircle className='h-4 w-4'/>{t('admin.vouchers.status_used')}</span>

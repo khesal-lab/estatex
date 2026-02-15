@@ -81,7 +81,7 @@ export type User = {
 
 export type VoucherCode = {
   id: string;
-  propertyLimit: number;
+  credits: number;
   isUsed: boolean;
   usedBy: string | null;
   createdAt: Timestamp;

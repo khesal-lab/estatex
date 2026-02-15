@@ -16,7 +16,7 @@ export default function CreateVoucherForm({ onVoucherCreated }: { onVoucherCreat
     const firestore = useFirestore();
     const { toast } = useToast();
     const { t } = useLanguage();
-    const [limit, setLimit] = useState<number>(10);
+    const [credits, setCredits] = useState<number>(10);
     const [code, setCode] = useState<string>(uuidv4().substring(0, 8).toUpperCase());
     const [isCreating, setIsCreating] = useState(false);
 
@@ -25,7 +25,7 @@ export default function CreateVoucherForm({ onVoucherCreated }: { onVoucherCreat
     }
 
     const handleCreate = async () => {
-        if (!code || limit <= 0) {
+        if (!code || credits <= 0) {
             toast({ variant: 'destructive', title: t('admin.vouchers.invalid_input') });
             return;
         }
@@ -34,14 +34,14 @@ export default function CreateVoucherForm({ onVoucherCreated }: { onVoucherCreat
         try {
             const voucherRef = doc(firestore, 'voucherCodes', code);
             await setDoc(voucherRef, {
-                propertyLimit: limit,
+                credits: credits,
                 isUsed: false,
                 usedBy: null,
                 createdAt: serverTimestamp()
             });
             toast({ title: t('admin.vouchers.create_success') });
             generateNewCode();
-            setLimit(10);
+            setCredits(10);
             onVoucherCreated();
         } catch (error) {
             toast({ variant: 'destructive', title: t('admin.vouchers.create_error') });
@@ -67,8 +67,8 @@ export default function CreateVoucherForm({ onVoucherCreated }: { onVoucherCreat
                         </div>
                     </div>
                      <div className='space-y-2'>
-                        <Label htmlFor="limit">{t('admin.vouchers.property_limit')}</Label>
-                        <Input id="limit" type="number" value={limit} onChange={e => setLimit(Number(e.target.value))} />
+                        <Label htmlFor="credits">{t('admin.vouchers.credits')}</Label>
+                        <Input id="credits" type="number" value={credits} onChange={e => setCredits(Number(e.target.value))} />
                     </div>
                 </div>
             </CardContent>

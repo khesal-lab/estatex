@@ -35,14 +35,14 @@ type User = {
     displayName: any;
     email: string;
     photoURL: string;
-    propertyLimit?: number;
+    listingCredits?: number;
 };
 
-function EditLimitDialog({ user, open, onOpenChange, onUpdate }: { user: User, open: boolean, onOpenChange: (open: boolean) => void, onUpdate: () => void }) {
+function EditCreditsDialog({ user, open, onOpenChange, onUpdate }: { user: User, open: boolean, onOpenChange: (open: boolean) => void, onUpdate: () => void }) {
     const firestore = useFirestore();
     const { t } = useLanguage();
     const { toast } = useToast();
-    const [limit, setLimit] = useState(user.propertyLimit ?? 3);
+    const [credits, setCredits] = useState(user.listingCredits ?? 0);
     const [isSaving, setIsSaving] = useState(false);
 
     const handleSave = async () => {
@@ -50,7 +50,7 @@ function EditLimitDialog({ user, open, onOpenChange, onUpdate }: { user: User, o
         const userDocRef = doc(firestore, 'users', user.id);
         try {
             await updateDoc(userDocRef, {
-                propertyLimit: Number(limit)
+                listingCredits: Number(credits)
             });
             toast({ title: t('admin.users.update_success') });
             onUpdate();
@@ -72,12 +72,12 @@ function EditLimitDialog({ user, open, onOpenChange, onUpdate }: { user: User, o
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4">
-                    <Label htmlFor="limit">{t('admin.users.edit_limit_new_limit')}</Label>
+                    <Label htmlFor="credits">{t('admin.users.edit_limit_new_limit')}</Label>
                     <Input 
-                        id="limit" 
+                        id="credits" 
                         type="number"
-                        value={limit}
-                        onChange={(e) => setLimit(Number(e.target.value))}
+                        value={credits}
+                        onChange={(e) => setCredits(Number(e.target.value))}
                     />
                 </div>
                 <DialogFooter>
@@ -124,7 +124,7 @@ export default function AdminUsersPage() {
                   <TableHead>Display Name</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>User ID</TableHead>
-                  <TableHead>Property Limit</TableHead>
+                  <TableHead>{t('admin.users.limit_column')}</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -140,7 +140,7 @@ export default function AdminUsersPage() {
                     <TableCell className="font-medium">{user.displayName?.[language] || user.displayName?.['fa']}</TableCell>
                     <TableCell>{user.email}</TableCell>
                     <TableCell className="font-mono text-xs">{user.uid}</TableCell>
-                    <TableCell>{user.propertyLimit ?? 'Not Set'}</TableCell>
+                    <TableCell>{user.listingCredits ?? 0}</TableCell>
                     <TableCell className="text-right">
                         <Button variant="outline" size="icon" onClick={() => handleEditClick(user)}>
                             <Pencil className="h-4 w-4" />
@@ -158,7 +158,7 @@ export default function AdminUsersPage() {
       </CardContent>
     </Card>
     {selectedUser && (
-        <EditLimitDialog
+        <EditCreditsDialog
             user={selectedUser}
             open={isDialogOpen}
             onOpenChange={setIsDialogOpen}

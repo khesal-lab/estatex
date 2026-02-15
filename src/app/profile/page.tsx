@@ -39,7 +39,7 @@ export type UserProfile = {
     phoneNumber?: string;
     bio?: LocalizedContent;
     createdAt: any;
-    propertyLimit?: number;
+    listingCredits?: number;
 };
 
 const languages: { value: Language; label: string }[] = [
@@ -91,18 +91,18 @@ function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: ()
                 usedBy: user.uid,
             });
 
-            // Use increment to add to the existing limit
+            // Use increment to add to the existing credits
             batch.update(userRef, {
-                propertyLimit: increment(voucherData.propertyLimit)
+                listingCredits: increment(voucherData.credits)
             });
             
             await batch.commit();
 
             // Calculate the new limit for the toast message
-            const currentLimit = user.propertyLimit || 3;
-            const newLimit = currentLimit + voucherData.propertyLimit;
+            const currentCredits = user.listingCredits || 0;
+            const newTotalCredits = currentCredits + voucherData.credits;
 
-            toast({ title: t('profile.voucher_success_title'), description: t('profile.voucher_success_desc').replace('{limit}', newLimit.toString()) });
+            toast({ title: t('profile.voucher_success_title'), description: t('profile.voucher_success_desc').replace('{credits}', newTotalCredits.toString()) });
             onUpdate(); // Refetch user profile data
             setCode('');
 
@@ -159,7 +159,7 @@ function LoginPrompt() {
                     photoURL: user.photoURL!,
                     createdAt: serverTimestamp(),
                     bio: { fa: '', en: '', ar: '', tr: '', ru: '' },
-                    propertyLimit: 3, // Default property limit
+                    listingCredits: 3, // Default listing credits
                 };
                 await setDoc(userDocRef, userData);
             }
@@ -317,7 +317,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
 }
 
 // User properties section
-function UserProperties({ properties, isLoading }: { properties: Property[] | null, isLoading: boolean }) {
+function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: { user: User, userProfile: UserProfile, properties: Property[] | null, isLoading: boolean, onUpdate: () => void }) {
     const firestore = useFirestore();
     const storage = useStorage();
     const router = useRouter();
@@ -375,12 +375,22 @@ function UserProperties({ properties, isLoading }: { properties: Property[] | nu
     };
     
     const handleRenew = async (propertyId: string) => {
-        const docRef = doc(firestore, 'properties', propertyId);
+        if ((userProfile.listingCredits ?? 0) < 1) {
+            toast({ variant: 'destructive', title: t('profile.renew_no_credits_title'), description: t('profile.renew_no_credits_desc') });
+            return;
+        }
+
+        const propDocRef = doc(firestore, 'properties', propertyId);
+        const userDocRef = doc(firestore, 'users', user.uid);
+        
         try {
-          await updateDoc(docRef, {
-            createdAt: serverTimestamp()
-          });
-          toast({ title: t('profile.renew_success_title') });
+          const batch = writeBatch(firestore);
+          batch.update(propDocRef, { createdAt: serverTimestamp() });
+          batch.update(userDocRef, { listingCredits: increment(-1) });
+          await batch.commit();
+
+          toast({ title: t('profile.renew_success_title'), description: t('profile.renew_success_desc') });
+          onUpdate(); // Refetch user profile and properties
         } catch (error) {
           console.error("Failed to renew property:", error);
           toast({ variant: 'destructive', title: t('profile.renew_error_title') });
@@ -471,12 +481,17 @@ export default function ProfilePage() {
     const [isStoriesDialogOpen, setIsStoriesDialogOpen] = useState(false);
 
     const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
-    const { data: userProfile, isLoading: isProfileLoading, refetch } = useDoc<UserProfile>(userDocRef);
+    const { data: userProfile, isLoading: isProfileLoading, refetch: refetchProfile } = useDoc<UserProfile>(userDocRef);
 
     const propertiesRef = useMemo(() => user ? query(collection(firestore, 'properties'), where('userId', '==', user.uid)) : null, [firestore, user]);
-    const { data: properties, isLoading: isLoadingProperties } = useCollection<Property>(propertiesRef);
+    const { data: properties, isLoading: isLoadingProperties, refetch: refetchProperties } = useCollection<Property>(propertiesRef);
 
-    const isLoading = isUserAuthLoading || isProfileLoading || isLoadingProperties;
+    const isLoading = isUserAuthLoading || isProfileLoading;
+
+    const handleFullRefetch = () => {
+        refetchProfile();
+        refetchProperties();
+    }
 
     const handleSignOut = async () => {
         try { await signOut(auth); }
@@ -498,7 +513,7 @@ export default function ProfilePage() {
             const downloadURL = await getDownloadURL(snapshot.ref);
             await updateDoc(doc(firestore, 'users', user.uid), { photoURL: downloadURL });
             toast({ title: t('profile.avatar_success_title') });
-            refetch();
+            refetchProfile();
         } catch (error: any) {
             toast({ variant: 'destructive', title: t('profile.avatar_error_title'), description: t('profile.avatar_error_generic')});
         } finally {
@@ -548,12 +563,11 @@ export default function ProfilePage() {
                                 <CardDescription>{userProfile.email}</CardDescription>
                                 <CardDescription className="text-xs pt-2">
                                   {t('profile.property_usage_status')
-                                    .replace('{count}', (properties?.length ?? 0).toString())
-                                    .replace('{limit}', (userProfile.propertyLimit ?? 3).toString())
+                                    .replace('{credits}', (userProfile.listingCredits ?? 0).toString())
                                   }
                                 </CardDescription>
                                 {currentBio && <p className="text-sm text-muted-foreground pt-2">{currentBio}</p>}
-                                <EditProfileDialog userProfile={userProfile} onProfileUpdate={refetch} />
+                                <EditProfileDialog userProfile={userProfile} onProfileUpdate={refetchProfile} />
                             </CardHeader>
                             <CardFooter>
                                 <Button onClick={handleSignOut} variant="outline" className="w-full">
@@ -564,7 +578,7 @@ export default function ProfilePage() {
                         </Card>
                     )}
 
-                    {userProfile && <RedeemVoucherCard user={userProfile} onUpdate={refetch} />}
+                    {userProfile && <RedeemVoucherCard user={userProfile} onUpdate={refetchProfile} />}
 
                     <Card>
                         <CardContent className="p-4 space-y-2">
@@ -580,7 +594,7 @@ export default function ProfilePage() {
 
                 {/* Right Column: User's Properties */}
                 <div className="md:col-span-2">
-                     <UserProperties properties={properties} isLoading={isLoadingProperties} />
+                     {userProfile && <UserProperties user={user} userProfile={userProfile} properties={properties} isLoading={isLoadingProperties} onUpdate={handleFullRefetch} />}
                 </div>
             </div>
         </div>

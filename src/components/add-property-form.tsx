@@ -13,7 +13,7 @@ import { useUser, useFirestore, useStorage } from '@/firebase/provider';
 import { Language, useLanguage } from '@/context/language-context';
 import Link from 'next/link';
 import { z } from 'zod';
-import { collection, addDoc, updateDoc, doc, serverTimestamp, setDoc, query, where } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, doc, serverTimestamp, setDoc, query, where, writeBatch, increment } from 'firebase/firestore';
 import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
@@ -181,9 +181,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   // Data fetching
   const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
   const { data: userProfile, isLoading: isLoadingProfile } = useDoc<UserProfile>(userDocRef);
-
-  const propertiesQuery = useMemo(() => user ? query(collection(firestore, 'properties'), where('userId', '==', user.uid)) : null, [firestore, user]);
-  const { data: userProperties, isLoading: isLoadingProperties } = useCollection<Property>(propertiesQuery);
 
   // Form fields state
   const [transactionType, setTransactionType] = useState<'sale' | 'rent'>('sale');
@@ -396,7 +393,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
-    if (!user) {
+    if (!user || !userDocRef) {
         toast({ variant: "destructive", title: t('add_property_form.error_unauthorized_title'), description: t('add_property_form.error_unauthorized_desc') });
         return;
     }
@@ -419,17 +416,22 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         return;
     }
 
+    if (!isEditMode && (userProfile?.listingCredits ?? 0) < 1) {
+         toast({ variant: "destructive", title: t('add_property_form.limit_reached_title'), description: t('add_property_form.limit_reached_desc_short') });
+        return;
+    }
+
     setIsSubmitting(true);
     
     try {
       const { description } = validatedFields.data;
       const persianTitle = validatedFields.data.title;
       
-      const propertyId = isEditMode ? propertyToEdit.id : doc(collection(firestore, 'properties')).id;
       setSubmissionStep('saving');
 
       // 1. Upload new images (if any)
       const newImagesBase64 = imagePreviews.filter(p => p.startsWith('data:'));
+      const propertyId = isEditMode ? propertyToEdit.id : doc(collection(firestore, 'properties')).id;
       const uploadPromises = newImagesBase64.map((base64, index) => {
           const imagePath = `properties/${propertyId}/image_${Date.now()}_${index}.jpg`;
           const storageRef = ref(storage, imagePath);
@@ -458,7 +460,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       }
 
       if (isEditMode) {
-          // --- EDIT LOGIC ---
+          // --- EDIT LOGIC (Doesn't consume credit) ---
           const updatedTitle = propertyToEdit.title ? { ...propertyToEdit.title, fa: persianTitle } : { fa: persianTitle, en: '', ar: '', tr: '', ru: '' };
           const updatedDescription = propertyToEdit.description ? { ...propertyToEdit.description, fa: description || '' } : { fa: description || '', en: '', ar: '', tr: '', ru: '' };
           
@@ -492,7 +494,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           router.push('/profile');
 
       } else {
-          // --- CREATE LOGIC ---
+          // --- CREATE LOGIC (Consumes credit) ---
           setSubmissionStep('analyzing');
           const analysisResult = await expertPropertyAnalysis({
               title: persianTitle,
@@ -508,10 +510,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             throw new Error(t('add_property_form.error_ai_response'));
           }
           
-          // Generate embedding from the primary (Persian) title and description
           const textToEmbed = `${analysisResult.title.fa} - ${analysisResult.description.fa}`;
           const embedding = await generateEmbedding(textToEmbed);
-
 
           setSubmissionStep('saving');
           
@@ -551,11 +551,15 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               propertyData.location = markerLocation;
           }
           
-            const sanitizedPropertyData = removeUndefinedDeep(propertyData) as typeof propertyData;
+          const sanitizedPropertyData = removeUndefinedDeep(propertyData) as typeof propertyData;
           
-          const docRef = doc(firestore, 'properties', propertyId);
-            
-            await setDoc(docRef, sanitizedPropertyData);
+          const propDocRef = doc(firestore, 'properties', propertyId);
+          
+          // Batch write to create property and decrement credits
+          const batch = writeBatch(firestore);
+          batch.set(propDocRef, sanitizedPropertyData);
+          batch.update(userDocRef, { listingCredits: increment(-1) });
+          await batch.commit();
           
           setIsSuccess(true);
           toast({ title: t('add_property_form.success_create_title'), description: t('add_property_form.success_create_desc') });
@@ -579,7 +583,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     }
 };
 
-  const isLoading = isUserAuthLoading || isLoadingProfile || isLoadingProperties;
+  const isLoading = isUserAuthLoading || isLoadingProfile;
 
   if (isLoading) {
      return <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div>;
@@ -636,10 +640,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     );
   }
 
-  const propertyCount = userProperties?.length ?? 0;
-  const propertyLimit = userProfile?.propertyLimit ?? 3;
-
-  if (propertyCount >= propertyLimit && !isEditMode) {
+  if ((userProfile?.listingCredits ?? 0) < 1 && !isEditMode) {
     return (
         <Card className="w-full text-center">
             <CardHeader>
@@ -647,11 +648,11 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                 <CardTitle className="mt-4">{t('add_property_form.limit_reached_title')}</CardTitle>
             </CardHeader>
             <CardContent>
-                <p>{t('add_property_form.limit_reached_desc').replace('{limit}', propertyLimit.toString())}</p>
+                <p>{t('add_property_form.limit_reached_desc')}</p>
             </CardContent>
             <CardFooter>
                 <Button asChild className="w-full">
-                    <Link href="/profile/support">{t('profile.contact_support')}</Link>
+                    <Link href="/profile">{t('add_property_form.limit_reached_contact')}</Link>
                 </Button>
             </CardFooter>
         </Card>
