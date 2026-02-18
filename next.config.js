@@ -33,6 +33,13 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
+      // Add your R2 public URL hostname here
+      {
+        protocol: 'https',
+        hostname: process.env.R2_PUBLIC_URL 
+          ? new URL(process.env.R2_PUBLIC_URL).hostname
+          : '',
+      },
     ],
   },
   webpack: (config) => {

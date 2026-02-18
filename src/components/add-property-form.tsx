@@ -9,12 +9,11 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin, Info, HelpCircle, LifeBuoy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore, useStorage } from '@/firebase/provider';
-import { Language, useLanguage } from '@/context/language-context';
+import { useUser, useFirestore } from '@/firebase/provider';
+import { useLanguage } from '@/context/language-context';
 import Link from 'next/link';
 import { z } from 'zod';
 import { collection, addDoc, updateDoc, doc, serverTimestamp, setDoc, query, where, writeBatch, increment } from 'firebase/firestore';
-import { ref, uploadString, getDownloadURL, deleteObject } from 'firebase/storage';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import Image from 'next/image';
@@ -38,12 +37,19 @@ import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from './ui/t
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import type { UserProfile } from '@/app/profile/page';
+import { useR2Upload } from '@/hooks/use-r2-upload';
+import { Progress } from './ui/progress';
 
 
-type SubmissionStep = '' | 'analyzing' | 'saving';
+type SubmissionStep = '' | 'analyzing' | 'uploading' | 'saving';
 type PropertyFormProps = {
   propertyToEdit?: Property;
 };
+
+type ImageFile = {
+  file: File;
+  preview: string;
+}
 
 // Helper function to calculate distance between two coordinates in kilometers
 function getDistance(coord1: { lat: number; lng: number }, coord2: { lat: number; lng: number }) {
@@ -59,23 +65,29 @@ function getDistance(coord1: { lat: number; lng: number }, coord2: { lat: number
   return R * c; // Distance in km
 }
 
-function SubmitButton({ isSubmitting, submissionStep, isEditMode, t }: { isSubmitting: boolean, submissionStep: SubmissionStep, isEditMode: boolean, t: (key: string) => string }) {
-  const message = 
+function SubmitButton({ isSubmitting, submissionStep, isEditMode, t, uploadProgress }: { isSubmitting: boolean, submissionStep: SubmissionStep, isEditMode: boolean, t: (key: string) => string, uploadProgress: number | null }) {
+  const message =
     submissionStep === 'analyzing' ? t('add_property_form.analyzing') :
+    submissionStep === 'uploading' ? `${t('add_property_form.uploading')} ${uploadProgress ? `(${Math.round(uploadProgress)}%)` : ''}` :
     submissionStep === 'saving' ? (isEditMode ? t('add_property_form.updating') : t('add_property_form.saving')) :
     (isEditMode ? t('add_property_form.submit_edit') : t('add_property_form.submit_create'));
 
   return (
-    <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
-      {isSubmitting ? (
-        <>
-          <Loader2 className="ms-2 h-5 w-5 animate-spin" />
-          {message}
-        </>
-      ) : (
-        message
+    <div className="flex flex-col gap-2">
+      <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
+        {isSubmitting && submissionStep !== 'uploading' ? (
+          <>
+            <Loader2 className="ms-2 h-5 w-5 animate-spin" />
+            {message}
+          </>
+        ) : (
+          message
+        )}
+      </Button>
+      {isSubmitting && submissionStep === 'uploading' && uploadProgress !== null && (
+        <Progress value={uploadProgress} className="h-2" />
       )}
-    </Button>
+    </div>
   );
 }
 
@@ -173,10 +185,11 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const isEditMode = !!propertyToEdit;
   const { user, isUserLoading: isUserAuthLoading } = useUser();
   const firestore = useFirestore();
-  const storage = useStorage();
   const { toast } = useToast();
   const router = useRouter();
   const { t } = useLanguage();
+  const { uploadFile, progress: uploadProgress } = useR2Upload();
+
 
   // Data fetching
   const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
@@ -198,8 +211,10 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const [suitableForCitizenship, setSuitableForCitizenship] = useState(false);
   const [reraPermitNumber, setReraPermitNumber] = useState('');
   const [description, setDescription] = useState('');
-  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   
+  const [newImages, setNewImages] = useState<ImageFile[]>([]);
+  const [existingImageUrls, setExistingImageUrls] = useState<string[]>([]);
+
   // Location state
   const [markerLocation, setMarkerLocation] = useState<({ lat: number; lng: number }) | null>(null);
   const [aiSuggestedLocation, setAiSuggestedLocation] = useState<({ lat: number; lng: number; }) | null>(null);
@@ -236,7 +251,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       setSuitableForCitizenship(propertyToEdit.suitableForCitizenship || false);
       setReraPermitNumber(propertyToEdit.reraPermitNumber || '');
       setDescription(propertyToEdit.description?.fa || '');
-      setImagePreviews(propertyToEdit.imageUrls || []);
+      setExistingImageUrls(propertyToEdit.imageUrls || []);
       if(propertyToEdit.location) {
         setMarkerLocation(propertyToEdit.location);
       }
@@ -251,7 +266,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     if (!files) return;
 
     const newFiles = Array.from(files);
-    const totalFiles = imagePreviews.length + newFiles.length;
+    const totalFiles = existingImageUrls.length + newImages.length + newFiles.length;
 
     if (totalFiles > 6) {
         toast({
@@ -262,16 +277,16 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         return;
     }
 
-    const newPreviews: string[] = [];
-    newFiles.forEach(file => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-           newPreviews.push(reader.result as string);
-           if(newPreviews.length === newFiles.length) {
-              setImagePreviews(prev => [...prev, ...newPreviews]);
-           }
-        };
-        reader.readAsDataURL(file);
+    const filePreviews: ImageFile[] = [];
+    Array.from(files).forEach(file => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        filePreviews.push({ file: file, preview: reader.result as string });
+        if (filePreviews.length === files.length) {
+          setNewImages(prev => [...prev, ...filePreviews]);
+        }
+      };
+      reader.readAsDataURL(file);
     });
 
     if (fileInputRef.current) {
@@ -279,8 +294,12 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     }
   };
 
-  const handleRemoveImage = (indexToRemove: number) => {
-    setImagePreviews(prevPreviews => prevPreviews.filter((_, index) => index !== indexToRemove));
+  const handleRemoveNewImage = (indexToRemove: number) => {
+    setNewImages(prev => prev.filter((_, index) => index !== indexToRemove));
+  };
+  
+  const handleRemoveExistingImage = (urlToRemove: string) => {
+    setExistingImageUrls(prev => prev.filter(url => url !== urlToRemove));
   };
 
 
@@ -427,40 +446,18 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       const { description } = validatedFields.data;
       const persianTitle = validatedFields.data.title;
       
-      setSubmissionStep('saving');
-
-      // 1. Upload new images (if any)
-      const newImagesBase64 = imagePreviews.filter(p => p.startsWith('data:'));
-      const propertyId = isEditMode ? propertyToEdit.id : doc(collection(firestore, 'properties')).id;
-      const uploadPromises = newImagesBase64.map((base64, index) => {
-          const imagePath = `properties/${propertyId}/image_${Date.now()}_${index}.jpg`;
-          const storageRef = ref(storage, imagePath);
-          return uploadString(storageRef, base64, 'data_url').then(() => getDownloadURL(storageRef));
-      });
+      setSubmissionStep('uploading');
+      
+      // 1. Upload new images to R2
+      const uploadPromises = newImages.map(image => uploadFile(image.file));
       const newImageUrls = await Promise.all(uploadPromises);
 
       // 2. Combine with existing images
-      const existingImageUrls = imagePreviews.filter(p => p.startsWith('https://'));
       const finalImageUrls = [...existingImageUrls, ...newImageUrls];
-
-      // 3. Delete removed images (in edit mode)
-      if (isEditMode && propertyToEdit.imageUrls) {
-          const originalUrls = propertyToEdit.imageUrls;
-          const urlsToDelete = originalUrls.filter(url => !finalImageUrls.includes(url));
-          const deletePromises = urlsToDelete.map(url => {
-              try {
-                  const imageRef = ref(storage, url);
-                  return deleteObject(imageRef);
-              } catch (e) {
-                  console.warn(`Could not create ref to delete image: ${url}`, e);
-                  return Promise.resolve(); // Don't fail the whole submission
-              }
-          });
-          await Promise.all(deletePromises);
-      }
 
       if (isEditMode) {
           // --- EDIT LOGIC (Doesn't consume credit) ---
+          setSubmissionStep('saving');
           const updatedTitle = propertyToEdit.title ? { ...propertyToEdit.title, fa: persianTitle } : { fa: persianTitle, en: '', ar: '', tr: '', ru: '' };
           const updatedDescription = propertyToEdit.description ? { ...propertyToEdit.description, fa: description || '' } : { fa: description || '', en: '', ar: '', tr: '', ru: '' };
           
@@ -501,7 +498,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               price: transactionType === 'sale' ? (validatedFields.data as any).price : (validatedFields.data as any).rentPrice,
               currency: t(`currencies.${currency}`),
               description: description || '',
-              photoDataUris: newImagesBase64.length > 0 ? newImagesBase64 : undefined,
+              // AI analysis now uses the R2 URLs
+              // photoDataUris: newImagesBase64.length > 0 ? newImagesBase64 : undefined,
           });
 
           if (!analysisResult || !analysisResult.title || !analysisResult.description || 
@@ -553,7 +551,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           
           const sanitizedPropertyData = removeUndefinedDeep(propertyData) as typeof propertyData;
           
-          const propDocRef = doc(firestore, 'properties', propertyId);
+          const propDocRef = doc(collection(firestore, 'properties'));
           
           // Batch write to create property and decrement credits
           const batch = writeBatch(firestore);
@@ -614,7 +612,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setPrice('');
     setCurrency('toman');
     setDescription('');
-    setImagePreviews([]);
+    setNewImages([]);
+    setExistingImageUrls([]);
     setMarkerLocation(null);
     setAiSuggestedLocation(null);
     formRef.current?.reset();
@@ -658,6 +657,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         </Card>
     );
   }
+
+  const allImagePreviews = [...existingImageUrls, ...newImages.map(i => i.preview)];
 
 
   return (
@@ -867,30 +868,36 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                 onChange={handleImageChange} 
                 className="hidden"
                 ref={fileInputRef}
-                disabled={imagePreviews.length >= 6}
+                disabled={allImagePreviews.length >= 6}
             />
              <Button 
                 type="button" 
                 variant="outline" 
                 onClick={() => fileInputRef.current?.click()}
-                disabled={imagePreviews.length >= 6}
+                disabled={allImagePreviews.length >= 6}
                 className="w-full"
             >
                 <UploadCloud className="ms-2 h-5 w-5" />
-                {imagePreviews.length > 0 ? t('add_property_form.button_change_images').replace('{count}', imagePreviews.length.toString()) : t('add_property_form.button_select_images')}
+                {allImagePreviews.length > 0 ? t('add_property_form.button_change_images').replace('{count}', allImagePreviews.length.toString()) : t('add_property_form.button_select_images')}
             </Button>
-            {imagePreviews.length > 0 && (
+            {allImagePreviews.length > 0 && (
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    {imagePreviews.map((preview, index) => (
+                    {allImagePreviews.map((preview, index) => (
                         <div key={index} className="relative aspect-video rounded-md overflow-hidden group">
-                             <Image src={preview} alt={`پیش‌نمایش تصویر ${index + 1}`} fill className="object-cover" />
+                             <Image src={preview} alt={`Preview ${index + 1}`} fill className="object-cover" />
                              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                 <Button
                                     type="button"
                                     variant="destructive"
                                     size="icon"
                                     className="h-8 w-8"
-                                    onClick={() => handleRemoveImage(index)}
+                                    onClick={() => {
+                                      if (index < existingImageUrls.length) {
+                                        handleRemoveExistingImage(existingImageUrls[index]);
+                                      } else {
+                                        handleRemoveNewImage(index - existingImageUrls.length);
+                                      }
+                                    }}
                                 >
                                     <Trash2 className="h-4 w-4" />
                                     <span className="sr-only">{t('add_property_form.label_remove_image')}</span>
@@ -937,7 +944,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       </Card>
       
       <div className="px-6">
-        <SubmitButton isSubmitting={isSubmitting} submissionStep={submissionStep} isEditMode={isEditMode} t={t} />
+        <SubmitButton isSubmitting={isSubmitting} submissionStep={submissionStep} isEditMode={isEditMode} t={t} uploadProgress={uploadProgress} />
       </div>
 
       <AlertDialog open={isLocationConflictDialogOpen} onOpenChange={setIsLocationConflictDialogOpen}>

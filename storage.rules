@@ -14,10 +14,11 @@ service firebase.storage {
       allow write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Property images: any authenticated user can write, anyone can read.
+    // Property images have been migrated to Cloudflare R2.
+    // This rule is left empty intentionally.
     match /properties/{propertyId}/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if false;
     }
   }
 }
