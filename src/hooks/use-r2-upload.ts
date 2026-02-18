@@ -34,6 +34,7 @@ export function useR2Upload() {
       // 4. Upload the file directly to R2 using the presigned URL
       await new Promise<void>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
+        console.log("Upload URL:", presignedUrlResult.url); // این خط را اضافه کنید
         xhr.open('PUT', presignedUrlResult.url!, true);
         xhr.setRequestHeader('Content-Type', optimizedFile.type);
 
