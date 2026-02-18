@@ -31,7 +31,12 @@ const R2 = new S3Client({
     accessKeyId: R2_ACCESS_KEY_ID || '',
     secretAccessKey: R2_SECRET_ACCESS_KEY || '',
   },
-  forcePathStyle: true
+  forcePathStyle: true,
+  // @ts-ignore - These properties are not in the S3ClientConfig type but are necessary for R2 to work correctly with the AWS SDK v3.
+  // They prevent the SDK from adding checksum headers that R2 does not support, which would cause a signature mismatch error.
+  requestChecksumCalculation: 'WHEN_REQUIRED',
+  // @ts-ignore
+  responseChecksumValidation: 'WHEN_REQUIRED'
 });
 
 export { R2 };
