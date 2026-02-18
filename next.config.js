@@ -36,8 +36,8 @@ const nextConfig = {
       // Add your R2 public URL hostname here
       {
         protocol: 'https',
-        hostname: process.env.R2_PUBLIC_URL 
-          ? new URL(process.env.R2_PUBLIC_URL).hostname
+        hostname: process.env.NEXT_PUBLIC_R2_PUBLIC_URL
+          ? new URL(process.env.NEXT_PUBLIC_R2_PUBLIC_URL).hostname
           : '',
       },
     ],

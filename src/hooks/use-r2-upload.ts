@@ -21,13 +21,13 @@ export function useR2Upload() {
       // 2. Generate a unique file name
       const uniqueFileName = `${uuidv4()}.${optimizedFile.name.split('.').pop()}`;
       
-      // 3. Get presigned URL from the server action
+      // 3. Get presigned URL and public URL from the server action
       const presignedUrlResult = await getPresignedUploadUrl({
         key: uniqueFileName,
         contentType: optimizedFile.type,
       });
 
-      if (!presignedUrlResult.success || !presignedUrlResult.url) {
+      if (!presignedUrlResult.success || !presignedUrlResult.url || !presignedUrlResult.publicUrl) {
         throw new Error(presignedUrlResult.error || 'Failed to get presigned URL.');
       }
 
@@ -60,8 +60,8 @@ export function useR2Upload() {
         xhr.send(optimizedFile);
       });
 
-      // 5. Construct the public URL
-      const publicUrl = `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL}/${uniqueFileName}`;
+      // 5. Use the public URL returned from the server
+      const publicUrl = presignedUrlResult.publicUrl;
       
       setIsUploading(false);
       return publicUrl;
