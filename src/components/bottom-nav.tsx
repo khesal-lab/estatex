@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Home, Map, PlusCircle, User, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/context/language-context';
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { FilterSheet } from './filter-sheet';
 
 export default function BottomNav() {
@@ -52,7 +52,9 @@ export default function BottomNav() {
           </div>
         </div>
       </nav>
-      <FilterSheet open={isFilterOpen} onOpenChange={setIsFilterOpen} />
+      <Suspense fallback={null}>
+        <FilterSheet open={isFilterOpen} onOpenChange={setIsFilterOpen} />
+      </Suspense>
     </>
   );
 }

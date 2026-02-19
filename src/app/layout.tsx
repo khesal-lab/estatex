@@ -6,6 +6,7 @@ import Header from '@/components/header';
 import { FirebaseProvider } from '@/firebase/provider';
 import { LanguageProvider } from '@/context/language-context';
 import { LanguageWrapper } from '@/components/language-wrapper';
+import { Suspense } from 'react';
 
 export const metadata: Metadata = {
   title: 'SmartEstate',
@@ -35,7 +36,9 @@ export default function RootLayout({
                 <Header />
                 <main className="flex-1 pb-28">{children}</main>
               </div>
-              <BottomNav />
+              <Suspense fallback={null}>
+                <BottomNav />
+              </Suspense>
               <Toaster />
             </LanguageWrapper>
           </LanguageProvider>

@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Search, Loader2 } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import PropertyCard from '@/components/property-card';
-import { useMemo, useEffect, useState, useActionState } from 'react';
+import { useMemo, useEffect, useState, useActionState, Suspense } from 'react';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
@@ -46,7 +46,7 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
 type PropertyWithSimilarity = Property & { similarity?: number };
 
 
-export default function Home() {
+function HomeContent() {
   const firestore = useFirestore();
   const { t, language } = useLanguage();
   const { toast } = useToast();
@@ -214,4 +214,13 @@ export default function Home() {
       </div>
     </div>
   );
+}
+
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
+      <HomeContent />
+    </Suspense>
+  )
 }
