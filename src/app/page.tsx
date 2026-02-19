@@ -10,9 +10,19 @@ import { collection, query, where, getDocs, documentId } from 'firebase/firestor
 import { useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import { useToast } from '@/hooks/use-toast';
+import { useFormStatus } from 'react-dom';
 import { searchAction, type SearchState } from './search-action';
 import { useSearchParams } from 'next/navigation';
 
+
+function SearchButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className="h-12 w-12 rounded-full bg-primary text-primary-foreground grid place-items-center" disabled={pending} aria-label="Search">
+      {pending ? <Loader2 className="h-6 w-6 animate-spin" /> : <Search className="h-6 w-6" />}
+    </button>
+  );
+}
 
 function cosineSimilarity(vecA: number[], vecB: number[]): number {
   if (!vecA || !vecB || vecA.length !== vecB.length) {
@@ -181,19 +191,17 @@ export default function Home() {
           } else {
             formAction(formData);
           }
-        }} className="w-full max-w-xl mx-auto my-4">
-           <div className="relative flex h-14 w-full items-center">
-              <div className="pointer-events-none absolute start-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-primary">
-                <Search className="h-5 w-5 text-primary-foreground" />
-              </div>
-              <Input
-                  type="search"
-                  name="query"
-                  value={currentQuery}
-                  onChange={(e) => setCurrentQuery(e.target.value)}
-                  placeholder={t('home.search_placeholder')}
-                  className="h-full w-full rounded-full border bg-card ps-14 pe-4 text-base shadow-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
+        }} className="relative w-full max-w-xl mx-auto my-4">
+          <Input
+            type="search"
+            name="query"
+            value={currentQuery}
+            onChange={(e) => setCurrentQuery(e.target.value)}
+            placeholder={t('home.search_placeholder')}
+            className="w-full h-16 rounded-full bg-card border-2 border-border ps-6 pe-20 text-base shadow-md focus:border-primary/50 focus:ring-0"
+          />
+          <div className="absolute inset-y-0 end-0 flex items-center p-2">
+            <SearchButton />
           </div>
         </form>
          {noResults && <p className="text-center text-muted-foreground my-4">{t('home.search_no_results')}</p>}
