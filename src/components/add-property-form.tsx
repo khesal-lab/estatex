@@ -154,7 +154,7 @@ const normalizeLocalizedStringArray = (value: Partial<Record<'fa' | 'en' | 'ar' 
   ru: value?.ru ?? [],
 });
 
-// Helper function to get image source for next/image
+// Helper function to get image source for next/image (supports both data URI and HTTP URLs)
 const getImageSource = (src: string): string => {
   // If it's a data URI (base64), return as-is
   if (src.startsWith('data:')) {
@@ -903,7 +903,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                                 alt={`Preview ${index + 1}`} 
                                 fill 
                                 className="object-cover"
-                                unoptimized={preview.startsWith('data:')} // Don't optimize for data URIs
+                                unoptimized={preview.startsWith('data:')} // Don't optimize data URIs
                              />
                              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                 <Button

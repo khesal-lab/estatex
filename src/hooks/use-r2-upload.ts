@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { optimizeImage } from '@/lib/image-optimizer';
-import { getPresignedUploadUrl } from '@/app/r2/actions';
+import { uploadImageToR2 } from '@/app/r2/actions';
 
 export function useR2Upload() {
   const [isUploading, setIsUploading] = useState(false);
@@ -19,59 +19,31 @@ export function useR2Upload() {
       const optimizedFile = await optimizeImage(file);
 
       // 2. Generate unique file name with .webp extension
-      // Use .webp since optimizeImage always converts to WebP
       const uniqueFileName = `${uuidv4()}.webp`;
       
-      // 3. Get presigned URL and public URL from the server action
-      // Always use image/webp as content type for optimized files
-      const presignedUrlResult = await getPresignedUploadUrl({
-        key: uniqueFileName,
-        contentType: 'image/webp', // Fixed: explicitly set to webp
+      // 3. Read file as ArrayBuffer for server upload
+      const arrayBuffer = await optimizedFile.arrayBuffer();
+      setProgress(50); // Show mid-progress while preparing
+
+      // 4. Upload to R2 via server action (avoids CORS issues)
+      const uploadResult = await uploadImageToR2({
+        fileBuffer: arrayBuffer,
+        fileName: uniqueFileName,
+        contentType: 'image/webp', // Always WebP since optimizeImage converts to it
       });
 
-      if (!presignedUrlResult.success || !presignedUrlResult.url || !presignedUrlResult.publicUrl) {
-        throw new Error(presignedUrlResult.error || 'Failed to get presigned URL.');
+      if (!uploadResult.success || !uploadResult.publicUrl) {
+        throw new Error(uploadResult.error || 'Failed to upload image.');
       }
 
-      // 4. Upload the file directly to R2 using the presigned URL
-      await new Promise<void>((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        console.log("Upload URL:", presignedUrlResult.url);
-        xhr.open('PUT', presignedUrlResult.url!, true);
-        xhr.setRequestHeader('Content-Type', 'image/webp');
-
-        xhr.upload.onprogress = (event) => {
-          if (event.lengthComputable) {
-            const percentComplete = (event.loaded / event.total) * 100;
-            setProgress(percentComplete);
-          }
-        };
-
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            setProgress(100);
-            resolve();
-          } else {
-            reject(new Error(`Upload failed: ${xhr.statusText}`));
-          }
-        };
-
-        xhr.onerror = () => {
-          reject(new Error('Network error during upload.'));
-        };
-
-        xhr.send(optimizedFile);
-      });
-
-      // 5. Use the public URL returned from the server
-      const publicUrl = presignedUrlResult.publicUrl;
-      
+      setProgress(100);
       setIsUploading(false);
-      return publicUrl;
+      return uploadResult.publicUrl;
 
     } catch (err: any) {
-      console.error("Upload failed:", err);
-      setError(err.message || 'An unknown error occurred during upload.');
+      console.error('Upload failed:', err);
+      const errorMessage = err.message || 'An unknown error occurred during upload.';
+      setError(errorMessage);
       setIsUploading(false);
       throw err; // Re-throw the error to be caught by the caller
     }
