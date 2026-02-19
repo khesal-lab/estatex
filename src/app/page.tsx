@@ -7,7 +7,6 @@ import PropertyCard from '@/components/property-card';
 import { useMemo, useEffect, useState, useActionState } from 'react';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
-import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 import { useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import { useToast } from '@/hooks/use-toast';
@@ -58,7 +57,6 @@ export default function Home() {
   const [userMap, setUserMap] = useState<Map<string, any>>(new Map());
   const [searchResults, setSearchResults] = useState<PropertyWithSimilarity[] | null>(null);
   const [currentQuery, setCurrentQuery] = useState('');
-  const [propertiesWithImageUrls, setPropertiesWithImageUrls] = useState<Property[]>([]);
   
   const initialState: SearchState = { query: null, embedding: null, message: null };
   const [state, formAction] = useActionState(searchAction, initialState);
@@ -66,35 +64,9 @@ export default function Home() {
   const searchParams = useSearchParams();
   const transactionTypeFilter = searchParams.get('transactionType');
 
-  useEffect(() => {
-    if (!allProperties) return;
-
-    const resolveImageUrls = async () => {
-      const storage = getStorage();
-      const updatedProperties = await Promise.all(
-        allProperties.map(async (prop) => {
-          if (prop.imageUrls && prop.imageUrls.length > 0) {
-            try {
-              const imageUrl = await getDownloadURL(ref(storage, prop.imageUrls[0]));
-              return { ...prop, imageUrls: [imageUrl] };
-            } catch (error) {
-              console.error('Error getting download URL:', error);
-              // Keep original (potentially broken) URL to avoid breaking the UI
-              return prop;
-            }
-          }
-          return prop;
-        })
-      );
-      setPropertiesWithImageUrls(updatedProperties);
-    };
-
-    resolveImageUrls();
-  }, [allProperties]);
-
   // This effect performs the hybrid search
   useEffect(() => {
-    if (!state.query || !propertiesWithImageUrls) {
+    if (!state.query || !allProperties) {
       setSearchResults(null);
       return;
     }
@@ -178,7 +150,7 @@ export default function Home() {
   }, [allProperties, firestore]);
 
   const displayedProperties = useMemo(() => {
-    const propertiesToList = searchResults ?? propertiesWithImageUrls ?? [];
+    const propertiesToList = searchResults ?? allProperties ?? [];
     
     // Apply filters
     const filteredProperties = propertiesToList.filter(prop => {
@@ -193,7 +165,7 @@ export default function Home() {
       creatorPhotoURL: userMap.get(prop.userId)?.photoURL,
       creatorDisplayName: userMap.get(prop.userId)?.displayName,
     }));
-  }, [searchResults, propertiesWithImageUrls, userMap, transactionTypeFilter]);
+  }, [searchResults, allProperties, userMap, transactionTypeFilter]);
   
   if (isLoadingProperties) {
     return (
