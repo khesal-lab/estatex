@@ -1,6 +1,6 @@
 'use client';
 
-import { useUser, useAuth, useFirestore, useStorage } from '@/firebase/provider';
+import { useUser, useAuth, useFirestore } from '@/firebase/provider';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch, increment } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
 import { Property, VoucherCode } from '@/lib/property-data';
 import { useMemo, useState, useRef, useEffect, ChangeEvent, FormEvent } from 'react';
@@ -25,6 +25,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MyStoriesDialog from '@/components/my-stories-dialog';
+import { deleteImageFromR2 } from '@/app/r2/actions';
 
 type LocalizedContent = {
     [key in Language]?: string;
@@ -317,9 +318,8 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
 }
 
 // User properties section
-function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: { user: User, userProfile: UserProfile, properties: Property[] | null, isLoading: boolean, onUpdate: () => void }) {
+function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: { user: any, userProfile: UserProfile, properties: Property[] | null, isLoading: boolean, onUpdate: () => void }) {
     const firestore = useFirestore();
-    const storage = useStorage();
     const router = useRouter();
     const { toast } = useToast();
     const { t } = useLanguage();
@@ -350,11 +350,11 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
 
             const deleteImagePromises = imageUrls.map(url => {
                 try {
-                    const imageRef = ref(storage, url);
-                    return deleteObject(imageRef);
+                    const fileName = new URL(url).pathname.substring(1);
+                    return deleteImageFromR2({ fileName });
                 } catch (e) {
                     console.warn(`Could not create ref to delete image: ${url}`, e);
-                    return Promise.resolve();
+                    return Promise.resolve({ success: true });
                 }
             });
 
@@ -471,9 +471,7 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
 export default function ProfilePage() {
     const { user, isUserLoading: isUserAuthLoading } = useUser();
     const auth = useAuth();
-    const storage = useStorage();
     const firestore = useFirestore();
-    const router = useRouter();
     const { language, t } = useLanguage();
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -507,6 +505,7 @@ export default function ProfilePage() {
 
         setIsUploading(true);
         try {
+            const storage = getStorage();
             const storagePath = `users/${user.uid}/avatar`;
             const storageRef = ref(storage, storagePath);
             const snapshot = await uploadBytes(storageRef, file);

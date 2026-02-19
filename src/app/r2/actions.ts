@@ -1,6 +1,6 @@
 'use server';
 
-import { PutObjectCommand } from '@aws-sdk/client-s3';
+import { PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { R2, R2_BUCKET_NAME, R2_PUBLIC_URL } from '@/lib/r2';
 import { z } from 'zod';
 
@@ -58,5 +58,36 @@ export async function uploadImageToR2(data: {
     } catch (error) {
         console.error('Error uploading to R2:', error);
         return { success: false, error: 'Failed to upload image to storage.' };
+    }
+}
+
+
+/**
+ * Server-side image deletion from R2
+ */
+export async function deleteImageFromR2(data: { fileName: string }): Promise<{ success: boolean; error?: string }> {
+    const { fileName } = data;
+
+    if (!R2_BUCKET_NAME) {
+        return {
+            success: false,
+            error: 'R2 is not configured. Missing: R2_BUCKET_NAME. Please check your .env file.'
+        };
+    }
+     if (!fileName || typeof fileName !== 'string' || fileName.trim() === '') {
+        return { success: false, error: 'Invalid file name provided for deletion.' };
+    }
+
+    try {
+        const command = new DeleteObjectCommand({
+            Bucket: R2_BUCKET_NAME,
+            Key: fileName,
+        });
+
+        await R2.send(command);
+        return { success: true };
+    } catch (error) {
+        console.error('Error deleting from R2:', error);
+        return { success: false, error: 'Failed to delete image from storage.' };
     }
 }

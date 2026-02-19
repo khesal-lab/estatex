@@ -1,9 +1,8 @@
 'use client';
 
 import { useCollection } from '@/firebase/firestore/use-collection';
-import { useFirestore, useStorage } from '@/firebase/provider';
+import { useFirestore } from '@/firebase/provider';
 import { collection, doc, deleteDoc, getDoc } from 'firebase/firestore';
-import { ref, deleteObject } from 'firebase/storage';
 import { useMemo, useState } from 'react';
 import { Loader2, Trash2, Pencil } from 'lucide-react';
 import {
@@ -32,11 +31,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { deleteImageFromR2 } from '@/app/r2/actions';
 
 
 export default function AdminPropertiesPage() {
   const firestore = useFirestore();
-  const storage = useStorage();
   const router = useRouter();
   const { toast } = useToast();
   const { language, t, locale } = useLanguage();
@@ -73,15 +72,15 @@ export default function AdminPropertiesPage() {
 
         const deleteImagePromises = imageUrls.map(url => {
             try {
-                const imageRef = ref(storage, url);
-                return deleteObject(imageRef);
+                const fileName = new URL(url).pathname.substring(1);
+                return deleteImageFromR2({ fileName });
             } catch(e) {
-                console.warn('Could not create ref to delete image from URL', e);
-                return Promise.resolve();
+                console.warn('Could not delete image from R2, invalid URL?', url, e);
+                return Promise.resolve({ success: true });
             }
         });
 
-        // Delete firestore doc and storage objects
+        // Delete firestore doc and R2 objects
         await Promise.all([
             ...deleteImagePromises,
             deleteDoc(docRef),
