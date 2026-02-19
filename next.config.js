@@ -40,6 +40,12 @@ const nextConfig = {
           ? new URL(process.env.NEXT_PUBLIC_R2_PUBLIC_URL).hostname
           : '',
       },
+      {
+        protocol: 'https',
+        hostname: 'pub-7a5ef869fbe7466ba740bddca2ad0b13.r2.dev',
+        port: '',
+        pathname: '/**',
+      }
     ],
   },
   webpack: (config) => {
