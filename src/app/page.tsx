@@ -7,7 +7,7 @@ import PropertyCard from '@/components/property-card';
 import { useMemo, useEffect, useState, useActionState } from 'react';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
-import { useFirestore, useFirebase } from '@/firebase/provider';
+import { useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import { useToast } from '@/hooks/use-toast';
 import { useFormStatus } from 'react-dom';
@@ -51,7 +51,7 @@ type PropertyWithSimilarity = Property & { similarity?: number };
 
 
 export default function Home() {
-  const { firestore, user } = useFirebase();
+  const firestore = useFirestore();
   const { t, language } = useLanguage();
   const { toast } = useToast();
   
