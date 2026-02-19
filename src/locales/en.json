@@ -51,7 +51,8 @@
     "search_placeholder": "e.g., House with yard near downtown",
     "search_no_results": "No results found. Please try another query.",
     "search_error": "Error during smart search.",
-    "similarity": "Similarity: {score}%"
+    "similarity": "Similarity: {score}%",
+    "search_button": "Search"
   },
   "property_card": {
     "negotiable": "Negotiable Price",

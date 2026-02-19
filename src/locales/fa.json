@@ -51,7 +51,8 @@
     "search_placeholder": "مثلا: خانه حیاط دار نزدیک مرکز شهر",
     "search_no_results": "جستجو نتیجه‌ای نداشت. لطفا عبارت دیگری را امتحان کنید.",
     "search_error": "خطا در هنگام جستجوی هوشمند.",
-    "similarity": "شباهت: {score}%"
+    "similarity": "شباهت: {score}%",
+    "search_button": "جستجو"
   },
   "property_card": {
     "negotiable": "قیمت توافقی",

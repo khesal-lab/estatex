@@ -51,7 +51,8 @@
     "search_placeholder": "مثال: منزل بحديقة بالقرب من وسط المدينة",
     "search_no_results": "لم يتم العثور على نتائج. يرجى تجربة استعلام آخر.",
     "search_error": "خطأ أثناء البحث الذكي.",
-    "similarity": "التشابه: {score}%"
+    "similarity": "التشابه: {score}%",
+    "search_button": "بحث"
   },
   "property_card": {
     "negotiable": "سعر قابل للتفاوض",

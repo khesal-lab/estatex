@@ -51,7 +51,8 @@
     "search_placeholder": "например, дом с двором недалеко от центра",
     "search_no_results": "Ничего не найдено. Пожалуйста, попробуйте другой запрос.",
     "search_error": "Ошибка при интеллектуальном поиске.",
-    "similarity": "Сходство: {score}%"
+    "similarity": "Сходство: {score}%",
+    "search_button": "Поиск"
   },
   "property_card": {
     "negotiable": "Цена договорная",

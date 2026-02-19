@@ -17,9 +17,13 @@ import { useSearchParams } from 'next/navigation';
 
 function SearchButton() {
   const { pending } = useFormStatus();
+  const { t } = useLanguage();
   return (
-    <button type="submit" className="h-12 w-12 rounded-full bg-primary text-primary-foreground grid place-items-center" disabled={pending} aria-label="Search">
-      {pending ? <Loader2 className="h-6 w-6 animate-spin" /> : <Search className="h-6 w-6" />}
+    <button type="submit" className="flex h-full shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-6 text-primary-foreground disabled:opacity-80" disabled={pending} aria-label={t('home.search_button')}>
+      {pending ? <Loader2 className="h-5 w-5 animate-spin" /> : <>
+          <span>{t('home.search_button')}</span>
+          <Search className="h-5 w-5" />
+      </>}
     </button>
   );
 }
@@ -193,17 +197,17 @@ export default function Home() {
           } else {
             formAction(formData);
           }
-        }} className="relative w-full max-w-xl mx-auto my-4">
-          <Input
-            type="search"
-            name="query"
-            value={currentQuery}
-            onChange={(e) => setCurrentQuery(e.target.value)}
-            placeholder={t('home.search_placeholder')}
-            className="w-full h-16 rounded-full bg-card border-2 border-border ps-6 pe-20 text-base shadow-md focus:border-primary/50 focus:ring-0"
-          />
-          <div className="absolute inset-y-0 end-0 flex items-center p-2">
-            <SearchButton />
+        }} className="w-full max-w-xl mx-auto my-4">
+           <div className="flex h-16 w-full items-center rounded-full bg-card p-1 border-2 border-border shadow-md has-[input:focus]:ring-2 has-[input:focus]:ring-ring has-input-focus:ring-offset-2 transition-shadow">
+              <Input
+                  type="search"
+                  name="query"
+                  value={currentQuery}
+                  onChange={(e) => setCurrentQuery(e.target.value)}
+                  placeholder={t('home.search_placeholder')}
+                  className="h-full flex-1 bg-transparent pl-6 pr-2 text-base border-0 focus:ring-0"
+              />
+              <SearchButton />
           </div>
         </form>
          {noResults && <p className="text-center text-muted-foreground my-4">{t('home.search_no_results')}</p>}
