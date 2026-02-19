@@ -140,10 +140,6 @@
     "voucher_success_desc": "Kredi bakiyeniz {credits} olarak güncellendi.",
     "voucher_error_title": "Kod kullanılırken hata oluştu"
   },
-  "add_property_page_title": "Yapay Zeka ile Yeni Bir Mülk Listeleyin",
-  "edit_property_page_title": "Mülk İlanını Düzenle",
-  "edit_property_load_error_title": "İlan Yüklenirken Hata Oluştu",
-  "edit_property_load_error_description": "Bu ilanın ayrıntıları getirilirken bir sorun oluştu. Lütfen tekrar deneyin.",
   "add_property_form": {
     "section_title_basic": "Temel Bilgiler",
     "section_title_pricing": "Fiyatlandırma",
@@ -219,7 +215,6 @@
     "button_change_images": "Resimleri Değiştir ({count}/6)",
     "label_remove_image": "Resmi Kaldır",
     "label_map_location": "Haritadaki Konum (isteğe bağlı)",
-    "error_mapbox_token": "Haritayı kullanmak için lütfen `.env` dosyasında Mapbox jetonunuzu `NEXT_PUBLIC_MAPBOX_TOKEN` anahtarıyla ayarlayın.",
     "info_map_click": "Konumu seçmek veya değiştirmek için haritaya tıklayın.",
     "dialog_conflict_title": "Konum Uyuşmazlığı",
     "dialog_conflict_desc": "Haritada seçtiğiniz konum, yapay zekanın bulduğu konumdan farklı. Hangisini kaydetmek istersiniz?",
@@ -247,11 +242,9 @@
     "card_description": "Bu bölümde, kat karşılığı inşaat için tanımlanmış projeler gösterilecektir. Bu özellik şu anda geliştirme aşamasındadır. Gelecekte, bu projeleri tanımlamak ve yönetmek ve ilgili kullanıcıları kaydetmek için özel bir yönetim paneli oluşturulacaktır."
   },
   "map": {
-    "token_not_found_title": "Mapbox Jetonu Bulunamadı",
-    "token_not_found_description_p1": "Haritayı görüntülemek için lütfen ",
-    "token_not_found_description_p2": "'den bir jeton alın ve onu ",
-    "token_not_found_description_p3": " dosyanıza ",
-    "token_not_found_description_p4": " anahtarıyla yerleştirin."
+    "unavailable_title": "Harita Özelliği Kullanılamıyor",
+    "unavailable_description": "Harita hizmeti doğru şekilde yapılandırılmamış. Bu özellik yakında kullanılabilir olacak.",
+    "unavailable_short_description": "Harita hizmeti şu anda doğru şekilde yapılandırılmamış."
   },
   "offers": {
     "page_title": "Teklifler ve İndirimler",

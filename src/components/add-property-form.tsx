@@ -932,9 +932,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             <div className="space-y-2">
               <Label>{t('add_property_form.label_map_location')}</Label>
               {!mapboxToken || mapboxToken === 'YOUR_MAPBOX_TOKEN_HERE' || mapboxToken === '' ? (
-                <p className="text-sm text-destructive text-center p-4 bg-destructive/10 rounded-md">
-                  {t('add_property_form.error_mapbox_token')}
-                </p>
+                <div className="text-sm text-center p-4 bg-muted/50 rounded-md border border-dashed">
+                  <p className="text-muted-foreground">{t('map.unavailable_short_description')}</p>
+                </div>
               ) : (
                 <div className="h-64 w-full rounded-md overflow-hidden border">
                    <Map

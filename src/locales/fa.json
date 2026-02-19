@@ -140,10 +140,6 @@
     "voucher_success_desc": "موجودی اعتبار شما به {credits} افزایش یافت.",
     "voucher_error_title": "خطا در فعال‌سازی کد"
   },
-  "add_property_page_title": "ثبت آگهی جدید با کمک هوش مصنوعی",
-  "edit_property_page_title": "ویرایش آگهی",
-  "edit_property_load_error_title": "خطا در بارگذاری آگهی",
-  "edit_property_load_error_description": "متاسفانه مشکلی در دریافت اطلاعات این آگهی پیش آمده است. لطفا دوباره تلاش کنید.",
   "add_property_form": {
     "section_title_basic": "اطلاعات پایه",
     "section_title_pricing": "قیمت‌گذاری",
@@ -219,7 +215,6 @@
     "button_change_images": "تغییر تصاویر ({count}/6)",
     "label_remove_image": "حذف تصویر",
     "label_map_location": "موقعیت مکانی روی نقشه (اختیاری)",
-    "error_mapbox_token": "برای استفاده از نقشه، لطفا توکن Mapbox خود را در فایل `.env` با کلید `NEXT_PUBLIC_MAPBOX_TOKEN` تنظیم کنید.",
     "info_map_click": "برای انتخاب یا تغییر موقعیت، روی نقشه کلیک کنید.",
     "dialog_conflict_title": "تفاوت در موقعیت مکانی",
     "dialog_conflict_desc": "موقعیت انتخابی شما روی نقشه با موقعیت یافت‌شده توسط هوش مصنوعی تفاوت دارد. کدام یک را می‌خواهید ثبت کنید؟",
@@ -247,11 +242,9 @@
     "card_description": "در این بخش، پروژه‌های تعریف‌شده برای مشارکت در ساخت نمایش داده می‌شوند. این قابلیت در حال حاضر در دست توسعه است. در آینده، یک پنل مدیریتی اختصاصی برای تعریف و مدیریت این پروژه‌ها و ثبت‌نام کاربران علاقه‌مند ایجاد خواهد شد."
   },
   "map": {
-    "token_not_found_title": "توکن Mapbox یافت نشد",
-    "token_not_found_description_p1": "برای نمایش نقشه، لطفا یک توکن از سایت ",
-    "token_not_found_description_p2": " دریافت کرده و آن را در فایل ",
-    "token_not_found_description_p3": " با کلید ",
-    "token_not_found_description_p4": " قرار دهید."
+    "unavailable_title": "قابلیت نقشه در دسترس نیست",
+    "unavailable_description": "سرویس نقشه به درستی پیکربندی نشده است. این ویژگی به زودی در دسترس خواهد بود.",
+    "unavailable_short_description": "سرویس نقشه در حال حاضر به درستی پیکربندی نشده است."
   },
   "offers": {
     "page_title": "آفرها و تخفیف‌ها",

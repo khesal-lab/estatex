@@ -140,10 +140,6 @@
     "voucher_success_desc": "تمت زيادة رصيد الممتلكات الخاصة بك إلى {credits}.",
     "voucher_error_title": "خطأ في استرداد الرمز"
   },
-  "add_property_page_title": "إدراج عقار جديد بمساعدة الذكاء الاصطناعي",
-  "edit_property_page_title": "تعديل قائمة العقارات",
-  "edit_property_load_error_title": "خطأ في تحميل القائمة",
-  "edit_property_load_error_description": "حدثت مشكلة في جلب تفاصيل هذه القائمة. يرجى المحاولة مرة أخرى.",
   "add_property_form": {
     "section_title_basic": "المعلومات الأساسية",
     "section_title_pricing": "التسعير",
@@ -219,7 +215,6 @@
     "button_change_images": "تغيير الصور ({count}/6)",
     "label_remove_image": "إزالة الصورة",
     "label_map_location": "الموقع على الخريطة (اختياري)",
-    "error_mapbox_token": "لاستخدام الخريطة، يرجى تعيين رمز Mapbox الخاص بك في ملف `.env` بالمفتاح `NEXT_PUBLIC_MAPBOX_TOKEN`.",
     "info_map_click": "انقر على الخريطة لتحديد الموقع أو تغييره.",
     "dialog_conflict_title": "عدم تطابق الموقع",
     "dialog_conflict_desc": "الموقع الذي حددته على الخريطة يختلف عن الموقع الذي عثر عليه الذكاء الاصطناعي. أي واحد تريد حفظه؟",
@@ -247,11 +242,9 @@
     "card_description": "في هذا القسم، سيتم عرض المشاريع المحددة للمشاركة في البناء. هذه الميزة قيد التطوير حاليًا. في المستقبل، سيتم إنشاء لوحة إدارة مخصصة لتحديد وإدارة هذه المشاريع وتسجيل المستخدمين المهتمين."
   },
   "map": {
-    "token_not_found_title": "لم يتم العثور على رمز Mapbox",
-    "token_not_found_description_p1": "لعرض الخريطة، يرجى الحصول على رمز من ",
-    "token_not_found_description_p2": " ووضعه في ملف ",
-    "token_not_found_description_p3": " الخاص بك تحت المفتاح ",
-    "token_not_found_description_p4": "."
+    "unavailable_title": "ميزة الخريطة غير متوفرة",
+    "unavailable_description": "خدمة الخرائط غير مهيأة بشكل صحيح. ستتوفر هذه الميزة قريبًا.",
+    "unavailable_short_description": "خدمة الخرائط غير مهيأة بشكل صحيح في الوقت الحالي."
   },
   "offers": {
     "page_title": "العروض والخصومات",

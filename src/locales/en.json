@@ -140,10 +140,6 @@
     "voucher_success_desc": "Your credit balance has been increased to {credits}.",
     "voucher_error_title": "Error redeeming code"
   },
-  "add_property_page_title": "List a New Property with AI",
-  "edit_property_page_title": "Edit Property Listing",
-  "edit_property_load_error_title": "Error Loading Listing",
-  "edit_property_load_error_description": "There was a problem fetching the details for this listing. Please try again.",
   "add_property_form": {
     "section_title_basic": "Basic Information",
     "section_title_pricing": "Pricing",
@@ -219,7 +215,6 @@
     "button_change_images": "Change Images ({count}/6)",
     "label_remove_image": "Remove Image",
     "label_map_location": "Location on Map (optional)",
-    "error_mapbox_token": "To use the map, please set your Mapbox token in the `.env` file with the key `NEXT_PUBLIC_MAPBOX_TOKEN`.",
     "info_map_click": "Click on the map to select or change the location.",
     "dialog_conflict_title": "Location Mismatch",
     "dialog_conflict_desc": "The location you selected on the map differs from the location found by the AI. Which one do you want to save?",
@@ -247,11 +242,9 @@
     "card_description": "In this section, defined projects for co-construction will be displayed. This feature is currently under development. In the future, a dedicated management panel will be created to define and manage these projects and register interested users."
   },
   "map": {
-    "token_not_found_title": "Mapbox Token Not Found",
-    "token_not_found_description_p1": "To display the map, please get a token from ",
-    "token_not_found_description_p2": " and place it in your ",
-    "token_not_found_description_p3": " file with the key ",
-    "token_not_found_description_p4": "."
+    "unavailable_title": "Map Feature Unavailable",
+    "unavailable_description": "The map service is not configured correctly. This feature will be available soon.",
+    "unavailable_short_description": "The map service is not configured correctly at the moment."
   },
   "offers": {
     "page_title": "Offers and Discounts",
