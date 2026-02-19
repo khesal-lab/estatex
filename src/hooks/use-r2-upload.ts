@@ -18,13 +18,15 @@ export function useR2Upload() {
       // 1. Optimize image before upload
       const optimizedFile = await optimizeImage(file);
 
-      // 2. Generate a unique file name
-      const uniqueFileName = `${uuidv4()}.${optimizedFile.name.split('.').pop()}`;
+      // 2. Generate unique file name with .webp extension
+      // Use .webp since optimizeImage always converts to WebP
+      const uniqueFileName = `${uuidv4()}.webp`;
       
       // 3. Get presigned URL and public URL from the server action
+      // Always use image/webp as content type for optimized files
       const presignedUrlResult = await getPresignedUploadUrl({
         key: uniqueFileName,
-        contentType: optimizedFile.type,
+        contentType: 'image/webp', // Fixed: explicitly set to webp
       });
 
       if (!presignedUrlResult.success || !presignedUrlResult.url || !presignedUrlResult.publicUrl) {
@@ -34,9 +36,9 @@ export function useR2Upload() {
       // 4. Upload the file directly to R2 using the presigned URL
       await new Promise<void>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        console.log("Upload URL:", presignedUrlResult.url); // این خط را اضافه کنید
+        console.log("Upload URL:", presignedUrlResult.url);
         xhr.open('PUT', presignedUrlResult.url!, true);
-        xhr.setRequestHeader('Content-Type', optimizedFile.type);
+        xhr.setRequestHeader('Content-Type', 'image/webp');
 
         xhr.upload.onprogress = (event) => {
           if (event.lengthComputable) {

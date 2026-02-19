@@ -154,6 +154,20 @@ const normalizeLocalizedStringArray = (value: Partial<Record<'fa' | 'en' | 'ar' 
   ru: value?.ru ?? [],
 });
 
+// Helper function to get image source for next/image
+const getImageSource = (src: string): string => {
+  // If it's a data URI (base64), return as-is
+  if (src.startsWith('data:')) {
+    return src;
+  }
+  // If it's a URL, return as-is
+  if (src.startsWith('http')) {
+    return src;
+  }
+  // Default fallback
+  return src;
+};
+
 const isPlainObject = (value: unknown): value is Record<string, unknown> => {
   if (!value || typeof value !== 'object') return false;
   const proto = Object.getPrototypeOf(value);
@@ -884,7 +898,13 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
                     {allImagePreviews.map((preview, index) => (
                         <div key={index} className="relative aspect-video rounded-md overflow-hidden group">
-                             <Image src={preview} alt={`Preview ${index + 1}`} fill className="object-cover" />
+                             <Image 
+                                src={getImageSource(preview)} 
+                                alt={`Preview ${index + 1}`} 
+                                fill 
+                                className="object-cover"
+                                unoptimized={preview.startsWith('data:')} // Don't optimize for data URIs
+                             />
                              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                 <Button
                                     type="button"

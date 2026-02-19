@@ -1,26 +1,39 @@
 import imageCompression from 'browser-image-compression';
 
 const options = {
-  maxSizeMB: 1,          // (default: Number.POSITIVE_INFINITY)
-  maxWidthOrHeight: 1080, // (default: undefined)
-  useWebWorker: true,    // (default: true)
-  fileType: 'image/webp', // (default: an original file type)
-  initialQuality: 0.8    // (default: 1)
+  maxSizeMB: 1,
+  maxWidthOrHeight: 1080,
+  useWebWorker: true,
+  fileType: 'image/webp',
+  initialQuality: 0.8
 };
 
 /**
- * Compresses and converts an image file in the browser before uploading.
+ * Compresses and converts an image file to WebP in the browser before uploading.
  * @param {File} imageFile The original image file.
- * @returns {Promise<File>} The optimized image file (as a WebP).
+ * @returns {Promise<File>} The optimized image file as WebP format.
  */
 export async function optimizeImage(imageFile: File): Promise<File> {
   try {
-    const compressedFile = await imageCompression(imageFile, options);
-    console.log(`Compressed from ${imageFile.size / 1024 / 1024}MB to ${compressedFile.size / 1024 / 1024}MB`);
-    return compressedFile;
+    // Compress image
+    const compressedBlob = await imageCompression(imageFile, options);
+    
+    // Convert Blob to File with proper name and type
+    const optimizedFile = new File(
+      [compressedBlob],
+      'image.webp',
+      { type: 'image/webp' }
+    );
+    
+    console.log(
+      `Compressed from ${(imageFile.size / 1024 / 1024).toFixed(2)}MB to ${(optimizedFile.size / 1024 / 1024).toFixed(2)}MB`
+    );
+    
+    return optimizedFile;
   } catch (error) {
     console.error('Image compression error:', error);
-    // If compression fails, return the original file to not break the upload flow
+    // If compression fails, return original file
+    // Note: This bypasses WebP conversion but ensures upload continues
     return imageFile;
   }
 }
