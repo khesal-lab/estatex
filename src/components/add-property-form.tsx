@@ -931,7 +931,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
 
             <div className="space-y-2">
               <Label>{t('add_property_form.label_map_location')}</Label>
-              {!mapboxToken ? (
+              {!mapboxToken || mapboxToken === 'YOUR_MAPBOX_TOKEN_HERE' || mapboxToken === '' ? (
                 <p className="text-sm text-destructive text-center p-4 bg-destructive/10 rounded-md">
                   {t('add_property_form.error_mapbox_token')}
                 </p>
