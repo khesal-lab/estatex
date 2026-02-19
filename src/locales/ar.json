@@ -8,6 +8,10 @@
   },
   "yes": "نعم",
   "no": "لا",
+  "add_property_page_title": "إضافة عقار جديد",
+  "edit_property_page_title": "تعديل العقار",
+  "edit_property_load_error_title": "خطأ في تحميل العقار",
+  "edit_property_load_error_description": "حدثت مشكلة أثناء تحميل معلومات هذا العقار. يرجى المحاولة مرة أخرى.",
   "transaction_types": {
     "sale": "للبيع",
     "rent": "للإيجار"

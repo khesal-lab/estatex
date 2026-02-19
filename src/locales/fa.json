@@ -8,6 +8,10 @@
   },
   "yes": "بله",
   "no": "خیر",
+  "add_property_page_title": "ثبت آگهی جدید",
+  "edit_property_page_title": "ویرایش آگهی",
+  "edit_property_load_error_title": "خطا در بارگذاری آگهی",
+  "edit_property_load_error_description": "متاسفانه در بارگذاری اطلاعات این آگهی مشکلی پیش آمد. لطفا دوباره تلاش کنید.",
   "transaction_types": {
     "sale": "فروش",
     "rent": "اجاره"

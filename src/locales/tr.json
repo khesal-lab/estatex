@@ -8,6 +8,10 @@
   },
   "yes": "Evet",
   "no": "Hayır",
+  "add_property_page_title": "Yeni İlan Ekle",
+  "edit_property_page_title": "İlanı Düzenle",
+  "edit_property_load_error_title": "İlan Yüklenirken Hata",
+  "edit_property_load_error_description": "Bu ilanın bilgileri yüklenirken bir sorun oluştu. Lütfen tekrar deneyin.",
   "transaction_types": {
     "sale": "Satılık",
     "rent": "Kiralık"

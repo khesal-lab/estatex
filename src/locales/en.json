@@ -8,6 +8,10 @@
   },
   "yes": "Yes",
   "no": "No",
+  "add_property_page_title": "Add New Property",
+  "edit_property_page_title": "Edit Property",
+  "edit_property_load_error_title": "Error Loading Property",
+  "edit_property_load_error_description": "There was a problem loading the information for this property. Please try again.",
   "transaction_types": {
     "sale": "For Sale",
     "rent": "For Rent"

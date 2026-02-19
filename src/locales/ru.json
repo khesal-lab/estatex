@@ -8,6 +8,10 @@
   },
   "yes": "Да",
   "no": "Нет",
+  "add_property_page_title": "Добавить новое объявление",
+  "edit_property_page_title": "Редактировать объявление",
+  "edit_property_load_error_title": "Ошибка загрузки объявления",
+  "edit_property_load_error_description": "Возникла проблема при загрузке информации для этого объявления. Пожалуйста, попробуйте еще раз.",
   "transaction_types": {
     "sale": "Продажа",
     "rent": "Аренда"
