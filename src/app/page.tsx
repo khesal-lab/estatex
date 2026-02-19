@@ -10,23 +10,9 @@ import { collection, query, where, getDocs, documentId } from 'firebase/firestor
 import { useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import { useToast } from '@/hooks/use-toast';
-import { useFormStatus } from 'react-dom';
 import { searchAction, type SearchState } from './search-action';
 import { useSearchParams } from 'next/navigation';
 
-
-function SearchButton() {
-  const { pending } = useFormStatus();
-  const { t } = useLanguage();
-  return (
-    <button type="submit" className="flex h-full shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-6 text-primary-foreground disabled:opacity-80" disabled={pending} aria-label={t('home.search_button')}>
-      {pending ? <Loader2 className="h-5 w-5 animate-spin" /> : <>
-          <span>{t('home.search_button')}</span>
-          <Search className="h-5 w-5" />
-      </>}
-    </button>
-  );
-}
 
 function cosineSimilarity(vecA: number[], vecB: number[]): number {
   if (!vecA || !vecB || vecA.length !== vecB.length) {
@@ -189,25 +175,25 @@ export default function Home() {
           setCurrentQuery(queryValue);
           if (!queryValue.trim()) {
             // Manually reset state for empty query
-            // This is a workaround because useFormState doesn't automatically clear on empty submission
             setSearchResults(null);
-            // We can call the action with an empty FormData to clear its state
             const emptyFormData = new FormData();
             formAction(emptyFormData);
           } else {
             formAction(formData);
           }
         }} className="w-full max-w-xl mx-auto my-4">
-           <div className="flex h-16 w-full items-center rounded-full bg-card p-1 border-2 border-border shadow-md has-[input:focus]:ring-2 has-[input:focus]:ring-ring has-input-focus:ring-offset-2 transition-shadow">
+           <div className="relative flex h-14 w-full items-center">
+              <div className="pointer-events-none absolute start-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-primary">
+                <Search className="h-5 w-5 text-primary-foreground" />
+              </div>
               <Input
                   type="search"
                   name="query"
                   value={currentQuery}
                   onChange={(e) => setCurrentQuery(e.target.value)}
                   placeholder={t('home.search_placeholder')}
-                  className="h-full flex-1 bg-transparent pl-6 pr-2 text-base border-0 focus:ring-0"
+                  className="h-full w-full rounded-full border bg-card ps-14 pe-4 text-base shadow-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
-              <SearchButton />
           </div>
         </form>
          {noResults && <p className="text-center text-muted-foreground my-4">{t('home.search_no_results')}</p>}
