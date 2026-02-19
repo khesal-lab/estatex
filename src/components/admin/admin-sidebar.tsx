@@ -13,7 +13,6 @@ export default function AdminSidebar() {
     { href: '/admin/properties', icon: Home, label: 'Properties' },
     { href: '/admin/users', icon: Users, label: 'Users' },
     { href: '/admin/content', icon: Newspaper, label: 'Pages' },
-    { href: '/admin/support', icon: Inbox, label: 'Support Inbox' },
     { href: '/admin/vouchers', icon: Ticket, label: 'Vouchers' },
   ];
 

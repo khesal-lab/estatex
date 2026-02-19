@@ -532,7 +532,6 @@ export default function ProfilePage() {
     const actionItems = [
         { title: t('profile.my_stories'), icon: History, action: () => setIsStoriesDialogOpen(true) },
         { title: t('profile.favorites'), icon: Heart, action: () => {} },
-        { title: t('profile.contact_support'), icon: LifeBuoy, action: () => router.push('/profile/support') },
     ];
 
     const currentDisplayName = userProfile?.displayName?.[language] || userProfile?.displayName?.fa || user.displayName;
