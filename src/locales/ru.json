@@ -280,7 +280,10 @@
     "property_type": "Тип недвижимости",
     "furnished": "Меблирована",
     "deposit": "Залог",
-    "similar_properties_title": "Похожие объекты"
+    "similar_properties_title": "Похожие объекты",
+    "request_visit": "Запросить просмотр",
+    "request_sent": "Запрос отправлен",
+    "request_sending": "Отправка..."
   },
   "property_chat": {
     "title": "Спросите умного помощника",
@@ -335,6 +338,16 @@
       "status_used": "Использован",
       "status_available": "Доступен",
       "no_vouchers": "Ваучеры не созданы."
+    },
+    "visits": {
+      "page_title": "Запросы на просмотр",
+      "page_description": "Просмотр и управление запросами пользователей на просмотр недвижимости.",
+      "property_column": "Недвижимость",
+      "requester_column": "Заявитель",
+      "date_column": "Дата запроса",
+      "status_column": "Статус",
+      "actions_column": "Действия",
+      "no_visits": "Нет запросов на просмотр."
     }
   },
   "support": {
@@ -351,5 +364,18 @@
     "create_ticket_success": "Тикет в техподдержку успешно создан.",
     "create_ticket_error": "Ошибка при создании тикета в техподдержку.",
     "send_message_error": "Ошибка при отправке сообщения."
+  },
+  "visits": {
+    "status_pending": "В ожидании",
+    "status_confirmed": "Подтверждено",
+    "status_rejected": "Отклонено",
+    "request_success_title": "Запрос отправлен",
+    "request_success_desc": "Ваш запрос на просмотр успешно отправлен.",
+    "request_error_title": "Ошибка",
+    "request_error_desc": "Произошла ошибка при отправке вашего запроса.",
+    "update_success_title": "Статус обновлен",
+    "update_error_title": "Ошибка обновления"
   }
 }
+
+    

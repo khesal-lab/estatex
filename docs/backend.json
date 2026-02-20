@@ -542,6 +542,66 @@
         "credits",
         "isUsed"
       ]
+    },
+    "VisitRequest": {
+      "title": "Visit Request",
+      "type": "object",
+      "description": "Represents a user's request to visit a property.",
+      "properties": {
+        "propertyId": {
+          "type": "string",
+          "description": "The ID of the property being requested."
+        },
+        "propertyTitle": {
+          "type": "string",
+          "description": "The title of the property (denormalized for display)."
+        },
+        "propertyOwnerId": {
+          "type": "string",
+          "description": "The UID of the user who owns the property."
+        },
+        "requesterId": {
+          "type": "string",
+          "description": "The UID of the user requesting the visit."
+        },
+        "requesterName": {
+          "type": "string",
+          "description": "The display name of the requester."
+        },
+        "requesterEmail": {
+          "type": "string",
+          "description": "The email of the requester."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the visit request.",
+          "enum": [
+            "pending",
+            "confirmed",
+            "rejected"
+          ]
+        },
+        "requestedAt": {
+          "type": "string",
+          "description": "Timestamp when the request was made.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp of the last status update.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "propertyId",
+        "propertyTitle",
+        "propertyOwnerId",
+        "requesterId",
+        "requesterName",
+        "status",
+        "requestedAt",
+        "updatedAt"
+      ]
     }
   },
   "auth": {
@@ -586,7 +646,15 @@
         "schema": {
           "$ref": "#/entities/VoucherCode"
         }
+      },
+      {
+        "name": "visitRequests",
+        "schema": {
+          "$ref": "#/entities/VisitRequest"
+        }
       }
     ]
   }
 }
+
+    

@@ -280,7 +280,10 @@
     "property_type": "Mülk Tipi",
     "furnished": "Eşyalı",
     "deposit": "Depozito",
-    "similar_properties_title": "Benzer İlanlar"
+    "similar_properties_title": "Benzer İlanlar",
+    "request_visit": "Ziyaret Talep Et",
+    "request_sent": "Talep Gönderildi",
+    "request_sending": "Gönderiliyor..."
   },
   "property_chat": {
     "title": "Akıllı Asistana Sorun",
@@ -335,6 +338,16 @@
       "status_used": "Kullanıldı",
       "status_available": "Mevcut",
       "no_vouchers": "Hiç kupon oluşturulmadı."
+    },
+    "visits": {
+      "page_title": "Ziyaret Talepleri",
+      "page_description": "Kullanıcıların mülkleri ziyaret etme taleplerini görüntüleyin ve yönetin.",
+      "property_column": "Mülk",
+      "requester_column": "Talep Eden",
+      "date_column": "Talep Tarihi",
+      "status_column": "Durum",
+      "actions_column": "Eylemler",
+      "no_visits": "Ziyaret talebi yok."
     }
   },
   "support": {
@@ -351,5 +364,18 @@
     "create_ticket_success": "Destek talebi başarıyla oluşturuldu.",
     "create_ticket_error": "Destek talebi oluşturulurken hata oluştu.",
     "send_message_error": "Mesaj gönderilirken hata oluştu."
+  },
+  "visits": {
+    "status_pending": "Beklemede",
+    "status_confirmed": "Onaylandı",
+    "status_rejected": "Reddedildi",
+    "request_success_title": "Talep Gönderildi",
+    "request_success_desc": "Ziyaret talebiniz başarıyla gönderildi.",
+    "request_error_title": "Hata",
+    "request_error_desc": "Talebiniz gönderilirken bir hata oluştu.",
+    "update_success_title": "Durum Güncellendi",
+    "update_error_title": "Güncelleme Hatası"
   }
 }
+
+    

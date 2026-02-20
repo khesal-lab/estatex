@@ -280,7 +280,10 @@
     "property_type": "نوع ملک",
     "furnished": "مبله",
     "deposit": "ودیعه",
-    "similar_properties_title": "آگهی‌های مشابه"
+    "similar_properties_title": "آگهی‌های مشابه",
+    "request_visit": "درخواست بازدید",
+    "request_sent": "درخواست ارسال شد",
+    "request_sending": "در حال ارسال..."
   },
   "property_chat": {
     "title": "از دستیار هوشمند بپرسید",
@@ -335,6 +338,16 @@
       "status_used": "استفاده شده",
       "status_available": "موجود",
       "no_vouchers": "هیچ ووچری ایجاد نشده است."
+    },
+    "visits": {
+      "page_title": "درخواست‌های بازدید",
+      "page_description": "درخواست‌های کاربران برای بازدید از املاک را مشاهده و مدیریت کنید.",
+      "property_column": "ملک",
+      "requester_column": "درخواست‌دهنده",
+      "date_column": "تاریخ درخواست",
+      "status_column": "وضعیت",
+      "actions_column": "عملیات",
+      "no_visits": "هیچ درخواست بازدیدی وجود ندارد."
     }
   },
   "support": {
@@ -351,5 +364,18 @@
     "create_ticket_success": "تیکت پشتیبانی با موفقیت ایجاد شد.",
     "create_ticket_error": "خطا در ایجاد تیکت پشتیبانی.",
     "send_message_error": "خطا در ارسال پیام."
+  },
+  "visits": {
+    "status_pending": "در انتظار",
+    "status_confirmed": "تایید شده",
+    "status_rejected": "رد شده",
+    "request_success_title": "درخواست ارسال شد",
+    "request_success_desc": "درخواست بازدید شما با موفقیت ارسال شد.",
+    "request_error_title": "خطا",
+    "request_error_desc": "خطایی در هنگام ارسال درخواست شما رخ داد.",
+    "update_success_title": "وضعیت به‌روز شد",
+    "update_error_title": "خطا در به‌روزرسانی"
   }
 }
+
+    

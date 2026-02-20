@@ -86,3 +86,18 @@ export type VoucherCode = {
   usedBy: string | null;
   createdAt: Timestamp;
 };
+
+export type VisitRequest = {
+  id: string;
+  propertyId: string;
+  propertyTitle: string;
+  propertyOwnerId: string;
+  requesterId: string;
+  requesterName: string;
+  requesterEmail: string;
+  status: 'pending' | 'confirmed' | 'rejected';
+  requestedAt: Timestamp;
+  updatedAt: Timestamp;
+};
+
+    

@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Users, LayoutDashboard, Newspaper, ShieldAlert, Inbox, Ticket } from 'lucide-react';
+import { Home, Users, LayoutDashboard, Newspaper, ShieldAlert, Inbox, Ticket, CalendarClock } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/context/language-context';
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   const navItems = [
     { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
@@ -14,6 +16,7 @@ export default function AdminSidebar() {
     { href: '/admin/users', icon: Users, label: 'Users' },
     { href: '/admin/content', icon: Newspaper, label: 'Pages' },
     { href: '/admin/vouchers', icon: Ticket, label: 'Vouchers' },
+    { href: '/admin/visits', icon: CalendarClock, label: t('admin.visits.page_title') },
   ];
 
   return (
@@ -46,3 +49,5 @@ export default function AdminSidebar() {
     </aside>
   );
 }
+
+    

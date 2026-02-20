@@ -4,11 +4,11 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { useCollection } from '@/firebase/firestore/use-collection';
-import { useFirestore } from '@/firebase/provider';
+import { useFirestore, useUser } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
-import { doc, collection, updateDoc, increment } from 'firebase/firestore';
+import { doc, collection, updateDoc, increment, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
 import Image from 'next/image';
-import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark } from 'lucide-react';
+import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark, CalendarClock } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { propertyChat, PropertyChatInput } from '@/ai/flows/property-chat';
 import PropertyCard from '@/components/property-card';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { useToast } from '@/hooks/use-toast';
 
 type Message = {
     role: 'user' | 'assistant';
@@ -126,6 +127,8 @@ export default function PropertyDetailPage() {
   const id = params.id as string;
   const firestore = useFirestore();
   const { language, t, locale } = useLanguage();
+  const { user } = useUser();
+  const { toast } = useToast();
 
   const propertyRef = useMemo(() => {
     if (!id) return null;
@@ -138,6 +141,8 @@ export default function PropertyDetailPage() {
   const { data: allProperties } = useCollection<Property>(propertiesRef);
 
   const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
+  const [isRequestingVisit, setIsRequestingVisit] = useState(false);
+  const [visitRequestSent, setVisitRequestSent] = useState(false);
   const viewCountedRef = useRef(false);
 
   useEffect(() => {
@@ -169,6 +174,50 @@ export default function PropertyDetailPage() {
         setSimilarProperties(similar);
     }
   }, [property, allProperties]);
+
+  useEffect(() => {
+    if (!user || !property) return;
+    const checkExistingRequest = async () => {
+      const visitsRef = collection(firestore, 'visitRequests');
+      const q = query(visitsRef, where('propertyId', '==', property.id), where('requesterId', '==', user.uid));
+      const querySnapshot = await getDocs(q);
+      if (!querySnapshot.empty) {
+        setVisitRequestSent(true);
+      }
+    };
+    checkExistingRequest();
+  }, [user, property, firestore]);
+
+  const handleRequestVisit = async () => {
+    if (!user) {
+      toast({ variant: 'destructive', title: t('profile.login_card_title'), description: t('profile.login_card_description') });
+      return;
+    }
+    if (!property) return;
+
+    setIsRequestingVisit(true);
+    try {
+      const visitsRef = collection(firestore, 'visitRequests');
+      await addDoc(visitsRef, {
+        propertyId: property.id,
+        propertyTitle: property.title[language] || property.title.fa,
+        propertyOwnerId: property.userId,
+        requesterId: user.uid,
+        requesterName: user.displayName || 'Unknown',
+        requesterEmail: user.email || 'Unknown',
+        status: 'pending',
+        requestedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      toast({ title: t('visits.request_success_title'), description: t('visits.request_success_desc') });
+      setVisitRequestSent(true);
+    } catch (error) {
+      console.error('Error requesting visit:', error);
+      toast({ variant: 'destructive', title: t('visits.request_error_title'), description: t('visits.request_error_desc') });
+    } finally {
+      setIsRequestingVisit(false);
+    }
+  };
 
 
   if (isLoading) {
@@ -242,7 +291,20 @@ export default function PropertyDetailPage() {
         </CardHeader>
         <CardContent className="p-6">
             <h2 className="text-xl font-semibold text-primary">{t(`transaction_types.${property.transactionType || 'sale'}`)}</h2>
-            <CardTitle className="text-3xl font-bold mt-1">{property.title[language] || property.title.fa}</CardTitle>
+            <div className="flex justify-between items-center mt-1">
+                <h1 className="text-3xl font-bold">{property.title[language] || property.title.fa}</h1>
+                {user && user.uid !== property.userId && (
+                    <Button
+                      onClick={handleRequestVisit}
+                      disabled={isRequestingVisit || visitRequestSent}
+                      size="lg"
+                    >
+                      {isRequestingVisit && <Loader2 className="ms-2 h-4 w-4 animate-spin" />}
+                      {!isRequestingVisit && <CalendarClock className="ms-2 h-4 w-4" />}
+                      {visitRequestSent ? t('property_detail.request_sent') : t('property_detail.request_visit')}
+                    </Button>
+                )}
+            </div>
             <p className="text-2xl text-primary font-semibold mt-2">{formattedPrice}</p>
             
             <div className="mt-6">
@@ -338,3 +400,5 @@ export default function PropertyDetailPage() {
     </div>
   );
 }
+
+    

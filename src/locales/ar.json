@@ -280,7 +280,10 @@
     "property_type": "نوع العقار",
     "furnished": "مفروش",
     "deposit": "تأمين",
-    "similar_properties_title": "عقارات مشابهة"
+    "similar_properties_title": "عقارات مشابهة",
+    "request_visit": "طلب زيارة",
+    "request_sent": "تم إرسال الطلب",
+    "request_sending": "جارٍ الإرسال..."
   },
   "property_chat": {
     "title": "اسأل المساعد الذكي",
@@ -335,6 +338,16 @@
       "status_used": "مستخدم",
       "status_available": "متاح",
       "no_vouchers": "لم يتم إنشاء أي قسائم."
+    },
+    "visits": {
+      "page_title": "طلبات الزيارة",
+      "page_description": "عرض وإدارة طلبات المستخدمين لزيارة العقارات.",
+      "property_column": "العقار",
+      "requester_column": "المقدم",
+      "date_column": "تاريخ الطلب",
+      "status_column": "الحالة",
+      "actions_column": "الإجراءات",
+      "no_visits": "لا توجد طلبات زيارة."
     }
   },
   "support": {
@@ -351,5 +364,18 @@
     "create_ticket_success": "تم إنشاء تذكرة الدعم بنجاح.",
     "create_ticket_error": "خطأ في إنشاء تذكرة الدعم.",
     "send_message_error": "خطأ في إرسال الرسالة."
+  },
+  "visits": {
+    "status_pending": "قيد الانتظار",
+    "status_confirmed": "تم التأكيد",
+    "status_rejected": "مرفوض",
+    "request_success_title": "تم إرسال الطلب",
+    "request_success_desc": "تم إرسال طلب الزيارة الخاص بك بنجاح.",
+    "request_error_title": "خطأ",
+    "request_error_desc": "حدث خطأ أثناء إرسال طلبك.",
+    "update_success_title": "تم تحديث الحالة",
+    "update_error_title": "خطأ في التحديث"
   }
 }
+
+    

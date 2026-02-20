@@ -280,7 +280,10 @@
     "property_type": "Property Type",
     "furnished": "Furnished",
     "deposit": "Deposit",
-    "similar_properties_title": "Similar Properties"
+    "similar_properties_title": "Similar Properties",
+    "request_visit": "Request a Visit",
+    "request_sent": "Request Sent",
+    "request_sending": "Sending..."
   },
   "property_chat": {
     "title": "Ask the Smart Assistant",
@@ -335,6 +338,16 @@
       "status_used": "Used",
       "status_available": "Available",
       "no_vouchers": "No vouchers have been created."
+    },
+    "visits": {
+      "page_title": "Visit Requests",
+      "page_description": "View and manage user requests to visit properties.",
+      "property_column": "Property",
+      "requester_column": "Requester",
+      "date_column": "Request Date",
+      "status_column": "Status",
+      "actions_column": "Actions",
+      "no_visits": "There are no visit requests."
     }
   },
   "support": {
@@ -351,5 +364,18 @@
     "create_ticket_success": "Support ticket created successfully.",
     "create_ticket_error": "Error creating support ticket.",
     "send_message_error": "Error sending message."
+  },
+  "visits": {
+    "status_pending": "Pending",
+    "status_confirmed": "Confirmed",
+    "status_rejected": "Rejected",
+    "request_success_title": "Request Sent",
+    "request_success_desc": "Your visit request has been sent successfully.",
+    "request_error_title": "Error",
+    "request_error_desc": "An error occurred while sending your request.",
+    "update_success_title": "Status Updated",
+    "update_error_title": "Update Error"
   }
 }
+
+    

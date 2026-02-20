@@ -182,5 +182,46 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    /* ================================
+       VISIT REQUESTS
+    ================================= */
+    match /visitRequests/{requestId} {
+      // Requester, property owner, or admin can read.
+      allow get: if isSignedIn() && (
+        isOwner(resource.data.requesterId) ||
+        isOwner(resource.data.propertyOwnerId) ||
+        isAdmin()
+      );
+
+      // Admins and property owners can list requests for properties they manage.
+      // Requesters can list their own requests.
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        (request.query.where.size() > 0 &&
+         request.query.where[0].field == "propertyOwnerId" &&
+         request.query.where[0].value == request.auth.uid) ||
+        (request.query.where.size() > 0 &&
+         request.query.where[0].field == "requesterId" &&
+         request.query.where[0].value == request.auth.uid)
+      );
+
+      // Any signed-in user can create a request for themselves.
+      allow create: if isSignedIn()
+        && isOwner(request.resource.data.requesterId)
+        && request.resource.data.status == 'pending';
+
+      // Admin or property owner can update the status.
+      allow update: if isSignedIn() && (
+          isAdmin() || isOwner(resource.data.propertyOwnerId)
+        )
+        // Only allow status and updatedAt fields to be changed by owner/admin
+        && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt']);
+
+      // Admin can delete.
+      allow delete: if isAdmin();
+    }
+
   }
 }
+
+    
