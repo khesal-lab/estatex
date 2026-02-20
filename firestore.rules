@@ -131,14 +131,10 @@ service cloud.firestore {
       // User can read only their own ticket
       allow get: if isOwner(resource.data.userId);
 
-      // Secure LIST (Query) — admin can list all, or user can list their own
-      allow list: if isAdmin()
-        || (
-          isSignedIn()
-          && request.query.where.size() > 0
-          && request.query.where[0].field == "userId"
-          && request.query.where[0].value == request.auth.uid
-        );
+      // Secure LIST — admin can list all, user can list their own
+      allow list: if isAdmin() || (
+        isSignedIn() && resource.data.userId == request.auth.uid
+      );
 
       // User can update limited fields only
       allow update: if isOwner(resource.data.userId)
@@ -200,12 +196,8 @@ service cloud.firestore {
       // Property owners can list requests for their properties.
       // Requesters can list their own requests.
       allow list: if isSignedIn() && (
-        (request.query.where.size() > 0 &&
-         request.query.where[0].field == "propertyOwnerId" &&
-         request.query.where[0].value == request.auth.uid) ||
-        (request.query.where.size() > 0 &&
-         request.query.where[0].field == "requesterId" &&
-         request.query.where[0].value == request.auth.uid)
+        resource.data.propertyOwnerId == request.auth.uid ||
+        resource.data.requesterId == request.auth.uid
       );
 
       // Any signed-in user can create a request for themselves.
