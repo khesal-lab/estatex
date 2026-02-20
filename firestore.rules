@@ -186,17 +186,20 @@ service cloud.firestore {
        VISIT REQUESTS
     ================================= */
     match /visitRequests/{requestId} {
-      // Requester, property owner, or admin can read.
+      // Admin has full CRUD access. This simplifies all subsequent rules.
+      allow read, write: if isAdmin();
+      
+      // For non-admins:
+      
+      // Requester or property owner can get a specific request.
       allow get: if isSignedIn() && (
         isOwner(resource.data.requesterId) ||
-        isOwner(resource.data.propertyOwnerId) ||
-        isAdmin()
+        isOwner(resource.data.propertyOwnerId)
       );
 
-      // Admins and property owners can list requests for properties they manage.
+      // Property owners can list requests for their properties.
       // Requesters can list their own requests.
       allow list: if isSignedIn() && (
-        isAdmin() ||
         (request.query.where.size() > 0 &&
          request.query.where[0].field == "propertyOwnerId" &&
          request.query.where[0].value == request.auth.uid) ||
@@ -210,18 +213,15 @@ service cloud.firestore {
         && isOwner(request.resource.data.requesterId)
         && request.resource.data.status == 'pending';
 
-      // Admin or property owner can update the status.
-      allow update: if isSignedIn() && (
-          isAdmin() || isOwner(resource.data.propertyOwnerId)
-        )
-        // Only allow status and updatedAt fields to be changed by owner/admin
+      // Property owner can update the status. Admin access is covered by the rule above.
+      allow update: if isSignedIn() 
+        && isOwner(resource.data.propertyOwnerId)
+        // Only allow status and updatedAt fields to be changed by owner.
         && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt']);
 
-      // Admin can delete.
-      allow delete: if isAdmin();
+      // No user deletes. Admin delete is covered by the "allow write" rule above.
+      allow delete: if false;
     }
 
   }
 }
-
-    
