@@ -142,7 +142,17 @@
     "voucher_used_title": "Bu kod zaten kullanılmış",
     "voucher_success_title": "Kod başarıyla kullanıldı!",
     "voucher_success_desc": "Kredi bakiyeniz {credits} olarak güncellendi.",
-    "voucher_error_title": "Kod kullanılırken hata oluştu"
+    "voucher_error_title": "Kod kullanılırken hata oluştu",
+    "my_visits": "Ziyaret Taleplerim",
+    "visits_page_title": "Ziyaret Taleplerim",
+    "visits_page_description": "Mülk ziyaret taleplerinizin durumunu ve geçmişini görüntüleyin.",
+    "visits_no_requests": "Henüz hiç ziyaret talebinde bulunmadınız.",
+    "visits_limit_reached_title": "Talep Sınırına Ulaşıldı",
+    "visits_limit_reached_desc": "En fazla 5 aktif ziyaret talebiniz olabilir. Lütfen mevcut taleplerinizin çözülmesini bekleyin.",
+    "visits_table_property": "Mülk",
+    "visits_table_date": "Tarih",
+    "visits_table_status": "Durum",
+    "back_to_profile": "Profile Dön"
   },
   "add_property_form": {
     "section_title_basic": "Temel Bilgiler",
@@ -377,5 +387,3 @@
     "update_error_title": "Güncelleme Hatası"
   }
 }
-
-    

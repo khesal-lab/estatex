@@ -142,7 +142,17 @@
     "voucher_used_title": "این کد قبلا استفاده شده است",
     "voucher_success_title": "کد با موفقیت فعال شد!",
     "voucher_success_desc": "موجودی اعتبار شما به {credits} افزایش یافت.",
-    "voucher_error_title": "خطا در فعال‌سازی کد"
+    "voucher_error_title": "خطا در فعال‌سازی کد",
+    "my_visits": "درخواست‌های بازدید من",
+    "visits_page_title": "درخواست‌های بازدید من",
+    "visits_page_description": "وضعیت و تاریخچه درخواست‌های بازدید از ملک خود را مشاهده کنید.",
+    "visits_no_requests": "شما هنوز هیچ درخواست بازدیدی ثبت نکرده‌اید.",
+    "visits_limit_reached_title": "محدودیت درخواست",
+    "visits_limit_reached_desc": "شما حداکثر می‌توانید ۵ درخواست بازدید فعال داشته باشید. لطفا منتظر بمانید تا به درخواست‌های فعلی شما رسیدگی شود.",
+    "visits_table_property": "ملک",
+    "visits_table_date": "تاریخ",
+    "visits_table_status": "وضعیت",
+    "back_to_profile": "بازگشت به پروفایل"
   },
   "add_property_form": {
     "section_title_basic": "اطلاعات پایه",
@@ -377,5 +387,3 @@
     "update_error_title": "خطا در به‌روزرسانی"
   }
 }
-
-    

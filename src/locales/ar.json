@@ -142,7 +142,17 @@
     "voucher_used_title": "هذا الرمز مستخدم بالفعل",
     "voucher_success_title": "تم استرداد الرمز بنجاح!",
     "voucher_success_desc": "تمت زيادة رصيد الممتلكات الخاصة بك إلى {credits}.",
-    "voucher_error_title": "خطأ في استرداد الرمز"
+    "voucher_error_title": "خطأ في استرداد الرمز",
+    "my_visits": "طلبات الزيارة الخاصة بي",
+    "visits_page_title": "طلبات الزيارة الخاصة بي",
+    "visits_page_description": "عرض حالة وتاريخ طلبات زيارة الممتلكات الخاصة بك.",
+    "visits_no_requests": "لم تقم بتقديم أي طلبات زيارة حتى الآن.",
+    "visits_limit_reached_title": "تم الوصول إلى حد الطلب",
+    "visits_limit_reached_desc": "يمكنك الحصول على 5 طلبات زيارة نشطة كحد أقصى. يرجى الانتظار حتى يتم حل طلباتك الحالية.",
+    "visits_table_property": "العقار",
+    "visits_table_date": "التاريخ",
+    "visits_table_status": "الحالة",
+    "back_to_profile": "العودة إلى الملف الشخصي"
   },
   "add_property_form": {
     "section_title_basic": "المعلومات الأساسية",
@@ -377,5 +387,3 @@
     "update_error_title": "خطأ في التحديث"
   }
 }
-
-    

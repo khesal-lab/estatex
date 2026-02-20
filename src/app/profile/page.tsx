@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket } from 'lucide-react';
+import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch, increment } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
@@ -26,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MyStoriesDialog from '@/components/my-stories-dialog';
 import { deleteImageFromR2 } from '@/app/r2/actions';
+import Link from 'next/link';
 
 type LocalizedContent = {
     [key in Language]?: string;
@@ -530,7 +531,9 @@ export default function ProfilePage() {
 
     const actionItems = [
         { title: t('profile.my_stories'), icon: History, action: () => setIsStoriesDialogOpen(true) },
+        { title: t('profile.my_visits'), icon: CalendarCheck, href: '/profile/visits' },
         { title: t('profile.favorites'), icon: Heart, action: () => {} },
+        { title: t('profile.contact_support'), icon: Ticket, href: '/profile/support' },
     ];
 
     const currentDisplayName = userProfile?.displayName?.[language] || userProfile?.displayName?.fa || user.displayName;
@@ -580,12 +583,26 @@ export default function ProfilePage() {
 
                     <Card>
                         <CardContent className="p-4 space-y-2">
-                             {actionItems.map(item => (
-                                <Button key={item.title} variant="ghost" className="w-full justify-start text-base" onClick={item.action}>
-                                    <item.icon className="ms-2 h-5 w-5 text-muted-foreground" />
-                                    {item.title}
-                                </Button>
-                            ))}
+                            {actionItems.map((item) => {
+                                const content = (
+                                    <>
+                                        <item.icon className="ms-2 h-5 w-5 text-muted-foreground" />
+                                        <span>{item.title}</span>
+                                    </>
+                                );
+                                if (item.href) {
+                                    return (
+                                        <Button key={item.href} variant="ghost" className="w-full justify-start text-base" asChild>
+                                            <Link href={item.href}>{content}</Link>
+                                        </Button>
+                                    );
+                                }
+                                return (
+                                    <Button key={item.title} variant="ghost" className="w-full justify-start text-base" onClick={item.action}>
+                                        {content}
+                                    </Button>
+                                );
+                            })}
                         </CardContent>
                     </Card>
                 </div>

@@ -198,6 +198,21 @@ export default function PropertyDetailPage() {
     setIsRequestingVisit(true);
     try {
       const visitsRef = collection(firestore, 'visitRequests');
+
+      // Check limit before writing
+      const q = query(visitsRef, where('requesterId', '==', user.uid), where('status', 'in', ['pending', 'confirmed']));
+      const querySnapshot = await getDocs(q);
+
+      if (querySnapshot.size >= 5) {
+        toast({
+          variant: 'destructive',
+          title: t('profile.visits_limit_reached_title'),
+          description: t('profile.visits_limit_reached_desc')
+        });
+        setIsRequestingVisit(false);
+        return;
+      }
+      
       await addDoc(visitsRef, {
         propertyId: property.id,
         propertyTitle: property.title[language] || property.title.fa,
@@ -400,5 +415,3 @@ export default function PropertyDetailPage() {
     </div>
   );
 }
-
-    

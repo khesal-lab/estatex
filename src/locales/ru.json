@@ -142,7 +142,17 @@
     "voucher_used_title": "Этот код уже использован",
     "voucher_success_title": "Код успешно активирован!",
     "voucher_success_desc": "Ваш кредитный баланс увеличен до {credits}.",
-    "voucher_error_title": "Ошибка при активации кода"
+    "voucher_error_title": "Ошибка при активации кода",
+    "my_visits": "Мои запросы на просмотр",
+    "visits_page_title": "Мои запросы на просмотр",
+    "visits_page_description": "Просмотр статуса и истории ваших запросов на просмотр недвижимости.",
+    "visits_no_requests": "Вы еще не делали запросов на просмотр.",
+    "visits_limit_reached_title": "Достигнут лимит запросов",
+    "visits_limit_reached_desc": "У вас может быть не более 5 активных запросов на просмотр. Пожалуйста, дождитесь обработки ваших существующих запросов.",
+    "visits_table_property": "Недвижимость",
+    "visits_table_date": "Дата",
+    "visits_table_status": "Статус",
+    "back_to_profile": "Вернуться в профиль"
   },
   "add_property_form": {
     "section_title_basic": "Основная информация",
@@ -377,5 +387,3 @@
     "update_error_title": "Ошибка обновления"
   }
 }
-
-    

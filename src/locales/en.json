@@ -142,7 +142,17 @@
     "voucher_used_title": "This code has already been used",
     "voucher_success_title": "Code redeemed successfully!",
     "voucher_success_desc": "Your credit balance has been increased to {credits}.",
-    "voucher_error_title": "Error redeeming code"
+    "voucher_error_title": "Error redeeming code",
+    "my_visits": "My Visit Requests",
+    "visits_page_title": "My Visit Requests",
+    "visits_page_description": "View the status and history of your property visit requests.",
+    "visits_no_requests": "You have not made any visit requests yet.",
+    "visits_limit_reached_title": "Request Limit Reached",
+    "visits_limit_reached_desc": "You can have a maximum of 5 active visit requests. Please wait for your existing requests to be resolved.",
+    "visits_table_property": "Property",
+    "visits_table_date": "Date",
+    "visits_table_status": "Status",
+    "back_to_profile": "Back to Profile"
   },
   "add_property_form": {
     "section_title_basic": "Basic Information",
@@ -377,5 +387,3 @@
     "update_error_title": "Update Error"
   }
 }
-
-    
