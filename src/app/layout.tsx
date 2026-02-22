@@ -9,8 +9,8 @@ import { LanguageWrapper } from '@/components/language-wrapper';
 import { Suspense } from 'react';
 
 export const metadata: Metadata = {
-  title: 'SmartEstate',
-  description: 'A modern real estate application.',
+  title: 'makanx.com',
+  description: 'The smart way to find your next place.',
 };
 
 export default function RootLayout({

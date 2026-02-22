@@ -17,7 +17,7 @@ const missingVars = [
 
 if (missingVars) {
     console.warn(`
-[SmartEstate R2 Warning] Cloudflare R2 environment variables are missing: ${missingVars}.
+[makanx.com R2 Warning] Cloudflare R2 environment variables are missing: ${missingVars}.
 Image uploads will fail until they are provided.
 Please check your .env file.
 `);

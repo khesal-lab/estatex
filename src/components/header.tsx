@@ -8,7 +8,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { MoreVertical, Building, Star, Info, LogIn, Building2, Handshake, Landmark, ShieldAlert } from 'lucide-react';
+import { MoreVertical, MapPin, Star, Info, LogIn, Building2, Handshake, Landmark, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useUser } from '@/firebase/provider';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -36,8 +36,8 @@ export default function Header() {
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
       <div className="container flex h-16 items-center justify-between px-4 mx-auto">
         <Link href="/" className="flex items-center gap-2 text-md font-bold text-primary">
-          <Building className="h-6 w-6" />
-          <span>SmartEstate</span>
+          <MapPin className="h-6 w-6" />
+          <span>makanx.com</span>
         </Link>
         <div className="flex items-center gap-1 rounded-full bg-card/90 backdrop-blur-sm border shadow-sm">
           <Stories />
