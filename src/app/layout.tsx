@@ -9,7 +9,7 @@ import { LanguageWrapper } from '@/components/language-wrapper';
 import { Suspense } from 'react';
 
 export const metadata: Metadata = {
-  title: 'makanx.com',
+  title: 'makanX.com',
   description: 'The smart way to find your next place.',
 };
 

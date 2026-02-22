@@ -5,7 +5,7 @@ import {googleAI} from '@genkit-ai/google-genai';
 // The AI features will fail at runtime if the key is missing, but the app itself will run.
 if (!process.env.GEMINI_API_KEY) {
   console.warn(
-    "\n[makanx.com AI Warning] The 'GEMINI_API_KEY' environment variable is missing." +
+    "\n[makanX.com AI Warning] The 'GEMINI_API_KEY' environment variable is missing." +
     "\nAll AI features (search, analysis, chat) will fail until the key is provided." +
     "\nPlease get a key from Google AI Studio and configure it as a secret for your App Hosting backend.\n"
   );
