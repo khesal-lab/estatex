@@ -9,7 +9,7 @@ import { LanguageWrapper } from '@/components/language-wrapper';
 import { Suspense } from 'react';
 
 export const metadata: Metadata = {
-  title: 'makanX.com',
+  title: 'MakanX',
   description: 'The smart way to find your next place.',
 };
 
@@ -21,6 +21,7 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl">
       <head>
+        <link rel="icon" href="/logo.png" sizes="any" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

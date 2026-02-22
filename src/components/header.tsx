@@ -8,7 +8,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { MoreVertical, MapPin, Star, Info, LogIn, Building2, Handshake, Landmark, ShieldAlert } from 'lucide-react';
+import { MoreVertical, Star, Info, LogIn, Building2, Handshake, Landmark, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useUser } from '@/firebase/provider';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -17,6 +17,7 @@ import { LanguageSwitcher } from './language-switcher';
 import { useLanguage } from '@/context/language-context';
 import { useAdmin } from '@/hooks/use-admin';
 import { Stories } from './stories';
+import Image from 'next/image';
 
 
 export default function Header() {
@@ -35,9 +36,8 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
       <div className="container flex h-16 items-center justify-between px-4 mx-auto">
-        <Link href="/" className="flex items-center gap-2 text-md font-bold text-primary">
-          <MapPin className="h-6 w-6" />
-          <span>makanX.com</span>
+        <Link href="/" className="flex items-center gap-2">
+          <Image src="/logo.png" alt="MakanX Logo" width={122} height={36} priority />
         </Link>
         <div className="flex items-center gap-1 rounded-full bg-card/90 backdrop-blur-sm border shadow-sm">
           <Stories />
