@@ -24,7 +24,7 @@ export default function BottomNav() {
   return (
     <>
       <nav className="fixed bottom-4 inset-x-0 z-50 h-14">
-        <div className="max-w-sm md:max-w-md mx-auto h-full rounded-full bg-card/95 backdrop-blur-sm border shadow-lg">
+        <div className="max-w-sm md:max-w-md mx-auto h-full rounded-full bg-card/95 backdrop-blur-sm border shadow-xl">
           <div className="grid h-full grid-cols-5 mx-auto font-medium">
             {navItems.map((item) => {
               const isActive = item.href !== '#' && pathname === item.href;
