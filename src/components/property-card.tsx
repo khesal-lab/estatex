@@ -179,7 +179,7 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
         )}
         <CardHeader className="p-0 relative">
             {similarityPercentage !== null && (
-            <Badge variant="default" className="z-10 absolute top-3 left-3 border border-background/50 shadow-md">
+            <Badge variant="default" className="z-10 absolute top-3 start-3 border border-background/50 shadow-md">
                 {t('home.similarity').replace('{score}', similarityPercentage.toString())}
             </Badge>
             )}
