@@ -189,7 +189,7 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
                 {timeSinceCreation}
               </Badge>
             )}
-            <div className="relative w-full h-48">
+            <div className="relative w-full h-48 bg-white">
                 <Link href={`/property/${property.id}`}>
                     <Image
                     src={imageUrl}
