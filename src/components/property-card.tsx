@@ -166,7 +166,7 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
 
 
   return (
-    <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col h-full group relative">
+    <Card className="overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col h-full group relative hover:-translate-y-1">
         {isExpired && onRenew && (
             <div className="absolute inset-0 bg-card/80 backdrop-blur-sm z-20 flex flex-col items-center justify-center gap-4 p-4 text-center">
                 <Badge variant="destructive" className="text-base py-1 px-4">{t('property_card.expired')}</Badge>
