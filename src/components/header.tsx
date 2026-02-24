@@ -37,7 +37,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
       <div className="container flex h-16 items-center justify-between px-4 mx-auto">
         <Link href="/" className="flex items-center gap-2">
-          <Image src="/logo.png" alt="MakanX Logo" width={100} height={48} priority />
+          <Image src="/logo.png?v=2" alt="MakanX Logo" width={122} height={36} priority />
         </Link>
         <div className="flex items-center gap-1 rounded-full bg-card/90 backdrop-blur-sm border shadow-sm">
           <Stories />
