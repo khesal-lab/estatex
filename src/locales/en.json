@@ -465,5 +465,21 @@
     "rights_text": "You have the right to request to view, edit, or delete your personal information from our system at any time.",
     "contact_title": "Contact Us",
     "contact_text": "If you have any questions about privacy, please contact us through the support section."
+  },
+  "terms": {
+    "page_title": "Terms of Service",
+    "last_updated": "Last Updated: March 2025",
+    "intro_title": "Acceptance of Terms",
+    "intro_text": "By using MakanX, you agree to comply with and be bound by these terms and conditions. These rules apply to all visitors and users.",
+    "user_title": "User Responsibilities",
+    "user_text": "Users are required to provide accurate information and protect their accounts. Any unauthorized use of another person's account is strictly prohibited.",
+    "listings_title": "Property Listings",
+    "listings_text": "You are responsible for the content of your listings. Listings must not contain misleading, offensive information or violate the laws of the country.",
+    "ip_title": "Intellectual Property",
+    "ip_text": "All content on this site, including text, graphics, logos, and software code, is owned by MakanX and protected by copyright laws.",
+    "liability_title": "Limitation of Liability",
+    "liability_text": "MakanX is solely a platform for introducing properties and is not a party to the contracts between users. We are not responsible for the full accuracy of the advertisers' claims.",
+    "changes_title": "Changes to Terms",
+    "changes_text": "We reserve the right to change these terms at any time. Your continued use of the site will signify your acceptance of the new terms."
   }
 }
