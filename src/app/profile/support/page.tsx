@@ -135,8 +135,7 @@ export default function UserSupportPage() {
     if (!user) return null;
     return query(
       collection(firestore, 'supportTickets'),
-      where('userId', '==', user.uid),
-      orderBy('lastUpdatedAt', 'desc')
+      where('userId', '==', user.uid)
     );
   }, [user, firestore]);
 

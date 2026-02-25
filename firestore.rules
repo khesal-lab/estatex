@@ -193,6 +193,11 @@ service cloud.firestore {
         isOwner(resource.data.propertyOwnerId)
       );
 
+      allow list: if isSignedIn() && (
+        resource.data.requesterId == request.auth.uid ||
+        resource.data.propertyOwnerId == request.auth.uid
+      );
+
       // Any signed-in user can create a request for themselves.
       allow create: if isSignedIn()
         && isOwner(request.resource.data.requesterId)

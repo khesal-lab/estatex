@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useCollection } from '@/firebase/firestore/use-collection';
-import { collection, query, where, orderBy } from 'firebase/firestore';
+import { collection, query, where, or } from 'firebase/firestore';
 import Link from 'next/link';
 import { Loader2, Calendar, ChevronLeft } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
@@ -31,8 +31,14 @@ export default function UserVisitsPage() {
   const { t, language } = useLanguage();
 
   const visitsQuery = useMemo(() => {
-    if (!user) return null;
-    return query(collection(firestore, 'visitRequests'), where('requesterId', '==', user.uid), orderBy('requestedAt', 'desc'));
+    if (!user?.uid) return null;
+    return query(
+      collection(firestore, 'visitRequests'),
+      or(
+        where('requesterId', '==', user.uid),
+        where('propertyOwnerId', '==', user.uid)
+      )
+    );
   }, [user, firestore]);
 
   const { data: visits, isLoading } = useCollection<VisitRequest>(visitsQuery);
