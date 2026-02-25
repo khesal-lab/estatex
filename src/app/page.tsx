@@ -198,7 +198,7 @@ function HomeContent() {
             value={currentQuery}
             onChange={(e) => setCurrentQuery(e.target.value)}
             placeholder={t('home.search_placeholder')}
-            className="w-full h-16 rounded-full bg-card border-0 ps-6 pe-20 text-base shadow-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/75"
+            className="w-full h-16 rounded-full bg-card border-0 ps-6 pe-20 text-base shadow-lg transition-colors focus-visible:outline-none focus-visible:ring-0"
           />
           <div className="absolute inset-y-0 end-0 flex items-center p-2">
             <SearchButton />
