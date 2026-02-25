@@ -291,7 +291,7 @@
     "size": "متراژ",
     "property_type": "نوع ملک",
     "furnished": "مبله",
-    "deposit": "ودیعه",
+    "deposit": "تآمین",
     "similar_properties_title": "آگهی‌های مشابه",
     "request_visit": "درخواست بازدید",
     "request_sent": "درخواست ارسال شد",
@@ -485,6 +485,7 @@
   "footer": {
     "all_rights_reserved": "تمامی حقوق برای MakanX محفوظ است.",
     "privacy_policy": "سیاست حریم خصوصی",
-    "terms_of_service": "شرایط و ضوابط"
+    "terms_of_service": "شرایط و ضوابط",
+    "legal": "اطلاعات قانونی"
   }
 }
