@@ -63,7 +63,7 @@ export default function AdminPropertiesPage() {
     try {
         const docSnap = await getDoc(docRef);
         if (!docSnap.exists()) {
-            toast({ variant: "destructive", title: "Error", description: "Property not found." });
+            toast({ variant: "destructive", title: t('property_detail.load_error'), description: t('property_detail.not_found') });
             return;
         }
 
@@ -86,7 +86,7 @@ export default function AdminPropertiesPage() {
             deleteDoc(docRef),
         ]);
         
-        toast({ title: "Property deleted successfully." });
+        toast({ title: t('admin.properties.delete_success') });
 
     } catch (error) {
         const permissionError = new FirestorePermissionError({
@@ -104,8 +104,8 @@ export default function AdminPropertiesPage() {
     <>
     <Card>
       <CardHeader>
-        <CardTitle>Manage Properties</CardTitle>
-        <CardDescription>View, edit, and delete all property listings.</CardDescription>
+        <CardTitle>{t('admin.properties.title')}</CardTitle>
+        <CardDescription>{t('admin.properties.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading && <div className="flex justify-center py-8"><Loader2 className="mx-auto h-8 w-8 animate-spin" /></div>}
@@ -114,24 +114,24 @@ export default function AdminPropertiesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Price</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="text-right">{t('admin.properties.table_title')}</TableHead>
+                  <TableHead className="text-right">{t('admin.properties.table_price')}</TableHead>
+                  <TableHead className="text-left">{t('admin.properties.table_actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {properties.map((prop) => (
                   <TableRow key={prop.id}>
-                    <TableCell className="font-medium">{prop.title[language] || prop.title.fa}</TableCell>
-                    <TableCell>{new Intl.NumberFormat(locale).format(prop.price)} {t(`currencies.${prop.currency || 'toman'}`)}</TableCell>
-                    <TableCell className="flex justify-end gap-2">
+                    <TableCell className="font-medium text-right">{prop.title[language] || prop.title.fa}</TableCell>
+                    <TableCell className="text-right">{new Intl.NumberFormat(locale).format(prop.price)} {t(`currencies.${prop.currency || 'toman'}`)}</TableCell>
+                    <TableCell className="flex justify-start gap-2">
                         <Button variant="outline" size="icon" onClick={() => handleEdit(prop.id)}>
                             <Pencil className="h-4 w-4" />
-                            <span className="sr-only">Edit</span>
+                            <span className="sr-only">{t('property_card.edit')}</span>
                         </Button>
                         <Button variant="destructive" size="icon" onClick={() => handleDeleteRequest(prop.id)}>
                             <Trash2 className="h-4 w-4" />
-                            <span className="sr-only">Delete</span>
+                            <span className="sr-only">{t('property_card.delete')}</span>
                         </Button>
                     </TableCell>
                   </TableRow>
@@ -141,22 +141,22 @@ export default function AdminPropertiesPage() {
           </div>
         )}
         {properties && properties.length === 0 && !isLoading && (
-            <p className="text-center text-muted-foreground py-8">No properties found.</p>
+            <p className="text-center text-muted-foreground py-8">{t('admin.properties.no_properties')}</p>
         )}
       </CardContent>
     </Card>
     <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
             <AlertDialogHeader>
-                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                <AlertDialogTitle>{t('admin.properties.delete_confirm_title')}</AlertDialogTitle>
                 <AlertDialogDescription>
-                   This action cannot be undone. This will permanently delete the property.
+                   {t('admin.properties.delete_confirm_desc')}
                 </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{t('profile.cancel')}</AlertDialogCancel>
                 <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive hover:bg-destructive/90">
-                    Delete
+                    {t('admin.properties.delete_button')}
                 </AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>

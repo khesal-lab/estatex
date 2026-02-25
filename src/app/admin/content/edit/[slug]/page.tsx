@@ -40,7 +40,7 @@ export default function EditContentPage() {
     const slug = params.slug as string;
     const firestore = useFirestore();
     const { toast } = useToast();
-    const { language } = useLanguage();
+    const { language, t } = useLanguage();
 
     const contentRef = useMemo(() => slug ? doc(firestore, 'content', slug) : null, [firestore, slug]);
     const { data: contentData, isLoading: isLoadingContent } = useDoc<ContentData>(contentRef);
@@ -61,10 +61,10 @@ export default function EditContentPage() {
         setIsSaving(true);
         try {
             await setDoc(contentRef, { title: titles, body: bodies }, { merge: true });
-            toast({ title: 'Success', description: `Page "${slug}" has been updated.` });
+            toast({ title: t('profile.update_success_title'), description: t('admin.content.update_success').replace('{slug}', slug) });
             router.push('/admin/content');
         } catch (error: any) {
-            toast({ variant: 'destructive', title: 'Error saving content', description: error.message });
+            toast({ variant: 'destructive', title: t('admin.content.update_error'), description: error.message });
             console.error(error);
         } finally {
             setIsSaving(false);
@@ -91,12 +91,12 @@ export default function EditContentPage() {
         <div className="space-y-6">
              <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold">Edit Page: <span className="font-mono text-primary">{slug}</span></h1>
-                    <p className="text-muted-foreground">Update the content for all languages below.</p>
+                    <h1 className="text-2xl font-bold">{t('admin.content.edit_page_title').replace('{slug}', slug)}</h1>
+                    <p className="text-muted-foreground">{t('admin.content.edit_page_desc')}</p>
                 </div>
                 <Button onClick={handleSave} disabled={isSaving}>
                     {isSaving ? <Loader2 className="ms-2 h-4 w-4 animate-spin" /> : <Save className="ms-2 h-4 w-4" />}
-                    Save Changes
+                    {t('admin.content.save_changes')}
                 </Button>
             </div>
             
@@ -111,7 +111,7 @@ export default function EditContentPage() {
                         <Card>
                             <CardContent className="p-6 space-y-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor={`title-${lang.value}`}>Title ({lang.label})</Label>
+                                    <Label htmlFor={`title-${lang.value}`}>{t('add_property_form.label_title')} ({lang.label})</Label>
                                     <Input
                                         id={`title-${lang.value}`}
                                         value={titles[lang.value] || ''}
@@ -119,7 +119,7 @@ export default function EditContentPage() {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor={`body-${lang.value}`}>Body Content ({lang.label})</Label>
+                                    <Label htmlFor={`body-${lang.value}`}>{t('add_property_form.label_description')} ({lang.label})</Label>
                                     <Textarea
                                         id={`body-${lang.value}`}
                                         value={bodies[lang.value] || ''}

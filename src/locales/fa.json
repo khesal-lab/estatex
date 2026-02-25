@@ -311,6 +311,49 @@
     "apply_filters": "اعمال فیلترها"
   },
   "admin": {
+    "dashboard": {
+      "title": "پنل مدیریت",
+      "welcome": "مدیر گرامی، خوش آمدید!",
+      "description": "این پنل کنترل شما برای مدیریت اپلیکیشن MakanX است.",
+      "instruction": "شما می‌توانید املاک، کاربران و محتوای صفحات را از منوی سمت راست مدیریت کنید.",
+      "go_to_site": "مشاهده سایت"
+    },
+    "sidebar": {
+      "panel_title": "پنل مدیریت",
+      "dashboard": "داشبورد",
+      "properties": "املاک",
+      "users": "کاربران",
+      "pages": "صفحات محتوا",
+      "vouchers": "ووچرها"
+    },
+    "properties": {
+      "title": "مدیریت املاک",
+      "description": "مشاهده، ویرایش و حذف تمامی آگهی‌های ملک.",
+      "table_title": "عنوان",
+      "table_price": "قیمت",
+      "table_actions": "عملیات",
+      "no_properties": "ملکی یافت نشد.",
+      "delete_confirm_title": "آیا مطمئن هستید؟",
+      "delete_confirm_desc": "این عمل قابل بازگشت نیست. این کار باعث حذف دائمی ملک می‌شود.",
+      "delete_button": "حذف",
+      "delete_success": "ملک با موفقیت حذف شد."
+    },
+    "content": {
+      "title": "مدیریت محتوای صفحات",
+      "description": "ویرایش محتوای متنی صفحات اصلی اطلاعاتی اپلیکیشن.",
+      "edit_page_title": "ویرایش صفحه: {slug}",
+      "edit_page_desc": "محتوای صفحه را برای تمامی زبان‌های زیر به‌روزرسانی کنید.",
+      "save_changes": "ذخیره تغییرات",
+      "update_success": "صفحه با موفقیت به‌روزرسانی شد.",
+      "update_error": "خطا در ذخیره محتوا",
+      "pages": {
+        "about": "درباره ما",
+        "co-construction": "مشارکت در ساخت",
+        "pre-sale": "پیش فروش",
+        "special-projects": "پروژه‌های ویژه",
+        "offers": "آفرها"
+      }
+    },
     "users": {
       "limit_column": "اعتبار آگهی",
       "edit_limit_dialog_title": "ویرایش اعتبار کاربر {email}",
@@ -375,7 +418,9 @@
     "status_closed": "بسته",
     "create_ticket_success": "تیکت پشتیبانی با موفقیت ایجاد شد.",
     "create_ticket_error": "خطا در ایجاد تیکت پشتیبانی.",
-    "send_message_error": "خطا در ارسال پیام."
+    "send_message_error": "خطا در ارسال پیام.",
+    "back_to_list": "بازگشت به تیکت‌ها",
+    "not_found": "تیکت یافت نشد یا دسترسی مجاز نیست."
   },
   "visits": {
     "status_pending": "در انتظار",

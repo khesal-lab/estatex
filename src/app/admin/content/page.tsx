@@ -3,22 +3,24 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { List, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { useLanguage } from '@/context/language-context';
 
 const editablePages = [
-    { slug: 'about', title: 'About Us Page' },
-    { slug: 'co-construction', title: 'Co-Construction Page' },
-    { slug: 'pre-sale', title: 'Pre-Sale Page' },
-    { slug: 'special-projects', title: 'Special Projects Page' },
-    { slug: 'offers', title: 'Offers Page' },
+    { slug: 'about', titleKey: 'admin.content.pages.about' },
+    { slug: 'co-construction', titleKey: 'admin.content.pages.co-construction' },
+    { slug: 'pre-sale', titleKey: 'admin.content.pages.pre-sale' },
+    { slug: 'special-projects', titleKey: 'admin.content.pages.special-projects' },
+    { slug: 'offers', titleKey: 'admin.content.pages.offers' },
 ];
 
 export default function AdminContentPage() {
+  const { t } = useLanguage();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Manage Page Content</CardTitle>
+        <CardTitle>{t('admin.content.title')}</CardTitle>
         <CardDescription>
-          Edit the text content for the main informational pages of the application.
+          {t('admin.content.description')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -31,7 +33,7 @@ export default function AdminContentPage() {
             >
               <div className="flex items-center gap-4">
                 <List className="h-6 w-6 text-muted-foreground" />
-                <span className="font-medium">{page.title}</span>
+                <span className="font-medium">{t(page.titleKey)}</span>
               </div>
               <ChevronRight className="h-5 w-5 text-muted-foreground" />
             </Link>

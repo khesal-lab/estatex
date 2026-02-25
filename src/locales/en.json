@@ -311,6 +311,49 @@
     "apply_filters": "Apply Filters"
   },
   "admin": {
+    "dashboard": {
+      "title": "Admin Dashboard",
+      "welcome": "Welcome, Admin!",
+      "description": "This is your control panel for managing the MakanX application.",
+      "instruction": "You can manage properties, users, and page content from the sidebar navigation.",
+      "go_to_site": "Go to Main Site"
+    },
+    "sidebar": {
+      "panel_title": "Admin Panel",
+      "dashboard": "Dashboard",
+      "properties": "Properties",
+      "users": "Users",
+      "pages": "Content Pages",
+      "vouchers": "Vouchers"
+    },
+    "properties": {
+      "title": "Manage Properties",
+      "description": "View, edit, and delete all property listings.",
+      "table_title": "Title",
+      "table_price": "Price",
+      "table_actions": "Actions",
+      "no_properties": "No properties found.",
+      "delete_confirm_title": "Are you sure?",
+      "delete_confirm_desc": "This action cannot be undone. This will permanently delete the property.",
+      "delete_button": "Delete",
+      "delete_success": "Property deleted successfully."
+    },
+    "content": {
+      "title": "Manage Page Content",
+      "description": "Edit the text content for the main informational pages of the application.",
+      "edit_page_title": "Edit Page: {slug}",
+      "edit_page_desc": "Update the content for all languages below.",
+      "save_changes": "Save Changes",
+      "update_success": "Page has been updated.",
+      "update_error": "Error saving content",
+      "pages": {
+        "about": "About Us",
+        "co-construction": "Co-Construction",
+        "pre-sale": "Pre-Sale",
+        "special-projects": "Special Projects",
+        "offers": "Offers"
+      }
+    },
     "users": {
       "limit_column": "Listing Credits",
       "edit_limit_dialog_title": "Edit credits for {email}",
@@ -375,7 +418,9 @@
     "status_closed": "Closed",
     "create_ticket_success": "Support ticket created successfully.",
     "create_ticket_error": "Error creating support ticket.",
-    "send_message_error": "Error sending message."
+    "send_message_error": "Error sending message.",
+    "back_to_list": "Back to Tickets",
+    "not_found": "Ticket not found or permission denied."
   },
   "visits": {
     "status_pending": "Pending",

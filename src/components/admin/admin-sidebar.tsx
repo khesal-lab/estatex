@@ -11,11 +11,11 @@ export default function AdminSidebar() {
   const { t } = useLanguage();
 
   const navItems = [
-    { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
-    { href: '/admin/properties', icon: Home, label: 'Properties' },
-    { href: '/admin/users', icon: Users, label: 'Users' },
-    { href: '/admin/content', icon: Newspaper, label: 'Pages' },
-    { href: '/admin/vouchers', icon: Ticket, label: 'Vouchers' },
+    { href: '/admin', icon: LayoutDashboard, label: t('admin.sidebar.dashboard') },
+    { href: '/admin/properties', icon: Home, label: t('admin.sidebar.properties') },
+    { href: '/admin/users', icon: Users, label: t('admin.sidebar.users') },
+    { href: '/admin/content', icon: Newspaper, label: t('admin.sidebar.pages') },
+    { href: '/admin/vouchers', icon: Ticket, label: t('admin.sidebar.vouchers') },
     { href: '/admin/support', icon: Inbox, label: t('admin.support.page_title') },
     { href: '/admin/visits', icon: CalendarClock, label: t('admin.visits.page_title') },
   ];
@@ -26,7 +26,7 @@ export default function AdminSidebar() {
         <div className="flex h-16 items-center border-b px-6">
           <Link href="/admin" className="flex items-center gap-2 font-semibold">
             <ShieldAlert className="h-6 w-6 text-primary" />
-            <span>Admin Panel</span>
+            <span>{t('admin.sidebar.panel_title')}</span>
           </Link>
         </div>
         <div className="flex-1 overflow-auto py-4">

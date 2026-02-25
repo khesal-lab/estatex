@@ -41,8 +41,8 @@ export default function UserTicketDetailsPage() {
   if (!ticket || ticket.userId !== user?.uid) {
     return (
       <div className="text-center py-8">
-        <p>Ticket not found or you do not have permission to view it.</p>
-        <Button asChild variant="link"><Link href="/profile/support">Back to My Tickets</Link></Button>
+        <p>{t('support.not_found')}</p>
+        <Button asChild variant="link"><Link href="/profile/support">{t('support.back_to_list')}</Link></Button>
       </div>
     );
   }
