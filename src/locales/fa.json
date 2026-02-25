@@ -152,7 +152,9 @@
     "visits_table_property": "ملک",
     "visits_table_date": "تاریخ",
     "visits_table_status": "وضعیت",
-    "back_to_profile": "بازگشت به پروفایل"
+    "back_to_profile": "بازگشت به پروفایل",
+    "visits_table_actions": "عملیات",
+    "visits_cancel_button": "لغو"
   },
   "add_property_form": {
     "section_title_basic": "اطلاعات پایه",
@@ -379,11 +381,16 @@
     "status_pending": "در انتظار",
     "status_confirmed": "تایید شده",
     "status_rejected": "رد شده",
+    "status_cancelled": "لغو شده",
     "request_success_title": "درخواست ارسال شد",
     "request_success_desc": "درخواست بازدید شما با موفقیت ارسال شد.",
     "request_error_title": "خطا",
     "request_error_desc": "خطایی در هنگام ارسال درخواست شما رخ داد.",
     "update_success_title": "وضعیت به‌روز شد",
-    "update_error_title": "خطا در به‌روزرسانی"
+    "update_error_title": "خطا در به‌روزرسانی",
+    "cancel_dialog_title": "آیا از لغو درخواست مطمئن هستید؟",
+    "cancel_dialog_desc": "این درخواست بازدید لغو خواهد شد. این عمل قابل بازگشت نیست.",
+    "cancel_success_title": "درخواست لغو شد",
+    "cancel_error_title": "خطا در لغو"
   }
 }

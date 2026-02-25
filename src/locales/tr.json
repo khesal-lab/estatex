@@ -152,7 +152,9 @@
     "visits_table_property": "Mülk",
     "visits_table_date": "Tarih",
     "visits_table_status": "Durum",
-    "back_to_profile": "Profile Dön"
+    "back_to_profile": "Profile Dön",
+    "visits_table_actions": "Eylemler",
+    "visits_cancel_button": "İptal Et"
   },
   "add_property_form": {
     "section_title_basic": "Temel Bilgiler",
@@ -379,11 +381,16 @@
     "status_pending": "Beklemede",
     "status_confirmed": "Onaylandı",
     "status_rejected": "Reddedildi",
+    "status_cancelled": "İptal Edildi",
     "request_success_title": "Talep Gönderildi",
     "request_success_desc": "Ziyaret talebiniz başarıyla gönderildi.",
     "request_error_title": "Hata",
     "request_error_desc": "Talebiniz gönderilirken bir hata oluştu.",
     "update_success_title": "Durum Güncellendi",
-    "update_error_title": "Güncelleme Hatası"
+    "update_error_title": "Güncelleme Hatası",
+    "cancel_dialog_title": "İptal etmek istediğinizden emin misiniz?",
+    "cancel_dialog_desc": "Bu ziyaret talebi iptal edilecek. Bu işlem geri alınamaz.",
+    "cancel_success_title": "Talep İptal Edildi",
+    "cancel_error_title": "İptal Hatası"
   }
 }

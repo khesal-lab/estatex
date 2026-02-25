@@ -95,7 +95,7 @@ export type VisitRequest = {
   requesterId: string;
   requesterName: string;
   requesterEmail: string;
-  status: 'pending' | 'confirmed' | 'rejected';
+  status: 'pending' | 'confirmed' | 'rejected' | 'cancelled';
   requestedAt: Timestamp;
   updatedAt: Timestamp;
 };

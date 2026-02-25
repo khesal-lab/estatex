@@ -35,7 +35,7 @@ export default function AdminVisitsPage() {
 
   const [updatingStatus, setUpdatingStatus] = useState<string | null>(null);
 
-  const handleStatusChange = async (requestId: string, newStatus: 'pending' | 'confirmed' | 'rejected') => {
+  const handleStatusChange = async (requestId: string, newStatus: VisitRequest['status']) => {
     setUpdatingStatus(requestId);
     const visitRef = doc(firestore, 'visitRequests', requestId);
     try {
@@ -84,7 +84,7 @@ export default function AdminVisitsPage() {
                       <div className="text-sm text-muted-foreground">{visit.requesterEmail}</div>
                     </TableCell>
                     <TableCell>
-                      {format(visit.requestedAt.toDate(), 'PPP', { locale: dateLocales[language] })}
+                      {visit.requestedAt && format(visit.requestedAt.toDate(), 'PPP', { locale: dateLocales[language] })}
                     </TableCell>
                     <TableCell>
                       <Select
@@ -99,6 +99,7 @@ export default function AdminVisitsPage() {
                           <SelectItem value="pending">{t('visits.status_pending')}</SelectItem>
                           <SelectItem value="confirmed">{t('visits.status_confirmed')}</SelectItem>
                           <SelectItem value="rejected">{t('visits.status_rejected')}</SelectItem>
+                          <SelectItem value="cancelled">{t('visits.status_cancelled')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </TableCell>

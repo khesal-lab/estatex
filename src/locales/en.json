@@ -152,7 +152,9 @@
     "visits_table_property": "Property",
     "visits_table_date": "Date",
     "visits_table_status": "Status",
-    "back_to_profile": "Back to Profile"
+    "back_to_profile": "Back to Profile",
+    "visits_table_actions": "Actions",
+    "visits_cancel_button": "Cancel"
   },
   "add_property_form": {
     "section_title_basic": "Basic Information",
@@ -379,11 +381,16 @@
     "status_pending": "Pending",
     "status_confirmed": "Confirmed",
     "status_rejected": "Rejected",
+    "status_cancelled": "Cancelled",
     "request_success_title": "Request Sent",
     "request_success_desc": "Your visit request has been sent successfully.",
     "request_error_title": "Error",
     "request_error_desc": "An error occurred while sending your request.",
     "update_success_title": "Status Updated",
-    "update_error_title": "Update Error"
+    "update_error_title": "Update Error",
+    "cancel_dialog_title": "Are you sure you want to cancel?",
+    "cancel_dialog_desc": "This visit request will be cancelled. This action cannot be undone.",
+    "cancel_success_title": "Request Cancelled",
+    "cancel_error_title": "Cancellation Error"
   }
 }

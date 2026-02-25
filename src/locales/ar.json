@@ -152,7 +152,9 @@
     "visits_table_property": "العقار",
     "visits_table_date": "التاريخ",
     "visits_table_status": "الحالة",
-    "back_to_profile": "العودة إلى الملف الشخصي"
+    "back_to_profile": "العودة إلى الملف الشخصي",
+    "visits_table_actions": "الإجراءات",
+    "visits_cancel_button": "إلغاء"
   },
   "add_property_form": {
     "section_title_basic": "المعلومات الأساسية",
@@ -379,11 +381,16 @@
     "status_pending": "قيد الانتظار",
     "status_confirmed": "تم التأكيد",
     "status_rejected": "مرفوض",
+    "status_cancelled": "ملغاة",
     "request_success_title": "تم إرسال الطلب",
     "request_success_desc": "تم إرسال طلب الزيارة الخاص بك بنجاح.",
     "request_error_title": "خطأ",
     "request_error_desc": "حدث خطأ أثناء إرسال طلبك.",
     "update_success_title": "تم تحديث الحالة",
-    "update_error_title": "خطأ في التحديث"
+    "update_error_title": "خطأ في التحديث",
+    "cancel_dialog_title": "هل أنت متأكد من أنك تريد الإلغاء؟",
+    "cancel_dialog_desc": "سيتم إلغاء طلب الزيارة هذا. لا يمكن التراجع عن هذا الإجراء.",
+    "cancel_success_title": "تم إلغاء الطلب",
+    "cancel_error_title": "خطأ في الإلغاء"
   }
 }

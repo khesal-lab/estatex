@@ -152,7 +152,9 @@
     "visits_table_property": "Недвижимость",
     "visits_table_date": "Дата",
     "visits_table_status": "Статус",
-    "back_to_profile": "Вернуться в профиль"
+    "back_to_profile": "Вернуться в профиль",
+    "visits_table_actions": "Действия",
+    "visits_cancel_button": "Отменить"
   },
   "add_property_form": {
     "section_title_basic": "Основная информация",
@@ -379,11 +381,16 @@
     "status_pending": "В ожидании",
     "status_confirmed": "Подтверждено",
     "status_rejected": "Отклонено",
+    "status_cancelled": "Отменено",
     "request_success_title": "Запрос отправлен",
     "request_success_desc": "Ваш запрос на просмотр успешно отправлен.",
     "request_error_title": "Ошибка",
     "request_error_desc": "Произошла ошибка при отправке вашего запроса.",
     "update_success_title": "Статус обновлен",
-    "update_error_title": "Ошибка обновления"
+    "update_error_title": "Ошибка обновления",
+    "cancel_dialog_title": "Вы уверены, что хотите отменить?",
+    "cancel_dialog_desc": "Этот запрос на просмотр будет отменен. Это действие необратимо.",
+    "cancel_success_title": "Запрос отменен",
+    "cancel_error_title": "Ошибка отмены"
   }
 }

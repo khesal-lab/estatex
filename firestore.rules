@@ -203,11 +203,17 @@ service cloud.firestore {
         && isOwner(request.resource.data.requesterId)
         && request.resource.data.status == 'pending';
 
-      // Property owner can update the status. Admin access is covered by the rule above.
-      allow update: if isSignedIn() 
-        && isOwner(resource.data.propertyOwnerId)
-        // Only allow status and updatedAt fields to be changed by owner.
-        && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt']);
+      // Property owner can update the status to confirmed/rejected.
+      // Requester can update the status to 'cancelled'.
+      allow update: if isSignedIn() && (
+         (isOwner(resource.data.propertyOwnerId)
+            && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt'])
+         ) ||
+         (isOwner(resource.data.requesterId)
+            && request.resource.data.status == 'cancelled'
+            && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt'])
+         )
+      );
 
       // No user deletes. Admin delete is covered by the "allow write" rule above.
       allow delete: if false;
