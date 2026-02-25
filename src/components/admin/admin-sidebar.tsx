@@ -16,6 +16,7 @@ export default function AdminSidebar() {
     { href: '/admin/users', icon: Users, label: 'Users' },
     { href: '/admin/content', icon: Newspaper, label: 'Pages' },
     { href: '/admin/vouchers', icon: Ticket, label: 'Vouchers' },
+    { href: '/admin/support', icon: Inbox, label: t('admin.support.page_title') },
     { href: '/admin/visits', icon: CalendarClock, label: t('admin.visits.page_title') },
   ];
 
@@ -49,5 +50,3 @@ export default function AdminSidebar() {
     </aside>
   );
 }
-
-    
