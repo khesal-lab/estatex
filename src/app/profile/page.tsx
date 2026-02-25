@@ -147,6 +147,11 @@ function LoginPrompt() {
 
     const handleSignIn = async () => {
         const provider = new GoogleAuthProvider();
+        // FORCE GOOGLE TO SHOW ACCOUNT SELECTOR
+        provider.setCustomParameters({
+            prompt: 'select_account'
+        });
+
         try {
             const result = await signInWithPopup(auth, provider);
             const user = result.user;
