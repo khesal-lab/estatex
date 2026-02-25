@@ -355,6 +355,12 @@
       }
     },
     "users": {
+      "title": "مدیریت کاربران",
+      "description": "مشاهده و مدیریت تمامی کاربران ثبت‌نام شده در سیستم.",
+      "avatar_column": "تصویر",
+      "name_column": "نام نمایشی",
+      "email_column": "ایمیل",
+      "id_column": "شناسه کاربر",
       "limit_column": "اعتبار آگهی",
       "edit_limit_dialog_title": "ویرایش اعتبار کاربر {email}",
       "edit_limit_dialog_desc": "تعداد اعتبارات ثبت آگهی این کاربر را مشخص کنید.",
@@ -365,15 +371,20 @@
     },
     "support": {
       "page_title": "صندوق ورودی پشتیبانی",
+      "page_description": "مشاهده و پاسخ به درخواست‌های پشتیبانی کاربران.",
       "user_column": "کاربر",
       "subject_column": "موضوع",
       "status_column": "وضعیت",
       "last_updated_column": "آخرین بروزرسانی",
+      "actions_column": "عملیات",
       "view_ticket_button": "مشاهده",
       "no_tickets": "هیچ تیکت پشتیبانی وجود ندارد.",
-      "resolve_ticket_button": "علامت‌گذاری به عنوان حل شده",
+      "resolve_ticket_button": "وضع علامة کمحلول",
       "reopen_ticket_button": "بازگشایی تیکت",
-      "chat_title": "گفتگو با {user}"
+      "chat_title": "گفتگو با {user}",
+      "back_to_inbox": "بازگشت به صندوق ورودی",
+      "status_update_success": "وضعیت تیکت با موفقیت تغییر کرد.",
+      "status_update_error": "خطا در تغییر وضعیت تیکت."
     },
     "vouchers": {
       "page_title": "مدیریت ووچرها",
@@ -407,6 +418,7 @@
   },
   "support": {
     "page_title": "تیکت‌های پشتیبانی من",
+    "page_description": "گفتگوهای خود با تیم پشتیبانی را در این بخش مشاهده کنید.",
     "new_ticket": "ایجاد تیکت جدید",
     "new_ticket_dialog_title": "درخواست پشتیبانی جدید",
     "subject": "موضوع",

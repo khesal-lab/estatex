@@ -41,9 +41,9 @@ export default function AdminTicketDetailsPage() {
         status: newStatus,
         lastUpdatedAt: serverTimestamp(),
       });
-      toast({ title: `Ticket status updated to ${newStatus}` });
+      toast({ title: t('admin.support.status_update_success') });
     } catch (error) {
-      toast({ variant: 'destructive', title: 'Error updating status' });
+      toast({ variant: 'destructive', title: t('admin.support.status_update_error') });
       console.error(error);
     } finally {
       setIsUpdatingStatus(false);
@@ -57,8 +57,8 @@ export default function AdminTicketDetailsPage() {
   if (!ticket) {
     return (
       <div className="text-center py-8">
-        <p>Ticket not found.</p>
-        <Button asChild variant="link"><Link href="/admin/support">Back to Inbox</Link></Button>
+        <p>{t('support.not_found')}</p>
+        <Button asChild variant="link"><Link href="/admin/support">{t('admin.support.back_to_inbox')}</Link></Button>
       </div>
     );
   }

@@ -110,8 +110,8 @@ export default function AdminUsersPage() {
     <>
     <Card>
       <CardHeader>
-        <CardTitle>Manage Users</CardTitle>
-        <CardDescription>View and manage all registered users.</CardDescription>
+        <CardTitle>{t('admin.users.title')}</CardTitle>
+        <CardDescription>{t('admin.users.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading && <div className="flex justify-center py-8"><Loader2 className="mx-auto h-8 w-8 animate-spin" /></div>}
@@ -120,12 +120,12 @@ export default function AdminUsersPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[80px]">Avatar</TableHead>
-                  <TableHead>Display Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>User ID</TableHead>
+                  <TableHead className="w-[80px]">{t('admin.users.avatar_column')}</TableHead>
+                  <TableHead>{t('admin.users.name_column')}</TableHead>
+                  <TableHead>{t('admin.users.email_column')}</TableHead>
+                  <TableHead>{t('admin.users.id_column')}</TableHead>
                   <TableHead>{t('admin.users.limit_column')}</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="text-right">{t('admin.visits.actions_column')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

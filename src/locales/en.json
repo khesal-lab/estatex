@@ -355,6 +355,12 @@
       }
     },
     "users": {
+      "title": "Manage Users",
+      "description": "View and manage all registered users.",
+      "avatar_column": "Avatar",
+      "name_column": "Display Name",
+      "email_column": "Email",
+      "id_column": "User ID",
       "limit_column": "Listing Credits",
       "edit_limit_dialog_title": "Edit credits for {email}",
       "edit_limit_dialog_desc": "Set the number of listing credits for this user.",
@@ -365,15 +371,20 @@
     },
     "support": {
       "page_title": "Support Inbox",
+      "page_description": "View and respond to user support requests.",
       "user_column": "User",
       "subject_column": "Subject",
       "status_column": "Status",
       "last_updated_column": "Last Updated",
+      "actions_column": "Actions",
       "view_ticket_button": "View",
       "no_tickets": "There are no support tickets.",
       "resolve_ticket_button": "Mark as Resolved",
       "reopen_ticket_button": "Re-open Ticket",
-      "chat_title": "Chat with {user}"
+      "chat_title": "Chat with {user}",
+      "back_to_inbox": "Back to Inbox",
+      "status_update_success": "Ticket status updated successfully.",
+      "status_update_error": "Error updating ticket status."
     },
     "vouchers": {
       "page_title": "Manage Vouchers",
@@ -407,6 +418,7 @@
   },
   "support": {
     "page_title": "My Support Tickets",
+    "page_description": "View your conversations with the support team.",
     "new_ticket": "Create New Ticket",
     "new_ticket_dialog_title": "New Support Request",
     "subject": "Subject",

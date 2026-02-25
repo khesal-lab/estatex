@@ -45,7 +45,7 @@ export default function AdminSupportPage() {
     <Card>
       <CardHeader>
         <CardTitle>{t('admin.support.page_title')}</CardTitle>
-        <CardDescription>View and respond to user support requests.</CardDescription>
+        <CardDescription>{t('admin.support.page_description')}</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading && <div className="flex justify-center py-8"><Loader2 className="h-8 w-8 animate-spin" /></div>}
@@ -58,7 +58,7 @@ export default function AdminSupportPage() {
                   <TableHead>{t('admin.support.subject_column')}</TableHead>
                   <TableHead>{t('admin.support.status_column')}</TableHead>
                   <TableHead>{t('admin.support.last_updated_column')}</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="text-right">{t('admin.support.actions_column')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -75,7 +75,7 @@ export default function AdminSupportPage() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      {formatDistanceToNow(ticket.lastUpdatedAt.toDate(), { addSuffix: true, locale: dateLocales[language] })}
+                      {ticket.lastUpdatedAt ? formatDistanceToNow(ticket.lastUpdatedAt.toDate(), { addSuffix: true, locale: dateLocales[language] }) : '---'}
                     </TableCell>
                     <TableCell className="text-right">
                       <Button asChild variant="outline" size="sm">

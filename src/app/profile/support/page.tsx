@@ -147,7 +147,7 @@ export default function UserSupportPage() {
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle>{t('support.page_title')}</CardTitle>
-            <CardDescription>View your conversations with the support team.</CardDescription>
+            <CardDescription>{t('support.page_description')}</CardDescription>
           </div>
           <NewTicketDialog onTicketCreated={refetch} />
         </CardHeader>
@@ -171,7 +171,7 @@ export default function UserSupportPage() {
                         <div>
                             <p className="font-semibold">{ticket.subject}</p>
                             <p className="text-sm text-muted-foreground">
-                                {format(ticket.lastUpdatedAt.toDate(), 'PPP', { locale: dateLocales[language] })}
+                                {ticket.lastUpdatedAt ? format(ticket.lastUpdatedAt.toDate(), 'PPP', { locale: dateLocales[language] }) : '---'}
                             </p>
                         </div>
                     </div>
