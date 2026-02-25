@@ -43,7 +43,6 @@ export default function Header() {
       <div className="container flex h-16 items-center justify-between px-4 mx-auto">
         <Link href="/" className="flex items-center gap-2">
           <Image src="/logo.png?v=3" alt="MakanX Logo" width={32} height={40} priority />
-          <span className="text-xl font-bold tracking-tight text-primary">MakanX</span>
         </Link>
         <div className="flex items-center gap-1 rounded-full bg-card/90 backdrop-blur-sm border shadow-sm">
           <Stories />
