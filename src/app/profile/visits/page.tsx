@@ -120,24 +120,24 @@ export default function UserVisitsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{t('profile.visits_table_property')}</TableHead>
-                    <TableHead>{t('profile.visits_table_date')}</TableHead>
-                    <TableHead>{t('profile.visits_table_status')}</TableHead>
+                    <TableHead className="text-right">{t('profile.visits_table_property')}</TableHead>
+                    <TableHead className="text-right">{t('profile.visits_table_date')}</TableHead>
+                    <TableHead className="text-right">{t('profile.visits_table_status')}</TableHead>
                     <TableHead className="text-right">{t('profile.visits_table_actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {visits.map((visit) => (
                     <TableRow key={visit.id}>
-                      <TableCell>
+                      <TableCell className="text-right">
                         <Link href={`/property/${visit.propertyId}`} className="font-medium hover:underline text-primary">
                           {visit.propertyTitle}
                         </Link>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="text-right">
                         {visit.requestedAt && format(visit.requestedAt.toDate(), 'PPP', { locale: dateLocales[language] })}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="text-right">
                         <Badge variant={statusVariants[visit.status]}>
                           {t(`visits.status_${visit.status}`)}
                         </Badge>
