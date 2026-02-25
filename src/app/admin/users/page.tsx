@@ -94,7 +94,7 @@ function EditCreditsDialog({ user, open, onOpenChange, onUpdate }: { user: User,
 
 export default function AdminUsersPage() {
   const firestore = useFirestore();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const usersRef = useMemo(() => collection(firestore, 'users'), [firestore]);
   const { data: users, isLoading, refetch } = useCollection<User>(usersRef);
 
