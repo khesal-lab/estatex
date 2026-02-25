@@ -449,5 +449,21 @@
     "cancel_dialog_desc": "This visit request will be cancelled. This action cannot be undone.",
     "cancel_success_title": "Request Cancelled",
     "cancel_error_title": "Cancellation Error"
+  },
+  "privacy": {
+    "page_title": "Privacy Policy",
+    "last_updated": "Last Updated: March 2025",
+    "intro_title": "Introduction",
+    "intro_text": "At MakanX, we care about your privacy. This document explains what information we collect and how we protect it.",
+    "collection_title": "Information We Collect",
+    "collection_text": "We receive information such as your name, email, and profile picture through Google Login. Additionally, if you list a property, the property details and images you provide are stored.",
+    "usage_title": "How We Use Information",
+    "usage_text": "Your information is used to provide better services, perform smart property analysis, communicate via support tickets, and improve the user experience.",
+    "sharing_title": "Information Sharing",
+    "sharing_text": "We never sell your personal information to third parties. Your information is only shared when legally required or to provide core services (like Mapbox or web hosting).",
+    "rights_title": "Your Rights",
+    "rights_text": "You have the right to request to view, edit, or delete your personal information from our system at any time.",
+    "contact_title": "Contact Us",
+    "contact_text": "If you have any questions about privacy, please contact us through the support section."
   }
 }
