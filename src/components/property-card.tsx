@@ -52,9 +52,9 @@ function PropertyRadarChart({ analysis, t }: { analysis: AIAnalysis; t: (key: st
       { metric: t('property_card.analysis.family'), score: analysis.familySuitability, fullMark: 10 },
       { metric: t('property_card.analysis.investment'), score: analysis.investmentPotential, fullMark: 10 },
       { metric: t('property_card.analysis.luxury'), score: analysis.luxuryLevel, fullMark: 10 },
-    ].filter(item => item.score > 0); // Filter out items with a score of 0
+    ].filter(item => item.score > 0);
 
-    if (chartData.length < 3) { // Radar chart needs at least 3 points to render correctly
+    if (chartData.length < 3) {
         return (
              <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-full p-4">
                 <Sparkles className="w-8 h-8 mb-2" />
@@ -178,17 +178,17 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
             </div>
         )}
         <CardHeader className="p-0 relative">
+            {/* Status Badge - Top Right */}
+            <Badge variant="primary" className="z-10 absolute top-3 start-3 border border-background/50 shadow-md">
+                {t(`transaction_types.${property.transactionType || 'sale'}`)}
+            </Badge>
+
             {similarityPercentage !== null && (
-            <Badge variant="default" className="z-10 absolute top-3 start-3 border border-background/50 shadow-md">
+            <Badge variant="default" className="z-10 absolute top-3 end-3 border border-background/50 shadow-md">
                 {t('home.similarity').replace('{score}', similarityPercentage.toString())}
             </Badge>
             )}
-            {timeSinceCreation && !isExpired && (
-              <Badge variant="secondary" className="z-10 absolute top-3 end-3 border border-background/50 shadow-md flex items-center gap-1">
-                <Clock className="h-3 w-3" />
-                {timeSinceCreation}
-              </Badge>
-            )}
+            
             <div className="relative w-full h-48 bg-white">
                 <Link href={`/property/${property.id}`}>
                     <Image
@@ -209,20 +209,8 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
           <p className="text-primary font-semibold mt-1">{formattedPrice}</p>
           
           <div className="mt-4 flex-grow grid grid-cols-2 gap-x-4">
-            {/* Column 1: Radar Chart */}
-            <div className="flex flex-col items-center justify-center">
-                {property.aiAnalysis ? (
-                    <PropertyRadarChart analysis={property.aiAnalysis} t={t} />
-                ) : (
-                    <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-full p-4">
-                        <Sparkles className="w-8 h-8 mb-2" />
-                        <p className="text-xs">{t('property_card.analysis.no_data')}</p>
-                    </div>
-                )}
-            </div>
-
-            {/* Column 2: Specs and Features */}
-            <div className="flex flex-col justify-center gap-4 border-s ps-4">
+            {/* Column 1: Specs and Features (On Right in RTL) */}
+            <div className="flex flex-col justify-center gap-4">
                 {/* Specs */}
                 <div className="flex flex-col gap-2 text-sm text-muted-foreground">
                   <div className="flex items-center gap-2"><BedDouble className="w-4 h-4 text-primary/80" /><span>{property.bedrooms || 0} {t('property_card.bedrooms')}</span></div>
@@ -235,6 +223,18 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
                         {features.map((feature, index) => (
                             <Badge key={index} variant="secondary" className="text-xs">{feature}</Badge>
                         ))}
+                    </div>
+                )}
+            </div>
+
+            {/* Column 2: Radar Chart (On Left in RTL) */}
+            <div className="flex flex-col items-center justify-center border-s ps-4">
+                {property.aiAnalysis ? (
+                    <PropertyRadarChart analysis={property.aiAnalysis} t={t} />
+                ) : (
+                    <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-full p-4">
+                        <Sparkles className="w-8 h-8 mb-2" />
+                        <p className="text-xs">{t('property_card.analysis.no_data')}</p>
                     </div>
                 )}
             </div>
@@ -255,6 +255,28 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
             </CardFooter>
         ) : (
              <CardFooter className="p-3 flex items-center justify-between">
+                {/* Creator Avatar on the Right */}
+                <div className="flex items-center gap-1">
+                    {property.creatorPhotoURL ? (
+                        <Link href={'#'} title={property.creatorDisplayName?.[language] || property.creatorDisplayName?.['fa']}>
+                            <Avatar className="h-9 w-9 border-2 border-background">
+                                <AvatarImage src={property.creatorPhotoURL} alt={property.creatorDisplayName?.[language] || property.creatorDisplayName?.['fa']} />
+                                <AvatarFallback>{property.creatorDisplayName?.[language]?.[0] || property.creatorDisplayName?.['fa']?.[0]}</AvatarFallback>
+                            </Avatar>
+                        </Link>
+                    ) : <div className="h-9 w-9" />}
+                    
+                    <div className="flex items-center gap-1">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleLike} title={t('profile.favorites')}>
+                            <Heart className="h-4 w-4 text-muted-foreground hover:text-red-500 hover:fill-red-500/20 transition-colors" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleCompare} title="مقایسه">
+                            <Repeat className="h-4 w-4 text-muted-foreground" />
+                        </Button>
+                    </div>
+                </div>
+
+                {/* Stats on the Left */}
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <div className="flex items-center gap-1" title="Views">
                         <Eye className="h-4 w-4" />
@@ -264,23 +286,6 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
                         <Heart className="h-4 w-4" />
                         <span>{property.likeCount ?? 0}</span>
                     </div>
-                </div>
-
-                <div className="flex items-center gap-1">
-                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleLike} title={t('profile.favorites')}>
-                        <Heart className="h-4 w-4 text-muted-foreground hover:text-red-500 hover:fill-red-500/20 transition-colors" />
-                     </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleCompare} title="مقایسه">
-                        <Repeat className="h-4 w-4 text-muted-foreground" />
-                     </Button>
-                    {property.creatorPhotoURL ? (
-                        <Link href={'#'} title={property.creatorDisplayName?.[language] || property.creatorDisplayName?.['fa']}>
-                            <Avatar className="h-9 w-9 border-2 border-background">
-                                <AvatarImage src={property.creatorPhotoURL} alt={property.creatorDisplayName?.[language] || property.creatorDisplayName?.['fa']} />
-                                <AvatarFallback>{property.creatorDisplayName?.[language]?.[0] || property.creatorDisplayName?.['fa']?.[0]}</AvatarFallback>
-                            </Avatar>
-                        </Link>
-                    ) : <div className="h-9 w-9" />}
                 </div>
             </CardFooter>
         )}
