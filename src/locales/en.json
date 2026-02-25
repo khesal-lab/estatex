@@ -481,5 +481,10 @@
     "liability_text": "MakanX is solely a platform for introducing properties and is not a party to the contracts between users. We are not responsible for the full accuracy of the advertisers' claims.",
     "changes_title": "Changes to Terms",
     "changes_text": "We reserve the right to change these terms at any time. Your continued use of the site will signify your acceptance of the new terms."
+  },
+  "footer": {
+    "all_rights_reserved": "All rights reserved for MakanX.",
+    "privacy_policy": "Privacy Policy",
+    "terms_of_service": "Terms of Service"
   }
 }
