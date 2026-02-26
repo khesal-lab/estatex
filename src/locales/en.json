@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Home",
@@ -483,7 +484,7 @@
     "changes_text": "We reserve the right to change these terms at any time. Your continued use of the site will signify your acceptance of the new terms."
   },
   "footer": {
-    "all_rights_reserved": "All rights reserved for MakanX.",
+    "all_rights_reserved": "All rights reserved.",
     "privacy_policy": "Privacy Policy",
     "terms_of_service": "Terms of Service",
     "legal": "Legal Information"
