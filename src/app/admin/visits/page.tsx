@@ -16,6 +16,7 @@ import { faIR } from 'date-fns/locale/fa-IR';
 import type { Locale } from 'date-fns';
 import type { VisitRequest } from '@/lib/property-data';
 import Link from 'next/link';
+import { useAdmin } from '@/hooks/use-admin';
 
 const dateLocales: Record<string, Locale> = {
   fa: faIR,
@@ -29,8 +30,14 @@ export default function AdminVisitsPage() {
   const firestore = useFirestore();
   const { t, language } = useLanguage();
   const { toast } = useToast();
+  const { isAdmin } = useAdmin();
   
-  const visitsQuery = useMemo(() => query(collection(firestore, 'visitRequests'), orderBy('requestedAt', 'desc')), [firestore]);
+  // کوئری فقط در صورتی اجرا می‌شود که کاربر ادمین باشد
+  const visitsQuery = useMemo(() => {
+    if (!isAdmin) return null;
+    return query(collection(firestore, 'visitRequests'), orderBy('requestedAt', 'desc'));
+  }, [firestore, isAdmin]);
+
   const { data: visits, isLoading } = useCollection<VisitRequest>(visitsQuery);
 
   const [updatingStatus, setUpdatingStatus] = useState<string | null>(null);
@@ -116,5 +123,3 @@ export default function AdminVisitsPage() {
     </Card>
   );
 }
-
-    

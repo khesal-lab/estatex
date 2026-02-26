@@ -15,6 +15,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { enUS, ar, tr, ru } from 'date-fns/locale';
 import { faIR } from 'date-fns/locale/fa-IR';
 import type { Locale } from 'date-fns';
+import { useAdmin } from '@/hooks/use-admin';
 
 type SupportTicket = {
   id: string;
@@ -38,7 +39,14 @@ const dateLocales: Record<string, Locale> = {
 export default function AdminSupportPage() {
   const firestore = useFirestore();
   const { t, language } = useLanguage();
-  const ticketsRef = useMemo(() => query(collection(firestore, 'supportTickets'), orderBy('lastUpdatedAt', 'desc')), [firestore]);
+  const { isAdmin } = useAdmin();
+
+  // کوئری فقط در صورتی اجرا می‌شود که کاربر ادمین باشد تا از خطای عدم دسترسی جلوگیری شود
+  const ticketsRef = useMemo(() => {
+    if (!isAdmin) return null;
+    return query(collection(firestore, 'supportTickets'), orderBy('lastUpdatedAt', 'desc'));
+  }, [firestore, isAdmin]);
+
   const { data: tickets, isLoading } = useCollection<SupportTicket>(ticketsRef);
 
   return (
