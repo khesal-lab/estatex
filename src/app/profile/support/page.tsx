@@ -115,10 +115,10 @@ function NewTicketDialog({ onTicketCreated }: { onTicketCreated: () => void }) {
               id="subject" 
               value={subject} 
               onChange={(e) => setSubject(e.target.value)} 
-              placeholder="Min 3 characters"
+              placeholder={t('support.subject_placeholder')}
             />
             {subject.trim().length > 0 && subject.trim().length < 3 && (
-              <p className="text-xs text-destructive">{t('add_property_form.error_title_min')}</p>
+              <p className="text-xs text-destructive">{t('support.error_subject_min')}</p>
             )}
           </div>
           <div className="space-y-2">

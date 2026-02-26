@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Home",
@@ -423,6 +422,8 @@
     "new_ticket": "Create New Ticket",
     "new_ticket_dialog_title": "New Support Request",
     "subject": "Subject",
+    "subject_placeholder": "Ticket subject (min 3 characters)",
+    "error_subject_min": "Subject must be at least 3 characters.",
     "message": "Your Message",
     "send": "Send",
     "no_tickets": "You have no open support tickets.",

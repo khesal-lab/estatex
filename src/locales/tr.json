@@ -367,6 +367,8 @@
     "new_ticket": "Yeni Talep Oluştur",
     "new_ticket_dialog_title": "Yeni Destek Talebi",
     "subject": "Konu",
+    "subject_placeholder": "Bilet konusu (en az 3 karakter)",
+    "error_subject_min": "Konu en az 3 karakter olmalıdır.",
     "message": "Mesajınız",
     "send": "Gönder",
     "no_tickets": "Açık destek talebiniz yok.",
