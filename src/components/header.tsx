@@ -42,13 +42,13 @@ export default function Header() {
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-md">
       <div className="container flex h-16 items-center justify-between px-4 mx-auto">
         <Link href="/" className="flex items-center gap-2 transition-transform hover:scale-105 active:scale-95">
-          <Image src="/logo.png?v=3" alt="MakanX Logo" width={40} height={50} priority />
+          <Image src="/logo.png?v=3" alt="MakanX Logo" width={44} height={55} priority />
         </Link>
         
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-3">
           <Stories />
           
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-1">
             <LanguageSwitcher />
             
             <Sheet>
