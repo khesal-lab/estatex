@@ -30,21 +30,21 @@ export function Stories() {
   return (
     <Dialog>
         <div
-          className="h-10 w-auto px-2 flex items-center justify-center"
+          className="h-6 w-auto px-1 flex items-center justify-center"
           aria-label="Open Stories"
           role="button"
         >
-          <div className="flex -space-x-4 rtl:space-x-reverse">
+          <div className="flex -space-x-2 rtl:space-x-reverse">
             {stackedStories.map((story, index) => (
-              <button key={story.id} onClick={handleOpenViewer} className="focus:outline-none rounded-full focus:ring-2 focus:ring-primary focus:ring-offset-2">
-                 <Avatar className="h-8 w-8 border-2 border-background ring-2 ring-pink-500">
+              <button key={story.id} onClick={handleOpenViewer} className="focus:outline-none rounded-full focus:ring-1 focus:ring-primary focus:ring-offset-1">
+                 <Avatar className="h-4 w-4 border border-background ring-1 ring-pink-500">
                     <AvatarImage src={story.avatarUrl} alt={story.username} />
-                    <AvatarFallback>{story.username[0]}</AvatarFallback>
+                    <AvatarFallback className="text-[6px]">{story.username[0]}</AvatarFallback>
                 </Avatar>
               </button>
             ))}
             {stories.length > stackedStories.length && (
-              <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-background bg-muted text-xs font-medium text-muted-foreground ring-2 ring-gray-400">
+              <div className="flex h-4 w-4 items-center justify-center rounded-full border border-background bg-muted text-[8px] font-bold text-muted-foreground ring-1 ring-gray-400">
                 +{stories.length - stackedStories.length}
               </div>
             )}
