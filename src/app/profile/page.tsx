@@ -60,13 +60,14 @@ function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: ()
     const [isRedeeming, setIsRedeeming] = useState(false);
 
     const handleRedeem = async () => {
-        if (!code.trim()) {
+        const normalizedCode = code.trim().toUpperCase();
+        if (!normalizedCode) {
             toast({ variant: 'destructive', title: t('profile.voucher_empty_title') });
             return;
         }
         setIsRedeeming(true);
 
-        const voucherRef = doc(firestore, 'voucherCodes', code);
+        const voucherRef = doc(firestore, 'voucherCodes', normalizedCode);
         const userRef = doc(firestore, 'users', user.uid);
 
         try {
@@ -216,7 +217,7 @@ function LoginPrompt() {
                         {t('profile.login_with_google')}
                     </Button>
                 </CardContent>
-            </Card>
+            </div>
         </div>
     );
 }
@@ -255,7 +256,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             onProfileUpdate(); // Notify parent to refetch
             setIsOpen(false);
         } catch (error: any) {
-            toast({ variant: 'destructive', title: t('profile.update_error_title'), description: t('profile.update_error_desc') });
+            toast({ variant: 'destructive', title: t('update_error_title'), description: t('update_error_desc') });
             console.error("Profile update failed:", error);
         } finally {
             setIsSaving(false);
