@@ -45,11 +45,11 @@ export type UserProfile = {
 };
 
 const languages: { value: Language; label: string }[] = [
-    { value: 'fa', label: 'فارسی' },
-    { value: 'en', label: 'English' },
     { value: 'ar', label: 'العربية' },
-    { value: 'tr', label: 'Türkçe' },
+    { value: 'en', label: 'English' },
+    { value: 'fa', label: 'فارسی' },
     { value: 'ru', label: 'Русский' },
+    { value: 'tr', label: 'Türkçe' },
 ];
 
 function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: () => void }) {
@@ -148,7 +148,6 @@ function LoginPrompt() {
 
     const handleSignIn = async () => {
         const provider = new GoogleAuthProvider();
-        // FORCE GOOGLE TO SHOW ACCOUNT SELECTOR
         provider.setCustomParameters({
             prompt: 'select_account'
         });
@@ -217,7 +216,7 @@ function LoginPrompt() {
                         {t('profile.login_with_google')}
                     </Button>
                 </CardContent>
-            </div>
+            </Card>
         </div>
     );
 }
