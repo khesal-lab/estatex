@@ -411,6 +411,13 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     }
   };
 
+  const handleMapLoad = (e: any) => {
+    // If we have a location (from AI or existing property), fly to it on load
+    if (markerLocation) {
+        e.target.flyTo({ center: [markerLocation.lng, markerLocation.lat], zoom: 14, duration: 0 });
+    }
+  };
+
   const handleResolveConflict = (choice: 'user' | 'ai') => {
     if (conflictLocations) {
         const newLocation = choice === 'user' ? conflictLocations.user : conflictLocations.ai;
@@ -507,13 +514,19 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       } else {
           // --- CREATE LOGIC (Consumes credit) ---
           setSubmissionStep('analyzing');
+          
+          // Pass ALL data including images to AI for better analysis
           const analysisResult = await expertPropertyAnalysis({
               title: persianTitle,
               price: transactionType === 'sale' ? (validatedFields.data as any).price : (validatedFields.data as any).rentPrice,
               currency: t(`currencies.${currency}`),
               description: description || '',
-              // AI analysis now uses the R2 URLs
-              // photoDataUris: newImagesBase64.length > 0 ? newImagesBase64 : undefined,
+              propertyType,
+              size: validatedFields.data.size,
+              bedrooms: validatedFields.data.bedrooms,
+              bathrooms: validatedFields.data.bathrooms,
+              isFurnished,
+              photoDataUris: newImages.map(img => img.preview), // Previews are Base64 strings
           });
 
           if (!analysisResult || !analysisResult.title || !analysisResult.description || 
@@ -948,6 +961,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                       mapStyle="mapbox://styles/mapbox/streets-v11"
                       style={{ width: '100%', height: '100%' }}
                       onClick={handleMapClick}
+                      onLoad={handleMapLoad}
                   >
                     {markerLocation && (
                        <Marker longitude={markerLocation.lng} latitude={markerLocation.lat} anchor="bottom" >

@@ -17,6 +17,11 @@ const ExpertAnalysisInputSchema = z.object({
   description: z.string(),
   price: z.number(),
   currency: z.string(),
+  propertyType: z.string().optional(),
+  size: z.number().optional(),
+  bedrooms: z.number().optional(),
+  bathrooms: z.number().optional(),
+  isFurnished: z.boolean().optional(),
   photoDataUris: z
     .array(z.string().describe('A photo of the property as a data URI.'))
     .optional(),
@@ -65,32 +70,35 @@ First, analyze the following property details. **You must first identify the lan
 - Title: {{{title}}}
 - Description: {{{description}}}
 - Price: {{{price}}} {{{currency}}}
+- Property Type: {{{propertyType}}}
+- Size: {{{size}}} m²
+- Bedrooms: {{{bedrooms}}}
+- Bathrooms: {{{bathrooms}}}
+- Furnished: {{#if isFurnished}}Yes{{else}}No{{/if}}
+
 {{#if photoDataUris}}
-- Photos:
+- Photos for Analysis:
 {{#each photoDataUris}}
 {{media url=this}}
 {{/each}}
 {{/if}}
 
-Based on ALL the information (including the image(s) and price), perform the following tasks IN THE LANGUAGE YOU IDENTIFIED:
+Based on ALL the information (especially the images and structured details), perform the following tasks IN THE LANGUAGE YOU IDENTIFIED:
 
 1.  **Perform Analysis**:
-    *   **Generate Analysis Scores**: Rate the property from 1 to 10 on the following criteria. Be realistic. A small, old apartment shouldn't get a 10 for luxury. A very expensive place might have low student suitability.
-        *   studentSuitability**: How suitable is it for students? (Consider price, location implied from description, size).
-        *   familySuitability**: How suitable is it for a family? (Consider size, safety, amenities).
-        *   investmentPotential**: What is its potential as a real estate investment? (Consider location, market trends, price).
-        *   luxuryLevel**: How luxurious is the property? (Consider finishes, amenities, design from the image and description).
-    *   **Write an Expert Summary**: Provide a concise, professional summary (2-3 sentences). Mention key strengths and potential weaknesses. For example, "This unit offers excellent value for students due to its proximity to the university, but its small size makes it less ideal for families. The building appears older, which could imply higher maintenance costs."
-    *   **Suggest Additional Features**: Analyze the image(s) and text to identify features. **Only list features that are explicitly mentioned in the description or are undeniably visible in the image.** Do not invent or assume features. Stick to factual observations.
+    *   **Generate Analysis Scores**: Rate the property from 1 to 10 on the following criteria. Be realistic and consistent with the provided data and images.
+        *   studentSuitability: How suitable is it for students? (Consider price, proximity, size).
+        *   familySuitability: How suitable is it for a family? (Consider size, bedrooms, amenities).
+        *   investmentPotential: What is its potential as a real estate investment? (Consider location trends, price, property type).
+        *   luxuryLevel: How luxurious is the property? (Analyze finishes, views, and materials from the images).
+    *   **Write an Expert Summary**: Provide a concise, professional summary (2-3 sentences). Highlight the unique selling points.
+    *   **Suggest Additional Features**: Analyze the image(s) and text to identify features. Only list features that are actually present.
 
 2.  **Translate All Content**:
-    *   Take the original **title** and **description** that you were given.
-    *   Take your generated **summary** and your suggested **features**.
-    *   Translate all four of these from the original language into the following five languages: Persian (fa), English (en), Arabic (ar), Turkish (tr), and Russian (ru). If the original language is one of these, you can just copy it for that key.
+    *   Translate the title, description, summary, and features into: Persian (fa), English (en), Arabic (ar), Turkish (tr), and Russian (ru).
 
 3.  **Format Output**:
     *   Return a single JSON object matching the output schema.
-    *   The \`title\`, \`description\`, \`summary\`, and \`features\` fields must be objects with keys \`fa\`, \`en\`, \`ar\`, \`tr\`, and \`ru\`.
 `,
 });
 
@@ -103,11 +111,9 @@ const expertPropertyAnalysisFlow = ai.defineFlow(
   async input => {
     const result = await prompt(input);
 
-    // Defensive check: Ensure the result and its output property exist.
-    // This can happen if the model's response doesn't conform to the Zod schema, or if the service fails.
     if (!result || !result.output) {
-      console.error('[Analysis] AI analysis failed to produce a valid structured response. Raw Result:', JSON.stringify(result, null, 2));
-      throw new Error('AI analysis failed to produce a valid structured response. The model may have returned an unparsable format or timed out.');
+      console.error('[Analysis] AI analysis failed. Raw Result:', JSON.stringify(result, null, 2));
+      throw new Error('AI analysis failed to produce a valid structured response.');
     }
     
     return result.output;
