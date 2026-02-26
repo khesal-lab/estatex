@@ -39,90 +39,94 @@ export default function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-md">
       <div className="container flex h-16 items-center justify-between px-4 mx-auto">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" className="flex items-center gap-2 transition-transform hover:scale-105 active:scale-95">
           <Image src="/logo.png?v=3" alt="MakanX Logo" width={40} height={50} priority />
         </Link>
-        <div className="flex items-center gap-1 rounded-full bg-card/90 backdrop-blur-sm border shadow-sm px-1 py-1">
+        
+        <div className="flex items-center gap-2 sm:gap-4">
           <Stories />
-          <div className="h-6 w-px bg-border mx-1" />
-          <LanguageSwitcher />
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full hover:bg-muted/80">
-                <MoreVertical className="h-5 w-5 text-muted-foreground" />
-                <span className="sr-only">{t('header.open_menu')}</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:w-[320px] flex flex-col">
-              <SheetHeader>
-                  <SheetTitle className="sr-only">Menu</SheetTitle>
-                {user ? (
-                  <Link href="/profile" className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
-                      <Avatar className="h-12 w-12">
-                          <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
-                          <AvatarFallback>{user.displayName?.[0]}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col">
-                          <span className="font-semibold">{user.displayName}</span>
-                          <span className="text-sm text-muted-foreground">{user.email}</span>
-                      </div>
-                  </Link>
-                ) : (
-                  <Link href="/profile" className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary">
-                          <LogIn className="h-6 w-6 text-muted-foreground"/>
-                      </div>
-                      <div className="flex flex-col">
-                          <span className="font-semibold">{t('header.profile.login')}</span>
-                          <span className="text-sm text-muted-foreground">{t('header.profile.login_prompt')}</span>
-                      </div>
-                  </Link>
-                )}
-              </SheetHeader>
-              <Separator className="my-4" />
-              <nav className="flex flex-col gap-2 flex-1">
-                {isAdmin && (
-                  <Link
-                    href="/admin"
-                    className="flex items-center gap-3 rounded-lg px-3 py-3 text-primary transition-all bg-primary/10 hover:bg-primary/20"
-                  >
-                    <ShieldAlert className="h-5 w-5" />
-                    <span>Admin Panel</span>
-                  </Link>
-                )}
-                {menuItems.map((item) => (
-                  <Link
-                    key={item.labelKey}
-                    href={item.href}
-                    className="flex items-center gap-3 rounded-lg px-3 py-3 text-muted-foreground transition-all hover:bg-muted hover:text-foreground"
-                  >
-                    <item.icon className="h-5 w-5" />
-                    <span>{t(item.labelKey)}</span>
-                  </Link>
-                ))}
-                
-                <Separator className="my-2" />
-                <p className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                  {t('footer.legal')}
-                </p>
-                {legalItems.map((item) => (
-                  <Link
-                    key={item.labelKey}
-                    href={item.href}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-all hover:bg-muted hover:text-foreground"
-                  >
-                    <item.icon className="h-4 w-4" />
-                    <span>{t(item.labelKey)}</span>
-                  </Link>
-                ))}
-              </nav>
-              <div className="mt-auto pt-4 border-t text-center">
-                <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} MakanX</p>
-              </div>
-            </SheetContent>
-          </Sheet>
+          
+          <div className="flex items-center gap-1 sm:gap-2">
+            <LanguageSwitcher />
+            
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full hover:bg-muted/80">
+                  <MoreVertical className="h-5 w-5 text-muted-foreground" />
+                  <span className="sr-only">{t('header.open_menu')}</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[300px] sm:w-[320px] flex flex-col">
+                <SheetHeader>
+                    <SheetTitle className="sr-only">Menu</SheetTitle>
+                  {user ? (
+                    <Link href="/profile" className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg transition-colors hover:bg-muted">
+                        <Avatar className="h-12 w-12 border-2 border-primary/10">
+                            <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
+                            <AvatarFallback>{user.displayName?.[0]}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col overflow-hidden">
+                            <span className="font-semibold truncate">{user.displayName}</span>
+                            <span className="text-xs text-muted-foreground truncate">{user.email}</span>
+                        </div>
+                    </Link>
+                  ) : (
+                    <Link href="/profile" className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg transition-colors hover:bg-muted">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary">
+                            <LogIn className="h-6 w-6 text-muted-foreground"/>
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="font-semibold">{t('header.profile.login')}</span>
+                            <span className="text-sm text-muted-foreground">{t('header.profile.login_prompt')}</span>
+                        </div>
+                    </Link>
+                  )}
+                </SheetHeader>
+                <Separator className="my-4" />
+                <nav className="flex flex-col gap-2 flex-1">
+                  {isAdmin && (
+                    <Link
+                      href="/admin"
+                      className="flex items-center gap-3 rounded-lg px-3 py-3 text-primary transition-all bg-primary/5 hover:bg-primary/10 border border-primary/10"
+                    >
+                      <ShieldAlert className="h-5 w-5" />
+                      <span className="font-medium">Admin Panel</span>
+                    </Link>
+                  )}
+                  {menuItems.map((item) => (
+                    <Link
+                      key={item.labelKey}
+                      href={item.href}
+                      className="flex items-center gap-3 rounded-lg px-3 py-3 text-muted-foreground transition-all hover:bg-muted hover:text-foreground group"
+                    >
+                      <item.icon className="h-5 w-5 transition-transform group-hover:scale-110" />
+                      <span>{t(item.labelKey)}</span>
+                    </Link>
+                  ))}
+                  
+                  <Separator className="my-2" />
+                  <p className="px-3 text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em] mb-1 opacity-60">
+                    {t('footer.legal')}
+                  </p>
+                  {legalItems.map((item) => (
+                    <Link
+                      key={item.labelKey}
+                      href={item.href}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-all hover:bg-muted hover:text-foreground"
+                    >
+                      <item.icon className="h-4 w-4" />
+                      <span>{t(item.labelKey)}</span>
+                    </Link>
+                  ))}
+                </nav>
+                <div className="mt-auto pt-4 border-t text-center">
+                  <p className="text-[10px] text-muted-foreground">© {new Date().getFullYear()} MAKANX STUDIO</p>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
     </header>

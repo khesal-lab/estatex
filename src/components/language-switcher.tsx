@@ -6,7 +6,6 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select"
 import { Globe } from 'lucide-react';
 
@@ -27,12 +26,17 @@ export function LanguageSwitcher() {
 
   return (
     <Select value={language} onValueChange={handleValueChange}>
-      <SelectTrigger className="w-auto gap-1 border-0 bg-transparent shadow-none focus:ring-0 h-10 px-2 hover:bg-muted/50">
-        <Globe className="h-5 w-5 text-muted-foreground" />
+      <SelectTrigger className="w-auto gap-2 border-0 bg-transparent shadow-none focus:ring-0 h-10 px-3 hover:bg-muted/80 rounded-full transition-all group">
+        <div className="flex items-center gap-2">
+          <Globe className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+          <span className="text-xs font-black uppercase tracking-wider text-muted-foreground group-hover:text-foreground">
+            {language}
+          </span>
+        </div>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent align="end" className="min-w-[120px]">
         {languages.map((lang) => (
-          <SelectItem key={lang.value} value={lang.value}>
+          <SelectItem key={lang.value} value={lang.value} className="focus:bg-primary/10">
             {lang.label}
           </SelectItem>
         ))}
