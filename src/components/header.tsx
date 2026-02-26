@@ -44,13 +44,14 @@ export default function Header() {
         <Link href="/" className="flex items-center gap-2">
           <Image src="/logo.png?v=3" alt="MakanX Logo" width={40} height={50} priority />
         </Link>
-        <div className="flex items-center gap-1 rounded-full bg-card/90 backdrop-blur-sm border shadow-sm">
+        <div className="flex items-center gap-1 rounded-full bg-card/90 backdrop-blur-sm border shadow-sm px-1 py-1">
           <Stories />
+          <div className="h-6 w-px bg-border mx-1" />
           <LanguageSwitcher />
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full">
-                <MoreVertical className="h-5 w-5" />
+              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full hover:bg-muted/80">
+                <MoreVertical className="h-5 w-5 text-muted-foreground" />
                 <span className="sr-only">{t('header.open_menu')}</span>
               </Button>
             </SheetTrigger>
