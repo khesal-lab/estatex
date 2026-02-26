@@ -23,8 +23,8 @@ export default function BottomNav() {
 
   return (
     <>
-      <nav className="fixed bottom-6 inset-x-0 z-50 h-16 pointer-events-none">
-        <div className="max-w-sm md:max-w-md mx-auto h-full rounded-full bg-card/95 backdrop-blur-md border shadow-2xl pointer-events-auto px-2">
+      <nav className="fixed bottom-4 inset-x-0 z-50 h-14">
+        <div className="max-w-sm md:max-w-md mx-auto h-full rounded-full bg-card/95 backdrop-blur-sm border shadow-2xl">
           <div className="grid h-full grid-cols-5 mx-auto font-medium">
             {navItems.map((item) => {
               const isActive = item.href !== '#' && pathname === item.href;
@@ -39,13 +39,13 @@ export default function BottomNav() {
                     if (item.action) item.action();
                   }}
                   className={cn(
-                    'inline-flex flex-col items-center justify-center px-1 hover:bg-muted/50 group rounded-full transition-all duration-200',
-                    isActive ? 'text-primary scale-110' : 'text-muted-foreground',
+                    'inline-flex flex-col items-center justify-center px-2 hover:bg-muted/50 group rounded-full transition-colors',
+                    isActive ? 'text-primary' : 'text-muted-foreground',
                     item.href === '#' && 'cursor-pointer'
                   )}
                 >
-                  <item.icon className={cn("w-5 h-5 mb-1", isActive && "fill-primary/10")} />
-                  <span className="text-[10px] sm:text-xs font-semibold">{label}</span>
+                  <item.icon className="w-5 h-5 mb-1" />
+                  <span className="text-xs">{label}</span>
                 </Link>
               );
             })}
