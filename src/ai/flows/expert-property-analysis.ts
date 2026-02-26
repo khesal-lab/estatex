@@ -22,6 +22,10 @@ const ExpertAnalysisInputSchema = z.object({
   bedrooms: z.number().optional(),
   bathrooms: z.number().optional(),
   isFurnished: z.boolean().optional(),
+  location: z.object({
+    lat: z.number(),
+    lng: z.number(),
+  }).optional(),
   photoDataUris: z
     .array(z.string().describe('A photo of the property as a data URI.'))
     .optional(),
@@ -75,6 +79,7 @@ First, analyze the following property details. **You must first identify the lan
 - Bedrooms: {{{bedrooms}}}
 - Bathrooms: {{{bathrooms}}}
 - Furnished: {{#if isFurnished}}Yes{{else}}No{{/if}}
+- Location: {{#if location}}Latitude: {{location.lat}}, Longitude: {{location.lng}}{{else}}Not specified on map{{/if}}
 
 {{#if photoDataUris}}
 - Photos for Analysis:
@@ -83,14 +88,14 @@ First, analyze the following property details. **You must first identify the lan
 {{/each}}
 {{/if}}
 
-Based on ALL the information (especially the images and structured details), perform the following tasks IN THE LANGUAGE YOU IDENTIFIED:
+Based on ALL the information (especially the images, structured details, and geographical location), perform the following tasks IN THE LANGUAGE YOU IDENTIFIED:
 
 1.  **Perform Analysis**:
-    *   **Generate Analysis Scores**: Rate the property from 1 to 10 on the following criteria. Be realistic and consistent with the provided data and images.
-        *   studentSuitability: How suitable is it for students? (Consider price, proximity, size).
-        *   familySuitability: How suitable is it for a family? (Consider size, bedrooms, amenities).
+    *   **Generate Analysis Scores**: Rate the property from 1 to 10 on the following criteria. Be realistic and consistent with the provided data, images, and its location if provided.
+        *   studentSuitability: How suitable is it for students? (Consider price, proximity to typical university areas, size).
+        *   familySuitability: How suitable is it for a family? (Consider size, bedrooms, amenities, neighborhood safety/quietness).
         *   investmentPotential: What is its potential as a real estate investment? (Consider location trends, price, property type).
-        *   luxuryLevel: How luxurious is the property? (Analyze finishes, views, and materials from the images).
+        *   luxuryLevel: How luxurious is the property? (Analyze finishes, views, and materials from the images and the prestige of the area).
     *   **Write an Expert Summary**: Provide a concise, professional summary (2-3 sentences). Highlight the unique selling points.
     *   **Suggest Additional Features**: Analyze the image(s) and text to identify features. Only list features that are actually present.
 

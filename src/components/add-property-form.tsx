@@ -77,7 +77,7 @@ function SubmitButton({ isSubmitting, submissionStep, isEditMode, t, uploadProgr
       <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
         {isSubmitting && submissionStep !== 'uploading' ? (
           <>
-            <Loader2 className="ms-2 h-5 w-5 animate-spin" />
+            <Loader2 className="ms-2 h-4 w-4 animate-spin" />
             {message}
           </>
         ) : (
@@ -98,7 +98,7 @@ const normalizeDigitsToEN = (str: string): string => {
     '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
     '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
     '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
-    '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+    '٥': '5', '٦': '6', '۷': '7', '۸': '8', '٩': '9',
   };
   let normalized = str.replace(/[۰-۹٠-٩]/g, d => digitMap[d] || d);
   return normalized.replace(/[^0-9]/g, '');
@@ -515,7 +515,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           // --- CREATE LOGIC (Consumes credit) ---
           setSubmissionStep('analyzing');
           
-          // Pass ALL data including images to AI for better analysis
+          // Pass ALL data including images and LOCATION to AI for better analysis
           const analysisResult = await expertPropertyAnalysis({
               title: persianTitle,
               price: transactionType === 'sale' ? (validatedFields.data as any).price : (validatedFields.data as any).rentPrice,
@@ -526,6 +526,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               bedrooms: validatedFields.data.bedrooms,
               bathrooms: validatedFields.data.bathrooms,
               isFurnished,
+              location: markerLocation || undefined,
               photoDataUris: newImages.map(img => img.preview), // Previews are Base64 strings
           });
 
