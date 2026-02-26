@@ -10,11 +10,11 @@ import {
 import { Globe } from 'lucide-react';
 
 const languages: { value: Language, label: string }[] = [
-    { value: 'fa', label: 'فارسی' },
-    { value: 'en', label: 'English' },
     { value: 'ar', label: 'العربية' },
-    { value: 'tr', label: 'Türkçe' },
+    { value: 'en', label: 'English' },
+    { value: 'fa', label: 'فارسی' },
     { value: 'ru', label: 'Русский' },
+    { value: 'tr', label: 'Türkçe' },
 ];
 
 export function LanguageSwitcher() {
@@ -34,9 +34,9 @@ export function LanguageSwitcher() {
           </span>
         </div>
       </SelectTrigger>
-      <SelectContent align="end" className="min-w-[120px]">
+      <SelectContent align="end" className="min-w-[140px]">
         {languages.map((lang) => (
-          <SelectItem key={lang.value} value={lang.value} className="focus:bg-primary/10">
+          <SelectItem key={lang.value} value={lang.value}>
             {lang.label}
           </SelectItem>
         ))}
