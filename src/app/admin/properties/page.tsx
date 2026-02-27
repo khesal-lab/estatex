@@ -2,9 +2,9 @@
 
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useFirestore } from '@/firebase/provider';
-import { collection, doc, deleteDoc, getDoc } from 'firebase/firestore';
+import { collection, doc, deleteDoc, getDoc, updateDoc } from 'firebase/firestore';
 import { useMemo, useState } from 'react';
-import { Loader2, Trash2, Pencil } from 'lucide-react';
+import { Loader2, Trash2, Pencil, CheckCircle, XCircle } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -32,6 +32,7 @@ import {
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { deleteImageFromR2 } from '@/app/r2/actions';
+import { Badge } from '@/components/ui/badge';
 
 
 export default function AdminPropertiesPage() {
@@ -45,9 +46,22 @@ export default function AdminPropertiesPage() {
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [propertyToDelete, setPropertyToDelete] = useState<string | null>(null);
+  const [isUpdating, setIsUpdating] = useState<string | null>(null);
 
   const handleEdit = (id: string) => {
     router.push(`/edit/${id}`);
+  };
+
+  const handleStatusUpdate = async (id: string, newStatus: 'published' | 'rejected') => {
+    setIsUpdating(id);
+    try {
+        await updateDoc(doc(firestore, 'properties', id), { status: newStatus });
+        toast({ title: t('admin.properties.status_updated') });
+    } catch (error) {
+        toast({ variant: 'destructive', title: t('admin.properties.status_error') });
+    } finally {
+        setIsUpdating(null);
+    }
   };
 
   const handleDeleteRequest = (id: string) => {
@@ -75,12 +89,10 @@ export default function AdminPropertiesPage() {
                 const fileName = new URL(url).pathname.substring(1);
                 return deleteImageFromR2({ fileName });
             } catch(e) {
-                console.warn('Could not delete image from R2, invalid URL?', url, e);
                 return Promise.resolve({ success: true });
             }
         });
 
-        // Delete firestore doc and R2 objects
         await Promise.all([
             ...deleteImagePromises,
             deleteDoc(docRef),
@@ -89,11 +101,10 @@ export default function AdminPropertiesPage() {
         toast({ title: t('admin.properties.delete_success') });
 
     } catch (error) {
-        const permissionError = new FirestorePermissionError({
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
             path: docRef.path,
             operation: 'delete',
-        });
-        errorEmitter.emit('permission-error', permissionError);
+        }));
     } finally {
         setIsDeleteDialogOpen(false);
         setPropertyToDelete(null);
@@ -116,6 +127,7 @@ export default function AdminPropertiesPage() {
                 <TableRow>
                   <TableHead className="text-right">{t('admin.properties.table_title')}</TableHead>
                   <TableHead className="text-right">{t('admin.properties.table_price')}</TableHead>
+                  <TableHead className="text-right">{t('admin.support.status_column')}</TableHead>
                   <TableHead className="text-left">{t('admin.properties.table_actions')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -124,14 +136,27 @@ export default function AdminPropertiesPage() {
                   <TableRow key={prop.id}>
                     <TableCell className="font-medium text-right">{prop.title[language] || prop.title.fa}</TableCell>
                     <TableCell className="text-right">{new Intl.NumberFormat(locale).format(prop.price)} {t(`currencies.${prop.currency || 'toman'}`)}</TableCell>
+                    <TableCell className="text-right">
+                        <Badge variant={prop.status === 'published' ? 'default' : prop.status === 'pending' ? 'outline' : 'destructive'}>
+                            {t(`property_status.${prop.status || 'pending'}`)}
+                        </Badge>
+                    </TableCell>
                     <TableCell className="flex justify-start gap-2">
+                        {prop.status !== 'published' && (
+                            <Button variant="outline" size="icon" className="text-green-600" onClick={() => handleStatusUpdate(prop.id, 'published')} disabled={isUpdating === prop.id}>
+                                {isUpdating === prop.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <CheckCircle className="h-4 w-4" />}
+                            </Button>
+                        )}
+                        {prop.status === 'pending' && (
+                            <Button variant="outline" size="icon" className="text-destructive" onClick={() => handleStatusUpdate(prop.id, 'rejected')} disabled={isUpdating === prop.id}>
+                                <XCircle className="h-4 w-4" />
+                            </Button>
+                        )}
                         <Button variant="outline" size="icon" onClick={() => handleEdit(prop.id)}>
                             <Pencil className="h-4 w-4" />
-                            <span className="sr-only">{t('property_card.edit')}</span>
                         </Button>
                         <Button variant="destructive" size="icon" onClick={() => handleDeleteRequest(prop.id)}>
                             <Trash2 className="h-4 w-4" />
-                            <span className="sr-only">{t('property_card.delete')}</span>
                         </Button>
                     </TableCell>
                   </TableRow>

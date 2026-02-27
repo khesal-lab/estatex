@@ -61,6 +61,10 @@ export type Property = {
   embedding?: number[];
   viewCount?: number;
   likeCount?: number;
+  
+  // Moderation fields
+  status: 'published' | 'pending' | 'rejected';
+  moderationReason?: string;
 };
 
 export type Story = {
@@ -99,5 +103,3 @@ export type VisitRequest = {
   requestedAt: Timestamp;
   updatedAt: Timestamp;
 };
-
-    

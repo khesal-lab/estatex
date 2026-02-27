@@ -32,7 +32,6 @@ type LocalizedContent = {
     [key in Language]?: string;
 };
 
-// Define a type for the user profile data stored in Firestore
 export type UserProfile = {
     uid: string;
     displayName: LocalizedContent;
@@ -94,19 +93,17 @@ function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: ()
                 usedBy: user.uid,
             });
 
-            // Use increment to add to the existing credits
             batch.update(userRef, {
                 listingCredits: increment(voucherData.credits)
             });
             
             await batch.commit();
 
-            // Calculate the new limit for the toast message
             const currentCredits = user.listingCredits || 0;
             const newTotalCredits = currentCredits + voucherData.credits;
 
             toast({ title: t('profile.voucher_success_title'), description: t('profile.voucher_success_desc').replace('{credits}', newTotalCredits.toString()) });
-            onUpdate(); // Refetch user profile data
+            onUpdate(); 
             setCode('');
 
         } catch (error: any) {
@@ -139,7 +136,6 @@ function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: ()
     );
 }
 
-// Component to show when the user is not logged in
 function LoginPrompt() {
     const auth = useAuth();
     const firestore = useFirestore();
@@ -166,7 +162,7 @@ function LoginPrompt() {
                     photoURL: user.photoURL!,
                     createdAt: serverTimestamp(),
                     bio: { fa: '', en: '', ar: '', tr: '', ru: '' },
-                    listingCredits: 3, // Default listing credits
+                    listingCredits: 3, 
                 };
                 await setDoc(userDocRef, userData);
             }
@@ -198,7 +194,6 @@ function LoginPrompt() {
                     title: t('profile.signin_error_title'),
                     description: t('profile.signin_error_generic').replace('{code}', error.code || 'N/A'),
                 });
-                 console.error("Error during sign-in or user creation: ", error);
             }
         }
     };
@@ -221,7 +216,6 @@ function LoginPrompt() {
     );
 }
 
-// Dialog for editing user profile
 function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: UserProfile, onProfileUpdate: () => void }) {
     const firestore = useFirestore();
     const { t, language } = useLanguage();
@@ -252,11 +246,10 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                 phoneNumber,
             });
             toast({ title: t('profile.update_success_title'), description: t('profile.update_success_desc') });
-            onProfileUpdate(); // Notify parent to refetch
+            onProfileUpdate(); 
             setIsOpen(false);
         } catch (error: any) {
             toast({ variant: 'destructive', title: t('update_error_title'), description: t('update_error_desc') });
-            console.error("Profile update failed:", error);
         } finally {
             setIsSaving(false);
         }
@@ -323,7 +316,6 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
     );
 }
 
-// User properties section
 function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: { user: any, userProfile: UserProfile, properties: Property[] | null, isLoading: boolean, onUpdate: () => void }) {
     const firestore = useFirestore();
     const router = useRouter();
@@ -359,7 +351,6 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
                     const fileName = new URL(url).pathname.substring(1);
                     return deleteImageFromR2({ fileName });
                 } catch (e) {
-                    console.warn(`Could not create ref to delete image: ${url}`, e);
                     return Promise.resolve({ success: true });
                 }
             });
@@ -372,7 +363,6 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
             toast({ title: t('profile.delete_success_title') });
 
         } catch (error) {
-            console.error("Failed to delete property:", error);
             errorEmitter.emit('permission-error', new FirestorePermissionError({ path: docRef.path, operation: 'delete' }));
         } finally {
             setIsDeleteDialogOpen(false);
@@ -391,14 +381,13 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
         
         try {
           const batch = writeBatch(firestore);
-          batch.update(propDocRef, { createdAt: serverTimestamp() });
+          batch.update(propDocRef, { createdAt: serverTimestamp(), status: 'pending' }); 
           batch.update(userDocRef, { listingCredits: increment(-1) });
           await batch.commit();
 
-          toast({ title: t('profile.renew_success_title'), description: t('profile.renew_success_desc') });
-          onUpdate(); // Refetch user profile and properties
+          toast({ title: t('profile.renew_success_title'), description: t('add_property_form.success_pending_desc') });
+          onUpdate(); 
         } catch (error) {
-          console.error("Failed to renew property:", error);
           toast({ variant: 'destructive', title: t('profile.renew_error_title') });
         }
     };
@@ -441,7 +430,7 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
                 <h2 className="text-2xl font-bold mb-4 text-center md:text-start">{t('profile.my_properties')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {activeProperties.map(p => (
-                        <PropertyCard key={p.id} property={p} onEdit={() => router.push(`/edit/${p.id}`)} onDelete={() => handleDeleteRequest(p.id)} />
+                        <PropertyCard key={p.id} property={p} onEdit={() => router.push(`/edit/${p.id}`)} onDelete={() => handleDeleteRequest(p.id)} showStatus={true} />
                     ))}
                 </div>
 
@@ -450,7 +439,7 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
                         <h3 className="text-xl font-bold mt-12 mb-4 text-center md:text-start text-destructive">{t('profile.expired_properties_title')}</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                             {expiredProperties.map(p => (
-                                <PropertyCard key={p.id} property={p} onRenew={handleRenew} isExpired={true} />
+                                <PropertyCard key={p.id} property={p} onRenew={handleRenew} isExpired={true} showStatus={true} />
                             ))}
                         </div>
                     </>
@@ -473,7 +462,6 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
     );
 }
 
-// The main page component
 export default function ProfilePage() {
     const { user, isUserLoading: isUserAuthLoading } = useUser();
     const auth = useAuth();
@@ -548,7 +536,6 @@ export default function ProfilePage() {
         <>
         <div className="container mx-auto max-w-5xl py-8 px-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {/* Left Column: Profile & Actions */}
                 <div className="md:col-span-1 space-y-8">
                     {userProfile && (
                         <Card className="text-center relative">
@@ -612,7 +599,6 @@ export default function ProfilePage() {
                     </Card>
                 </div>
 
-                {/* Right Column: User's Properties */}
                 <div className="md:col-span-2">
                      {userProfile && <UserProperties user={user} userProfile={userProfile} properties={properties} isLoading={isLoadingProperties} onUpdate={handleFullRefetch} />}
                 </div>

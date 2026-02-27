@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Pencil, Trash2, BedDouble, Bath, Ruler, Heart, Sparkles, Clock, RefreshCw, Eye, Repeat } from 'lucide-react';
+import { Pencil, Trash2, BedDouble, Bath, Ruler, Heart, Sparkles, Clock, RefreshCw, Eye, Repeat, ShieldAlert, Clock3, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { PolarGrid, PolarAngleAxis, Radar, RadarChart } from "recharts"
@@ -44,6 +44,7 @@ type PropertyCardProps = {
   onDelete?: (id: string) => void;
   isExpired?: boolean;
   onRenew?: (id: string) => void;
+  showStatus?: boolean;
 };
 
 function PropertyRadarChart({ analysis, t }: { analysis: AIAnalysis; t: (key: string) => string; }) {
@@ -52,9 +53,9 @@ function PropertyRadarChart({ analysis, t }: { analysis: AIAnalysis; t: (key: st
       { metric: t('property_card.analysis.family'), score: analysis.familySuitability, fullMark: 10 },
       { metric: t('property_card.analysis.investment'), score: analysis.investmentPotential, fullMark: 10 },
       { metric: t('property_card.analysis.luxury'), score: analysis.luxuryLevel, fullMark: 10 },
-    ].filter(item => item.score > 0); // Filter out items with a score of 0
+    ].filter(item => item.score > 0); 
 
-    if (chartData.length < 3) { // Radar chart needs at least 3 points to render correctly
+    if (chartData.length < 3) { 
         return (
              <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-full p-4">
                 <Sparkles className="w-8 h-8 mb-2" />
@@ -96,7 +97,7 @@ function PropertyRadarChart({ analysis, t }: { analysis: AIAnalysis; t: (key: st
 }
 
 
-export default function PropertyCard({ property, onEdit, onDelete, isExpired, onRenew }: PropertyCardProps) {
+export default function PropertyCard({ property, onEdit, onDelete, isExpired, onRenew, showStatus }: PropertyCardProps) {
   const { language, t, locale } = useLanguage();
   const { firestore, user } = useFirebase();
   const { toast } = useToast();
@@ -112,7 +113,7 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
     formattedPrice = rentPrice > 0 
       ? `${new Intl.NumberFormat(locale).format(rentPrice)} ${t(`currencies.${property.currency || 'toman'}`)} / ${t('property_card.monthly')}`
       : t('property_card.negotiable');
-  } else { // sale
+  } else { 
     const salePrice = property.price || 0;
     formattedPrice = salePrice > 0
       ? `${new Intl.NumberFormat(locale).format(salePrice)} ${t(`currencies.${property.currency || 'toman'}`)}`
@@ -164,6 +165,16 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
     toast({title: "Coming Soon!", description: "Compare functionality will be added in a future update."});
   };
 
+  const statusBadge = () => {
+    if (!showStatus) return null;
+    switch(property.status) {
+        case 'pending': return <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 gap-1"><Clock3 className="h-3 w-3"/> {t('property_status.pending')}</Badge>;
+        case 'rejected': return <Badge variant="destructive" className="gap-1"><ShieldAlert className="h-3 w-3"/> {t('property_status.rejected')}</Badge>;
+        case 'published': return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 gap-1"><CheckCircle2 className="h-3 w-3"/> {t('property_status.published')}</Badge>;
+        default: return null;
+    }
+  }
+
 
   return (
     <Card className="overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col h-full group relative hover:-translate-y-1">
@@ -183,12 +194,15 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
                 {t('home.similarity').replace('{score}', similarityPercentage.toString())}
             </Badge>
             )}
-                        {timeSinceCreation && !isExpired && (
-              <Badge variant="secondary" className="z-10 absolute top-3 end-3 border border-background/50 shadow-md flex items-center gap-1">
-                <Clock className="h-3 w-3" />
-                {timeSinceCreation}
-              </Badge>
-            )}
+            <div className="z-10 absolute top-3 end-3 flex flex-col items-end gap-2">
+                {timeSinceCreation && !isExpired && (
+                <Badge variant="secondary" className="border border-background/50 shadow-md flex items-center gap-1">
+                    <Clock className="h-3 w-3" />
+                    {timeSinceCreation}
+                </Badge>
+                )}
+                {statusBadge()}
+            </div>
 
             <div className="relative w-full h-48 bg-white">
                 <Link href={`/property/${property.id}`}>
@@ -210,7 +224,6 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
           <p className="text-primary font-semibold mt-1">{formattedPrice}</p>
           
           <div className="mt-4 flex-grow grid grid-cols-2 gap-x-4">
-            {/* Column 1: Radar Chart */}
             <div className="flex flex-col items-center justify-center">
                 {property.aiAnalysis ? (
                     <PropertyRadarChart analysis={property.aiAnalysis} t={t} />
@@ -222,15 +235,12 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
                 )}
             </div>
 
-            {/* Column 2: Specs and Features */}
             <div className="flex flex-col justify-center gap-4 border-s ps-4">
-                {/* Specs */}
                 <div className="flex flex-col gap-2 text-sm text-muted-foreground">
                   <div className="flex items-center gap-2"><BedDouble className="w-4 h-4 text-primary/80" /><span>{property.bedrooms || 0} {t('property_card.bedrooms')}</span></div>
                   <div className="flex items-center gap-2"><Bath className="w-4 h-4 text-primary/80" /><span>{property.bathrooms || 0} {t('property_card.bathrooms')}</span></div>
                   <div className="flex items-center gap-2"><Ruler className="w-4 h-4 text-primary/80" /><span>{property.size || 0} m²</span></div>
                 </div>
-                {/* Features */}
                 {features.length > 0 && (
                     <div className="flex flex-wrap gap-1">
                         {features.map((feature, index) => (

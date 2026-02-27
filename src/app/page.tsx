@@ -42,7 +42,6 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
   return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
-// Define a more specific type for properties that might have a similarity score
 type PropertyWithSimilarity = Property & { similarity?: number };
 
 
@@ -51,7 +50,8 @@ function HomeContent() {
   const { t, language } = useLanguage();
   const { toast } = useToast();
   
-  const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
+  // Only fetch properties that are approved and published
+  const propertiesRef = useMemo(() => query(collection(firestore, 'properties'), where('status', '==', 'published')), [firestore]);
   const { data: allProperties, isLoading: isLoadingProperties } = useCollection<Property>(propertiesRef);
 
   const [userMap, setUserMap] = useState<Map<string, any>>(new Map());
@@ -64,42 +64,34 @@ function HomeContent() {
   const searchParams = useSearchParams();
   const transactionTypeFilter = searchParams.get('transactionType');
 
-  // This effect performs the hybrid search
   useEffect(() => {
     if (!state.query || !allProperties) {
       setSearchResults(null);
       return;
     }
 
-    // Hybrid Search Logic:
-    // If query embedding is available, perform semantic search on items that have embeddings,
-    // and a text search on items that don't.
     if (state.embedding) {
-      // 1. Semantic search for properties with embeddings
       const semanticResults = allProperties
-        .filter(p => p.embedding && p.embedding.length > 0) // Ensure property has an embedding
+        .filter(p => p.embedding && p.embedding.length > 0) 
         .map(property => ({
           ...property,
           similarity: cosineSimilarity(state.embedding!, property.embedding!),
         }))
-        .filter(item => item.similarity > 0.5) // Adjust threshold as needed
+        .filter(item => item.similarity > 0.5) 
         .sort((a, b) => b.similarity - a.similarity);
 
-      // 2. Text search for properties WITHOUT embeddings
       const lowerCaseQuery = state.query.toLowerCase();
       const textResults = allProperties
-        .filter(p => !p.embedding || p.embedding.length === 0) // Find properties missing an embedding
+        .filter(p => !p.embedding || p.embedding.length === 0) 
         .filter(property => {
           const title = (property.title[language] || property.title.fa || '').toLowerCase();
           const description = (property.description?.[language] || property.description?.fa || '').toLowerCase();
           return title.includes(lowerCaseQuery) || description.includes(lowerCaseQuery);
         });
 
-      // 3. Combine results, with semantic matches first
       setSearchResults([...semanticResults, ...textResults]);
 
     } else {
-      // Fallback to simple text search on all properties if embedding generation failed for the query
       const lowerCaseQuery = state.query.toLowerCase();
       const filtered = allProperties.filter(property => {
         const title = (property.title[language] || property.title.fa || '').toLowerCase();
@@ -108,11 +100,9 @@ function HomeContent() {
       });
       setSearchResults(filtered);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, allProperties, language]);
 
 
-  // Effect for showing error messages from the action
   useEffect(() => {
     if (state.message) {
       toast({
@@ -133,7 +123,6 @@ function HomeContent() {
 
       try {
         const usersRef = collection(firestore, 'users');
-        // Firestore 'in' query is limited to 30 elements in recent SDKs
         const q = query(usersRef, where(documentId(), 'in', userIds.slice(0, 30)));
         const userSnap = await getDocs(q);
         const newUserMap = new Map();
@@ -152,7 +141,6 @@ function HomeContent() {
   const displayedProperties = useMemo(() => {
     const propertiesToList = searchResults ?? allProperties ?? [];
     
-    // Apply filters
     const filteredProperties = propertiesToList.filter(prop => {
       if (!transactionTypeFilter || transactionTypeFilter === 'all') {
         return true;
@@ -184,7 +172,6 @@ function HomeContent() {
           const queryValue = formData.get('query') as string;
           setCurrentQuery(queryValue);
           if (!queryValue.trim()) {
-            // Manually reset state for empty query
             setSearchResults(null);
             const emptyFormData = new FormData();
             formAction(emptyFormData);

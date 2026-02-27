@@ -1,9 +1,9 @@
 'use server';
 
 /**
- * @fileOverview An AI expert that analyzes property details to provide scores and a summary.
+ * @fileOverview An AI expert that analyzes property details to provide scores, summaries, and performs moderation checks.
  *
- * - expertPropertyAnalysis - A function that performs the expert analysis.
+ * - expertPropertyAnalysis - A function that performs the expert analysis and moderation.
  * - ExpertAnalysisInput - The input type for the function.
  * - ExpertAnalysisOutput - The return type for the function.
  */
@@ -49,12 +49,18 @@ const LocalizedStringArraySchema = z.object({
     ru: z.array(z.string()).optional(),
 });
 
+const ModerationSchema = z.object({
+  isApproved: z.boolean().describe("Whether the listing is approved for immediate publication. False if it contains personal contact info, agency ads, or seems fake/duplicate."),
+  reason: z.string().optional().describe("A professional reason in Persian if the listing is not approved (e.g., 'حاوی شماره تماس شخصی یا تبلیغ بنگاه است').")
+});
+
 const ExpertAnalysisOutputSchema = z.object({
   title: LocalizedStringSchema.describe("The multilingual title of the property."),
   description: LocalizedStringSchema.describe("The multilingual description of the property."),
   analysis: AIAnalysisSchema,
   summary: LocalizedStringSchema.describe("An expert, professional summary of the property, translated into multiple languages."),
-  suggestedFeatures: LocalizedStringArraySchema.describe("A list of extra features or amenities, translated into multiple languages.")
+  suggestedFeatures: LocalizedStringArraySchema.describe("A list of extra features or amenities, translated into multiple languages."),
+  moderation: ModerationSchema.describe("Results of the security and quality check.")
 });
 export type ExpertAnalysisOutput = z.infer<typeof ExpertAnalysisOutputSchema>;
 
@@ -68,9 +74,9 @@ const prompt = ai.definePrompt({
   name: 'expertPropertyAnalysisPrompt',
   input: {schema: ExpertAnalysisInputSchema},
   output: {schema: ExpertAnalysisOutputSchema},
-  prompt: `You are a world-class real estate consultant and an expert multilingual translator.
+  prompt: `You are a world-class real estate consultant and moderation expert.
 
-First, analyze the following property details. **You must first identify the language** of the provided title and description.
+First, analyze the following property details:
 - Title: {{{title}}}
 - Description: {{{description}}}
 - Price: {{{price}}} {{{currency}}}
@@ -88,21 +94,23 @@ First, analyze the following property details. **You must first identify the lan
 {{/each}}
 {{/if}}
 
-Based on ALL the information (especially the images, structured details, and geographical location), perform the following tasks IN THE LANGUAGE YOU IDENTIFIED:
+Based on ALL the information, perform the following tasks:
 
-1.  **Perform Analysis**:
-    *   **Generate Analysis Scores**: Rate the property from 1 to 10 on the following criteria. Be realistic and consistent with the provided data, images, and its location if provided.
-        *   studentSuitability: How suitable is it for students? (Consider price, proximity to typical university areas, size).
-        *   familySuitability: How suitable is it for a family? (Consider size, bedrooms, amenities, neighborhood safety/quietness).
-        *   investmentPotential: What is its potential as a real estate investment? (Consider location trends, price, property type).
-        *   luxuryLevel: How luxurious is the property? (Analyze finishes, views, and materials from the images and the prestige of the area).
-    *   **Write an Expert Summary**: Provide a concise, professional summary (2-3 sentences). Highlight the unique selling points.
-    *   **Suggest Additional Features**: Analyze the image(s) and text to identify features. Only list features that are actually present.
+1.  **Moderation Check**:
+    *   **Strictly prohibit** personal contact information (phone numbers, emails, Instagram IDs, Telegram links) in the title or description.
+    *   **Prohibit** general advertisements for real estate agencies (e.g., "Welcome to Best Realty, we have many properties..."). The listing must be for a specific property.
+    *   **Detect Fake/Duplicate Content**: If the description is too generic, inconsistent with photos, or obviously low-quality "spam" content, flag it.
+    *   Set 'isApproved' to false if any violations are found and provide a 'reason' in Persian.
 
-2.  **Translate All Content**:
+2.  **Perform Analysis**:
+    *   **Generate Analysis Scores**: Rate from 1 to 10 based on reality, photos, and location.
+    *   **Write an Expert Summary**: 2-3 sentences highlighting unique selling points.
+    *   **Suggest Additional Features**: Based on text and visual analysis of photos.
+
+3.  **Translate Content**:
     *   Translate the title, description, summary, and features into: Persian (fa), English (en), Arabic (ar), Turkish (tr), and Russian (ru).
 
-3.  **Format Output**:
+4.  **Format Output**:
     *   Return a single JSON object matching the output schema.
 `,
 });

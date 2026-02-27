@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin, Info, HelpCircle, LifeBuoy } from 'lucide-react';
+import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin, Info, HelpCircle, LifeBuoy, Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -51,10 +51,9 @@ type ImageFile = {
   preview: string;
 }
 
-// Helper function to calculate distance between two coordinates in kilometers
 function getDistance(coord1: { lat: number; lng: number }, coord2: { lat: number; lng: number }) {
   if (!coord1 || !coord2) return Infinity;
-  const R = 6371; // Radius of the earth in km
+  const R = 6371; 
   const dLat = (coord2.lat - coord1.lat) * (Math.PI / 180);
   const dLon = (coord2.lng - coord1.lng) * (Math.PI / 180);
   const a =
@@ -62,7 +61,7 @@ function getDistance(coord1: { lat: number; lng: number }, coord2: { lat: number
     Math.cos(coord1.lat * (Math.PI / 180)) * Math.cos(coord2.lat * (Math.PI / 180)) *
     Math.sin(dLon / 2) * Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c; // Distance in km
+  return R * c; 
 }
 
 function SubmitButton({ isSubmitting, submissionStep, isEditMode, t, uploadProgress }: { isSubmitting: boolean, submissionStep: SubmissionStep, isEditMode: boolean, t: (key: string) => string, uploadProgress: number | null }) {
@@ -154,7 +153,6 @@ const normalizeLocalizedStringArray = (value: Partial<Record<'fa' | 'en' | 'ar' 
   ru: value?.ru ?? [],
 });
 
-// Helper function to get image source for next/image (supports data URI, ObjectURL and HTTP URLs)
 const getImageSource = (src: string): string => {
   return src;
 };
@@ -182,7 +180,6 @@ const removeUndefinedDeep = (input: unknown): unknown => {
     return Object.fromEntries(entries);
   }
 
-  // Do not traverse non-plain objects (e.g., Firestore FieldValue sentinels)
   return input;
 };
 
@@ -196,11 +193,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const { uploadFile, progress: uploadProgress } = useR2Upload();
 
 
-  // Data fetching
   const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
   const { data: userProfile, isLoading: isLoadingProfile } = useDoc<UserProfile>(userDocRef);
 
-  // Form fields state
   const [transactionType, setTransactionType] = useState<'sale' | 'rent'>('sale');
   const [propertyType, setPropertyType] = useState('apartment');
   const [title, setTitle] = useState('');
@@ -220,7 +215,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const [newImages, setNewImages] = useState<ImageFile[]>([]);
   const [existingImageUrls, setExistingImageUrls] = useState<string[]>([]);
 
-  // Location state
   const [markerLocation, setMarkerLocation] = useState<({ lat: number; lng: number }) | null>(null);
   const [aiSuggestedLocation, setAiSuggestedLocation] = useState<({ lat: number; lng: number; }) | null>(null);
   const [isGeocoding, setIsGeocoding] = useState(false);
@@ -230,6 +224,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionStep, setSubmissionStep] = useState<SubmissionStep>('');
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isPendingModeration, setIsPendingModeration] = useState(false);
   
   const [isRecording, setIsRecording] = useState(false);
   const speechRecognitionRef = useRef<SpeechRecognition | null>(null);
@@ -263,7 +258,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     }
      return () => {
       speechRecognitionRef.current?.stop();
-      // Cleanup Object URLs to prevent memory leaks
       newImages.forEach(img => URL.revokeObjectURL(img.preview));
     };
   }, [propertyToEdit]);
@@ -285,7 +279,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         return;
     }
 
-    // Use URL.createObjectURL instead of FileReader for much better performance on mobile
     const filePreviews: ImageFile[] = selectedFiles.map(file => ({
       file: file,
       preview: URL.createObjectURL(file)
@@ -302,7 +295,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setNewImages(prev => {
       const imgToRemove = prev[indexToRemove];
       if (imgToRemove) {
-        URL.revokeObjectURL(imgToRemove.preview); // Memory cleanup
+        URL.revokeObjectURL(imgToRemove.preview);
       }
       return prev.filter((_, index) => index !== indexToRemove);
     });
@@ -365,11 +358,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       const result = await geocodePropertyDescription({ description });
       if (result.location) {
         setAiSuggestedLocation(result.location);
-        // If user hasn't set a location yet, use the AI's suggestion
         if (!markerLocation) {
           setMarkerLocation(result.location);
         }
-        // Fly map to location
         mapRef.current?.flyTo({ center: [result.location.lng, result.location.lat], zoom: 14 });
         toast({
             title: t('add_property_form.success_geocoding_title'),
@@ -396,19 +387,16 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const handleMapClick = (e: any) => {
     const userClickLocation = { lat: e.lngLat.lat, lng: e.lngLat.lng };
 
-    // Check for conflict if AI has suggested a location
-    if (aiSuggestedLocation && getDistance(userClickLocation, aiSuggestedLocation) > 0.5) { // 500 meters threshold
+    if (aiSuggestedLocation && getDistance(userClickLocation, aiSuggestedLocation) > 0.5) { 
         setConflictLocations({ user: userClickLocation, ai: aiSuggestedLocation });
         setIsLocationConflictDialogOpen(true);
     } else {
-        // No conflict or no AI suggestion, just set the location
         setMarkerLocation(userClickLocation);
-        setAiSuggestedLocation(null); // User's choice overrides AI, so clear AI suggestion
+        setAiSuggestedLocation(null); 
     }
   };
 
   const handleMapLoad = (e: any) => {
-    // If we have a location (from AI or existing property), fly to it on load
     if (markerLocation) {
         e.target.flyTo({ center: [markerLocation.lng, markerLocation.lat], zoom: 14, duration: 0 });
     }
@@ -420,7 +408,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         setMarkerLocation(newLocation);
         mapRef.current?.flyTo({ center: [newLocation.lng, newLocation.lat], zoom: 14 });
     }
-    setAiSuggestedLocation(null); // Conflict is resolved, clear AI suggestion state
+    setAiSuggestedLocation(null); 
     setIsLocationConflictDialogOpen(false);
     setConflictLocations(null);
   };
@@ -465,148 +453,109 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       
       setSubmissionStep('uploading');
       
-      // 1. Upload new images to R2
       const uploadPromises = newImages.map(image => uploadFile(image.file));
       const newImageUrls = await Promise.all(uploadPromises);
 
-      // 2. Combine with existing images
       const finalImageUrls = [...existingImageUrls, ...newImageUrls];
 
+      setSubmissionStep('analyzing');
+      const base64Promises = newImages.map(img => new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(img.file);
+      }));
+      const photoDataUris = await Promise.all(base64Promises);
+
+      const analysisResult = await expertPropertyAnalysis({
+          title: persianTitle,
+          price: transactionType === 'sale' ? (validatedFields.data as any).price : (validatedFields.data as any).rentPrice,
+          currency: t(`currencies.${currency}`),
+          description: description || '',
+          propertyType,
+          size: validatedFields.data.size,
+          bedrooms: validatedFields.data.bedrooms,
+          bathrooms: validatedFields.data.bathrooms,
+          isFurnished,
+          location: markerLocation || undefined,
+          photoDataUris: photoDataUris,
+      });
+
+      if (!analysisResult || !analysisResult.title || !analysisResult.description || 
+          !analysisResult.title.fa || !analysisResult.description.fa) {
+        throw new Error(t('add_property_form.error_ai_response'));
+      }
+      
+      const textToEmbed = `${analysisResult.title.fa} - ${analysisResult.description.fa}`;
+      const embedding = await generateEmbedding(textToEmbed);
+
+      setSubmissionStep('saving');
+      
+      const normalizedTitle = normalizeLocalizedString(analysisResult.title);
+      const normalizedDescription = normalizeLocalizedString(analysisResult.description);
+      const normalizedFeatures = normalizeLocalizedStringArray(analysisResult.suggestedFeatures);
+      const normalizedSummary = normalizeLocalizedString(analysisResult.summary);
+      
+      const status = analysisResult.moderation?.isApproved ? 'published' : 'pending';
+      const moderationReason = analysisResult.moderation?.reason || null;
+
+      const propertyData: any = {
+          userId: user.uid,
+          createdAt: isEditMode ? propertyToEdit?.createdAt : serverTimestamp(),
+          imageUrls: finalImageUrls,
+          title: normalizedTitle,
+          description: normalizedDescription,
+          features: normalizedFeatures,
+          aiSummary: normalizedSummary,
+          embedding: embedding,
+          transactionType,
+          propertyType,
+          size: validatedFields.data.size,
+          bedrooms: validatedFields.data.bedrooms,
+          bathrooms: validatedFields.data.bathrooms,
+          isFurnished,
+          deedStatus,
+          suitableForCitizenship,
+          reraPermitNumber,
+          currency,
+          price: transactionType === 'sale' ? (validatedFields.data as any).price : 0,
+          rentPrice: transactionType === 'rent' ? (validatedFields.data as any).rentPrice : 0,
+          deposit: transactionType === 'rent' ? (validatedFields.data as any).deposit || 0 : 0,
+          status,
+          moderationReason,
+      };
+      
+      if (analysisResult.analysis) {
+          propertyData.aiAnalysis = analysisResult.analysis;
+      }
+      if (markerLocation) {
+          propertyData.location = markerLocation;
+      }
+      
+      const sanitizedPropertyData = removeUndefinedDeep(propertyData) as typeof propertyData;
+      
       if (isEditMode) {
-          // --- EDIT LOGIC (Doesn't consume credit) ---
-          setSubmissionStep('saving');
-          const updatedTitle = propertyToEdit.title ? { ...propertyToEdit.title, fa: persianTitle } : { fa: persianTitle, en: '', ar: '', tr: '', ru: '' };
-          const updatedDescription = propertyToEdit.description ? { ...propertyToEdit.description, fa: description || '' } : { fa: description || '', en: '', ar: '', tr: '', ru: '' };
-          
-          const textToEmbed = `${persianTitle} - ${description || ''}`;
-          const embedding = await generateEmbedding(textToEmbed);
-
-          const docRef = doc(firestore, 'properties', propertyToEdit.id);
-          const dataToUpdate = {
-              title: updatedTitle,
-              description: updatedDescription,
-              imageUrls: finalImageUrls,
-              location: markerLocation,
-              embedding: embedding,
-              transactionType,
-              propertyType,
-              size: validatedFields.data.size,
-              bedrooms: validatedFields.data.bedrooms,
-              bathrooms: validatedFields.data.bathrooms,
-              isFurnished,
-              deedStatus,
-              suitableForCitizenship,
-              reraPermitNumber,
-              currency,
-              price: transactionType === 'sale' ? (validatedFields.data as any).price : 0,
-              rentPrice: transactionType === 'rent' ? (validatedFields.data as any).rentPrice : 0,
-              deposit: transactionType === 'rent' ? (validatedFields.data as any).deposit || 0 : 0,
-          };
-
-          await updateDoc(docRef, dataToUpdate);
-          toast({ title: t('add_property_form.success_update_title'), description: t('add_property_form.success_update_desc') });
+          await updateDoc(doc(firestore, 'properties', propertyToEdit.id), sanitizedPropertyData);
+          toast({ title: t('add_property_form.success_update_title'), description: status === 'published' ? t('add_property_form.success_update_desc') : t('add_property_form.success_pending_desc') });
           router.push('/profile');
-
       } else {
-          // --- CREATE LOGIC (Consumes credit) ---
-          setSubmissionStep('analyzing');
-          
-          // Generate base64 data URIs for AI analysis only when submitting to save memory during selection
-          const base64Promises = newImages.map(img => new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = reject;
-            reader.readAsDataURL(img.file);
-          }));
-          const photoDataUris = await Promise.all(base64Promises);
-
-          // Pass ALL data including images and LOCATION to AI for better analysis
-          const analysisResult = await expertPropertyAnalysis({
-              title: persianTitle,
-              price: transactionType === 'sale' ? (validatedFields.data as any).price : (validatedFields.data as any).rentPrice,
-              currency: t(`currencies.${currency}`),
-              description: description || '',
-              propertyType,
-              size: validatedFields.data.size,
-              bedrooms: validatedFields.data.bedrooms,
-              bathrooms: validatedFields.data.bathrooms,
-              isFurnished,
-              location: markerLocation || undefined,
-              photoDataUris: photoDataUris,
-          });
-
-          if (!analysisResult || !analysisResult.title || !analysisResult.description || 
-              !analysisResult.title.fa || !analysisResult.description.fa) {
-            console.error('Invalid AI analysis result:', analysisResult);
-            throw new Error(t('add_property_form.error_ai_response'));
-          }
-          
-          const textToEmbed = `${analysisResult.title.fa} - ${analysisResult.description.fa}`;
-          const embedding = await generateEmbedding(textToEmbed);
-
-          setSubmissionStep('saving');
-          
-          const normalizedTitle = normalizeLocalizedString(analysisResult.title);
-          const normalizedDescription = normalizeLocalizedString(analysisResult.description);
-          const normalizedFeatures = normalizeLocalizedStringArray(analysisResult.suggestedFeatures);
-          const normalizedSummary = normalizeLocalizedString(analysisResult.summary);
-          
-            const propertyData: any = {
-              userId: user.uid,
-              createdAt: serverTimestamp(),
-              imageUrls: finalImageUrls,
-              title: normalizedTitle,
-              description: normalizedDescription,
-              features: normalizedFeatures,
-              aiSummary: normalizedSummary,
-              embedding: embedding,
-              transactionType,
-              propertyType,
-              size: validatedFields.data.size,
-              bedrooms: validatedFields.data.bedrooms,
-              bathrooms: validatedFields.data.bathrooms,
-              isFurnished,
-              deedStatus,
-              suitableForCitizenship,
-              reraPermitNumber,
-              currency,
-              price: transactionType === 'sale' ? (validatedFields.data as any).price : 0,
-              rentPrice: transactionType === 'rent' ? (validatedFields.data as any).rentPrice : 0,
-              deposit: transactionType === 'rent' ? (validatedFields.data as any).deposit || 0 : 0,
-          };
-          
-          if (analysisResult.analysis) {
-              propertyData.aiAnalysis = analysisResult.analysis;
-            }
-          if (markerLocation) {
-              propertyData.location = markerLocation;
-          }
-          
-          const sanitizedPropertyData = removeUndefinedDeep(propertyData) as typeof propertyData;
-          
           const propDocRef = doc(collection(firestore, 'properties'));
-          
-          // Batch write to create property and decrement credits
           const batch = writeBatch(firestore);
           batch.set(propDocRef, sanitizedPropertyData);
           batch.update(userDocRef, { listingCredits: increment(-1) });
           await batch.commit();
           
+          setIsPendingModeration(status === 'pending');
           setIsSuccess(true);
-          toast({ title: t('add_property_form.success_create_title'), description: t('add_property_form.success_create_desc') });
+          toast({ title: status === 'published' ? t('add_property_form.success_create_title') : t('add_property_form.success_pending_title') });
       }
 
     } catch (e: any) {
-        console.error("Submission error full:", {
-          message: e.message,
-          code: e.code,
-          stack: e.stack,
-          toString: e.toString(),
-        });
+        console.error("Submission error:", e);
          toast({
           variant: 'destructive',
           title: t('add_property_form.error_submission_title'),
-          description: `${e.message || t('add_property_form.error_submission_desc')} [Code: ${e.code || 'UNKNOWN'}]`,
+          description: e.message || t('add_property_form.error_submission_desc'),
         });
     } finally {
         setIsSubmitting(false);
@@ -640,10 +589,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   }
   
   const handleReset = () => {
-    // Revoke object URLs on reset
     newImages.forEach(img => URL.revokeObjectURL(img.preview));
-    
     setIsSuccess(false);
+    setIsPendingModeration(false);
     setTitle('');
     setPrice('');
     setCurrency('toman');
@@ -659,12 +607,18 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     return (
         <Card className="w-full">
             <CardHeader className="text-center">
-                <CheckCircle className="mx-auto h-12 w-12 text-green-500" />
-                <CardTitle className="text-2xl mt-4">{t('add_property_form.success_card_title')}</CardTitle>
+                {isPendingModeration ? (
+                    <Clock className="mx-auto h-12 w-12 text-amber-500" />
+                ) : (
+                    <CheckCircle className="mx-auto h-12 w-12 text-green-500" />
+                )}
+                <CardTitle className="text-2xl mt-4">
+                    {isPendingModeration ? t('add_property_form.success_pending_title') : t('add_property_form.success_card_title')}
+                </CardTitle>
             </CardHeader>
             <CardContent>
                  <p className="text-center text-muted-foreground">
-                    {t('add_property_form.success_card_desc')}
+                    {isPendingModeration ? t('add_property_form.success_pending_desc') : t('add_property_form.success_card_desc')}
                 </p>
             </CardContent>
             <CardFooter className='flex-col gap-4'>
