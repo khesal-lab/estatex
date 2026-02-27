@@ -154,17 +154,8 @@ const normalizeLocalizedStringArray = (value: Partial<Record<'fa' | 'en' | 'ar' 
   ru: value?.ru ?? [],
 });
 
-// Helper function to get image source for next/image (supports both data URI and HTTP URLs)
+// Helper function to get image source for next/image (supports data URI, ObjectURL and HTTP URLs)
 const getImageSource = (src: string): string => {
-  // If it's a data URI (base64), return as-is
-  if (src.startsWith('data:')) {
-    return src;
-  }
-  // If it's a URL, return as-is
-  if (src.startsWith('http')) {
-    return src;
-  }
-  // Default fallback
   return src;
 };
 
@@ -272,36 +263,35 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     }
      return () => {
       speechRecognitionRef.current?.stop();
+      // Cleanup Object URLs to prevent memory leaks
+      newImages.forEach(img => URL.revokeObjectURL(img.preview));
     };
   }, [propertyToEdit]);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
-    if (!files) return;
+    if (!files || files.length === 0) return;
 
-    const newFiles = Array.from(files);
-    const totalFiles = existingImageUrls.length + newImages.length + newFiles.length;
+    const selectedFiles = Array.from(files);
+    const currentTotal = existingImageUrls.length + newImages.length;
 
-    if (totalFiles > 6) {
+    if (currentTotal + selectedFiles.length > 6) {
         toast({
             variant: "destructive",
             title: t('add_property_form.error_max_images_title'),
             description: t('add_property_form.error_max_images_desc'),
         });
+        if (fileInputRef.current) fileInputRef.current.value = '';
         return;
     }
 
-    const filePreviews: ImageFile[] = [];
-    Array.from(files).forEach(file => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        filePreviews.push({ file: file, preview: reader.result as string });
-        if (filePreviews.length === files.length) {
-          setNewImages(prev => [...prev, ...filePreviews]);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
+    // Use URL.createObjectURL instead of FileReader for much better performance on mobile
+    const filePreviews: ImageFile[] = selectedFiles.map(file => ({
+      file: file,
+      preview: URL.createObjectURL(file)
+    }));
+
+    setNewImages(prev => [...prev, ...filePreviews]);
 
     if (fileInputRef.current) {
         fileInputRef.current.value = '';
@@ -309,7 +299,13 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   };
 
   const handleRemoveNewImage = (indexToRemove: number) => {
-    setNewImages(prev => prev.filter((_, index) => index !== indexToRemove));
+    setNewImages(prev => {
+      const imgToRemove = prev[indexToRemove];
+      if (imgToRemove) {
+        URL.revokeObjectURL(imgToRemove.preview); // Memory cleanup
+      }
+      return prev.filter((_, index) => index !== indexToRemove);
+    });
   };
   
   const handleRemoveExistingImage = (urlToRemove: string) => {
@@ -515,6 +511,15 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           // --- CREATE LOGIC (Consumes credit) ---
           setSubmissionStep('analyzing');
           
+          // Generate base64 data URIs for AI analysis only when submitting to save memory during selection
+          const base64Promises = newImages.map(img => new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(img.file);
+          }));
+          const photoDataUris = await Promise.all(base64Promises);
+
           // Pass ALL data including images and LOCATION to AI for better analysis
           const analysisResult = await expertPropertyAnalysis({
               title: persianTitle,
@@ -527,7 +532,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               bathrooms: validatedFields.data.bathrooms,
               isFurnished,
               location: markerLocation || undefined,
-              photoDataUris: newImages.map(img => img.preview), // Previews are Base64 strings
+              photoDataUris: photoDataUris,
           });
 
           if (!analysisResult || !analysisResult.title || !analysisResult.description || 
@@ -635,6 +640,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   }
   
   const handleReset = () => {
+    // Revoke object URLs on reset
+    newImages.forEach(img => URL.revokeObjectURL(img.preview));
+    
     setIsSuccess(false);
     setTitle('');
     setPrice('');
@@ -917,7 +925,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                                 alt={`Preview ${index + 1}`} 
                                 fill 
                                 className="object-cover"
-                                unoptimized={preview.startsWith('data:')} // Don't optimize data URIs
+                                unoptimized={preview.startsWith('data:') || preview.startsWith('blob:')}
                              />
                              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                 <Button
