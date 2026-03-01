@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useCallback } from 'react';
+import { createContext, useContext, useState, ReactNode, Dispatch, SetStateAction, useCallback, useEffect } from 'react';
 import fa from '@/locales/fa.json';
 import en from '@/locales/en.json';
 import ar from '@/locales/ar.json';
@@ -23,10 +23,12 @@ const localeMap: Record<Language, string> = {
   ru: 'ru-RU',
 };
 
+const SUPPORTED_LANGUAGES: Language[] = ['fa', 'en', 'ar', 'tr', 'ru'];
+const STORAGE_KEY = 'makanx-preferred-language';
 
 interface LanguageContextType {
   language: Language;
-  setLanguage: Dispatch<SetStateAction<Language>>;
+  setLanguage: (lang: Language) => void;
   t: (key: string) => string;
   locale: string;
 }
@@ -34,25 +36,46 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>('fa');
+  const [language, setLanguageState] = useState<Language>('fa');
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  // Initialize language preference
+  useEffect(() => {
+    const savedLanguage = localStorage.getItem(STORAGE_KEY) as Language;
+    
+    if (savedLanguage && SUPPORTED_LANGUAGES.includes(savedLanguage)) {
+      setLanguageState(savedLanguage);
+    } else {
+      // Auto-detect from browser
+      const browserLang = navigator.language.split('-')[0] as Language;
+      if (SUPPORTED_LANGUAGES.includes(browserLang)) {
+        setLanguageState(browserLang);
+      } else {
+        setLanguageState('fa'); // Default fallback
+      }
+    }
+    setIsInitialized(true);
+  }, []);
+
+  // Custom setLanguage that persists to localStorage
+  const setLanguage = useCallback((lang: Language) => {
+    setLanguageState(lang);
+    localStorage.setItem(STORAGE_KEY, lang);
+  }, []);
+
   const locale = localeMap[language];
 
   // The translation function now handles nested keys (e.g., 'parent.child.key')
   const t = useCallback((key: string): string => {
     try {
-      // Split the key into parts
       const keys = key.split('.');
-      // Start from the top-level dictionary for the current language
       let result = translations[language];
-      // Traverse the nested objects
       for (const k of keys) {
         result = result?.[k];
-        // If at any point the path is invalid, break and return the original key
         if (result === undefined) {
           return key;
         }
       }
-      // Ensure the final result is a string, otherwise return the key
       return typeof result === 'string' ? result : key;
     } catch (error) {
         console.error(`Translation key error: ${key}`, error);
@@ -60,6 +83,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   }, [language]);
 
+  // Prevent flicker during initial detection (optional, but cleaner)
+  if (!isInitialized) {
+    return <div className="min-h-screen bg-background" />;
+  }
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t, locale }}>
