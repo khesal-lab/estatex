@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Home",
@@ -40,7 +41,8 @@
   "property_status": {
     "published": "Published",
     "pending": "Pending Review",
-    "rejected": "Rejected"
+    "rejected": "Rejected",
+    "status_label": "Status"
   },
   "header": {
     "open_menu": "Open menu",
@@ -159,7 +161,8 @@
     "visits_table_status": "Status",
     "back_to_profile": "Back to Profile",
     "visits_table_actions": "Actions",
-    "visits_cancel_button": "Cancel"
+    "visits_cancel_button": "Cancel",
+    "back_to_profile_button": "Back"
   },
   "add_property_form": {
     "section_title_basic": "Basic Information",
