@@ -153,10 +153,6 @@ const normalizeLocalizedStringArray = (value: Partial<Record<'fa' | 'en' | 'ar' 
   ru: value?.ru ?? [],
 });
 
-const getImageSource = (src: string): string => {
-  return src;
-};
-
 const isPlainObject = (value: unknown): value is Record<string, unknown> => {
   if (!value || typeof value !== 'object') return false;
   const proto = Object.getPrototypeOf(value);
@@ -875,7 +871,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                     {allImagePreviews.map((preview, index) => (
                         <div key={index} className="relative aspect-video rounded-md overflow-hidden group">
                              <Image 
-                                src={getImageSource(preview)} 
+                                src={preview} 
                                 alt={`Preview ${index + 1}`} 
                                 fill 
                                 className="object-cover"

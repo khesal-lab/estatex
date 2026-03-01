@@ -50,8 +50,8 @@ const LocalizedStringArraySchema = z.object({
 });
 
 const ModerationSchema = z.object({
-  isApproved: z.boolean().describe("Whether the listing is approved for immediate publication. False if it contains personal contact info, agency ads, or seems fake/duplicate."),
-  reason: z.string().optional().describe("A professional reason in Persian if the listing is not approved (e.g., 'حاوی شماره تماس شخصی یا تبلیغ بنگاه است').")
+  isApproved: z.boolean().describe("Whether the listing is approved for immediate publication. False if it contains violations."),
+  reason: z.string().optional().describe("A professional reason in Persian if the listing is not approved.")
 });
 
 const ExpertAnalysisOutputSchema = z.object({
@@ -96,11 +96,12 @@ First, analyze the following property details:
 
 Based on ALL the information, perform the following tasks:
 
-1.  **Moderation Check**:
-    *   **Strictly prohibit** personal contact information (phone numbers, emails, Instagram IDs, Telegram links) in the title or description.
-    *   **Prohibit** general advertisements for real estate agencies (e.g., "Welcome to Best Realty, we have many properties..."). The listing must be for a specific property.
-    *   **Detect Fake/Duplicate Content**: If the description is too generic, inconsistent with photos, or obviously low-quality "spam" content, flag it.
-    *   Set 'isApproved' to false if any violations are found and provide a 'reason' in Persian.
+1.  **Moderation Check (STRICT)**:
+    *   **Prohibit Personal Info**: No phone numbers, emails, or social media handles in text.
+    *   **Prohibit Agency Ads**: The listing must be for a specific property, not a general business ad.
+    *   **Safety Check (IMAGES & TEXT)**: Prohibit any adult content, nudity, violence, or highly inappropriate imagery. If any image contains nudity or suggestive adult content, you MUST set isApproved to false.
+    *   **Detect Fake Content**: Flag obviously low-quality, spam, or inconsistent content.
+    *   Set 'isApproved' to false if any violations are found and provide a 'reason' in Persian (e.g., 'حاوی تصاویر نامناسب یا برهنگی است' or 'حاوی اطلاعات تماس شخصی است').
 
 2.  **Perform Analysis**:
     *   **Generate Analysis Scores**: Rate from 1 to 10 based on reality, photos, and location.

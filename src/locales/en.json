@@ -37,6 +37,11 @@
     "aed": "UAE Dirham",
     "rub": "Russian Ruble"
   },
+  "property_status": {
+    "published": "Published",
+    "pending": "Pending Review",
+    "rejected": "Rejected"
+  },
   "header": {
     "open_menu": "Open menu",
     "menu": {
@@ -209,6 +214,8 @@
     "success_update_desc": "Your changes have been saved.",
     "success_create_title": "Listing submitted and analyzed!",
     "success_create_desc": "One credit was deducted from your account. You can view your listing on the home page.",
+    "success_pending_title": "Listing Pending Review",
+    "success_pending_desc": "Your listing was submitted but flagged for review due to potentially inappropriate content or contact information. It will be published after admin approval.",
     "error_submission_title": "Error submitting or analyzing",
     "error_submission_desc": "An unexpected error occurred. Please try again.",
     "error_ai_response": "The AI analysis was not successful. Please try again. If the problem persists, the AI service may be temporarily unavailable.",
@@ -336,7 +343,9 @@
       "delete_confirm_title": "Are you sure?",
       "delete_confirm_desc": "This action cannot be undone. This will permanently delete the property.",
       "delete_button": "Delete",
-      "delete_success": "Property deleted successfully."
+      "delete_success": "Property deleted successfully.",
+      "status_updated": "Listing status updated.",
+      "status_error": "Error updating status."
     },
     "content": {
       "title": "Manage Page Content",

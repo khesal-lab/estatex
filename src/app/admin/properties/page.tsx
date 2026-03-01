@@ -33,6 +33,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { deleteImageFromR2 } from '@/app/r2/actions';
 import { Badge } from '@/components/ui/badge';
+import { useAdmin } from '@/hooks/use-admin';
 
 
 export default function AdminPropertiesPage() {
@@ -40,8 +41,13 @@ export default function AdminPropertiesPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { language, t, locale } = useLanguage();
+  const { isAdmin } = useAdmin();
 
-  const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
+  const propertiesRef = useMemo(() => {
+    if (!isAdmin) return null;
+    return collection(firestore, 'properties');
+  }, [firestore, isAdmin]);
+
   const { data: properties, isLoading } = useCollection<Property>(propertiesRef);
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -127,7 +133,7 @@ export default function AdminPropertiesPage() {
                 <TableRow>
                   <TableHead className="text-right">{t('admin.properties.table_title')}</TableHead>
                   <TableHead className="text-right">{t('admin.properties.table_price')}</TableHead>
-                  <TableHead className="text-right">{t('admin.support.status_column')}</TableHead>
+                  <TableHead className="text-right">{t('property_status.status_label') || "Status"}</TableHead>
                   <TableHead className="text-left">{t('admin.properties.table_actions')}</TableHead>
                 </TableRow>
               </TableHeader>

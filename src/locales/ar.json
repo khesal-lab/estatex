@@ -37,6 +37,11 @@
     "aed": "درهم إماراتي",
     "rub": "روبل روسي"
   },
+  "property_status": {
+    "published": "منشور",
+    "pending": "في انتظار المراجعة",
+    "rejected": "مرفوض"
+  },
   "header": {
     "open_menu": "فتح القائمة",
     "menu": {
@@ -209,6 +214,8 @@
     "success_update_desc": "تم حفظ التغييرات الخاصة بك.",
     "success_create_title": "تم إرسال القائمة وتحليلها!",
     "success_create_desc": "تم خصم رصيد واحد من حسابك. يمكنك عرض قائمتك على الصفحة الرئيسية.",
+    "success_pending_title": "القائمة في انتظار المراجعة",
+    "success_pending_desc": "تم إرسال قائمتك ولكن تم وضع علامة عليها للمراجعة بسبب محتوى غير مناسب أو معلومات اتصال. سيتم نشرها بعد موافقة المشرف.",
     "error_submission_title": "خطأ في الإرسال أو التحليل",
     "error_submission_desc": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
     "error_ai_response": "فشل التحليل الذکی. يرجى المحاولة مرة أخرى. إذا استمرت المشكلة، فقد تكون خدمة الذكاء الاصطناعي غير متاحة مؤقتًا.",
@@ -281,7 +288,7 @@
     "load_error": "خطأ في تحميل بيانات العقار. يرجى المحاولة مرة أخرى.",
     "not_found": "لم يتم العثور على العقار المطلوب.",
     "image_alt": "{title} - صورة {index}",
-    "ai_analysis_title": "تحليل الخبير الذكي",
+    "ai_analysis_title": "تحليل الخبير الذکی",
     "description_title": "الوصف",
     "features_title": "الميزات والمرافق",
     "key_details": "التفاصيل الرئيسية",
@@ -320,6 +327,20 @@
       "update_success": "تم تحديث أرصدة المستخدم بنجاح.",
       "update_error": "خطأ في تحديث أرصدة المستخدم."
     },
+    "properties": {
+      "title": "إدارة العقارات",
+      "description": "عرض وتحرير وحذف جميع قوائم العقارات.",
+      "table_title": "العنوان",
+      "table_price": "السعر",
+      "table_actions": "الإجراءات",
+      "no_properties": "لم يتم العثور على عقارات.",
+      "delete_confirm_title": "هل أنت متأكد؟",
+      "delete_confirm_desc": "هذا الإجراء لا يمكن التراجع عنه. سيؤدي هذا إلى حذف العقار نهائيًا.",
+      "delete_button": "حذف",
+      "delete_success": "تم حذف العقار بنجاح.",
+      "status_updated": "تم تحديث حالة القائمة.",
+      "status_error": "خطأ في تحديث الحالة."
+    },
     "support": {
       "page_title": "صندوق الدعم",
       "user_column": "المستخدم",
@@ -330,7 +351,9 @@
       "no_tickets": "لا توجد تذاكر دعم.",
       "resolve_ticket_button": "وضع علامة كمحلول",
       "reopen_ticket_button": "إعادة فتح التذكرة",
-      "chat_title": "التحدث مع {user}"
+      "chat_title": "التحدث مع {user}",
+      "status_update_success": "تم تحديث حالة التذكرة بنجاح.",
+      "status_update_error": "خطأ في تحديث حالة التذكرة."
     },
     "vouchers": {
       "page_title": "إدارة القسائم",

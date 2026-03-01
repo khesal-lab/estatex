@@ -37,6 +37,11 @@
     "aed": "BAE Dirhemi",
     "rub": "Rus Rublesi"
   },
+  "property_status": {
+    "published": "Yayınlandı",
+    "pending": "Onay Bekliyor",
+    "rejected": "Reddedildi"
+  },
   "header": {
     "open_menu": "Menüyü aç",
     "menu": {
@@ -108,7 +113,7 @@
     "avatar_success_title": "Profil resmi başarıyla güncellendi!",
     "avatar_error_title": "Resim güncellenirken hata oluştu",
     "avatar_error_type": "Yalnızca resim dosyalarına izin verilir.",
-    "avatar_error_size": "Dosya boyutu 2MB'den küçük olmalıdır.",
+    "avatar_error_size": "Dosya boyutu 2MB'den کوچک olmalıdır.",
     "avatar_error_generic": "Profil resmi güncellenemedi.",
     "my_stories": "Hikayelerim",
     "favorites": "Favoriler",
@@ -209,6 +214,8 @@
     "success_update_desc": "Değişiklikleriniz kaydedildi.",
     "success_create_title": "İlan gönderildi ve analiz edildi!",
     "success_create_desc": "Hesabınızdan bir kredi düşüldü. İlanınızı ana sayfada görüntüleyebilirsiniz.",
+    "success_pending_title": "İlan Onay Bekliyor",
+    "success_pending_desc": "İlanınız gönderildi ancak uygunsuz içerik veya iletişim bilgileri nedeniyle inceleme için işaretlendi. Yönetici onayından sonra yayınlanacaktır.",
     "error_submission_title": "Gönderme veya analiz etme hatası",
     "error_submission_desc": "Beklenmedik bir hata oluştu. Lütfen tekrar deneyin.",
     "error_ai_response": "Yapay zeka analizi başarılı olmadı. Lütfen tekrar deneyin. Sorun devam ederse yapay zeka hizmeti geçici olarak kullanılamıyor olabilir.",
@@ -320,6 +327,20 @@
       "update_success": "Kullanıcı kredileri başarıyla güncellendi.",
       "update_error": "Kullanıcı kredileri güncellenirken hata oluştu."
     },
+    "properties": {
+      "title": "Emlak Yönetimi",
+      "description": "Tüm emlak ilanlarını görüntüleyin, düzenleyin ve silin.",
+      "table_title": "Başlık",
+      "table_price": "Fiyat",
+      "table_actions": "İşlemler",
+      "no_properties": "Emlak bulunamadı.",
+      "delete_confirm_title": "Emin misiniz?",
+      "delete_confirm_desc": "Bu işlem geri alınamaz. Bu, mülkü kalıcı olarak silecektir.",
+      "delete_button": "Sil",
+      "delete_success": "Mülk başarıyla silindi.",
+      "status_updated": "İlan durumu güncellendi.",
+      "status_error": "Durum güncellenirken hata oluştu."
+    },
     "support": {
       "page_title": "Destek Gelen Kutusu",
       "user_column": "Kullanıcı",
@@ -330,7 +351,9 @@
       "no_tickets": "Destek talebi yok.",
       "resolve_ticket_button": "Çözüldü Olarak İşaretle",
       "reopen_ticket_button": "Talebi Yeniden Aç",
-      "chat_title": "{user} ile sohbet et"
+      "chat_title": "{user} ile sohbet et",
+      "status_update_success": "Bilet durumu başarıyla güncellendi.",
+      "status_update_error": "Bilet durumu güncellenirken hata oluştu."
     },
     "vouchers": {
       "page_title": "Kuponları Yönet",
