@@ -35,7 +35,6 @@ import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Switch } from './ui/switch';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import { useDoc } from '@/firebase/firestore/use-doc';
-import { useCollection } from '@/firebase/firestore/use-collection';
 import type { UserProfile } from '@/app/profile/page';
 import { useR2Upload } from '@/hooks/use-r2-upload';
 import { Progress } from './ui/progress';
@@ -152,32 +151,6 @@ const normalizeLocalizedStringArray = (value: Partial<Record<'fa' | 'en' | 'ar' 
   tr: value?.tr ?? [],
   ru: value?.ru ?? [],
 });
-
-const isPlainObject = (value: unknown): value is Record<string, unknown> => {
-  if (!value || typeof value !== 'object') return false;
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-};
-
-const removeUndefinedDeep = (input: unknown): unknown => {
-  if (input === undefined) return undefined;
-  if (input === null) return null;
-
-  if (Array.isArray(input)) {
-    return input
-      .map(item => removeUndefinedDeep(item))
-      .filter(item => item !== undefined);
-  }
-
-  if (isPlainObject(input)) {
-    const entries = Object.entries(input)
-      .map(([key, value]) => [key, removeUndefinedDeep(value)] as const)
-      .filter(([, value]) => value !== undefined);
-    return Object.fromEntries(entries);
-  }
-
-  return input;
-};
 
 export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const isEditMode = !!propertyToEdit;
@@ -528,7 +501,14 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           propertyData.location = markerLocation;
       }
       
-      const sanitizedPropertyData = removeUndefinedDeep(propertyData) as typeof propertyData;
+      // Sanitization: Remove undefined values before sending to Firestore.
+      // We use a safe flat filter to avoid "Maximum array nesting exceeded" errors.
+      const sanitizedPropertyData = Object.entries(propertyData).reduce((acc, [key, value]) => {
+        if (value !== undefined) {
+          acc[key] = value;
+        }
+        return acc;
+      }, {} as any);
       
       if (isEditMode) {
           await updateDoc(doc(firestore, 'properties', propertyToEdit.id), sanitizedPropertyData);
@@ -958,7 +938,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                 </Button>
             </AlertDialogFooter>
         </AlertDialogContent>
-    </AlertDialog>
+      </AlertDialog>
     </form>
     </TooltipProvider>
   );

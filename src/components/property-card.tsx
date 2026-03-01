@@ -48,12 +48,14 @@ type PropertyCardProps = {
 };
 
 function PropertyRadarChart({ analysis, t }: { analysis: AIAnalysis; t: (key: string) => string; }) {
+    if (!analysis) return null;
+
     const chartData = [
-      { metric: t('property_card.analysis.student'), score: analysis.studentSuitability, fullMark: 10 },
-      { metric: t('property_card.analysis.family'), score: analysis.familySuitability, fullMark: 10 },
-      { metric: t('property_card.analysis.investment'), score: analysis.investmentPotential, fullMark: 10 },
-      { metric: t('property_card.analysis.luxury'), score: analysis.luxuryLevel, fullMark: 10 },
-    ].filter(item => item.score > 0); 
+      { metric: t('property_card.analysis.student'), score: analysis.studentSuitability || 0, fullMark: 10 },
+      { metric: t('property_card.analysis.family'), score: analysis.familySuitability || 0, fullMark: 10 },
+      { metric: t('property_card.analysis.investment'), score: analysis.investmentPotential || 0, fullMark: 10 },
+      { metric: t('property_card.analysis.luxury'), score: analysis.luxuryLevel || 0, fullMark: 10 },
+    ].filter(item => typeof item.score === 'number' && !isNaN(item.score) && item.score > 0); 
 
     if (chartData.length < 3) { 
         return (
@@ -120,7 +122,7 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
       : t('property_card.negotiable');
   }
   
-  const similarityPercentage = property.similarity != null ? Math.round(property.similarity * 100) : null;
+  const similarityPercentage = property.similarity != null && !isNaN(property.similarity) ? Math.round(property.similarity * 100) : null;
   const features = property.features?.[language]?.slice(0, 3) ?? [];
 
   const timeSinceCreation = property.createdAt
@@ -212,7 +214,6 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-300"
-                    data-ai-hint={property.imageHint}
                     />
                 </Link>
             </div>
@@ -285,12 +286,12 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
                         <Repeat className="h-4 w-4 text-muted-foreground" />
                      </Button>
                     {property.creatorPhotoURL ? (
-                        <Link href={'#'} title={property.creatorDisplayName?.[language] || property.creatorDisplayName?.['fa']}>
+                        <div title={property.creatorDisplayName?.[language] || property.creatorDisplayName?.['fa']}>
                             <Avatar className="h-9 w-9 border-2 border-background">
                                 <AvatarImage src={property.creatorPhotoURL} alt={property.creatorDisplayName?.[language] || property.creatorDisplayName?.['fa']} />
                                 <AvatarFallback>{property.creatorDisplayName?.[language]?.[0] || property.creatorDisplayName?.['fa']?.[0]}</AvatarFallback>
                             </Avatar>
-                        </Link>
+                        </div>
                     ) : <div className="h-9 w-9" />}
                 </div>
             </CardFooter>

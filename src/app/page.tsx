@@ -25,7 +25,7 @@ function SearchButton() {
 }
 
 function cosineSimilarity(vecA: number[], vecB: number[]): number {
-  if (!vecA || !vecB || vecA.length !== vecB.length) {
+  if (!vecA || !vecB || vecA.length === 0 || vecA.length !== vecB.length) {
     return 0;
   }
   let dotProduct = 0;
@@ -71,25 +71,32 @@ function HomeContent() {
     }
 
     if (state.embedding) {
-      const semanticResults = allProperties
-        .filter(p => p.embedding && p.embedding.length > 0) 
-        .map(property => ({
-          ...property,
-          similarity: cosineSimilarity(state.embedding!, property.embedding!),
-        }))
-        .filter(item => item.similarity > 0.5) 
-        .sort((a, b) => b.similarity - a.similarity);
-
       const lowerCaseQuery = state.query.toLowerCase();
-      const textResults = allProperties
-        .filter(p => !p.embedding || p.embedding.length === 0) 
-        .filter(property => {
+      
+      const results = allProperties
+        .map(property => {
+          let similarity = 0;
+          // Calculate semantic similarity if embedding is available
+          if (property.embedding && property.embedding.length > 0) {
+            similarity = cosineSimilarity(state.embedding!, property.embedding!);
+          }
+          
+          // Check text match as fallback/complement
           const title = (property.title[language] || property.title.fa || '').toLowerCase();
           const description = (property.description?.[language] || property.description?.fa || '').toLowerCase();
-          return title.includes(lowerCaseQuery) || description.includes(lowerCaseQuery);
-        });
+          const hasTextMatch = title.includes(lowerCaseQuery) || description.includes(lowerCaseQuery);
 
-      setSearchResults([...semanticResults, ...textResults]);
+          if (similarity > 0.5 || hasTextMatch) {
+            // If it's a text match only, give it a baseline similarity if not semantic
+            const finalSimilarity = similarity > 0 ? similarity : 0.51;
+            return { ...property, similarity: finalSimilarity };
+          }
+          return null;
+        })
+        .filter((p): p is PropertyWithSimilarity => p !== null)
+        .sort((a, b) => (b.similarity || 0) - (a.similarity || 0));
+
+      setSearchResults(results);
 
     } else {
       const lowerCaseQuery = state.query.toLowerCase();
