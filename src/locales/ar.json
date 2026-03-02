@@ -103,7 +103,7 @@
     "delete_dialog_cancel": "إلغاء",
     "delete_dialog_confirm": "حذف",
     "signin_error_title": "فشل تسجيل الدخول",
-    "signin_error_not_allowed": "يبدو أن تسجيل الدخول باستخدام جوجل غير مفعّل في مشروع فایربيس الخاص بك. يرجى تفعيله.",
+    "signin_error_not_allowed": "يبدو أن تسجيل الدخول باستخدام جوجل غير مفعّل.",
     "signin_error_unauthorized_domain": "هذا النطاق غير مصرح به لتسجيل الدخول بحساب جوجل.",
     "signin_error_generic": "حدث خطأ أثناء تسجيل الدخول باستخدام جوجل. (الرمز: {code})",
     "signout_error_title": "خطأ في تسجيل الخروج",
@@ -164,6 +164,10 @@
     "visits_cancel_button": "إلغاء",
     "back_to_profile_button": "رجوع"
   },
+  "stories": {
+    "toast_title": "ميزة قيد الإنشاء",
+    "toast_description": "سيتم تفعيل عرض القصص قريباً."
+  },
   "add_property_form": {
     "section_title_basic": "المعلومات الأساسية",
     "section_title_pricing": "التسعير",
@@ -218,10 +222,10 @@
     "success_create_title": "تم إرسال القائمة وتحليلها!",
     "success_create_desc": "تم خصم رصيد واحد من حسابك.",
     "success_pending_title": "القائمة في انتظار المراجعة",
-    "success_pending_desc": "تم إرسال قائمتك ولكن تم وضع علامة عليها للمراجعة بسبب محتوى غير مناسب.",
+    "success_pending_desc": "تم إرسال قائمتك ولكن تم وضع علامة عليها للمراجعة.",
     "error_submission_title": "خطأ في الإرسال أو التحليل",
     "error_submission_desc": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
-    "error_ai_response": "فشل التحليل الذكي. يرجى المحاولة مرة أخرى.",
+    "error_ai_response": "فشل التحليل الذکی.",
     "success_card_title": "تم إرسال القائمة بنجاح!",
     "success_card_desc": "تم إرسال قائمتك بعد التحليل والترجمة الذكية.",
     "success_card_add_new": "إضافة قائمة جديدة",
@@ -257,15 +261,15 @@
     "limit_reached_contact": "احصل على أرصدة"
   },
   "about": {
-    "page_title": "عن شركتنا",
+    "page_title": "عن شرکتنا",
     "company_title": "makanX.com",
-    "company_description": "تُعرف makanx.com بأنها واحدة من الشركات الرائدة في تقديم حلول البناء المبتكرة والاستثمار في العقارات. نسعى جاهدين لتقديم مشاريع بأعلى معايير الجودة والتصميم لعملائنا.",
+    "company_description": "makanx.com هي شركة رائدة في تقديم حلول البناء المبتكرة والاستثمار العقاري.",
     "partners_title": "وكالاتنا الشريكة"
   },
   "co_construction": {
     "page_title": "مشاركة في البناء",
     "card_title": "فرص خاصة للبنائين والملاك",
-    "card_description": "في هذا القسم، سيتم عرض المشاريع المحددة للمشاركة في البناء. هذه الميزة قيد التطوير حالياً."
+    "card_description": "في هذا القسم، سيتم عرض المشاريع المحددة للمشاركة في البناء."
   },
   "map": {
     "unavailable_title": "ميزة الخريطة غير متوفرة",
@@ -492,7 +496,7 @@
     "ip_title": "الملكية الفكرية",
     "ip_text": "جميع المحتويات الموجودة على هذا الموقع مملوكة لشركة MakanX ومحمية بموجب قوانين حقوق النشر.",
     "liability_title": "تحديد المسؤولية",
-    "liability_text": "MakanX هي مجرد منصة للتعريف بالعقارات وليست طرفاً في العقود بين المستخدمين.",
+    "liability_text": "MakanX هي مجرد منصة للتعريف بالعقارات وليست طرفاً في العقود بین المستخدمين.",
     "changes_title": "تغييرات في الشروط",
     "changes_text": "نحتفظ بالحق في تغيير هذه الشروط في أي وقت."
   },

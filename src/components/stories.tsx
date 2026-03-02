@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -5,19 +6,19 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog } from '@/components/ui/dialog';
 import placeholderData from '@/lib/placeholder-images.json';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/context/language-context';
 
-// This is a placeholder component. The full viewer will be implemented in the next step.
 const StoryViewerPlaceholder = () => null;
 
 export function Stories() {
   const { toast } = useToast();
-  const stories = placeholderData.stories.slice(0, 5); // Use placeholder data
+  const { t } = useLanguage();
+  const stories = placeholderData.stories.slice(0, 5);
 
   const handleOpenViewer = () => {
-    // In the next step, this will open the real story viewer.
     toast({
-      title: 'قابلیت در دست ساخت',
-      description: 'نمایش استوری‌ها به زودی فعال خواهد شد.',
+      title: t('stories.toast_title'),
+      description: t('stories.toast_description'),
     });
   };
 
@@ -31,7 +32,7 @@ export function Stories() {
     <Dialog>
         <div
           className="h-8 w-auto px-2 flex items-center justify-center"
-          aria-label="Open Stories"
+          aria-label={t('profile.my_stories')}
           role="button"
         >
           <div className="flex -space-x-3 rtl:space-x-reverse">

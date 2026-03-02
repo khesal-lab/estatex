@@ -103,7 +103,7 @@
     "delete_dialog_cancel": "İptal",
     "delete_dialog_confirm": "Sil",
     "signin_error_title": "Giriş Başarısız",
-    "signin_error_not_allowed": "Firebase projenizde Google Giriş etkin değil. Lütfen etkinleştirin.",
+    "signin_error_not_allowed": "Firebase projenizde Google Giriş etkin değil.",
     "signin_error_unauthorized_domain": "Bu alan adı Google Giriş için yetkilendirilmemiş.",
     "signin_error_generic": "Google ile giriş yapılırken bir hata oluştu. (Kod: {code})",
     "signout_error_title": "Oturum Kapatma Hatası",
@@ -133,7 +133,7 @@
     "update_error_title": "Güncelleme Hatası",
     "update_error_desc": "Bilgileriniz kaydedilirken bir sorun oluştu.",
     "close": "Kapat",
-    "stories_coming_soon": "Bu özellik geliştirme aşamasındadır.",
+    "stories_coming_soon": "Bu özellik geliştirme aşamasındadır ve yakında eklenecektir.",
     "renew_success_title": "İlan başarıyla yenilendi!",
     "renew_success_desc": "Hesabınızdan bir kredi düşüldü.",
     "renew_error_title": "İlan yenilenirken hata oluştu",
@@ -164,6 +164,10 @@
     "visits_cancel_button": "İptal Et",
     "back_to_profile_button": "Geri"
   },
+  "stories": {
+    "toast_title": "Özellik yapım aşamasında",
+    "toast_description": "Hikaye görüntüleme yakında aktif edilecektir."
+  },
   "add_property_form": {
     "section_title_basic": "Temel Bilgiler",
     "section_title_pricing": "Fiyatlandırma",
@@ -187,7 +191,7 @@
     "tooltip_deed_status": "Mülkün tapu durumunu belirtir.",
     "label_suitable_for_citizenship": "Vatandaşlığa Uygun",
     "tooltip_suitable_for_citizenship": "Satın alma vatandaşlık veya ikamet sağlayabilir.",
-    "label_rera": "RERA İzin Numarası",
+    "label_rera": "RERA İzin Numarası (Dubai)",
     "tooltip_rera": "Dubai'de resmi bir izin numarası gereklidir.",
     "analyzing": "Mülk analiz ediliyor...",
     "saving": "İlan gönderiliyor...",
@@ -243,23 +247,23 @@
     "label_map_location": "Haritadaki Konum",
     "info_map_click": "Konumu seçmek için haritaya tıklayın.",
     "dialog_conflict_title": "Konum Uyuşmazlığı",
-    "dialog_conflict_desc": "Hangi konumu kaydetmek istersiniz?",
+    "dialog_conflict_desc": "Haritada seçtiğiniz konum yapay zekanın bulduğu konumdan farklı.",
     "dialog_conflict_cancel": "İptal",
     "dialog_conflict_confirm_user": "Seçimimi Onayla",
     "dialog_conflict_confirm_ai": "Yapay Zeka Önerisini Kullan",
     "error_geocoding_title": "Coğrafi Kodlama Hatası",
     "error_geocoding_desc": "Lütfen tekrar deneyin.",
     "info_geocoding_not_found_title": "Konum Bulunamadı",
-    "info_geocoding_not_found_desc": "Haritada manuel olarak seçebilirsiniz.",
+    "info_geocoding_not_found_desc": "Yapay zeka açıklamandan bir konum bulamadı.",
     "limit_reached_title": "İlan Krediniz Bitti",
-    "limit_reached_desc": "Kredi yüklemek için kupon kodu kullanın.",
+    "limit_reached_desc": "İlan vermek için krediye ihtiyacınız var.",
     "limit_reached_desc_short": "İlan krediniz bitti.",
     "limit_reached_contact": "Kredi Al"
   },
   "about": {
     "page_title": "Hakkımızda",
     "company_title": "makanX.com",
-    "company_description": "İnşaat sektöründe yirmi yılı aşkın deneyime sahip olan makanx.com, yenilikçi bina çözümleri ve gayrimenkul yatırımı sağlama konusunda öncülerden biri olarak bilinmektedir.",
+    "company_description": "İnşaat sektöründe yirmi yılı aşkın deneyime sahip olan makanx.com, yenilikçi bina çözümleri ve gayrimenkul yatırımı konusunda öncüdür.",
     "partners_title": "Ortak Ajanslarımız"
   },
   "co_construction": {
@@ -361,7 +365,7 @@
       "pages": {
         "about": "Hakkımızda",
         "co-construction": "Kat Karşılığı İnşaat",
-        "pre-sale": "Öن Satış",
+        "pre-sale": "Ön Satış",
         "special-projects": "Özel Projeler",
         "offers": "Teklifler"
       }
@@ -468,15 +472,15 @@
     "page_title": "Gizlilik Politikası",
     "last_updated": "Son Güncelleme: Mart 2025",
     "intro_title": "Giriş",
-    "intro_text": "MakanX olarak gizliliğinize önem veriyoruz.",
+    "intro_text": "MakanX olarak gizliliğinize önem veriyoruz. Bu doküman topladığımız verileri ve nasıl koruduğumuzu açıklar.",
     "collection_title": "Topladığımız Bilgiler",
-    "collection_text": "Google Giriş yoluyla bilgilerinizi alıyoruz.",
+    "collection_text": "Google Giriş yoluyla adınız ve e-posta adresiniz gibi bilgileri alıyoruz.",
     "usage_title": "Bilgileri Nasıl Kullanıyoruz",
     "usage_text": "Bilgileriniz hizmet kalitesini artırmak için kullanılır.",
     "sharing_title": "Bilgi Paylaşımı",
     "sharing_text": "Bilgilerinizi asla üçüncü taraflara satmıyoruz.",
     "rights_title": "Haklarınız",
-    "rights_text": "Bilgilerinizi silme talebinde bulunma hakkınız vardır.",
+    "rights_text": "Bilgilerinizi görme, düzenleme veya silme hakkınız vardır.",
     "contact_title": "Bize Ulaşın",
     "contact_text": "Destek bölümü aracılığıyla iletişime geçin."
   },
@@ -486,7 +490,7 @@
     "intro_title": "Şartların Kabulü",
     "intro_text": "MakanX'i kullanarak bu şartları kabul etmiş sayılırsınız.",
     "user_title": "Kullanıcı Sorumlulukları",
-    "user_text": "Kullanıcılar doğru bilgi sağlamalıdır.",
+    "user_text": "Kullanıcılar doğru bilgi sağlamalı ve hesaplarını korumalıdır.",
     "listings_title": "Mülk İlanları",
     "listings_text": "İlanlarınızın içeriğinden siz sorumlusunuz.",
     "ip_title": "Fikri Mülkiyet",

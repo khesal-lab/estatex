@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -20,7 +21,7 @@ export default function MyStoriesDialog({ open, onOpenChange }: { open: boolean;
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t('profile.close')}
+            {t('close')}
           </Button>
         </DialogFooter>
       </DialogContent>

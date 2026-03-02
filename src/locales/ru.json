@@ -133,7 +133,7 @@
     "update_error_title": "Ошибка",
     "update_error_desc": "Проблема при сохранении.",
     "close": "Закрыть",
-    "stories_coming_soon": "Функция в разработке.",
+    "stories_coming_soon": "Функция в разработке и скоро будет добавлена.",
     "renew_success_title": "Обновлено!",
     "renew_success_desc": "1 кредит списан.",
     "renew_error_title": "Ошибка",
@@ -163,6 +163,10 @@
     "visits_table_actions": "Действия",
     "visits_cancel_button": "Отмена",
     "back_to_profile_button": "Назад"
+  },
+  "stories": {
+    "toast_title": "Функция в разработке",
+    "toast_description": "Просмотр историй будет включен в ближайшее время."
   },
   "add_property_form": {
     "section_title_basic": "Информация",
@@ -259,7 +263,7 @@
   "about": {
     "page_title": "О нас",
     "company_title": "makanX.com",
-    "company_description": "makanx.com — лидер в сфере строительных решений и инвестиций. Мы предлагаем проекты высокого качества.",
+    "company_description": "makanx.com — лидер в сфере строительных решений и инвестиций.",
     "partners_title": "Наши партнеры"
   },
   "co_construction": {

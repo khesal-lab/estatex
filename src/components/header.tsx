@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -99,7 +100,7 @@ export default function Header() {
                       className="flex items-center gap-3 rounded-lg px-3 py-3 text-primary transition-all bg-primary/5 hover:bg-primary/10 border border-primary/10"
                     >
                       <ShieldAlert className="h-5 w-5" />
-                      <span className="font-medium">Admin Panel</span>
+                      <span className="font-medium">{t('admin.sidebar.panel_title')}</span>
                     </Link>
                   )}
                   {menuItems.map((item) => (
