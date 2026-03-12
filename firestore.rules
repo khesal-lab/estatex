@@ -13,7 +13,6 @@ service cloud.firestore {
 
     function isAdmin() {
       // Use email for admin check as custom claims are not set up.
-      // This aligns with the logic in the useAdmin() hook.
       return isSignedIn() && request.auth.token.email == "sedmohammad@gmail.com";
     }
 
@@ -27,23 +26,14 @@ service cloud.firestore {
         && field.size() <= max;
     }
 
-    function isValidPrice(price) {
-      return price is number && price >= 0;
-    }
-
     /* ================================
        USERS
     ================================= */
 
     match /users/{userId} {
-
       allow read: if true;
-
       allow create: if isOwner(userId);
-
-      allow update: if (isOwner(userId) || isAdmin());
-        
-
+      allow update: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
     }
     
@@ -52,61 +42,50 @@ service cloud.firestore {
     ================================= */
     
     match /voucherCodes/{codeId} {
-      // Admins have full access
       allow read, write: if isAdmin();
-      
-      // Allow a signed-in user to redeem a voucher.
-      // They can only set isUsed to true if it was false,
-      // and must set usedBy to their own UID.
       allow update: if isSignedIn()
         && request.resource.data.isUsed == true
         && resource.data.isUsed == false
         && request.resource.data.usedBy == request.auth.uid;
     }
 
-
     /* ================================
        PROPERTIES (Listings)
     ================================= */
 
     match /properties/{propertyId} {
-
-      // Public read (marketplace behavior)
+      // Public read
       allow get, list: if true;
 
       // Create: only signed-in user creating for themselves
       allow create: if isSignedIn()
         && isOwner(request.resource.data.userId);
 
-      // Update: owner/admin can edit. Anyone can increment viewCount or likeCount.
+      // Update: owner/admin can edit. Anyone can increment view/like counts.
       allow update: if
         isAdmin() || (
           isOwner(resource.data.userId) &&
           // Prevent changing ownership
           request.resource.data.userId == resource.data.userId &&
-          // Allow renewal (updating timestamp) or full content update including AI fields
-          (request.resource.data.diff(resource.data).changedKeys().hasOnly(['createdAt']) ||
-           request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-             'title', 'description', 'imageUrls', 'location', 'embedding', 
+          // Check all possible fields sent during Update, Edit, or Renewal
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+             'userId', 'createdAt', 'title', 'description', 'imageUrls', 'location', 'embedding', 
              'transactionType', 'propertyType', 'size', 'bedrooms', 'bathrooms', 
              'isFurnished', 'deedStatus', 'suitableForCitizenship', 'reraPermitNumber', 
              'currency', 'price', 'rentPrice', 'deposit',
-             'status', 'aiSummary', 'features', 'aiAnalysis', 'moderationReason'
-           ]))
+             'status', 'aiSummary', 'features', 'aiAnalysis', 'moderationReason',
+             'viewCount', 'likeCount'
+           ])
         )
       ||
-        // Allow incrementing viewCount
+        // Allow incrementing viewCount or likeCount specifically
         (
-          request.resource.data.viewCount == (resource.data.viewCount || 0) + 1 &&
-          request.resource.data.diff(resource.data).changedKeys().hasOnly(['viewCount'])
-        )
-      ||
-        // Allow incrementing likeCount
-        (
-          request.resource.data.likeCount == (resource.data.likeCount || 0) + 1 &&
-          request.resource.data.diff(resource.data).changedKeys().hasOnly(['likeCount'])
+          (request.resource.data.viewCount == (resource.data.viewCount || 0) + 1 &&
+           request.resource.data.diff(resource.data).changedKeys().hasOnly(['viewCount']))
+          ||
+          (request.resource.data.likeCount == (resource.data.likeCount || 0) + 1 &&
+           request.resource.data.diff(resource.data).changedKeys().hasOnly(['likeCount']))
         );
-
 
       allow delete: if isAdmin() || isOwner(resource.data.userId);
     }
@@ -119,59 +98,22 @@ service cloud.firestore {
       allow write: if isOwner(request.resource.data.userId);
     }
 
-
     /* ================================
        SUPPORT TICKETS
     ================================= */
 
     match /supportTickets/{ticketId} {
-
-      // Admin full access
       allow read, write: if isAdmin();
-
-      // User can create ticket only for themselves
-      allow create: if isSignedIn()
-        && isOwner(request.resource.data.userId)
-        && isValidString(request.resource.data.subject, 3, 200);
-
-      // User can read only their own ticket
+      allow create: if isSignedIn() && isOwner(request.resource.data.userId);
       allow get: if isOwner(resource.data.userId);
-
-      // Secure LIST — admin can list all, user can list their own
-      allow list: if isAdmin() || (
-        isSignedIn() && resource.data.userId == request.auth.uid
-      );
-
-      // User can update limited fields only
-      allow update: if isOwner(resource.data.userId)
-        && request.resource.data.userId == resource.data.userId
-        && request.resource.data.createdAt == resource.data.createdAt;
-
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update: if isOwner(resource.data.userId);
       allow delete: if isAdmin();
 
-      /* ================================
-         MESSAGES (Subcollection)
-      ================================= */
-
       match /messages/{messageId} {
-
-        // Admin full access
         allow read, write: if isAdmin();
-
-        // User can read messages of their own ticket
-        allow read: if isOwner(
-          get(/databases/$(database)/documents/supportTickets/$(ticketId)).data.userId
-        );
-
-        // User can create message in their own ticket
-        allow create: if isOwner(
-          get(/databases/$(database)/documents/supportTickets/$(ticketId)).data.userId
-        )
-        && request.resource.data.senderId == request.auth.uid
-        && isValidString(request.resource.data.text, 1, 2000);
-
-        // No user edits or deletes messages
-        allow update, delete: if false;
+        allow read: if isOwner(get(/databases/$(database)/documents/supportTickets/$(ticketId)).data.userId);
+        allow create: if isOwner(get(/databases/$(database)/documents/supportTickets/$(ticketId)).data.userId);
       }
     }
 
@@ -188,42 +130,13 @@ service cloud.firestore {
        VISIT REQUESTS
     ================================= */
     match /visitRequests/{requestId} {
-      // Admin has full CRUD access. This simplifies all subsequent rules.
       allow read, write: if isAdmin();
-      
-      // For non-admins:
-      
-      // Requester or property owner can get a specific request.
-      allow get: if isSignedIn() && (
-        isOwner(resource.data.requesterId) ||
-        isOwner(resource.data.propertyOwnerId)
-      );
-
-      allow list: if isSignedIn() && (
-        resource.data.requesterId == request.auth.uid ||
-        resource.data.propertyOwnerId == request.auth.uid
-      );
-
-      // Any signed-in user can create a request for themselves.
-      allow create: if isSignedIn()
-        && isOwner(request.resource.data.requesterId)
-        && request.resource.data.status == 'pending';
-
-      // Property owner can update the status to confirmed/rejected.
-      // Requester can update the status to 'cancelled'.
+      allow get, list: if isSignedIn() && (isOwner(resource.data.requesterId) || isOwner(resource.data.propertyOwnerId));
+      allow create: if isSignedIn() && isOwner(request.resource.data.requesterId) && request.resource.data.status == 'pending';
       allow update: if isSignedIn() && (
-         (isOwner(resource.data.propertyOwnerId)
-            && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt'])
-         ) ||
-         (isOwner(resource.data.requesterId)
-            && request.resource.data.status == 'cancelled'
-            && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt'])
-         )
+         (isOwner(resource.data.propertyOwnerId) && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt'])) ||
+         (isOwner(resource.data.requesterId) && request.resource.data.status == 'cancelled' && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt']))
       );
-
-      // No user deletes. Admin delete is covered by the "allow write" rule above.
-      allow delete: if false;
     }
-
   }
 }
