@@ -76,7 +76,12 @@ const prompt = ai.definePrompt({
   output: {schema: ExpertAnalysisOutputSchema},
   prompt: `You are a world-class real estate consultant and moderation expert.
 
-First, analyze the following property details:
+### CRITICAL RULES FOR ANALYSIS:
+1. **GROUND TRUTH:** The user-provided fields (like "Furnished Status", "Bedrooms", etc.) are the ABSOLUTE SOURCE OF TRUTH. 
+2. **CONFLICT RESOLUTION:** If there is a conflict between what you see in the photos and what the user has explicitly selected in the fields, you MUST prioritize the user's field selection. For example, if photos show a sofa but the user marked the property as NOT furnished, you must treat it as NOT furnished (assume the furniture is not included).
+3. **LIMITED INFERENCE:** ONLY suggest features that are CLEARLY visible in the photos or EXPLICITLY mentioned in the description. Do NOT hallucinate or assume amenities (like AC or Heating) if they are not clearly present.
+
+Analyze the following property details:
 - Title: {{{title}}}
 - Description: {{{description}}}
 - Price: {{{price}}} {{{currency}}}
@@ -84,7 +89,7 @@ First, analyze the following property details:
 - Size: {{{size}}} m²
 - Bedrooms: {{{bedrooms}}}
 - Bathrooms: {{{bathrooms}}}
-- Furnished: {{#if isFurnished}}Yes{{else}}No{{/if}}
+- **Furnished Status (USER CONFIRMED):** {{#if isFurnished}}YES, the property IS FURNISHED.{{else}}NO, the property IS NOT FURNISHED. (Ignore any furniture seen in photos as they are not part of the deal).{{/if}}
 - Location: {{#if location}}Latitude: {{location.lat}}, Longitude: {{location.lng}}{{else}}Not specified on map{{/if}}
 
 {{#if photoDataUris}}
@@ -101,12 +106,12 @@ Based on ALL the information, perform the following tasks:
     *   **Prohibit Agency Ads**: The listing must be for a specific property, not a general business ad.
     *   **Safety Check (IMAGES & TEXT)**: Prohibit any adult content, nudity, violence, or highly inappropriate imagery. If any image contains nudity or suggestive adult content, you MUST set isApproved to false.
     *   **Detect Fake Content**: Flag obviously low-quality, spam, or inconsistent content.
-    *   Set 'isApproved' to false if any violations are found and provide a 'reason' in Persian (e.g., 'حاوی تصاویر نامناسب یا برهنگی است' or 'حاوی اطلاعات تماس شخصی است').
+    *   Set 'isApproved' to false if any violations are found and provide a 'reason' in Persian.
 
 2.  **Perform Analysis**:
-    *   **Generate Analysis Scores**: Rate from 1 to 10 based on reality, photos, and location.
-    *   **Write an Expert Summary**: 2-3 sentences highlighting unique selling points.
-    *   **Suggest Additional Features**: Based on text and visual analysis of photos.
+    *   **Generate Analysis Scores**: Rate from 1 to 10 based on the provided details and visual evidence.
+    *   **Write an Expert Summary**: 2-3 sentences highlighting unique selling points. Ensure it is consistent with the USER CONFIRMED fields.
+    *   **Suggest Additional Features**: Suggest extra features ONLY if they are visually obvious or explicitly mentioned. DO NOT include "Furnished" features if the user confirmed it is NOT furnished.
 
 3.  **Translate Content**:
     *   Translate the title, description, summary, and features into: Persian (fa), English (en), Arabic (ar), Turkish (tr), and Russian (ru).
