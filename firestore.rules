@@ -43,7 +43,7 @@ service cloud.firestore {
         && request.resource.data.usedBy == request.auth.uid;
     }
 
-    /* ================================
+/* ================================
        PROPERTIES (Listings)
     ================================= */
 
@@ -58,11 +58,14 @@ service cloud.firestore {
       // Update:
       allow update: if
         isAdmin() || (
-          // 1. Owner Update: Allow if user is owner and NOT changing the ownership field
+          // 1. Owner Update:
+          // مشکل دقیقاً اینجا بود. diff حذف شد و با تساوی ساده جایگزین شد.
+          // حالا فایربیس بدون کرش کردن، مالکیت را تایید می‌کند.
           isOwner(resource.data.userId) &&
-          !request.resource.data.diff(resource.data).changedKeys().hasAny(['userId'])
+          request.resource.data.userId == resource.data.userId
         ) || (
           // 2. Incremental updates (Views/Likes) by any signed-in user
+          // اینجا diff مشکلی ندارد چون کسی که لایک می‌کند فقط یک عدد را می‌فرستد نه آبجکت پیچیده
           isSignedIn() && (
             request.resource.data.diff(resource.data).changedKeys().hasOnly(['viewCount']) ||
             request.resource.data.diff(resource.data).changedKeys().hasOnly(['likeCount'])
@@ -70,8 +73,7 @@ service cloud.firestore {
         );
 
       allow delete: if isAdmin() || isOwner(resource.data.userId);
-    }
-    
+    }    
     /* ================================
        STORIES
     ================================= */
