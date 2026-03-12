@@ -171,8 +171,10 @@
   "add_property_form": {
     "section_title_basic": "Temel Bilgiler",
     "section_title_pricing": "Fiyatlandırma",
+    "section_desc_pricing": "Mülk fiyatınızı girin veya bir öneri için akıllı asistanı kullanın.",
     "section_title_details": "Mülk Detayları",
     "section_title_desc_photos": "Açıklama ve Fotoğraflar",
+    "section_desc_legal": "Mülkün coğrafi bölgesine özgü yasal bilgiler ve yatırım detayları.",
     "label_transaction_type": "İşlem Türü",
     "label_sale": "Satılık",
     "label_rent": "Kiralık",

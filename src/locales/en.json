@@ -171,8 +171,10 @@
   "add_property_form": {
     "section_title_basic": "Basic Information",
     "section_title_pricing": "Pricing",
+    "section_desc_pricing": "Enter your property price or use the smart assistant for a suggestion.",
     "section_title_details": "Property Details",
     "section_title_desc_photos": "Description & Photos",
+    "section_desc_legal": "Legal information and investment details specific to the property's geographic region.",
     "label_transaction_type": "Transaction Type",
     "label_sale": "Sale",
     "label_rent": "Rent",

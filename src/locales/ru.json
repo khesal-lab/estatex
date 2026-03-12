@@ -171,8 +171,10 @@
   "add_property_form": {
     "section_title_basic": "Информация",
     "section_title_pricing": "Цена",
+    "section_desc_pricing": "Введите цену вашей недвижимости или воспользуйтесь подсказкой умного ассистента.",
     "section_title_details": "Детали",
     "section_title_desc_photos": "Описание и фото",
+    "section_desc_legal": "Юридическая информация и инвестиционные детали, специфичные для географического региона недвижимости.",
     "label_transaction_type": "Тип",
     "label_sale": "Продажа",
     "label_rent": "Аренда",
