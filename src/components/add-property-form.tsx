@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin, Info, HelpCircle, LifeBuoy, Clock, Sparkles } from 'lucide-react';
+import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin, Info, HelpCircle, LifeBuoy, Clock, Sparkles, FileText, ShieldCheck, Landmark } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -206,6 +206,19 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const mapRef = useRef<MapRef>(null);
 
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+
+  // Region detection based on coordinates
+  const detectedRegion = useMemo(() => {
+    if (!markerLocation) return null;
+    const { lat, lng } = markerLocation;
+    // Turkey approx range
+    if (lat >= 35.8 && lat <= 42.2 && lng >= 25.5 && lng <= 44.8) return 'turkey';
+    // UAE/Dubai approx range
+    if (lat >= 22.5 && lat <= 26.5 && lng >= 51.5 && lng <= 56.5) return 'uae';
+    // Iran approx range
+    if (lat >= 24.5 && lat <= 40.0 && lng >= 43.5 && lng <= 63.5) return 'iran';
+    return 'other';
+  }, [markerLocation]);
   
   useEffect(() => {
     if (propertyToEdit) {
@@ -745,47 +758,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                 </div>
                 <Switch id="isFurnished" checked={isFurnished} onCheckedChange={setIsFurnished} />
             </div>
-
-            <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                    <Label htmlFor="deedStatus">{t('add_property_form.label_deed_status')}</Label>
-                    <Tooltip>
-                        <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
-                        <TooltipContent><p>{t('add_property_form.tooltip_deed_status')}</p></TooltipContent>
-                    </Tooltip>
-                </div>
-                <Select value={deedStatus} onValueChange={(v) => setDeedStatus(v)} required>
-                    <SelectTrigger id="deedStatus"><SelectValue/></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="ready">{t('deed_statuses.ready')}</SelectItem>
-                        <SelectItem value="under_construction">{t('deed_statuses.under_construction')}</SelectItem>
-                        <SelectItem value="not_applicable">{t('deed_statuses.not_applicable')}</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-            
-             <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
-                <div className="flex items-center gap-2">
-                    <Label htmlFor="suitableForCitizenship">{t('add_property_form.label_suitable_for_citizenship')}</Label>
-                     <Tooltip>
-                        <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
-                        <TooltipContent><p>{t('add_property_form.tooltip_suitable_for_citizenship')}</p></TooltipContent>
-                    </Tooltip>
-                </div>
-                <Switch id="suitableForCitizenship" checked={suitableForCitizenship} onCheckedChange={setSuitableForCitizenship} />
-            </div>
-
-            <div className="space-y-2">
-                 <div className="flex items-center gap-2">
-                    <Label htmlFor="reraPermitNumber">{t('add_property_form.label_rera')}</Label>
-                     <Tooltip>
-                        <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
-                        <TooltipContent><p>{t('add_property_form.tooltip_rera')}</p></TooltipContent>
-                    </Tooltip>
-                </div>
-                <Input id="reraPermitNumber" name="reraPermitNumber" value={reraPermitNumber} onChange={e => setReraPermitNumber(e.target.value)} />
-            </div>
-
         </CardContent>
       </Card>
       
@@ -915,7 +887,73 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         </CardContent>
       </Card>
 
-      {/* 5. Pricing (Now at the end for AI Estimation Context) */}
+      {/* 5. Legal & Investment Details (Proportional to Location) */}
+      {markerLocation && (
+        <Card className="animate-in fade-in slide-in-from-top-4 duration-500">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Landmark className="h-5 w-5 text-primary" />
+              {t('property_detail.investment_title')}
+            </CardTitle>
+            <CardDescription>
+              {t('add_property_form.section_desc_legal') || 'اطلاعات حقوقی ملک بر اساس منطقه جغرافیایی.'}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-6 space-y-4">
+            <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                    <Label htmlFor="deedStatus">{t('add_property_form.label_deed_status')}</Label>
+                    <Tooltip>
+                        <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
+                        <TooltipContent><p>{t('add_property_form.tooltip_deed_status')}</p></TooltipContent>
+                    </Tooltip>
+                </div>
+                <Select value={deedStatus} onValueChange={(v) => setDeedStatus(v)} required>
+                    <SelectTrigger id="deedStatus"><SelectValue/></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="ready">{t('deed_statuses.ready')}</SelectItem>
+                        <SelectItem value="under_construction">{t('deed_statuses.under_construction')}</SelectItem>
+                        <SelectItem value="not_applicable">{t('deed_statuses.not_applicable')}</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+            
+            {(detectedRegion === 'turkey' || detectedRegion === 'uae') && (
+              <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm bg-accent/5">
+                  <div className="flex items-center gap-2">
+                      <Label htmlFor="suitableForCitizenship">{t('add_property_form.label_suitable_for_citizenship')}</Label>
+                      <Tooltip>
+                          <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
+                          <TooltipContent><p>{t('add_property_form.tooltip_suitable_for_citizenship')}</p></TooltipContent>
+                      </Tooltip>
+                  </div>
+                  <Switch id="suitableForCitizenship" checked={suitableForCitizenship} onCheckedChange={setSuitableForCitizenship} />
+              </div>
+            )}
+
+            {detectedRegion === 'uae' && (
+              <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                      <Label htmlFor="reraPermitNumber">{t('add_property_form.label_rera')}</Label>
+                      <Tooltip>
+                          <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
+                          <TooltipContent><p>{t('add_property_form.tooltip_rera')}</p></TooltipContent>
+                      </Tooltip>
+                  </div>
+                  <Input 
+                    id="reraPermitNumber" 
+                    name="reraPermitNumber" 
+                    placeholder="e.g. 1234567890"
+                    value={reraPermitNumber} 
+                    onChange={e => setReraPermitNumber(e.target.value)} 
+                  />
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* 6. Pricing (Automatic AI Estimation) */}
       <Card>
          <CardHeader>
             <CardTitle>{t('add_property_form.section_title_pricing')}</CardTitle>
@@ -970,7 +1008,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                 </div>
             )}
 
-            {/* Smart Price Guide Section (Now Automatic) */}
+            {/* Smart Price Guide Section (Automatic) */}
             <div className="pt-4 border-t border-dashed">
                 {isEstimatingPrice && (
                     <div className="flex items-center justify-center gap-2 p-4 bg-muted/30 rounded-lg animate-pulse">
