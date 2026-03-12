@@ -7,3 +7,4 @@ import '@/ai/flows/generate-embedding.ts';
 import '@/ai/flows/property-chat.ts';
 import '@/ai/flows/expert-property-analysis.ts';
 import '@/ai/flows/geocode-property-description.ts';
+import '@/ai/flows/estimate-property-price.ts';

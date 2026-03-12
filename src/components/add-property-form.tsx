@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin, Info, HelpCircle, LifeBuoy, Clock } from 'lucide-react';
+import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin, Info, HelpCircle, LifeBuoy, Clock, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { collection, addDoc, updateDoc, doc, serverTimestamp, setDoc, query, where, writeBatch, increment } from 'firebase/firestore';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
+import { estimatePropertyPrice, type PriceEstimationOutput } from '@/ai/flows/estimate-property-price';
 import Image from 'next/image';
 import { Property } from '@/lib/property-data';
 import Map, { Marker, type MapRef } from 'react-map-gl';
@@ -158,7 +159,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language, locale } = useLanguage();
   const { uploadFile, progress: uploadProgress } = useR2Upload();
 
 
@@ -189,6 +190,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const [isGeocoding, setIsGeocoding] = useState(false);
   const [isLocationConflictDialogOpen, setIsLocationConflictDialogOpen] = useState(false);
   const [conflictLocations, setConflictLocations] = useState<{ user: { lat: number; lng: number; }; ai: { lat: number; lng: number; }; } | null>(null);
+
+  const [isEstimatingPrice, setIsEstimatingPrice] = useState(false);
+  const [suggestedPrice, setSuggestedPrice] = useState<PriceEstimationOutput | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionStep, setSubmissionStep] = useState<SubmissionStep>('');
@@ -380,6 +384,41 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setAiSuggestedLocation(null); 
     setIsLocationConflictDialogOpen(false);
     setConflictLocations(null);
+  };
+
+  const handleEstimatePrice = async () => {
+    if (!size || !title || !markerLocation) {
+        toast({ variant: 'destructive', title: t('add_property_form.error_price_estimate_missing_title'), description: t('add_property_form.error_price_estimate_missing_desc') });
+        return;
+    }
+
+    setIsEstimatingPrice(true);
+    try {
+        const base64Promises = newImages.map(img => new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(img.file);
+        }));
+        const photoDataUris = await Promise.all(base64Promises);
+
+        const result = await estimatePropertyPrice({
+            title,
+            description,
+            propertyType,
+            transactionType,
+            size: Number(size),
+            bedrooms: Number(bedrooms || 0),
+            location: markerLocation,
+            photoDataUris
+        });
+        setSuggestedPrice(result);
+    } catch (error) {
+        console.error("Price estimation failed:", error);
+        toast({ variant: 'destructive', title: t('add_property_form.error_price_estimate_generic') });
+    } finally {
+        setIsEstimatingPrice(false);
+    }
   };
 
 
@@ -576,6 +615,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setExistingImageUrls([]);
     setMarkerLocation(null);
     setAiSuggestedLocation(null);
+    setSuggestedPrice(null);
     formRef.current?.reset();
   }
 
@@ -630,6 +670,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   return (
     <TooltipProvider>
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+      {/* 1. Basic Information */}
       <Card>
         <CardHeader>
             <CardTitle>{t('add_property_form.section_title_basic')}</CardTitle>
@@ -672,61 +713,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         </CardContent>
       </Card>
       
-      <Card>
-         <CardHeader>
-            <CardTitle>{t('add_property_form.section_title_pricing')}</CardTitle>
-        </CardHeader>
-        <CardContent className="p-6 space-y-4">
-            {transactionType === 'sale' ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="price">{t('add_property_form.label_price_sale')}</Label>
-                        <Input id="price" name="price" placeholder={t('add_property_form.placeholder_price')} required type="text" inputMode='numeric' value={price} onChange={e => setPrice(e.target.value)} />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="currency">{t('currency_label')}</Label>
-                        <Select value={currency} onValueChange={(value) => setCurrency(value as any)} required>
-                            <SelectTrigger id="currency"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="toman">{t('currencies.toman')}</SelectItem>
-                                <SelectItem value="lira">{t('currencies.lira')}</SelectItem>
-                                <SelectItem value="usd">{t('currencies.usd')}</SelectItem>
-                                <SelectItem value="eur">{t('currencies.eur')}</SelectItem>
-                                <SelectItem value="aed">{t('currencies.aed')}</SelectItem>
-                                <SelectItem value="rub">{t('currencies.rub')}</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-            ) : (
-                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                     <div className="space-y-2">
-                        <Label htmlFor="rentPrice">{t('add_property_form.label_price_rent')}</Label>
-                        <Input id="rentPrice" name="rentPrice" placeholder={t('add_property_form.placeholder_price_rent')} required type="text" inputMode='numeric' value={rentPrice} onChange={e => setRentPrice(e.target.value)} />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="deposit">{t('add_property_form.label_deposit')}</Label>
-                        <Input id="deposit" name="deposit" placeholder={t('add_property_form.placeholder_deposit')} type="text" inputMode='numeric' value={deposit} onChange={e => setDeposit(e.target.value)} />
-                    </div>
-                     <div className="space-y-2 sm:col-span-2">
-                        <Label htmlFor="currency_rent">{t('currency_label')}</Label>
-                        <Select value={currency} onValueChange={(value) => setCurrency(value as any)} required>
-                            <SelectTrigger id="currency_rent"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="toman">{t('currencies.toman')}</SelectItem>
-                                <SelectItem value="lira">{t('currencies.lira')}</SelectItem>
-                                <SelectItem value="usd">{t('currencies.usd')}</SelectItem>
-                                <SelectItem value="eur">{t('currencies.eur')}</SelectItem>
-                                <SelectItem value="aed">{t('currencies.aed')}</SelectItem>
-                                <SelectItem value="rub">{t('currencies.rub')}</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-            )}
-        </CardContent>
-      </Card>
-
+      {/* 2. Property Details */}
       <Card>
         <CardHeader>
             <CardTitle>{t('add_property_form.section_title_details')}</CardTitle>
@@ -797,6 +784,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         </CardContent>
       </Card>
       
+      {/* 3. Description & Photos */}
       <Card>
           <CardHeader>
             <CardTitle>{t('add_property_form.section_title_desc_photos')}</CardTitle>
@@ -880,9 +868,16 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                 </div>
             )}
            </div>
+        </CardContent>
+      </Card>
 
+      {/* 4. Map Location */}
+      <Card>
+        <CardHeader>
+            <CardTitle>{t('add_property_form.label_map_location')}</CardTitle>
+        </CardHeader>
+        <CardContent className="p-6">
             <div className="space-y-2">
-              <Label>{t('add_property_form.label_map_location')}</Label>
               {!mapboxToken || mapboxToken === 'YOUR_MAPBOX_TOKEN_HERE' || mapboxToken === '' ? (
                 <div className="text-sm text-center p-4 bg-muted/50 rounded-md border border-dashed">
                   <p className="text-muted-foreground">{t('map.unavailable_short_description')}</p>
@@ -912,7 +907,98 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               )}
                <p className="text-xs text-muted-foreground text-center">{t('add_property_form.info_map_click')}</p>
             </div>
+        </CardContent>
+      </Card>
 
+      {/* 5. Pricing (Now at the end for AI Estimation Context) */}
+      <Card>
+         <CardHeader>
+            <CardTitle>{t('add_property_form.section_title_pricing')}</CardTitle>
+            <CardDescription>{t('add_property_form.section_desc_pricing')}</CardDescription>
+        </CardHeader>
+        <CardContent className="p-6 space-y-4">
+            {transactionType === 'sale' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="price">{t('add_property_form.label_price_sale')}</Label>
+                        <Input id="price" name="price" placeholder={t('add_property_form.placeholder_price')} required type="text" inputMode='numeric' value={price} onChange={e => setPrice(e.target.value)} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="currency">{t('currency_label')}</Label>
+                        <Select value={currency} onValueChange={(value) => setCurrency(value as any)} required>
+                            <SelectTrigger id="currency"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="toman">{t('currencies.toman')}</SelectItem>
+                                <SelectItem value="lira">{t('currencies.lira')}</SelectItem>
+                                <SelectItem value="usd">{t('currencies.usd')}</SelectItem>
+                                <SelectItem value="eur">{t('currencies.eur')}</SelectItem>
+                                <SelectItem value="aed">{t('currencies.aed')}</SelectItem>
+                                <SelectItem value="rub">{t('currencies.rub')}</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+            ) : (
+                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                     <div className="space-y-2">
+                        <Label htmlFor="rentPrice">{t('add_property_form.label_price_rent')}</Label>
+                        <Input id="rentPrice" name="rentPrice" placeholder={t('add_property_form.placeholder_price_rent')} required type="text" inputMode='numeric' value={rentPrice} onChange={e => setRentPrice(e.target.value)} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="deposit">{t('add_property_form.label_deposit')}</Label>
+                        <Input id="deposit" name="deposit" placeholder={t('add_property_form.placeholder_deposit')} type="text" inputMode='numeric' value={deposit} onChange={e => setDeposit(e.target.value)} />
+                    </div>
+                     <div className="space-y-2 sm:col-span-2">
+                        <Label htmlFor="currency_rent">{t('currency_label')}</Label>
+                        <Select value={currency} onValueChange={(value) => setCurrency(value as any)} required>
+                            <SelectTrigger id="currency_rent"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="toman">{t('currencies.toman')}</SelectItem>
+                                <SelectItem value="lira">{t('currencies.lira')}</SelectItem>
+                                <SelectItem value="usd">{t('currencies.usd')}</SelectItem>
+                                <SelectItem value="eur">{t('currencies.eur')}</SelectItem>
+                                <SelectItem value="aed">{t('currencies.aed')}</SelectItem>
+                                <SelectItem value="rub">{t('currencies.rub')}</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+            )}
+
+            {/* Smart Price Guide Section */}
+            <div className="pt-4 border-t border-dashed">
+                <Button 
+                    type="button" 
+                    variant="outline" 
+                    className="w-full gap-2 border-primary/20 hover:bg-primary/5"
+                    onClick={handleEstimatePrice}
+                    disabled={isEstimatingPrice || !markerLocation || !size}
+                >
+                    {isEstimatingPrice ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
+                    {t('add_property_form.button_estimate_price')}
+                </Button>
+                
+                {suggestedPrice && (
+                    <div className="mt-4 p-4 bg-primary/5 rounded-lg border border-primary/10 animate-in fade-in slide-in-from-top-2">
+                        <div className="flex items-center gap-2 mb-2">
+                            <Sparkles className="h-4 w-4 text-primary" />
+                            <h4 className="font-bold text-sm text-primary">{t('add_property_form.estimate_result_title')}</h4>
+                        </div>
+                        <p className="text-lg font-black text-primary">
+                            {new Intl.NumberFormat(locale).format(suggestedPrice.suggestedMin)} - {new Intl.NumberFormat(locale).format(suggestedPrice.suggestedMax)} {t(`currencies.${currency}`)}
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-2 leading-relaxed italic">
+                            {suggestedPrice.reasoning[language] || suggestedPrice.reasoning.fa}
+                        </p>
+                    </div>
+                )}
+                
+                {!markerLocation && (
+                    <p className="text-[10px] text-muted-foreground text-center mt-2">
+                        {t('add_property_form.estimate_price_location_required')}
+                    </p>
+                )}
+            </div>
         </CardContent>
       </Card>
       
