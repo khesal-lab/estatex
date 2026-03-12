@@ -84,9 +84,15 @@ service cloud.firestore {
           isOwner(resource.data.userId) &&
           // Prevent changing ownership
           request.resource.data.userId == resource.data.userId &&
-          // Allow renewal (updating timestamp)
+          // Allow renewal (updating timestamp) or full content update including AI fields
           (request.resource.data.diff(resource.data).changedKeys().hasOnly(['createdAt']) ||
-           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description', 'imageUrls', 'location', 'embedding', 'transactionType', 'propertyType', 'size', 'bedrooms', 'bathrooms', 'isFurnished', 'deedStatus', 'suitableForCitizenship', 'reraPermitNumber', 'currency', 'price', 'rentPrice', 'deposit']))
+           request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+             'title', 'description', 'imageUrls', 'location', 'embedding', 
+             'transactionType', 'propertyType', 'size', 'bedrooms', 'bathrooms', 
+             'isFurnished', 'deedStatus', 'suitableForCitizenship', 'reraPermitNumber', 
+             'currency', 'price', 'rentPrice', 'deposit',
+             'status', 'aiSummary', 'features', 'aiAnalysis', 'moderationReason'
+           ]))
         )
       ||
         // Allow incrementing viewCount
