@@ -445,15 +445,15 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     }
   }, [size, title, markerLocation, newImages, description, propertyType, transactionType, bedrooms, isEstimatingPrice]);
 
-  // Automated trigger for price estimation when any relevant info changes
+  // Automated trigger for price estimation only on specific key changes
   useEffect(() => {
     const timer = setTimeout(() => {
       if (markerLocation && size && title) {
           handleEstimatePrice();
       }
-    }, 1000); // 1 second debounce to avoid rapid API calls while typing
+    }, 1500); // 1.5 second debounce to avoid rapid API calls while typing/moving
     return () => clearTimeout(timer);
-  }, [markerLocation, size, title, transactionType, propertyType, bedrooms, bathrooms, isFurnished, handleEstimatePrice]);
+  }, [markerLocation, size, bedrooms, transactionType, handleEstimatePrice]);
 
 
  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
