@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect, useMemo } from 'react';
+import { useRef, useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -386,9 +386,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setConflictLocations(null);
   };
 
-  const handleEstimatePrice = async () => {
-    if (!size || !title || !markerLocation) {
-        toast({ variant: 'destructive', title: t('add_property_form.error_price_estimate_missing_title'), description: t('add_property_form.error_price_estimate_missing_desc') });
+  const handleEstimatePrice = useCallback(async () => {
+    if (!size || !title || !markerLocation || isEstimatingPrice) {
         return;
     }
 
@@ -415,11 +414,17 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         setSuggestedPrice(result);
     } catch (error) {
         console.error("Price estimation failed:", error);
-        toast({ variant: 'destructive', title: t('add_property_form.error_price_estimate_generic') });
     } finally {
         setIsEstimatingPrice(false);
     }
-  };
+  }, [size, title, markerLocation, newImages, description, propertyType, transactionType, bedrooms, isEstimatingPrice]);
+
+  // Automated trigger for price estimation when location is set and info is ready
+  useEffect(() => {
+    if (markerLocation && size && title && !suggestedPrice && !isEstimatingPrice) {
+        handleEstimatePrice();
+    }
+  }, [markerLocation, size, title, handleEstimatePrice, suggestedPrice, isEstimatingPrice]);
 
 
  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -965,21 +970,17 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                 </div>
             )}
 
-            {/* Smart Price Guide Section */}
+            {/* Smart Price Guide Section (Now Automatic) */}
             <div className="pt-4 border-t border-dashed">
-                <Button 
-                    type="button" 
-                    variant="outline" 
-                    className="w-full gap-2 border-primary/20 hover:bg-primary/5"
-                    onClick={handleEstimatePrice}
-                    disabled={isEstimatingPrice || !markerLocation || !size}
-                >
-                    {isEstimatingPrice ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
-                    {t('add_property_form.button_estimate_price')}
-                </Button>
+                {isEstimatingPrice && (
+                    <div className="flex items-center justify-center gap-2 p-4 bg-muted/30 rounded-lg animate-pulse">
+                        <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                        <span className="text-sm text-muted-foreground">{t('add_property_form.analyzing')}</span>
+                    </div>
+                )}
                 
-                {suggestedPrice && (
-                    <div className="mt-4 p-4 bg-primary/5 rounded-lg border border-primary/10 animate-in fade-in slide-in-from-top-2">
+                {suggestedPrice && !isEstimatingPrice && (
+                    <div className="mt-2 p-4 bg-primary/5 rounded-lg border border-primary/10 animate-in fade-in slide-in-from-top-2">
                         <div className="flex items-center gap-2 mb-2">
                             <Sparkles className="h-4 w-4 text-primary" />
                             <h4 className="font-bold text-sm text-primary">{t('add_property_form.estimate_result_title')}</h4>
@@ -993,7 +994,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                     </div>
                 )}
                 
-                {!markerLocation && (
+                {!markerLocation && !isEstimatingPrice && (
                     <p className="text-[10px] text-muted-foreground text-center mt-2">
                         {t('add_property_form.estimate_price_location_required')}
                     </p>
