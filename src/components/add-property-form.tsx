@@ -205,6 +205,15 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const mapRef = useRef<MapRef>(null);
 
+  // Ref to track last estimated values to prevent redundant calls
+  const lastEstimatedRef = useRef<{
+    lat: number;
+    lng: number;
+    size: string;
+    bedrooms: string;
+    transactionType: string;
+  } | null>(null);
+
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
   // Region detection based on coordinates
@@ -417,6 +426,17 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         return;
     }
 
+    // Check if key inputs actually changed since last estimate to prevent redundant loops
+    const last = lastEstimatedRef.current;
+    if (last && 
+        last.lat === markerLocation.lat && 
+        last.lng === markerLocation.lng && 
+        last.size === size && 
+        last.bedrooms === bedrooms && 
+        last.transactionType === transactionType) {
+      return;
+    }
+
     setIsEstimatingPrice(true);
     try {
         const base64Promises = newImages.map(img => new Promise<string>((resolve, reject) => {
@@ -437,7 +457,17 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             location: markerLocation,
             photoDataUris: photoDataUris.length > 0 ? photoDataUris : undefined
         });
+        
         setSuggestedPrice(result);
+        
+        // Update ref after successful estimate
+        lastEstimatedRef.current = {
+          lat: markerLocation.lat,
+          lng: markerLocation.lng,
+          size,
+          bedrooms,
+          transactionType
+        };
     } catch (error) {
         console.error("Price estimation failed:", error);
     } finally {
@@ -446,14 +476,16 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   }, [size, title, markerLocation, newImages, description, propertyType, transactionType, bedrooms, isEstimatingPrice]);
 
   // Automated trigger for price estimation only on specific key changes
+  // Note: We only depend on the primitive values to avoid re-triggering on identity changes of the callback
   useEffect(() => {
+    if (!markerLocation || !size || !title) return;
+
     const timer = setTimeout(() => {
-      if (markerLocation && size && title) {
-          handleEstimatePrice();
-      }
-    }, 1500); // 1.5 second debounce to avoid rapid API calls while typing/moving
+      handleEstimatePrice();
+    }, 1500); // 1.5 second debounce
+    
     return () => clearTimeout(timer);
-  }, [markerLocation, size, bedrooms, transactionType, handleEstimatePrice]);
+  }, [markerLocation?.lat, markerLocation?.lng, size, bedrooms, transactionType, handleEstimatePrice, title]);
 
 
  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -649,6 +681,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setMarkerLocation(null);
     setAiSuggestedLocation(null);
     setSuggestedPrice(null);
+    lastEstimatedRef.current = null;
     formRef.current?.reset();
   }
 
