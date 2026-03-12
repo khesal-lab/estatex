@@ -501,8 +501,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           propertyData.location = markerLocation;
       }
       
-      // Sanitization: Remove undefined values before sending to Firestore.
-      // We use a safe flat filter to avoid "Maximum array nesting exceeded" errors.
       const sanitizedPropertyData = Object.entries(propertyData).reduce((acc, [key, value]) => {
         if (value !== undefined) {
           acc[key] = value;
@@ -511,7 +509,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       }, {} as any);
       
       if (isEditMode) {
-          await updateDoc(doc(firestore, 'properties', propertyToEdit.id), sanitizedPropertyData);
+          // IMPORTANT: Remove userId and createdAt from update payload to avoid security rule conflicts
+          const { userId, createdAt, ...updateData } = sanitizedPropertyData;
+          await updateDoc(doc(firestore, 'properties', propertyToEdit.id), updateData);
           toast({ title: t('add_property_form.success_update_title'), description: status === 'published' ? t('add_property_form.success_update_desc') : t('add_property_form.success_pending_desc') });
           router.push('/profile');
       } else {

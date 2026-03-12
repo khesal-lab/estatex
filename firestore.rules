@@ -33,7 +33,7 @@ service cloud.firestore {
     
     /* ================================
        VOUCHER CODES
-    ================================= */
+    =============================== */
     
     match /voucherCodes/{codeId} {
       allow read, write: if isAdmin();
@@ -53,22 +53,19 @@ service cloud.firestore {
 
       // Create: only signed-in user creating for themselves
       allow create: if isSignedIn()
-        && isOwner(request.resource.data.userId);
+        && request.resource.data.userId == request.auth.uid;
 
-      // Update: admin can do anything. Owner can update everything EXCEPT changing the userId (ownership).
-      // This is more robust than maintaining an exhaustive list of allowed fields.
+      // Update:
       allow update: if
         isAdmin() || (
+          // 1. Owner Update: Allow if user is owner and NOT changing the ownership field
           isOwner(resource.data.userId) &&
-          request.resource.data.userId == resource.data.userId
+          !request.resource.data.diff(resource.data).changedKeys().hasAny(['userId'])
         ) || (
-          // Allow any signed-in user to increment viewCount or likeCount specifically
+          // 2. Incremental updates (Views/Likes) by any signed-in user
           isSignedIn() && (
-            (request.resource.data.viewCount == (resource.data.viewCount || 0) + 1 &&
-             request.resource.data.diff(resource.data).changedKeys().hasOnly(['viewCount']))
-            ||
-            (request.resource.data.likeCount == (resource.data.likeCount || 0) + 1 &&
-             request.resource.data.diff(resource.data).changedKeys().hasOnly(['likeCount']))
+            request.resource.data.diff(resource.data).changedKeys().hasOnly(['viewCount']) ||
+            request.resource.data.diff(resource.data).changedKeys().hasOnly(['likeCount'])
           )
         );
 
