@@ -3,7 +3,7 @@
 import { useAdmin } from '@/hooks/use-admin';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Loader2, ShieldAlert, Menu, Home, Users, LayoutDashboard, Newspaper, Inbox, Ticket, CalendarClock } from 'lucide-react';
+import { Loader2, ShieldAlert, Menu, Home, Users, LayoutDashboard, Newspaper, Inbox, Ticket, CalendarClock, ChevronLeft } from 'lucide-react';
 import AdminSidebar from '@/components/admin/admin-sidebar';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -68,48 +68,65 @@ export default function AdminLayout({
   );
 
   return (
-    <div className="flex min-h-screen bg-muted/40">
+    <div className="flex min-h-screen bg-muted/40 relative">
       <AdminSidebar />
+      
       <div className="flex flex-1 flex-col">
-        {/* Admin Mobile Header - Only visible on small screens */}
-        <header className="flex h-14 items-center gap-4 border-b bg-background px-4 md:hidden sticky top-16 z-30">
+        {/* Mobile Navigation Trigger - Floating Action Button */}
+        <div className="md:hidden fixed bottom-24 end-6 z-50">
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9">
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle Menu</span>
+              <Button size="icon" className="h-14 w-14 rounded-full shadow-2xl border-4 border-background animate-in fade-in zoom-in duration-300">
+                <Menu className="h-6 w-6" />
+                <span className="sr-only">Toggle Admin Menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[280px] sm:w-[320px]">
-              <SheetHeader>
+            <SheetContent side="right" className="w-[300px] sm:w-[350px]">
+              <SheetHeader className="border-b pb-4">
                 <SheetTitle className="flex items-center gap-2 text-primary">
-                  <ShieldAlert className="h-5 w-5" />
+                  <ShieldAlert className="h-6 w-6" />
                   {t('admin.sidebar.panel_title')}
                 </SheetTitle>
               </SheetHeader>
-              <nav className="mt-8 flex flex-col gap-1">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-all',
-                      (pathname === item.href || (item.href !== '/admin' && pathname.startsWith(item.href))) 
-                        ? 'bg-primary/10 text-primary' 
-                        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                    )}
-                  >
-                    <item.icon className="h-4 w-4" />
-                    {item.label}
-                  </Link>
-                ))}
+              <nav className="mt-6 flex flex-col gap-1">
+                {navItems.map((item) => {
+                  const isActive = pathname === item.href || (item.href !== '/admin' && pathname.startsWith(item.href));
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={cn(
+                        'flex items-center gap-4 rounded-xl px-4 py-4 text-sm font-semibold transition-all active:scale-95',
+                        isActive 
+                          ? 'bg-primary text-primary-foreground shadow-md' 
+                          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                      )}
+                    >
+                      <item.icon className={cn("h-5 w-5", isActive ? "text-primary-foreground" : "text-primary/70")} />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+                <div className="mt-8 pt-6 border-t">
+                   <Button variant="outline" className="w-full justify-start gap-2" asChild>
+                      <Link href="/">
+                        <ChevronLeft className="h-4 w-4" />
+                        {t('admin.dashboard.go_to_site')}
+                      </Link>
+                   </Button>
+                </div>
               </nav>
             </SheetContent>
           </Sheet>
-          <div className="flex-1 text-sm font-bold truncate text-primary/80">
-            {activeNavItem?.label || t('admin.sidebar.dashboard')}
-          </div>
-        </header>
+        </div>
+
+        {/* Admin Header Title for Mobile */}
+        <div className="md:hidden p-4 bg-background border-b flex items-center justify-between sticky top-16 z-20">
+           <span className="font-bold text-primary flex items-center gap-2">
+              <ShieldAlert className="h-4 w-4" />
+              {activeNavItem?.label || t('admin.sidebar.dashboard')}
+           </span>
+        </div>
         
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
           {children}
