@@ -20,12 +20,6 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function isValidString(field, min, max) {
-      return field is string
-        && field.size() >= min
-        && field.size() <= max;
-    }
-
     /* ================================
        USERS
     ================================= */
@@ -61,30 +55,21 @@ service cloud.firestore {
       allow create: if isSignedIn()
         && isOwner(request.resource.data.userId);
 
-      // Update: owner/admin can edit. Anyone can increment view/like counts.
+      // Update: admin can do anything. Owner can update everything EXCEPT changing the userId (ownership).
+      // This is more robust than maintaining an exhaustive list of allowed fields.
       allow update: if
         isAdmin() || (
           isOwner(resource.data.userId) &&
-          // Prevent changing ownership
-          request.resource.data.userId == resource.data.userId &&
-          // Check all possible fields sent during Update, Edit, or Renewal
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-             'userId', 'createdAt', 'title', 'description', 'imageUrls', 'location', 'embedding', 
-             'transactionType', 'propertyType', 'size', 'bedrooms', 'bathrooms', 
-             'isFurnished', 'deedStatus', 'suitableForCitizenship', 'reraPermitNumber', 
-             'currency', 'price', 'rentPrice', 'deposit',
-             'status', 'aiSummary', 'features', 'aiAnalysis', 'moderationReason',
-             'viewCount', 'likeCount'
-           ])
-        )
-      ||
-        // Allow incrementing viewCount or likeCount specifically
-        (
-          (request.resource.data.viewCount == (resource.data.viewCount || 0) + 1 &&
-           request.resource.data.diff(resource.data).changedKeys().hasOnly(['viewCount']))
-          ||
-          (request.resource.data.likeCount == (resource.data.likeCount || 0) + 1 &&
-           request.resource.data.diff(resource.data).changedKeys().hasOnly(['likeCount']))
+          request.resource.data.userId == resource.data.userId
+        ) || (
+          // Allow any signed-in user to increment viewCount or likeCount specifically
+          isSignedIn() && (
+            (request.resource.data.viewCount == (resource.data.viewCount || 0) + 1 &&
+             request.resource.data.diff(resource.data).changedKeys().hasOnly(['viewCount']))
+            ||
+            (request.resource.data.likeCount == (resource.data.likeCount || 0) + 1 &&
+             request.resource.data.diff(resource.data).changedKeys().hasOnly(['likeCount']))
+          )
         );
 
       allow delete: if isAdmin() || isOwner(resource.data.userId);
