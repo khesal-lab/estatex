@@ -219,6 +219,19 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     if (lat >= 24.5 && lat <= 40.0 && lng >= 43.5 && lng <= 63.5) return 'iran';
     return 'other';
   }, [markerLocation]);
+
+  // Auto-set currency based on detected region
+  useEffect(() => {
+    if (detectedRegion) {
+      let autoCurrency: any = 'usd';
+      switch (detectedRegion) {
+        case 'iran': autoCurrency = 'toman'; break;
+        case 'turkey': autoCurrency = 'lira'; break;
+        case 'uae': autoCurrency = 'aed'; break;
+      }
+      setCurrency(autoCurrency);
+    }
+  }, [detectedRegion]);
   
   useEffect(() => {
     if (propertyToEdit) {
@@ -422,7 +435,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             size: Number(size),
             bedrooms: Number(bedrooms || 0),
             location: markerLocation,
-            photoDataUris
+            photoDataUris: photoDataUris.length > 0 ? photoDataUris : undefined
         });
         setSuggestedPrice(result);
     } catch (error) {
@@ -432,12 +445,15 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     }
   }, [size, title, markerLocation, newImages, description, propertyType, transactionType, bedrooms, isEstimatingPrice]);
 
-  // Automated trigger for price estimation when location is set and info is ready
+  // Automated trigger for price estimation when any relevant info changes
   useEffect(() => {
-    if (markerLocation && size && title && !suggestedPrice && !isEstimatingPrice) {
-        handleEstimatePrice();
-    }
-  }, [markerLocation, size, title, handleEstimatePrice, suggestedPrice, isEstimatingPrice]);
+    const timer = setTimeout(() => {
+      if (markerLocation && size && title) {
+          handleEstimatePrice();
+      }
+    }, 1000); // 1 second debounce to avoid rapid API calls while typing
+    return () => clearTimeout(timer);
+  }, [markerLocation, size, title, transactionType, propertyType, bedrooms, bathrooms, isFurnished, handleEstimatePrice]);
 
 
  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -566,7 +582,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       }, {} as any);
       
       if (isEditMode) {
-          // IMPORTANT: Remove userId and createdAt from update payload to avoid security rule conflicts
           const { userId, createdAt, ...updateData } = sanitizedPropertyData;
           await updateDoc(doc(firestore, 'properties', propertyToEdit.id), updateData);
           toast({ title: t('add_property_form.success_update_title'), description: status === 'published' ? t('add_property_form.success_update_desc') : t('add_property_form.success_pending_desc') });
@@ -896,7 +911,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               {t('property_detail.investment_title')}
             </CardTitle>
             <CardDescription>
-              {t('add_property_form.section_desc_legal') || 'اطلاعات حقوقی ملک بر اساس منطقه جغرافیایی.'}
+              {t('add_property_form.section_desc_legal')}
             </CardDescription>
           </CardHeader>
           <CardContent className="p-6 space-y-4">
