@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Anasayfa",
@@ -172,7 +173,7 @@
   },
   "add_property_form": {
     "section_title_region": "Bölge Seçimi",
-    "section_desc_region": "İlgili alanları görmek için mülkün bulunduğu ülkeyi seçin.",
+    "section_desc_region": "Mülkün bulunduğu ülkeyi seçin.",
     "label_region": "Ülke / Bölge",
     "regions": {
       "iran": "İran",

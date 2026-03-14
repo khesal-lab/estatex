@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "خانه",
@@ -172,7 +173,7 @@
   },
   "add_property_form": {
     "section_title_region": "انتخاب منطقه",
-    "section_desc_region": "کشور محل قرارگیری ملک را انتخاب کنید تا فرم متناسب با آن منطقه نمایش داده شود.",
+    "section_desc_region": "کشور محل قرارگیری ملک را انتخاب کنید.",
     "label_region": "کشور / منطقه",
     "regions": {
       "iran": "ایران",

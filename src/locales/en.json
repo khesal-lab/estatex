@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Home",
@@ -172,7 +173,7 @@
   },
   "add_property_form": {
     "section_title_region": "Select Region",
-    "section_desc_region": "Choose the country where the property is located to see relevant fields.",
+    "section_desc_region": "Choose the country where the property is located.",
     "label_region": "Country / Region",
     "regions": {
       "iran": "Iran",

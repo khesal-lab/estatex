@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Главная",
@@ -172,7 +173,7 @@
   },
   "add_property_form": {
     "section_title_region": "Выбор региона",
-    "section_desc_region": "Выберите страну, чтобы увидеть соответствующие поля.",
+    "section_desc_region": "Выберите страну, где находится объект.",
     "label_region": "Страна / Регион",
     "regions": {
       "iran": "Иран",
