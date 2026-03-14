@@ -51,6 +51,10 @@ type ImageFile = {
   preview: string;
 }
 
+const TURKEY_ROOM_LAYOUTS = [
+  "1+0", "1+1", "2+1", "3+1", "3+2", "4+1", "4+2", "5+1", "5+2", "6+1"
+];
+
 function getDistance(coord1: { lat: number; lng: number }, coord2: { lat: number; lng: number }) {
   if (!coord1 || !coord2) return Infinity;
   const R = 6371; 
@@ -174,12 +178,19 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const [deposit, setDeposit] = useState('');
   const [currency, setCurrency] = useState('toman');
   const [size, setSize] = useState('');
+  const [netSize, setNetSize] = useState('');
   const [bedrooms, setBedrooms] = useState('');
+  const [roomLayout, setRoomLayout] = useState('');
   const [bathrooms, setBathrooms] = useState('');
   const [isFurnished, setIsFurnished] = useState(false);
   const [deedStatus, setDeedStatus] = useState('ready');
   const [suitableForCitizenship, setSuitableForCitizenship] = useState(false);
   const [reraPermitNumber, setReraPermitNumber] = useState('');
+  const [floorLevel, setFloorLevel] = useState('');
+  const [totalFloors, setTotalFloors] = useState('');
+  const [heatingSystem, setHeatingSystem] = useState('');
+  const [monthlyFee, setMonthlyFee] = useState('');
+  const [occupancyStatus, setOccupancyStatus] = useState('');
   const [description, setDescription] = useState('');
   
   const [newImages, setNewImages] = useState<ImageFile[]>([]);
@@ -252,12 +263,19 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       setDeposit(propertyToEdit.deposit?.toString() || '');
       setCurrency(propertyToEdit.currency || 'toman');
       setSize(propertyToEdit.size?.toString() || '');
+      setNetSize(propertyToEdit.netSize?.toString() || '');
       setBedrooms(propertyToEdit.bedrooms?.toString() || '');
+      setRoomLayout(propertyToEdit.roomLayout || '');
       setBathrooms(propertyToEdit.bathrooms?.toString() || '');
       setIsFurnished(propertyToEdit.isFurnished || false);
       setDeedStatus(propertyToEdit.deedStatus || 'ready');
       setSuitableForCitizenship(propertyToEdit.suitableForCitizenship || false);
       setReraPermitNumber(propertyToEdit.reraPermitNumber || '');
+      setFloorLevel(propertyToEdit.floorLevel || '');
+      setTotalFloors(propertyToEdit.totalFloors?.toString() || '');
+      setHeatingSystem(propertyToEdit.heatingSystem || '');
+      setMonthlyFee(propertyToEdit.monthlyFee?.toString() || '');
+      setOccupancyStatus(propertyToEdit.occupancyStatus || '');
       setDescription(propertyToEdit.description?.fa || '');
       setExistingImageUrls(propertyToEdit.imageUrls || []);
       if(propertyToEdit.location) {
@@ -585,12 +603,19 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           transactionType,
           propertyType,
           size: validatedFields.data.size,
+          netSize: Number(netSize) || 0,
+          roomLayout: roomLayout || null,
           bedrooms: validatedFields.data.bedrooms,
           bathrooms: validatedFields.data.bathrooms,
           isFurnished,
           deedStatus,
           suitableForCitizenship,
           reraPermitNumber,
+          floorLevel,
+          totalFloors: Number(totalFloors) || null,
+          heatingSystem,
+          monthlyFee: Number(monthlyFee) || null,
+          occupancyStatus,
           currency,
           price: transactionType === 'sale' ? (validatedFields.data as any).price : 0,
           rentPrice: transactionType === 'rent' ? (validatedFields.data as any).rentPrice : 0,
@@ -681,6 +706,13 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setMarkerLocation(null);
     setAiSuggestedLocation(null);
     setSuggestedPrice(null);
+    setNetSize('');
+    setRoomLayout('');
+    setFloorLevel('');
+    setTotalFloors('');
+    setHeatingSystem('');
+    setMonthlyFee('');
+    setOccupancyStatus('');
     lastEstimatedRef.current = null;
     formRef.current?.reset();
   }
@@ -785,20 +817,81 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             <CardTitle>{t('add_property_form.section_title_details')}</CardTitle>
         </CardHeader>
         <CardContent className="p-6 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                  <div className="space-y-2">
                     <Label htmlFor="size">{t('add_property_form.label_size')}</Label>
                     <Input id="size" name="size" type="number" placeholder="120" required value={size} onChange={e => setSize(e.target.value)} />
                 </div>
+                {detectedRegion === 'turkey' && (
+                  <div className="space-y-2 animate-in fade-in slide-in-from-left-2">
+                      <Label htmlFor="netSize">{t('add_property_form.label_net_size')}</Label>
+                      <Input id="netSize" name="netSize" type="number" placeholder="105" value={netSize} onChange={e => setNetSize(e.target.value)} />
+                  </div>
+                )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                  <div className="space-y-2">
-                    <Label htmlFor="bedrooms">{t('add_property_form.label_bedrooms')}</Label>
-                    <Input id="bedrooms" name="bedrooms" type="number" placeholder="2" required value={bedrooms} onChange={e => setBedrooms(e.target.value)} />
+                    <Label htmlFor="bedrooms">{detectedRegion === 'turkey' ? t('add_property_form.label_room_layout') : t('add_property_form.label_bedrooms')}</Label>
+                    {detectedRegion === 'turkey' ? (
+                      <Select value={roomLayout} onValueChange={setRoomLayout}>
+                        <SelectTrigger id="bedrooms"><SelectValue placeholder="2+1" /></SelectTrigger>
+                        <SelectContent>
+                          {TURKEY_ROOM_LAYOUTS.map(layout => (
+                            <SelectItem key={layout} value={layout}>{layout}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <Input id="bedrooms" name="bedrooms" type="number" placeholder="2" required value={bedrooms} onChange={e => setBedrooms(e.target.value)} />
+                    )}
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="bathrooms">{t('add_property_form.label_bathrooms')}</Label>
                     <Input id="bathrooms" name="bathrooms" type="number" placeholder="1" required value={bathrooms} onChange={e => setBathrooms(e.target.value)} />
                 </div>
             </div>
+
+            {detectedRegion === 'turkey' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-dashed animate-in fade-in duration-500">
+                  <div className="space-y-2">
+                      <Label htmlFor="floorLevel">{t('add_property_form.label_floor_level')}</Label>
+                      <Input id="floorLevel" value={floorLevel} onChange={e => setFloorLevel(e.target.value)} placeholder="3" />
+                  </div>
+                  <div className="space-y-2">
+                      <Label htmlFor="totalFloors">{t('add_property_form.label_total_floors')}</Label>
+                      <Input id="totalFloors" type="number" value={totalFloors} onChange={e => setTotalFloors(e.target.value)} placeholder="10" />
+                  </div>
+                  <div className="space-y-2">
+                      <Label htmlFor="heatingSystem">{t('add_property_form.label_heating_system')}</Label>
+                      <Select value={heatingSystem} onValueChange={setHeatingSystem}>
+                        <SelectTrigger id="heatingSystem"><SelectValue placeholder="Kombi" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Yok</SelectItem>
+                          <SelectItem value="kombi">Kombi (Doğalgaz)</SelectItem>
+                          <SelectItem value="central">Merkezi</SelectItem>
+                          <SelectItem value="underfloor">Yerden Isıtma</SelectItem>
+                          <SelectItem value="aircon">Klima</SelectItem>
+                        </SelectContent>
+                      </Select>
+                  </div>
+                  <div className="space-y-2">
+                      <Label htmlFor="occupancyStatus">{t('add_property_form.label_occupancy_status')}</Label>
+                      <Select value={occupancyStatus} onValueChange={setOccupancyStatus}>
+                        <SelectTrigger id="occupancyStatus"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="vacant">{t('occupancy_statuses.vacant')}</SelectItem>
+                          <SelectItem value="tenanted">{t('occupancy_statuses.tenanted')}</SelectItem>
+                          <SelectItem value="owner_occupied">{t('occupancy_statuses.owner_occupied')}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                  </div>
+                  <div className="space-y-2 sm:col-span-2">
+                      <Label htmlFor="monthlyFee">{t('add_property_form.label_monthly_fee')}</Label>
+                      <Input id="monthlyFee" type="number" value={monthlyFee} onChange={e => setMonthlyFee(e.target.value)} placeholder="500" />
+                  </div>
+              </div>
+            )}
 
             <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
                 <div className="space-y-0.5">

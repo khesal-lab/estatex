@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "خانه",
@@ -185,8 +184,10 @@
     "placeholder_price": "به عدد وارد کنید، مثلا: ۲۵۰۰۰۰۰۰۰۰",
     "placeholder_price_rent": "مثلا: ۵۰۰۰۰۰۰",
     "placeholder_deposit": "مثلا: ۱۰۰۰۰۰۰۰۰",
-    "label_size": "متراژ (متر مربع)",
+    "label_size": "متراژ کل (Brüt)",
+    "label_net_size": "متراژ خالص (Net)",
     "label_bedrooms": "تعداد اتاق خواب",
+    "label_room_layout": "تعداد اتاق (X+Y)",
     "label_bathrooms": "تعداد حمام/سرویس",
     "label_is_furnished": "مبله",
     "label_deed_status": "وضعیت سند",
@@ -195,6 +196,11 @@
     "tooltip_suitable_for_citizenship": "خرید ملک می‌تواند منجر به دریافت شهروندی یا اقامت شود.",
     "label_rera": "شماره مجوز RERA (ویژه دبی)",
     "tooltip_rera": "شماره مجوز رسمی از سازمان تنظیم مقررات املاک.",
+    "label_floor_level": "طبقه",
+    "label_total_floors": "کل طبقات",
+    "label_heating_system": "سیستم گرمایشی",
+    "label_monthly_fee": "شارژ ماهانه (Aidat)",
+    "label_occupancy_status": "وضعیت سکونت",
     "button_estimate_price": "تخمین هوشمند قیمت (AI)",
     "estimate_result_title": "بازه پیشنهادی هوش مصنوعی:",
     "estimate_price_location_required": "برای تخمین قیمت، ابتدا باید موقعیت مکانی ملک را روی نقشه مشخص کنید.",
@@ -513,5 +519,10 @@
     "privacy_policy": "سیاست حریم خصوصی",
     "terms_of_service": "شرایط و ضوابط",
     "legal": "اطلاعات قانونی"
+  },
+  "occupancy_statuses": {
+    "vacant": "تخلیه (Boş)",
+    "tenanted": "دارای مستاجر (Kiracılı)",
+    "owner_occupied": "محل سکونت مالک (Mülk Sahibi)"
   }
 }

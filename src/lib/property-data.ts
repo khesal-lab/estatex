@@ -33,7 +33,14 @@ export type Property = {
   propertyType: 'apartment' | 'villa' | 'office' | 'shop' | 'land';
   bedrooms: number;
   bathrooms: number;
-  size: number;
+  size: number; // Gross size
+  netSize?: number; // Net size (Specific to regions like Turkey)
+  roomLayout?: string; // Room layout format like "2+1" (Specific to Turkey)
+  floorLevel?: string;
+  totalFloors?: number;
+  heatingSystem?: string;
+  monthlyFee?: number; // Aidat
+  occupancyStatus?: string;
   isFurnished: boolean;
   deedStatus?: 'ready' | 'under_construction' | 'not_applicable';
   suitableForCitizenship?: boolean;
