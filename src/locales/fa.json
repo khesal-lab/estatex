@@ -454,7 +454,7 @@
       "property_column": "ملک",
       "requester_column": "درخواست‌دهنده",
       "date_column": "تاریخ درخواست",
-      "status_column": "وضعیت",
+      "status_column": "الحالة",
       "actions_column": "عملیات",
       "no_visits": "هیچ درخواست بازدیدی وجود ندارد."
     }

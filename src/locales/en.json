@@ -298,7 +298,12 @@
   "pre_sale": {
     "page_title": "Pre-Sale",
     "card_title": "Smart Investment in the Future",
-    "card_description": "In this section, residential and commercial units offered for pre-sale will be listed."
+    "card_description": "In this section, residential and commercial units offered for pre-sale will be listed.",
+    "form_label_floor": "Floor",
+    "form_label_total_floors": "Total Floors",
+    "form_label_heating": "Heating System",
+    "form_label_monthly_fee": "Monthly Fee (Aidat)",
+    "form_label_occupancy": "Occupancy Status"
   },
   "special_projects": {
     "page_title": "Special Projects",

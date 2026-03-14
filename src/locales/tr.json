@@ -198,7 +198,9 @@
     "placeholder_price_rent": "örn: 15000",
     "placeholder_deposit": "örn: 30000",
     "label_size": "Metrekare (m²)",
+    "label_net_size": "Metrekare (Net)",
     "label_bedrooms": "Oda Sayısı",
+    "label_room_layout": "Tüm Odalar (X+Y)",
     "label_bathrooms": "Banyo Sayısı",
     "label_is_furnished": "Eşyalı",
     "label_deed_status": "Tapu Durumu",
@@ -207,6 +209,11 @@
     "tooltip_suitable_for_citizenship": "Satın alma vatandaşlık veya ikamet sağlayabilir.",
     "label_rera": "RERA İzin Numarası (Dubai)",
     "tooltip_rera": "Dubai'de resmi bir izin numarası gereklidir.",
+    "label_floor_level": "Bulunduğu Kat",
+    "label_total_floors": "Kat Sayısı",
+    "label_heating_system": "Isıtma Sistemi",
+    "label_monthly_fee": "Aidat (Aylık)",
+    "label_occupancy_status": "Kullanım Durumu",
     "analyzing": "Mülk analiz ediliyor...",
     "saving": "İlan gönderiliyor...",
     "updating": "Güncelleniyor...",
@@ -277,7 +284,7 @@
   "about": {
     "page_title": "Hakkımızda",
     "company_title": "makanX.com",
-    "company_description": "İnşaat sektöründe yirmi yılı aşkın deneyime sahip olan makanx.com, yenilikçi bina çözümleri ve gayrimenkul yatırımı konusunda öncüdür.",
+    "company_description": "makanx.com پیشگام در ارائه راهکارهای نوین ساختمانی و سرمایه‌گذاری در املاک.",
     "partners_title": "Ortak Ajanslarımız"
   },
   "co_construction": {
