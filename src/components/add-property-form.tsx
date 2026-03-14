@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin, Info, HelpCircle, LifeBuoy, Clock, Sparkles, FileText, ShieldCheck, Landmark } from 'lucide-react';
+import { CheckCircle, Loader2, AlertTriangle, Mic, Square, Trash2, UploadCloud, MapPin, Info, HelpCircle, LifeBuoy, Clock, Sparkles, FileText, ShieldCheck, Landmark, Globe } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -54,6 +54,13 @@ type ImageFile = {
 const TURKEY_ROOM_LAYOUTS = [
   "1+0", "1+1", "2+1", "3+1", "3+2", "4+1", "4+2", "5+1", "5+2", "6+1"
 ];
+
+const REGION_CENTERS = {
+  iran: { lng: 51.3890, lat: 35.6892, zoom: 10 },
+  turkey: { lng: 32.8597, lat: 39.9334, zoom: 6 },
+  uae: { lng: 55.2708, lat: 25.2048, zoom: 10 },
+  other: { lng: 0, lat: 0, zoom: 2 }
+};
 
 function getDistance(coord1: { lat: number; lng: number }, coord2: { lat: number; lng: number }) {
   if (!coord1 || !coord2) return Infinity;
@@ -170,6 +177,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
   const { data: userProfile, isLoading: isLoadingProfile } = useDoc<UserProfile>(userDocRef);
 
+  const [regionSelection, setRegionSelection] = useState<string>('');
   const [transactionType, setTransactionType] = useState<'sale' | 'rent'>('sale');
   const [propertyType, setPropertyType] = useState('apartment');
   const [title, setTitle] = useState('');
@@ -227,8 +235,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
 
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
-  // Region detection based on coordinates
+  // Region detection based on coordinates or manual selection
   const detectedRegion = useMemo(() => {
+    if (regionSelection) return regionSelection;
     if (!markerLocation) return null;
     const { lat, lng } = markerLocation;
     // Turkey approx range
@@ -238,7 +247,16 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     // Iran approx range
     if (lat >= 24.5 && lat <= 40.0 && lng >= 43.5 && lng <= 63.5) return 'iran';
     return 'other';
-  }, [markerLocation]);
+  }, [markerLocation, regionSelection]);
+
+  // Handle region manual selection
+  const handleRegionChange = (value: string) => {
+    setRegionSelection(value);
+    const center = REGION_CENTERS[value as keyof typeof REGION_CENTERS];
+    if (center && mapRef.current) {
+      mapRef.current.flyTo({ center: [center.lng, center.lat], zoom: center.zoom });
+    }
+  };
 
   // Auto-set currency based on detected region
   useEffect(() => {
@@ -713,6 +731,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setHeatingSystem('');
     setMonthlyFee('');
     setOccupancyStatus('');
+    setRegionSelection('');
     lastEstimatedRef.current = null;
     formRef.current?.reset();
   }
@@ -768,8 +787,33 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   return (
     <TooltipProvider>
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+      {/* 0. Region Selection (Step 1) */}
+      <Card className="border-primary/20 shadow-lg">
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Globe className="h-5 w-5 text-primary" />
+              {t('add_property_form.section_title_region')}
+            </CardTitle>
+            <CardDescription>{t('add_property_form.section_desc_region')}</CardDescription>
+        </CardHeader>
+        <CardContent className="p-6">
+          <div className="space-y-4">
+            <Label htmlFor="regionSelection">{t('add_property_form.label_region')}</Label>
+            <Select value={regionSelection} onValueChange={handleRegionChange} required>
+                <SelectTrigger id="regionSelection" className="h-12 text-lg"><SelectValue placeholder="..." /></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="iran">{t('add_property_form.regions.iran')}</SelectItem>
+                    <SelectItem value="turkey">{t('add_property_form.regions.turkey')}</SelectItem>
+                    <SelectItem value="uae">{t('add_property_form.regions.uae')}</SelectItem>
+                    <SelectItem value="other">{t('add_property_form.regions.other')}</SelectItem>
+                </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* 1. Basic Information */}
-      <Card>
+      <Card className={!detectedRegion ? 'opacity-50 pointer-events-none' : ''}>
         <CardHeader>
             <CardTitle>{t('add_property_form.section_title_basic')}</CardTitle>
         </CardHeader>
@@ -799,6 +843,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                     <SelectItem value="office">{t('property_types.office')}</SelectItem>
                     <SelectItem value="shop">{t('property_types.shop')}</SelectItem>
                     <SelectItem value="land">{t('property_types.land')}</SelectItem>
+                    <SelectItem value="garden">{t('property_types.garden')}</SelectItem>
+                    <SelectItem value="farm">{t('property_types.farm')}</SelectItem>
+                    <SelectItem value="warehouse">{t('property_types.warehouse')}</SelectItem>
                 </SelectContent>
             </Select>
           </div>
@@ -812,7 +859,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       </Card>
       
       {/* 2. Property Details */}
-      <Card>
+      <Card className={!detectedRegion ? 'opacity-50 pointer-events-none' : ''}>
         <CardHeader>
             <CardTitle>{t('add_property_form.section_title_details')}</CardTitle>
         </CardHeader>
@@ -865,7 +912,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
                   <div className="space-y-2">
                       <Label htmlFor="heatingSystem">{t('add_property_form.label_heating_system')}</Label>
                       <Select value={heatingSystem} onValueChange={setHeatingSystem}>
-                        <SelectTrigger id="heatingSystem"><SelectValue placeholder="Kombi" /></SelectTrigger>
+                        <SelectTrigger id="heatingSystem"><SelectValue placeholder="..." /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="none">Yok</SelectItem>
                           <SelectItem value="kombi">Kombi (Doğalgaz)</SelectItem>
@@ -903,7 +950,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       </Card>
       
       {/* 3. Description & Photos */}
-      <Card>
+      <Card className={!detectedRegion ? 'opacity-50 pointer-events-none' : ''}>
           <CardHeader>
             <CardTitle>{t('add_property_form.section_title_desc_photos')}</CardTitle>
         </CardHeader>
@@ -990,7 +1037,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       </Card>
 
       {/* 4. Map Location */}
-      <Card>
+      <Card className={!detectedRegion ? 'opacity-50 pointer-events-none' : ''}>
         <CardHeader>
             <CardTitle>{t('add_property_form.label_map_location')}</CardTitle>
         </CardHeader>
@@ -1095,7 +1142,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       )}
 
       {/* 6. Pricing (Automatic AI Estimation) */}
-      <Card>
+      <Card className={!detectedRegion ? 'opacity-50 pointer-events-none' : ''}>
          <CardHeader>
             <CardTitle>{t('add_property_form.section_title_pricing')}</CardTitle>
             <CardDescription>{t('add_property_form.section_desc_pricing')}</CardDescription>

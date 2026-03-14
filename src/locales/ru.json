@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Главная",
@@ -22,7 +21,10 @@
     "villa": "Вилла",
     "office": "Офис",
     "shop": "Магазин",
-    "land": "Земля"
+    "land": "Земля",
+    "garden": "Сад",
+    "farm": "Ферма",
+    "warehouse": "Склад"
   },
   "deed_statuses": {
     "ready": "Документ готов",
@@ -169,6 +171,15 @@
     "toast_description": "Просмотр историй будет включен в ближайшее время."
   },
   "add_property_form": {
+    "section_title_region": "Выбор региона",
+    "section_desc_region": "Выберите страну, чтобы увидеть соответствующие поля.",
+    "label_region": "Страна / Регион",
+    "regions": {
+      "iran": "Иран",
+      "turkey": "Турция",
+      "uae": "ОАЭ",
+      "other": "Другие регионы"
+    },
     "section_title_basic": "Информация",
     "section_title_pricing": "Цена",
     "section_desc_pricing": "Введите цену вашей недвижимости или воспользуйтесь подсказкой умного ассистента.",
@@ -507,5 +518,10 @@
     "privacy_policy": "Приватность",
     "terms_of_service": "Условия",
     "legal": "Инфо"
+  },
+  "occupancy_statuses": {
+    "vacant": "Свободен",
+    "tenanted": "Сдан в аренду",
+    "owner_occupied": "Занят владельцем"
   }
 }

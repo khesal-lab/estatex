@@ -30,7 +30,7 @@ export type Property = {
   id: string;
   title: LocalizedString;
   transactionType: 'sale' | 'rent';
-  propertyType: 'apartment' | 'villa' | 'office' | 'shop' | 'land';
+  propertyType: 'apartment' | 'villa' | 'office' | 'shop' | 'land' | 'garden' | 'farm' | 'warehouse';
   bedrooms: number;
   bathrooms: number;
   size: number; // Gross size

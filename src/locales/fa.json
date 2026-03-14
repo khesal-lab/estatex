@@ -21,7 +21,10 @@
     "villa": "ویلا",
     "office": "دفتر کار",
     "shop": "مغازه",
-    "land": "زمین"
+    "land": "زمین",
+    "garden": "باغ",
+    "farm": "مزرعه",
+    "warehouse": "انبار / دپو"
   },
   "deed_statuses": {
     "ready": "سند آماده",
@@ -168,6 +171,15 @@
     "toast_description": "نمایش استوری‌ها به زودی فعال خواهد شد."
   },
   "add_property_form": {
+    "section_title_region": "انتخاب منطقه",
+    "section_desc_region": "کشور محل قرارگیری ملک را انتخاب کنید تا فرم متناسب با آن منطقه نمایش داده شود.",
+    "label_region": "کشور / منطقه",
+    "regions": {
+      "iran": "ایران",
+      "turkey": "ترکیه",
+      "uae": "امارات متحده عربی",
+      "other": "سایر مناطق"
+    },
     "section_title_basic": "اطلاعات پایه",
     "section_title_pricing": "قیمت‌گذاری",
     "section_desc_pricing": "قیمت ملک خود را وارد کنید یا از دستیار هوشمند برای پیشنهاد قیمت کمک بگیرید.",
@@ -511,7 +523,7 @@
     "ip_text": "تمام محتوا متعلق به MakanX است.",
     "liability_title": "محدودیت مسؤولیت",
     "liability_text": "MakanX صرفاً یک پلتفرم معرفی است.",
-    "changes_title": "تغییرات در شرایط",
+    "changes_title": "تغييرات در شرایط",
     "changes_text": "ما حق تغییر این شرایط را داریم."
   },
   "footer": {
