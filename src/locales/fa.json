@@ -267,7 +267,7 @@
     "placeholder_description": "توضیحاتی در مورد ملک بنویسید یا با دکمه میکروفون بگویید...",
     "recording_status": "در حال ضبط صدا...",
     "geocoding_status": "در حال یافتن موقعیت مکانی از روی توضیحات...",
-    "label_images": "تصاویر ملک (حداقل ۶ تصویر)",
+    "label_images": "تصاویر ملک (حداکثر ۶ تصویر)",
     "button_select_images": "انتخاب تصاویر",
     "button_change_images": "تغییر تصاویر ({count}/6)",
     "label_remove_image": "حذف تصویر",
