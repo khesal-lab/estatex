@@ -197,7 +197,7 @@
     "placeholder_price": "Bir sayı girin, örn: 2500000",
     "placeholder_price_rent": "örn: 15000",
     "placeholder_deposit": "örn: 30000",
-    "label_size": "Metrekare (m²)",
+    "label_size": "Metrekare (Brüt)",
     "label_net_size": "Metrekare (Net)",
     "label_bedrooms": "Oda Sayısı",
     "label_room_layout": "Tüm Odalar (X+Y)",
@@ -214,6 +214,9 @@
     "label_heating_system": "Isıtma Sistemi",
     "label_monthly_fee": "Aidat (Aylık)",
     "label_occupancy_status": "Kullanım Durumu",
+    "button_estimate_price": "Fiyat Tahmini (AI)",
+    "estimate_result_title": "AI Önerilen Aralık:",
+    "estimate_price_location_required": "Fiyat tahmini almak için lütfen harita üzerinde konumu seçin.",
     "analyzing": "Mülk analiz ediliyor...",
     "saving": "İlan gönderiliyor...",
     "updating": "Güncelleniyor...",
@@ -261,7 +264,7 @@
     "placeholder_description": "Mülk hakkında bir şeyler yazın veya söyleyin...",
     "recording_status": "Ses kaydediliyor...",
     "geocoding_status": "Konum bulunuyor...",
-    "label_images": "Mülk Resimleri (en fazla 6)",
+    "label_images": "İlan Resimleri (maksimum 6)",
     "button_select_images": "Resimleri Seç",
     "button_change_images": "Resimleri Değiştir ({count}/6)",
     "label_remove_image": "Resmi Kaldır",
@@ -284,7 +287,7 @@
   "about": {
     "page_title": "Hakkımızda",
     "company_title": "makanX.com",
-    "company_description": "makanx.com پیشگام در ارائه راهکارهای نوین ساختمانی و سرمایه‌گذاری در املاک.",
+    "company_description": "makanx.com yenilikçi inşaat çözümleri ve gayrimenkul yatırımında liderdir.",
     "partners_title": "Ortak Ajanslarımız"
   },
   "co_construction": {

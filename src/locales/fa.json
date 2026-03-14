@@ -217,9 +217,6 @@
     "button_estimate_price": "تخمین هوشمند قیمت (AI)",
     "estimate_result_title": "بازه پیشنهادی هوش مصنوعی:",
     "estimate_price_location_required": "برای تخمین قیمت، ابتدا باید موقعیت مکانی ملک را روی نقشه مشخص کنید.",
-    "error_price_estimate_missing_title": "اطلاعات ناقص",
-    "error_price_estimate_missing_desc": "برای تخمین قیمت، وارد کردن متراژ، عنوان و تعیین موقعیت روی نقشه الزامی است.",
-    "error_price_estimate_generic": "خطا در تخمین قیمت. لطفا دوباره تلاش کنید.",
     "analyzing": "در حال تحلیل و ترجمه ملک...",
     "saving": "در حال ثبت آگهی...",
     "updating": "در حال به‌روزرسانی...",
@@ -454,7 +451,7 @@
       "property_column": "ملک",
       "requester_column": "درخواست‌دهنده",
       "date_column": "تاریخ درخواست",
-      "status_column": "الحالة",
+      "status_column": "وضعیت",
       "actions_column": "عملیات",
       "no_visits": "هیچ درخواست بازدیدی وجود ندارد."
     }
@@ -499,7 +496,7 @@
     "page_title": "سیاست حریم خصوصی",
     "last_updated": "آخرین بروزرسانی: اسفند ۱۴۰۳",
     "intro_title": "مقدمه",
-    "intro_text": "ما در MakanX به حریم خصوصی شما اهمیت می‌دهیم.",
+    "intro_text": "ما در MakanX به حریم خصوصی شما اهمیت می‌دهیم. این سند توضیح می‌دهد چه اطلاعاتی جمع‌آوری می‌کنیم.",
     "collection_title": "اطلاعاتی که جمع‌آوری می‌کنیم",
     "collection_text": "ما اطلاعاتی مانند نام و ایمیل شما را دریافت می‌کنیم.",
     "usage_title": "نحوه استفاده از اطلاعات",

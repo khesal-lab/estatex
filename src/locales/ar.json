@@ -197,8 +197,10 @@
     "placeholder_price": "أدخل رقماً، مثال: ٢٥٠٠٠٠",
     "placeholder_price_rent": "مثال: ١٥٠٠",
     "placeholder_deposit": "مثال: ٣٠٠٠",
-    "label_size": "المساحة (م٢)",
+    "label_size": "المساحة الكلية (Brüt)",
+    "label_net_size": "المساحة الصافية (Net)",
     "label_bedrooms": "غرف النوم",
+    "label_room_layout": "تخطيط الغرف (X+Y)",
     "label_bathrooms": "الحمامات",
     "label_is_furnished": "مفروش",
     "label_deed_status": "حالة السند",
@@ -207,11 +209,19 @@
     "tooltip_suitable_for_citizenship": "شراء العقار قد يؤدي إلى الحصول على الجنسية أو الإقامة.",
     "label_rera": "رقم تصريح RERA",
     "tooltip_rera": "في دبي، يجب أن تحتوي القوائم على رقم تصريح رسمي.",
+    "label_floor_level": "رقم الطابق",
+    "label_total_floors": "عدد الطوابق",
+    "label_heating_system": "نظام التدفئة",
+    "label_monthly_fee": "الرسوم الشهرية (Aidat)",
+    "label_occupancy_status": "حالة الإشغال",
+    "button_estimate_price": "تخمين السعر (AI)",
+    "estimate_result_title": "النطاق المقترح من AI:",
+    "estimate_price_location_required": "يرجى تحديد موقع العقار على الخريطة للحصول على تخمين السعر.",
     "analyzing": "جاري تحليل وترجمة العقار...",
     "saving": "جاري إرسال القائمة...",
     "updating": "جاري التحديث...",
     "submit_edit": "حفظ التغييرات",
-    "submit_create": "إرسال وتحليل ذكي",
+    "submit_create": "إرسال وتحلیل ذكي",
     "error_title_min": "يجب أن يكون العنوان ٣ أحرف على الأقل.",
     "error_price_invalid": "الرجاء إدخال السعر كرقم.",
     "error_rent_price_invalid": "الرجاء إدخال الإيجار الشهري كرقم.",
@@ -239,14 +249,14 @@
     "success_pending_desc": "تم إرسال قائمتك ولكن تم وضع علامة عليها للمراجعة.",
     "error_submission_title": "خطأ في الإرسال أو التحليل",
     "error_submission_desc": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
-    "error_ai_response": "فشل التحليل الذکی.",
+    "error_ai_response": "فشل التحليل الذكي.",
     "success_card_title": "تم إرسال القائمة بنجاح!",
     "success_card_desc": "تم إرسال قائمتك بعد التحليل والترجمة الذكية.",
     "success_card_add_new": "إضافة قائمة جديدة",
     "success_card_back_home": "العودة إلى الصفحة الرئيسية",
     "unauthorized_card_title": "وصول غير مصرح به",
     "unauthorized_card_desc": "لإدراج عقار، يرجى تسجيل الدخول إلى حسابك أولاً.",
-    "unauthorized_card_go_to_login": "رفتن به صفحه ورود",
+    "unauthorized_card_go_to_login": "اذهب لصفحة تسجيل الدخول",
     "label_title": "عنوان الإعلان",
     "placeholder_title": "مثال: شقة من غرفتي نوم في موقع مركزي",
     "label_description": "وصف العقار",
@@ -261,21 +271,21 @@
     "label_map_location": "الموقع على الخريطة",
     "info_map_click": "انقر على الخريطة لتحديد الموقع.",
     "dialog_conflict_title": "عدم تطابق الموقع",
-    "dialog_conflict_desc": "الموقع الذي حددته يختلف عن الموقع الذي عثر عليه الذکاء الاصطناعي.",
+    "dialog_conflict_desc": "الموقع الذي حددته يختلف عن الموقع الذي عثر عليه الذكاء الاصطناعي.",
     "dialog_conflict_cancel": "إلغاء",
-    "dialog_conflict_confirm_user": "تأكيد اختياری",
+    "dialog_conflict_confirm_user": "تأكيد اختياري",
     "dialog_conflict_confirm_ai": "استخدم اقتراح الذكاء الاصطناعي",
-    "error_geocoding_title": "خطأ في تحديد الموقع الجغرافی",
+    "error_geocoding_title": "خطأ في تحديد الموقع الجغرافي",
     "error_geocoding_desc": "واجهت الخدمة مشكلة. يرجى المحاولة مرة أخرى.",
     "info_geocoding_not_found_title": "لم يتم العثور على الموقع",
     "info_geocoding_not_found_desc": "لم يتمكن الذكاء الاصطناعي من العثور على موقع محدد.",
-    "limit_reached_title": "اعتبار ثبت آگهی شما تمام شده است",
-    "limit_reached_desc": "برای ثبت آگهی جدید، نیاز به اعتبار دارید.",
+    "limit_reached_title": "رصيد الإعلانات نفد",
+    "limit_reached_desc": "لتسجيل إعلان جديد، تحتاج إلى رصيد.",
     "limit_reached_desc_short": "لقد نفد رصيد الإعلانات الخاص بك.",
-    "limit_reached_contact": "احصل على أرصدة"
+    "limit_reached_contact": "احصل على رصيد"
   },
   "about": {
-    "page_title": "عن شرکتنا",
+    "page_title": "عن شركتنا",
     "company_title": "makanX.com",
     "company_description": "makanx.com هي شركة رائدة في تقديم حلول البناء المبتكرة والاستثمار العقاري.",
     "partners_title": "وكالاتنا الشريكة"
@@ -326,7 +336,7 @@
     "request_sending": "جارٍ إرسال..."
   },
   "property_chat": {
-    "title": "اسأل المساعد الذکی",
+    "title": "اسأل المساعد الذكي",
     "description": "اسأل مساعدنا الذكي أي أسئلة لديك حول هذا العقار.",
     "placeholder": "مثال: هل هذا العقار مناسب للاستثمار؟",
     "thinking": "أفكر...",
@@ -334,8 +344,8 @@
   },
   "filter": {
     "description": "قم بتضييق النتائج بناءً على معاييرك.",
-    "all": "الکل",
-    "more_filters_soon": "سیتم إضافة المزيد من الفلاتر قريباً.",
+    "all": "الكل",
+    "more_filters_soon": "سيتم إضافة المزيد من الفلاتر قريباً.",
     "apply_filters": "تطبيق الفلاتر"
   },
   "admin": {
@@ -343,7 +353,7 @@
       "title": "لوحة الإدارة",
       "welcome": "مرحباً أيها المدير!",
       "description": "هذه هي لوحة التحكم الخاصة بك لإدارة تطبيق MakanX.",
-      "instruction": "يمكنك إدارة العقارات والمستخدمين ومحتوى الصفحة من الشريط الجانبی.",
+      "instruction": "يمكنك إدارة العقارات والمستخدمين ومحتوى الصفحة من الشريط الجانبي.",
       "go_to_site": "اذهب للموقع الرئيسي"
     },
     "sidebar": {
@@ -392,7 +402,7 @@
       "email_column": "البريد الإلكتروني",
       "id_column": "معرف المستخدم",
       "limit_column": "رصيد الإعلانات",
-      "edit_limit_dialog_title": "تعدیل أرصدة {email}",
+      "edit_limit_dialog_title": "تعديل أرصدة {email}",
       "edit_limit_dialog_desc": "قم بتعيين عدد أرصدة الإعلانات.",
       "edit_limit_new_limit": "أرصدة الإعلانات الجديدة",
       "save_button": "حفظ",
@@ -463,7 +473,7 @@
     "create_ticket_success": "تم إنشاء تذكرة الدعم بنجاح.",
     "create_ticket_error": "خطأ في إنشاء تذكرة الدعم.",
     "send_message_error": "خطأ في إرسال الرسالة.",
-    "back_to_list": "العودة للتذاکر",
+    "back_to_list": "العودة للتذاكر",
     "not_found": "التذكرة غير موجودة."
   },
   "visits": {
@@ -490,7 +500,7 @@
     "collection_title": "المعلومات التي نجمعها",
     "collection_text": "نتلقى معلومات مثل اسمك وبريدك الإلكتروني وصورة ملفك الشخصي من خلال تسجيل الدخول عبر جوجل.",
     "usage_title": "كيف نستخدم المعلومات",
-    "usage_text": "تُستخدم معلوماتك لتقديم خدمات أفضل، وإجراء تحليل ذکي للعقارات، وتحسين تجربة المستخدم.",
+    "usage_text": "تُستخدم معلوماتك لتقديم خدمات أفضل، وإجراء تحليل ذكي للعقارات، وتحسين تجربة المستخدم.",
     "sharing_title": "مشاركة المعلومات",
     "sharing_text": "نحن لا نبيع معلوماتك الشخصية لأطراف ثالثة أبداً.",
     "rights_title": "حقوقك",
@@ -510,7 +520,7 @@
     "ip_title": "الملكية الفكرية",
     "ip_text": "جميع المحتويات الموجودة على هذا الموقع مملوكة لشركة MakanX ومحمية بموجب قوانين حقوق النشر.",
     "liability_title": "تحديد المسؤولية",
-    "liability_text": "MakanX هي مجرد منصة للتعريف بالعقارات ولیست طرفاً فی العقود بین المستخدمين.",
+    "liability_text": "MakanX هي مجرد منصة للتعريف بالعقارات وليست طرفاً في العقود بين المستخدمين.",
     "changes_title": "تغييرات في الشروط",
     "changes_text": "نحتفظ بالحق في تغيير هذه الشروط في أي وقت."
   },
@@ -519,5 +529,10 @@
     "privacy_policy": "سياسة الخصوصية",
     "terms_of_service": "شروط الخدمة",
     "legal": "معلومات قانونية"
+  },
+  "occupancy_statuses": {
+    "vacant": "شاغر",
+    "tenanted": "مؤجر",
+    "owner_occupied": "يسكنه المالك"
   }
 }

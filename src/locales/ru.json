@@ -197,8 +197,10 @@
     "placeholder_price": "Напр: 250000",
     "placeholder_price_rent": "Напр: 1500",
     "placeholder_deposit": "Напр: 3000",
-    "label_size": "Площадь (м2)",
+    "label_size": "Площадь (Brüt)",
+    "label_net_size": "Чистая площадь (Net)",
     "label_bedrooms": "Спальни",
+    "label_room_layout": "Планировка (X+Y)",
     "label_bathrooms": "Ванные",
     "label_is_furnished": "Мебель",
     "label_deed_status": "Документы",
@@ -207,6 +209,14 @@
     "tooltip_suitable_for_citizenship": "Подходит ли для получения гражданства.",
     "label_rera": "RERA номер",
     "tooltip_rera": "Официальный номер для Дубая.",
+    "label_floor_level": "Этаж",
+    "label_total_floors": "Всего этажей",
+    "label_heating_system": "Система отопления",
+    "label_monthly_fee": "Ежемесячная плата (Aidat)",
+    "label_occupancy_status": "Статус проживания",
+    "button_estimate_price": "Оценить цену (AI)",
+    "estimate_result_title": "Рекомендуемый диапазон AI:",
+    "estimate_price_location_required": "Пожалуйста, укажите местоположение объекта на карте для получения оценки цены.",
     "analyzing": "Анализ ИИ...",
     "saving": "Отправка...",
     "updating": "Обновление...",
@@ -254,7 +264,7 @@
     "placeholder_description": "Напишите об объекте...",
     "recording_status": "Запись...",
     "geocoding_status": "Поиск места...",
-    "label_images": "Фото (макс 6)",
+    "label_images": "Фото (максимум 6)",
     "button_select_images": "Выбрать фото",
     "button_change_images": "Изменить ({count}/6)",
     "label_remove_image": "Удалить",
@@ -486,7 +496,7 @@
     "page_title": "Политика конфиденциальности",
     "last_updated": "Март 2025",
     "intro_title": "Введение",
-    "intro_text": "MakanX заботится о вашей приватности.",
+    "intro_text": "MakanX заботится о вашей приватности. Этот документ объясняет, какую информацию мы собираем.",
     "collection_title": "Сбор данных",
     "collection_text": "Мы получаем данные через Google Login.",
     "usage_title": "Использование",
@@ -521,8 +531,8 @@
     "legal": "Инфо"
   },
   "occupancy_statuses": {
-    "vacant": "Свободен",
-    "tenanted": "Сдан в аренду",
-    "owner_occupied": "Занят владельцем"
+    "vacant": "Свободен (Boş)",
+    "tenanted": "Сдан в аренду (Kiracılı)",
+    "owner_occupied": "Занят владельцем (Mülk Sahibi)"
   }
 }
