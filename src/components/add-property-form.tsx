@@ -219,7 +219,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const [isPendingModeration, setIsPendingModeration] = useState(false);
   
   const [isRecording, setIsRecording] = useState(false);
-  const speechRecognitionRef = useRef<SpeechRecognition | null>(null);
+  const speechRecognitionRef = useRef<any>(null);
+  const baseDescriptionRef = useRef<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const mapRef = useRef<MapRef>(null);
@@ -356,12 +357,13 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       return;
     }
     
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       toast({ variant: 'destructive', title: t('add_property_form.error_speech_unsupported_title'), description: t('add_property_form.error_speech_unsupported_desc') });
       return;
     }
 
+    baseDescriptionRef.current = description;
     const recognition = new SpeechRecognition();
     speechRecognitionRef.current = recognition;
     recognition.lang = 'fa-IR';
@@ -373,23 +375,27 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       setIsRecording(false);
       speechRecognitionRef.current = null;
     };
-    recognition.onerror = (event) => {
+    recognition.onerror = (event: any) => {
       console.error('Speech recognition error', event.error);
       toast({ variant: 'destructive', title: t('add_property_form.error_speech_title'), description: t('add_property_form.error_speech_desc').replace('{error}', event.error) });
       setIsRecording(false);
     };
 
-    let finalTranscript = description;
-    recognition.onresult = (event) => {
-      let interimTranscript = '';
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
+    recognition.onresult = (event: any) => {
+      let sessionFinal = '';
+      let sessionInterim = '';
+      
+      // Iterate through all results from index 0 to avoid repetition issues in some browsers
+      for (let i = 0; i < event.results.length; ++i) {
+        const transcript = event.results[i][0].transcript;
         if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript + ' ';
+          sessionFinal += transcript + ' ';
         } else {
-          interimTranscript += event.results[i][0].transcript;
+          sessionInterim += transcript;
         }
       }
-      setDescription(finalTranscript + interimTranscript);
+      
+      setDescription(baseDescriptionRef.current + (baseDescriptionRef.current && !baseDescriptionRef.current.endsWith(' ') ? ' ' : '') + sessionFinal + sessionInterim);
     };
 
     recognition.start();
