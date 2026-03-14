@@ -1,11 +1,11 @@
 import imageCompression from 'browser-image-compression';
 
 const options = {
-  maxSizeMB: 1,
-  maxWidthOrHeight: 1080,
+  maxSizeMB: 0.5, // Target 500KB per image to keep total payload safe for Server Actions
+  maxWidthOrHeight: 1280,
   useWebWorker: true,
   fileType: 'image/webp',
-  initialQuality: 0.8
+  initialQuality: 0.75
 };
 
 /**
