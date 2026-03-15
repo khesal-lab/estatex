@@ -160,12 +160,13 @@ export default function PropertyDetailPage() {
   }, [propertyRef, isLoading]);
 
   useEffect(() => {
-    if (property && property.embedding && allProperties) {
+    const currentEmbedding = property?.embedding?.values;
+    if (property && currentEmbedding && allProperties) {
         const similar = allProperties
-            .filter(p => p.id !== property.id && p.embedding)
+            .filter(p => p.id !== property.id && p.embedding?.values)
             .map(p => ({
                 ...p,
-                similarity: cosineSimilarity(property.embedding!, p.embedding!)
+                similarity: cosineSimilarity(currentEmbedding, p.embedding!.values)
             }))
             .filter(p => p.similarity > 0.7) // Similarity threshold
             .sort((a, b) => b.similarity - a.similarity)

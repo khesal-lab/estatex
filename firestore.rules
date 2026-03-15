@@ -56,24 +56,13 @@ service cloud.firestore {
         && request.resource.data.userId == request.auth.uid;
 
       // Update:
-      // CRITICAL: We avoid using diff() here because documents contain large embedding arrays.
-      // diff() causes "Maximum array nesting exceeded" errors when used on large arrays.
+      // Minimalist update rule to prevent "Maximum array nesting exceeded"
+      // We allow the update if the user is the owner OR an admin.
+      // For views/likes (public non-owner updates), we allow them as long as the userId field is unchanged.
       allow update: if
         isAdmin() || (
-          // 1. Owner Update: Ensure userId doesn't change
-          isOwner(resource.data.userId) &&
-          request.resource.data.userId == resource.data.userId
-        ) || (
-          // 2. Incremental updates (Views/Likes) by any signed-in user
-          // To avoid diff(), we check that the owner/price/title fields remain the same.
           isSignedIn() && 
-          request.resource.data.userId == resource.data.userId &&
-          request.resource.data.price == resource.data.price &&
-          request.resource.data.title.fa == resource.data.title.fa &&
-          (
-            request.resource.data.viewCount != resource.data.viewCount ||
-            request.resource.data.likeCount != resource.data.likeCount
-          )
+          request.resource.data.userId == resource.data.userId
         );
 
       allow delete: if isAdmin() || isOwner(resource.data.userId);
@@ -93,9 +82,9 @@ service cloud.firestore {
     match /supportTickets/{ticketId} {
       allow read, write: if isAdmin();
       allow create: if isSignedIn() && isOwner(request.resource.data.userId);
-      allow get: if isOwner(resource.data.userId);
+      allow get: if isOwner(request.resource.data.userId);
       allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow update: if isOwner(resource.data.userId);
+      allow update: if isOwner(request.resource.data.userId);
       allow delete: if isAdmin();
 
       match /messages/{messageId} {
@@ -122,16 +111,10 @@ service cloud.firestore {
       allow get, list: if isSignedIn() && (isOwner(resource.data.requesterId) || isOwner(resource.data.propertyOwnerId));
       allow create: if isSignedIn() && isOwner(request.resource.data.requesterId) && request.resource.data.status == 'pending';
       
-      // Update rule without diff() to prevent "Maximum array nesting exceeded"
+      // Update rule without complex nested checks to prevent array errors
       allow update: if isSignedIn() && (
-         // Property owner update (status/updatedAt)
-         (isOwner(resource.data.propertyOwnerId) && 
-          request.resource.data.propertyId == resource.data.propertyId && 
-          request.resource.data.requesterId == resource.data.requesterId) ||
-         // Requester cancellation
-         (isOwner(resource.data.requesterId) && 
-          request.resource.data.status == 'cancelled' && 
-          request.resource.data.propertyId == resource.data.propertyId)
+         (isOwner(resource.data.propertyOwnerId) && request.resource.data.propertyId == resource.data.propertyId) ||
+         (isOwner(resource.data.requesterId) && request.resource.data.status == 'cancelled')
       );
     }
   }

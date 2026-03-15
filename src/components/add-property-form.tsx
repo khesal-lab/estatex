@@ -525,7 +525,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       if (!analysisResult?.title?.fa || !analysisResult?.description?.fa) throw new Error(t('add_property_form.error_ai_response'));
       
       const textToEmbed = `${analysisResult.title.fa} - ${analysisResult.description.fa}`;
-      const embedding = await generateEmbedding(textToEmbed);
+      const embeddingArray = await generateEmbedding(textToEmbed);
 
       setSubmissionStep('saving');
       const status = analysisResult.moderation?.isApproved ? 'published' : 'pending';
@@ -537,7 +537,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           description: normalizeLocalizedString(analysisResult.description),
           features: normalizeLocalizedStringArray(analysisResult.suggestedFeatures),
           aiSummary: normalizeLocalizedString(analysisResult.summary),
-          embedding: embedding,
+          embedding: { values: embeddingArray }, // Wrapped in an object to prevent Firestore SDK nesting errors
           transactionType,
           propertyType,
           size: validatedFields.data.size,
@@ -564,10 +564,10 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           location: markerLocation || null,
       };
       
-      const sanitizedPropertyData = Object.entries(propertyData).reduce((acc, [key, value]) => {
-        if (value !== undefined) acc[key] = value;
-        return acc;
-      }, {} as any);
+      // Deep clone and clean the object to ensure only simple properties are sent
+      const sanitizedPropertyData = JSON.parse(JSON.stringify(propertyData, (key, value) => {
+          return value === undefined ? null : value;
+      }));
       
       if (isEditMode) {
           const { userId, createdAt, ...updateData } = sanitizedPropertyData;
@@ -585,6 +585,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           toast({ title: status === 'published' ? t('add_property_form.success_create_title') : t('add_property_form.success_pending_title') });
       }
     } catch (e: any) {
+         console.error("Submission Error:", e);
          toast({ variant: 'destructive', title: t('add_property_form.error_submission_title'), description: e.message || t('add_property_form.error_submission_desc') });
     } finally {
         setIsSubmitting(false);

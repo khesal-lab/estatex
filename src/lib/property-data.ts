@@ -65,7 +65,9 @@ export type Property = {
   createdAt: Timestamp;
   aiAnalysis?: AIAnalysis;
   aiSummary?: LocalizedString;
-  embedding?: number[];
+  embedding?: {
+    values: number[];
+  };
   viewCount?: number;
   likeCount?: number;
   

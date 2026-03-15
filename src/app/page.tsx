@@ -76,9 +76,10 @@ function HomeContent() {
       const results = allProperties
         .map(property => {
           let similarity = 0;
-          // Calculate semantic similarity if embedding is available
-          if (property.embedding && property.embedding.length > 0) {
-            similarity = cosineSimilarity(state.embedding!, property.embedding!);
+          // Calculate semantic similarity if embedding is available (wrapped in values object)
+          const embeddingValues = property.embedding?.values;
+          if (embeddingValues && embeddingValues.length > 0) {
+            similarity = cosineSimilarity(state.embedding!, embeddingValues);
           }
           
           // Check text match as fallback/complement
