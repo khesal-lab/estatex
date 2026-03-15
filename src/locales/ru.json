@@ -217,6 +217,7 @@
     "button_estimate_price": "Оценить цену (AI)",
     "estimate_result_title": "Рекомендуемый диапазон AI:",
     "estimate_price_location_required": "Пожалуйста, укажите местоположение объекта на карте для получения оценки цены.",
+    "uploading": "Загрузка изображений...",
     "analyzing": "Анализ ИИ...",
     "saving": "Отправка...",
     "updating": "Обновление...",

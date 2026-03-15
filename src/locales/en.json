@@ -217,6 +217,7 @@
     "button_estimate_price": "Estimate Price (AI)",
     "estimate_result_title": "AI Suggested Range:",
     "estimate_price_location_required": "Please set the property location on the map to get a price estimate.",
+    "uploading": "Uploading images...",
     "analyzing": "Analyzing and translating property...",
     "saving": "Submitting listing...",
     "updating": "Updating...",

@@ -217,6 +217,7 @@
     "button_estimate_price": "Fiyat Tahmini (AI)",
     "estimate_result_title": "AI Önerilen Aralık:",
     "estimate_price_location_required": "Fiyat tahmini almak için lütfen harita üzerinde konumu seçin.",
+    "uploading": "Görseller yükleniyor...",
     "analyzing": "Mülk analiz ediliyor...",
     "saving": "İlan gönderiliyor...",
     "updating": "Güncelleniyor...",
@@ -366,7 +367,7 @@
     },
     "properties": {
       "title": "Emlak Yönetimi",
-      "description": "Tüm emlak ilanlarını yönetin.",
+      "description": " Tüm emlak ilanlarını yönetin.",
       "table_title": "Başlık",
       "table_price": "Fiyat",
       "table_actions": "İşlemler",
