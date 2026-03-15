@@ -225,41 +225,29 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const mapRef = useRef<MapRef>(null);
 
-  // Ref to track last estimated values to prevent redundant calls
+  // Use refs to track execution state and avoid infinite re-render loops
+  const isEstimatingRef = useRef(false);
   const lastEstimatedRef = useRef<{
     lat: number;
     lng: number;
     size: string;
     bedrooms: string;
     transactionType: string;
+    title: string;
   } | null>(null);
 
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
-  // Region detection based on coordinates or manual selection
   const detectedRegion = useMemo(() => {
     if (regionSelection) return regionSelection;
     if (!markerLocation) return null;
     const { lat, lng } = markerLocation;
-    // Turkey approx range
     if (lat >= 35.8 && lat <= 42.2 && lng >= 25.5 && lng <= 44.8) return 'turkey';
-    // UAE/Dubai approx range
     if (lat >= 22.5 && lat <= 26.5 && lng >= 51.5 && lng <= 56.5) return 'uae';
-    // Iran approx range
     if (lat >= 24.5 && lat <= 40.0 && lng >= 43.5 && lng <= 63.5) return 'iran';
     return 'other';
   }, [markerLocation, regionSelection]);
 
-  // Handle region manual selection
-  const handleRegionChange = (value: string) => {
-    setRegionSelection(value);
-    const center = REGION_CENTERS[value as keyof typeof REGION_CENTERS];
-    if (center && mapRef.current) {
-      mapRef.current.flyTo({ center: [center.lng, center.lat], zoom: center.zoom });
-    }
-  };
-
-  // Auto-set currency based on detected region
   useEffect(() => {
     if (detectedRegion) {
       let autoCurrency: any = 'usd';
@@ -315,33 +303,20 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     const currentTotal = existingImageUrls.length + newImages.length;
 
     if (currentTotal + selectedFiles.length > 6) {
-        toast({
-            variant: "destructive",
-            title: t('add_property_form.error_max_images_title'),
-            description: t('add_property_form.error_max_images_desc'),
-        });
+        toast({ variant: "destructive", title: t('add_property_form.error_max_images_title'), description: t('add_property_form.error_max_images_desc') });
         if (fileInputRef.current) fileInputRef.current.value = '';
         return;
     }
 
-    const filePreviews: ImageFile[] = selectedFiles.map(file => ({
-      file: file,
-      preview: URL.createObjectURL(file)
-    }));
-
+    const filePreviews: ImageFile[] = selectedFiles.map(file => ({ file: file, preview: URL.createObjectURL(file) }));
     setNewImages(prev => [...prev, ...filePreviews]);
-
-    if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-    }
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const handleRemoveNewImage = (indexToRemove: number) => {
     setNewImages(prev => {
       const imgToRemove = prev[indexToRemove];
-      if (imgToRemove) {
-        URL.revokeObjectURL(imgToRemove.preview);
-      }
+      if (imgToRemove) URL.revokeObjectURL(imgToRemove.preview);
       return prev.filter((_, index) => index !== indexToRemove);
     });
   };
@@ -349,7 +324,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const handleRemoveExistingImage = (urlToRemove: string) => {
     setExistingImageUrls(prev => prev.filter(url => url !== urlToRemove));
   };
-
 
   const handleToggleRecording = () => {
     if (isRecording) {
@@ -371,12 +345,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     recognition.interimResults = true;
 
     recognition.onstart = () => setIsRecording(true);
-    recognition.onend = () => {
-      setIsRecording(false);
-      speechRecognitionRef.current = null;
-    };
+    recognition.onend = () => { setIsRecording(false); speechRecognitionRef.current = null; };
     recognition.onerror = (event: any) => {
-      console.error('Speech recognition error', event.error);
       toast({ variant: 'destructive', title: t('add_property_form.error_speech_title'), description: t('add_property_form.error_speech_desc').replace('{error}', event.error) });
       setIsRecording(false);
     };
@@ -384,20 +354,13 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     recognition.onresult = (event: any) => {
       let sessionFinal = '';
       let sessionInterim = '';
-      
-      // Iterate through all results from index 0 to avoid repetition issues in some browsers
       for (let i = 0; i < event.results.length; ++i) {
         const transcript = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          sessionFinal += transcript + ' ';
-        } else {
-          sessionInterim += transcript;
-        }
+        if (event.results[i].isFinal) sessionFinal += transcript + ' ';
+        else sessionInterim += transcript;
       }
-      
       setDescription(baseDescriptionRef.current + (baseDescriptionRef.current && !baseDescriptionRef.current.endsWith(' ') ? ' ' : '') + sessionFinal + sessionInterim);
     };
-
     recognition.start();
   };
 
@@ -408,27 +371,14 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       const result = await geocodePropertyDescription({ description });
       if (result.location) {
         setAiSuggestedLocation(result.location);
-        if (!markerLocation) {
-          setMarkerLocation(result.location);
-        }
+        if (!markerLocation) setMarkerLocation(result.location);
         mapRef.current?.flyTo({ center: [result.location.lng, result.location.lat], zoom: 14 });
-        toast({
-            title: t('add_property_form.success_geocoding_title'),
-            description: t('add_property_form.success_geocoding_desc'),
-        });
+        toast({ title: t('add_property_form.success_geocoding_title'), description: t('add_property_form.success_geocoding_desc') });
       } else {
-         toast({
-            title: t('add_property_form.info_geocoding_not_found_title'),
-            description: t('add_property_form.info_geocoding_not_found_desc'),
-        });
+         toast({ title: t('add_property_form.info_geocoding_not_found_title'), description: t('add_property_form.info_geocoding_not_found_desc') });
       }
     } catch (error) {
-      console.error("Geocoding failed:", error);
-      toast({
-        variant: "destructive",
-        title: t('add_property_form.error_geocoding_title'),
-        description: t('add_property_form.error_geocoding_desc'),
-      });
+      toast({ variant: "destructive", title: t('add_property_form.error_geocoding_title'), description: t('add_property_form.error_geocoding_desc') });
     } finally {
       setIsGeocoding(false);
     }
@@ -436,7 +386,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
 
   const handleMapClick = (e: any) => {
     const userClickLocation = { lat: e.lngLat.lat, lng: e.lngLat.lng };
-
     if (aiSuggestedLocation && getDistance(userClickLocation, aiSuggestedLocation) > 0.5) { 
         setConflictLocations({ user: userClickLocation, ai: aiSuggestedLocation });
         setIsLocationConflictDialogOpen(true);
@@ -447,9 +396,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   };
 
   const handleMapLoad = (e: any) => {
-    if (markerLocation) {
-        e.target.flyTo({ center: [markerLocation.lng, markerLocation.lat], zoom: 14, duration: 0 });
-    }
+    if (markerLocation) e.target.flyTo({ center: [markerLocation.lng, markerLocation.lat], zoom: 14, duration: 0 });
   };
 
   const handleResolveConflict = (choice: 'user' | 'ai') => {
@@ -464,21 +411,22 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   };
 
   const handleEstimatePrice = useCallback(async () => {
-    if (!size || !title || !markerLocation || isEstimatingPrice) {
-        return;
-    }
+    // Basic validation and lock to prevent infinite loops
+    if (!size || !title || !markerLocation || isEstimatingRef.current) return;
 
-    // Check if key inputs actually changed since last estimate to prevent redundant loops
+    // Deep comparison to prevent redundant calls
     const last = lastEstimatedRef.current;
     if (last && 
         last.lat === markerLocation.lat && 
         last.lng === markerLocation.lng && 
         last.size === size && 
         last.bedrooms === bedrooms && 
-        last.transactionType === transactionType) {
+        last.transactionType === transactionType &&
+        last.title === title) {
       return;
     }
 
+    isEstimatingRef.current = true;
     setIsEstimatingPrice(true);
     try {
         const base64Promises = newImages.map(img => new Promise<string>((resolve, reject) => {
@@ -501,58 +449,39 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         });
         
         setSuggestedPrice(result);
-        
-        // Update ref after successful estimate
-        lastEstimatedRef.current = {
-          lat: markerLocation.lat,
-          lng: markerLocation.lng,
-          size,
-          bedrooms,
-          transactionType
-        };
+        lastEstimatedRef.current = { lat: markerLocation.lat, lng: markerLocation.lng, size, bedrooms, transactionType, title };
     } catch (error) {
         console.error("Price estimation failed:", error);
     } finally {
+        isEstimatingRef.current = false;
         setIsEstimatingPrice(false);
     }
-  }, [size, title, markerLocation, newImages, description, propertyType, transactionType, bedrooms, isEstimatingPrice]);
+  }, [size, title, markerLocation, newImages, description, propertyType, transactionType, bedrooms]);
 
-  // Automated trigger for price estimation only on specific key changes
-  // Note: We only depend on the primitive values to avoid re-triggering on identity changes of the callback
+  // Use a stable dependency list for the watcher.
+  // DO NOT include handleEstimatePrice in dependencies if it changes frequently (e.g. during state updates)
   useEffect(() => {
     if (!markerLocation || !size || !title) return;
 
     const timer = setTimeout(() => {
       handleEstimatePrice();
-    }, 1500); // 1.5 second debounce
+    }, 2000); // 2 second debounce
     
     return () => clearTimeout(timer);
-  }, [markerLocation?.lat, markerLocation?.lng, size, bedrooms, transactionType, handleEstimatePrice, title]);
+  }, [markerLocation?.lat, markerLocation?.lng, size, bedrooms, transactionType, title, handleEstimatePrice]);
 
 
  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    
-    if (!user || !userDocRef) {
-        toast({ variant: "destructive", title: t('add_property_form.error_unauthorized_title'), description: t('add_property_form.error_unauthorized_desc') });
-        return;
-    }
+    if (!user || !userDocRef) return;
     
     const FormSchema = createFormSchema(t, transactionType);
-    const dataToValidate = {
-        title, description, size, bedrooms, bathrooms,
-        ...(transactionType === 'sale' ? { price } : { rentPrice, deposit })
-    };
+    const dataToValidate = { title, description, size, bedrooms, bathrooms, ...(transactionType === 'sale' ? { price } : { rentPrice, deposit }) };
     const validatedFields = FormSchema.safeParse(dataToValidate);
-
 
     if (!validatedFields.success) {
         const firstError = Object.values(validatedFields.error.flatten().fieldErrors)[0]?.[0];
-        toast({
-            variant: "destructive",
-            title: t('add_property_form.error_validation_title'),
-            description: firstError || t('add_property_form.error_validation_desc'),
-        });
+        toast({ variant: "destructive", title: t('add_property_form.error_validation_title'), description: firstError || t('add_property_form.error_validation_desc') });
         return;
     }
 
@@ -562,16 +491,12 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     }
 
     setIsSubmitting(true);
-    
     try {
       const { description } = validatedFields.data;
       const persianTitle = validatedFields.data.title;
-      
       setSubmissionStep('uploading');
-      
       const uploadPromises = newImages.map(image => uploadFile(image.file));
       const newImageUrls = await Promise.all(uploadPromises);
-
       const finalImageUrls = [...existingImageUrls, ...newImageUrls];
 
       setSubmissionStep('analyzing');
@@ -597,32 +522,21 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           photoDataUris: photoDataUris,
       });
 
-      if (!analysisResult || !analysisResult.title || !analysisResult.description || 
-          !analysisResult.title.fa || !analysisResult.description.fa) {
-        throw new Error(t('add_property_form.error_ai_response'));
-      }
+      if (!analysisResult?.title?.fa || !analysisResult?.description?.fa) throw new Error(t('add_property_form.error_ai_response'));
       
       const textToEmbed = `${analysisResult.title.fa} - ${analysisResult.description.fa}`;
       const embedding = await generateEmbedding(textToEmbed);
 
       setSubmissionStep('saving');
-      
-      const normalizedTitle = normalizeLocalizedString(analysisResult.title);
-      const normalizedDescription = normalizeLocalizedString(analysisResult.description);
-      const normalizedFeatures = normalizeLocalizedStringArray(analysisResult.suggestedFeatures);
-      const normalizedSummary = normalizeLocalizedString(analysisResult.summary);
-      
       const status = analysisResult.moderation?.isApproved ? 'published' : 'pending';
-      const moderationReason = analysisResult.moderation?.reason || null;
-
       const propertyData: any = {
           userId: user.uid,
           createdAt: isEditMode ? propertyToEdit?.createdAt : serverTimestamp(),
           imageUrls: finalImageUrls,
-          title: normalizedTitle,
-          description: normalizedDescription,
-          features: normalizedFeatures,
-          aiSummary: normalizedSummary,
+          title: normalizeLocalizedString(analysisResult.title),
+          description: normalizeLocalizedString(analysisResult.description),
+          features: normalizeLocalizedStringArray(analysisResult.suggestedFeatures),
+          aiSummary: normalizeLocalizedString(analysisResult.summary),
           embedding: embedding,
           transactionType,
           propertyType,
@@ -645,20 +559,13 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           rentPrice: transactionType === 'rent' ? (validatedFields.data as any).rentPrice : 0,
           deposit: transactionType === 'rent' ? (validatedFields.data as any).deposit || 0 : 0,
           status,
-          moderationReason,
+          moderationReason: analysisResult.moderation?.reason || null,
+          aiAnalysis: analysisResult.analysis || null,
+          location: markerLocation || null,
       };
       
-      if (analysisResult.analysis) {
-          propertyData.aiAnalysis = analysisResult.analysis;
-      }
-      if (markerLocation) {
-          propertyData.location = markerLocation;
-      }
-      
       const sanitizedPropertyData = Object.entries(propertyData).reduce((acc, [key, value]) => {
-        if (value !== undefined) {
-          acc[key] = value;
-        }
+        if (value !== undefined) acc[key] = value;
         return acc;
       }, {} as any);
       
@@ -673,97 +580,36 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           batch.set(propDocRef, sanitizedPropertyData);
           batch.update(userDocRef, { listingCredits: increment(-1) });
           await batch.commit();
-          
           setIsPendingModeration(status === 'pending');
           setIsSuccess(true);
           toast({ title: status === 'published' ? t('add_property_form.success_create_title') : t('add_property_form.success_pending_title') });
       }
-
     } catch (e: any) {
-        console.error("Submission error:", e);
-         toast({
-          variant: 'destructive',
-          title: t('add_property_form.error_submission_title'),
-          description: e.message || t('add_property_form.error_submission_desc'),
-        });
+         toast({ variant: 'destructive', title: t('add_property_form.error_submission_title'), description: e.message || t('add_property_form.error_submission_desc') });
     } finally {
         setIsSubmitting(false);
         setSubmissionStep('');
     }
 };
 
-  const isLoading = isUserAuthLoading || isLoadingProfile;
-
-  if (isLoading) {
-     return <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div>;
-  }
+  if (isUserAuthLoading || isLoadingProfile) return <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div>;
 
   if (!user && !isEditMode) {
     return (
         <Card className="w-full text-center">
-            <CardHeader>
-                <AlertTriangle className="mx-auto h-12 w-12 text-destructive" />
-                <CardTitle className="mt-4">{t('add_property_form.unauthorized_card_title')}</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <p>{t('add_property_form.unauthorized_card_desc')}</p>
-            </CardContent>
-            <CardFooter>
-                <Button asChild className="w-full">
-                    <Link href="/profile">{t('add_property_form.unauthorized_card_go_to_login')}</Link>
-                </Button>
-            </CardFooter>
+            <CardHeader><AlertTriangle className="mx-auto h-12 w-12 text-destructive" /><CardTitle className="mt-4">{t('add_property_form.unauthorized_card_title')}</CardTitle></CardHeader>
+            <CardContent><p>{t('add_property_form.unauthorized_card_desc')}</p></CardContent>
+            <CardFooter><Button asChild className="w-full"><Link href="/profile">{t('add_property_form.unauthorized_card_go_to_login')}</Link></Button></CardFooter>
         </Card>
     );
   }
   
-  const handleReset = () => {
-    newImages.forEach(img => URL.revokeObjectURL(img.preview));
-    setIsSuccess(false);
-    setIsPendingModeration(false);
-    setTitle('');
-    setPrice('');
-    setCurrency('toman');
-    setDescription('');
-    setNewImages([]);
-    setExistingImageUrls([]);
-    setMarkerLocation(null);
-    setAiSuggestedLocation(null);
-    setSuggestedPrice(null);
-    setNetSize('');
-    setRoomLayout('');
-    setFloorLevel('');
-    setTotalFloors('');
-    setHeatingSystem('');
-    setMonthlyFee('');
-    setOccupancyStatus('');
-    setRegionSelection('');
-    lastEstimatedRef.current = null;
-    formRef.current?.reset();
-  }
-
   if (isSuccess) {
     return (
         <Card className="w-full">
-            <CardHeader className="text-center">
-                {isPendingModeration ? (
-                    <Clock className="mx-auto h-12 w-12 text-amber-500" />
-                ) : (
-                    <CheckCircle className="mx-auto h-12 w-12 text-green-500" />
-                )}
-                <CardTitle className="text-2xl mt-4">
-                    {isPendingModeration ? t('add_property_form.success_pending_title') : t('add_property_form.success_card_title')}
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
-                 <p className="text-center text-muted-foreground">
-                    {isPendingModeration ? t('add_property_form.success_pending_desc') : t('add_property_form.success_card_desc')}
-                </p>
-            </CardContent>
-            <CardFooter className='flex-col gap-4'>
-                <Button onClick={handleReset} className="w-full">{t('add_property_form.success_card_add_new')}</Button>
-                <Button variant="outline" className="w-full" asChild><Link href="/">{t('add_property_form.success_card_back_home')}</Link></Button>
-            </CardFooter>
+            <CardHeader className="text-center">{isPendingModeration ? <Clock className="mx-auto h-12 w-12 text-amber-500" /> : <CheckCircle className="mx-auto h-12 w-12 text-green-500" />}<CardTitle className="text-2xl mt-4">{isPendingModeration ? t('add_property_form.success_pending_title') : t('add_property_form.success_card_title')}</CardTitle></CardHeader>
+            <CardContent><p className="text-center text-muted-foreground">{isPendingModeration ? t('add_property_form.success_pending_desc') : t('add_property_form.success_card_desc')}</p></CardContent>
+            <CardFooter className='flex-col gap-4'><Button onClick={() => { setIsSuccess(false); setMarkerLocation(null); setTitle(''); setDescription(''); setPrice(''); setNewImages([]); setExistingImageUrls([]); lastEstimatedRef.current = null; }} className="w-full">{t('add_property_form.success_card_add_new')}</Button><Button variant="outline" className="w-full" asChild><Link href="/">{t('add_property_form.success_card_back_home')}</Link></Button></CardFooter>
         </Card>
     );
   }
@@ -771,41 +617,24 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   if ((userProfile?.listingCredits ?? 0) < 1 && !isEditMode) {
     return (
         <Card className="w-full text-center">
-            <CardHeader>
-                <LifeBuoy className="mx-auto h-12 w-12 text-destructive" />
-                <CardTitle className="mt-4">{t('add_property_form.limit_reached_title')}</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <p>{t('add_property_form.limit_reached_desc')}</p>
-            </CardContent>
-            <CardFooter>
-                <Button asChild className="w-full">
-                    <Link href="/profile">{t('add_property_form.limit_reached_contact')}</Link>
-                </Button>
-            </CardFooter>
+            <CardHeader><LifeBuoy className="mx-auto h-12 w-12 text-destructive" /><CardTitle className="mt-4">{t('add_property_form.limit_reached_title')}</CardTitle></CardHeader>
+            <CardContent><p>{t('add_property_form.limit_reached_desc')}</p></CardContent>
+            <CardFooter><Button asChild className="w-full"><Link href="/profile">{t('add_property_form.limit_reached_contact')}</Link></Button></CardFooter>
         </Card>
     );
   }
 
   const allImagePreviews = [...existingImageUrls, ...newImages.map(i => i.preview)];
 
-
   return (
     <TooltipProvider>
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
-      {/* 0. Region Selection (Step 1) */}
       <Card className="border-primary/20 shadow-lg">
-        <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Globe className="h-5 w-5 text-primary" />
-              {t('add_property_form.section_title_region')}
-            </CardTitle>
-            <CardDescription>{t('add_property_form.section_desc_region')}</CardDescription>
-        </CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Globe className="h-5 w-5 text-primary" />{t('add_property_form.section_title_region')}</CardTitle><CardDescription>{t('add_property_form.section_desc_region')}</CardDescription></CardHeader>
         <CardContent className="p-6">
           <div className="space-y-4">
             <Label htmlFor="regionSelection">{t('add_property_form.label_region')}</Label>
-            <Select value={regionSelection} onValueChange={handleRegionChange} required>
+            <Select value={regionSelection} onValueChange={(v) => { setRegionSelection(v); const c = REGION_CENTERS[v as keyof typeof REGION_CENTERS]; if (c && mapRef.current) mapRef.current.flyTo({ center: [c.lng, c.lat], zoom: c.zoom }); }} required>
                 <SelectTrigger id="regionSelection" className="h-12 text-lg"><SelectValue placeholder="..." /></SelectTrigger>
                 <SelectContent>
                     <SelectItem value="iran">{t('add_property_form.regions.iran')}</SelectItem>
@@ -818,445 +647,82 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         </CardContent>
       </Card>
 
-      {/* 1. Basic Information */}
       <Card className={!detectedRegion ? 'opacity-50 pointer-events-none' : ''}>
-        <CardHeader>
-            <CardTitle>{t('add_property_form.section_title_basic')}</CardTitle>
-        </CardHeader>
+        <CardHeader><CardTitle>{t('add_property_form.section_title_basic')}</CardTitle></CardHeader>
         <CardContent className="p-6 space-y-4">
-          
           <div className="space-y-2">
             <Label>{t('add_property_form.label_transaction_type')}</Label>
             <RadioGroup value={transactionType} onValueChange={(v) => setTransactionType(v as any)} className="flex gap-4">
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="sale" id="sale" />
-                    <Label htmlFor="sale">{t('add_property_form.label_sale')}</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="rent" id="rent" />
-                    <Label htmlFor="rent">{t('add_property_form.label_rent')}</Label>
-                </div>
+                <div className="flex items-center space-x-2"><RadioGroupItem value="sale" id="sale" /><Label htmlFor="sale">{t('add_property_form.label_sale')}</Label></div>
+                <div className="flex items-center space-x-2"><RadioGroupItem value="rent" id="rent" /><Label htmlFor="rent">{t('add_property_form.label_rent')}</Label></div>
             </RadioGroup>
           </div>
-          
           <div className="space-y-2">
             <Label htmlFor="propertyType">{t('add_property_form.label_property_type')}</Label>
-            <Select value={propertyType} onValueChange={(v) => setPropertyType(v)} required>
-                <SelectTrigger id="propertyType"><SelectValue/></SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="apartment">{t('property_types.apartment')}</SelectItem>
-                    <SelectItem value="villa">{t('property_types.villa')}</SelectItem>
-                    <SelectItem value="office">{t('property_types.office')}</SelectItem>
-                    <SelectItem value="shop">{t('property_types.shop')}</SelectItem>
-                    <SelectItem value="land">{t('property_types.land')}</SelectItem>
-                    <SelectItem value="garden">{t('property_types.garden')}</SelectItem>
-                    <SelectItem value="farm">{t('property_types.farm')}</SelectItem>
-                    <SelectItem value="warehouse">{t('property_types.warehouse')}</SelectItem>
-                </SelectContent>
-            </Select>
+            <Select value={propertyType} onValueChange={setPropertyType} required><SelectTrigger id="propertyType"><SelectValue/></SelectTrigger><SelectContent>{['apartment', 'villa', 'office', 'shop', 'land', 'garden', 'farm', 'warehouse'].map(type => (<SelectItem key={type} value={type}>{t(`property_types.${type}`)}</SelectItem>))}</SelectContent></Select>
           </div>
-
           <div className="space-y-2">
             <Label htmlFor="title">{t('add_property_form.label_title')}</Label>
-            <Input id="title" name="title" placeholder={t('add_property_form.placeholder_title')} required value={title} onChange={e => setTitle(e.target.value)} />
+            <Input id="title" placeholder={t('add_property_form.placeholder_title')} required value={title} onChange={e => setTitle(e.target.value)} />
           </div>
-
         </CardContent>
       </Card>
       
-      {/* 2. Property Details */}
       <Card className={!detectedRegion ? 'opacity-50 pointer-events-none' : ''}>
-        <CardHeader>
-            <CardTitle>{t('add_property_form.section_title_details')}</CardTitle>
-        </CardHeader>
+        <CardHeader><CardTitle>{t('add_property_form.section_title_details')}</CardTitle></CardHeader>
         <CardContent className="p-6 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                 <div className="space-y-2">
-                    <Label htmlFor="size">{t('add_property_form.label_size')}</Label>
-                    <Input id="size" name="size" type="number" placeholder="120" required value={size} onChange={e => setSize(e.target.value)} />
-                </div>
-                {detectedRegion === 'turkey' && (
-                  <div className="space-y-2 animate-in fade-in slide-in-from-left-2">
-                      <Label htmlFor="netSize">{t('add_property_form.label_net_size')}</Label>
-                      <Input id="netSize" name="netSize" type="number" placeholder="105" value={netSize} onChange={e => setNetSize(e.target.value)} />
-                  </div>
-                )}
+                 <div className="space-y-2"><Label htmlFor="size">{t('add_property_form.label_size')}</Label><Input id="size" type="number" placeholder="120" required value={size} onChange={e => setSize(e.target.value)} /></div>
+                {detectedRegion === 'turkey' && (<div className="space-y-2"><Label htmlFor="netSize">{t('add_property_form.label_net_size')}</Label><Input id="netSize" type="number" placeholder="105" value={netSize} onChange={e => setNetSize(e.target.value)} /></div>)}
             </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                 <div className="space-y-2">
-                    <Label htmlFor="bedrooms">{detectedRegion === 'turkey' ? t('add_property_form.label_room_layout') : t('add_property_form.label_bedrooms')}</Label>
-                    {detectedRegion === 'turkey' ? (
-                      <Select value={roomLayout} onValueChange={setRoomLayout}>
-                        <SelectTrigger id="bedrooms"><SelectValue placeholder="2+1" /></SelectTrigger>
-                        <SelectContent>
-                          {TURKEY_ROOM_LAYOUTS.map(layout => (
-                            <SelectItem key={layout} value={layout}>{layout}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <Input id="bedrooms" name="bedrooms" type="number" placeholder="2" required value={bedrooms} onChange={e => setBedrooms(e.target.value)} />
-                    )}
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="bathrooms">{t('add_property_form.label_bathrooms')}</Label>
-                    <Input id="bathrooms" name="bathrooms" type="number" placeholder="1" required value={bathrooms} onChange={e => setBathrooms(e.target.value)} />
-                </div>
+                 <div className="space-y-2"><Label htmlFor="bedrooms">{detectedRegion === 'turkey' ? t('add_property_form.label_room_layout') : t('add_property_form.label_bedrooms')}</Label>{detectedRegion === 'turkey' ? (<Select value={roomLayout} onValueChange={setRoomLayout}><SelectTrigger id="bedrooms"><SelectValue placeholder="2+1" /></SelectTrigger><SelectContent>{TURKEY_ROOM_LAYOUTS.map(layout => (<SelectItem key={layout} value={layout}>{layout}</SelectItem>))}</SelectContent></Select>) : (<Input id="bedrooms" type="number" placeholder="2" required value={bedrooms} onChange={e => setBedrooms(e.target.value)} />)}</div>
+                 <div className="space-y-2"><Label htmlFor="bathrooms">{t('add_property_form.label_bathrooms')}</Label><Input id="bathrooms" type="number" placeholder="1" required value={bathrooms} onChange={e => setBathrooms(e.target.value)} /></div>
             </div>
-
             {detectedRegion === 'turkey' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-dashed animate-in fade-in duration-500">
-                  <div className="space-y-2">
-                      <Label htmlFor="floorLevel">{t('add_property_form.label_floor_level')}</Label>
-                      <Input id="floorLevel" value={floorLevel} onChange={e => setFloorLevel(e.target.value)} placeholder="3" />
-                  </div>
-                  <div className="space-y-2">
-                      <Label htmlFor="totalFloors">{t('add_property_form.label_total_floors')}</Label>
-                      <Input id="totalFloors" type="number" value={totalFloors} onChange={e => setTotalFloors(e.target.value)} placeholder="10" />
-                  </div>
-                  <div className="space-y-2">
-                      <Label htmlFor="heatingSystem">{t('add_property_form.label_heating_system')}</Label>
-                      <Select value={heatingSystem} onValueChange={setHeatingSystem}>
-                        <SelectTrigger id="heatingSystem"><SelectValue placeholder="..." /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">Yok</SelectItem>
-                          <SelectItem value="kombi">Kombi (Doğalgaz)</SelectItem>
-                          <SelectItem value="central">Merkezi</SelectItem>
-                          <SelectItem value="underfloor">Yerden Isıtma</SelectItem>
-                          <SelectItem value="aircon">Klima</SelectItem>
-                        </SelectContent>
-                      </Select>
-                  </div>
-                  <div className="space-y-2">
-                      <Label htmlFor="occupancyStatus">{t('add_property_form.label_occupancy_status')}</Label>
-                      <Select value={occupancyStatus} onValueChange={setOccupancyStatus}>
-                        <SelectTrigger id="occupancyStatus"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="vacant">{t('occupancy_statuses.vacant')}</SelectItem>
-                          <SelectItem value="tenanted">{t('occupancy_statuses.tenanted')}</SelectItem>
-                          <SelectItem value="owner_occupied">{t('occupancy_statuses.owner_occupied')}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                  </div>
-                  <div className="space-y-2 sm:col-span-2">
-                      <Label htmlFor="monthlyFee">{t('add_property_form.label_monthly_fee')}</Label>
-                      <Input id="monthlyFee" type="number" value={monthlyFee} onChange={e => setMonthlyFee(e.target.value)} placeholder="500" />
-                  </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-dashed">
+                  <div className="space-y-2"><Label htmlFor="floorLevel">{t('add_property_form.label_floor_level')}</Label><Input id="floorLevel" value={floorLevel} onChange={e => setFloorLevel(e.target.value)} placeholder="3" /></div>
+                  <div className="space-y-2"><Label htmlFor="totalFloors">{t('add_property_form.label_total_floors')}</Label><Input id="totalFloors" type="number" value={totalFloors} onChange={e => setTotalFloors(e.target.value)} placeholder="10" /></div>
+                  <div className="space-y-2"><Label htmlFor="heatingSystem">{t('add_property_form.label_heating_system')}</Label><Select value={heatingSystem} onValueChange={setHeatingSystem}><SelectTrigger id="heatingSystem"><SelectValue placeholder="..." /></SelectTrigger><SelectContent><SelectItem value="none">Yok</SelectItem><SelectItem value="kombi">Kombi</SelectItem><SelectItem value="central">Merkezi</SelectItem><SelectItem value="underfloor">Yerden Isıtma</SelectItem><SelectItem value="aircon">Klima</SelectItem></SelectContent></Select></div>
+                  <div className="space-y-2"><Label htmlFor="occupancyStatus">{t('add_property_form.label_occupancy_status')}</Label><Select value={occupancyStatus} onValueChange={setOccupancyStatus}><SelectTrigger id="occupancyStatus"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="vacant">{t('occupancy_statuses.vacant')}</SelectItem><SelectItem value="tenanted">{t('occupancy_statuses.tenanted')}</SelectItem><SelectItem value="owner_occupied">{t('occupancy_statuses.owner_occupied')}</SelectItem></SelectContent></Select></div>
+                  <div className="space-y-2 sm:col-span-2"><Label htmlFor="monthlyFee">{t('add_property_form.label_monthly_fee')}</Label><Input id="monthlyFee" type="number" value={monthlyFee} onChange={e => setMonthlyFee(e.target.value)} placeholder="500" /></div>
               </div>
             )}
-
-            <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
-                <div className="space-y-0.5">
-                    <Label htmlFor="isFurnished">{t('add_property_form.label_is_furnished')}</Label>
-                </div>
-                <Switch id="isFurnished" checked={isFurnished} onCheckedChange={setIsFurnished} />
-            </div>
+            <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm"><Label htmlFor="isFurnished">{t('add_property_form.label_is_furnished')}</Label><Switch id="isFurnished" checked={isFurnished} onCheckedChange={setIsFurnished} /></div>
         </CardContent>
       </Card>
       
-      {/* 3. Description & Photos */}
       <Card className={!detectedRegion ? 'opacity-50 pointer-events-none' : ''}>
-          <CardHeader>
-            <CardTitle>{t('add_property_form.section_title_desc_photos')}</CardTitle>
-        </CardHeader>
+          <CardHeader><CardTitle>{t('add_property_form.section_title_desc_photos')}</CardTitle></CardHeader>
         <CardContent className="p-6 space-y-4">
-            <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                    <Label htmlFor="description">{t('add_property_form.label_description')}</Label>
-                    <Button type="button" variant="ghost" size="icon" onClick={handleToggleRecording} className="h-9 w-9">
-                        {isRecording ? <Square className="h-5 w-5 text-red-500 fill-current" /> : <Mic className="h-5 w-5" />}
-                        <span className="sr-only">{t('add_property_form.label_voice_record')}</span>
-                    </Button>
-                </div>
-                <Textarea 
-                    id="description" 
-                    name="description" 
-                    placeholder={t('add_property_form.placeholder_description')} 
-                    rows={5} 
-                    value={description} 
-                    onChange={(e) => setDescription(e.target.value)}
-                    onBlur={handleDescriptionBlur}
-                />
-                {isRecording && <p className="text-sm text-primary/80 animate-pulse text-center">{t('add_property_form.recording_status')}</p>}
-                {isGeocoding && <p className="text-sm text-primary/80 animate-pulse text-center">{t('add_property_form.geocoding_status')}</p>}
-           </div>
-           
-           <div className="space-y-2">
-            <Label htmlFor="image">{t('add_property_form.label_images')}</Label>
-            <Input 
-                id="image" 
-                name="image" 
-                type="file" 
-                accept="image/*" 
-                multiple
-                onChange={handleImageChange} 
-                className="hidden"
-                ref={fileInputRef}
-                disabled={allImagePreviews.length >= 6}
-            />
-             <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => fileInputRef.current?.click()}
-                disabled={allImagePreviews.length >= 6}
-                className="w-full"
-            >
-                <UploadCloud className="ms-2 h-5 w-5" />
-                {allImagePreviews.length > 0 ? t('add_property_form.button_change_images').replace('{count}', allImagePreviews.length.toString()) : t('add_property_form.button_select_images')}
-            </Button>
-            {allImagePreviews.length > 0 && (
-                <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    {allImagePreviews.map((preview, index) => (
-                        <div key={index} className="relative aspect-video rounded-md overflow-hidden group">
-                             <Image 
-                                src={preview} 
-                                alt={`Preview ${index + 1}`} 
-                                fill 
-                                className="object-cover"
-                                unoptimized={preview.startsWith('data:') || preview.startsWith('blob:')}
-                             />
-                             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                <Button
-                                    type="button"
-                                    variant="destructive"
-                                    size="icon"
-                                    className="h-8 w-8"
-                                    onClick={() => {
-                                      if (index < existingImageUrls.length) {
-                                        handleRemoveExistingImage(existingImageUrls[index]);
-                                      } else {
-                                        handleRemoveNewImage(index - existingImageUrls.length);
-                                      }
-                                    }}
-                                >
-                                    <Trash2 className="h-4 w-4" />
-                                    <span className="sr-only">{t('add_property_form.label_remove_image')}</span>
-                                </Button>
-                             </div>
-                        </div>
-                    ))}
-                </div>
-            )}
-           </div>
+            <div className="space-y-2"><div className="flex justify-between items-center"><Label htmlFor="description">{t('add_property_form.label_description')}</Label><Button type="button" variant="ghost" size="icon" onClick={handleToggleRecording} className="h-9 w-9">{isRecording ? <Square className="h-5 w-5 text-red-500 fill-current" /> : <Mic className="h-5 w-5" />}</Button></div><Textarea id="description" placeholder={t('add_property_form.placeholder_description')} rows={5} value={description} onChange={(e) => setDescription(e.target.value)} onBlur={handleDescriptionBlur}/>{isRecording && <p className="text-sm text-primary/80 animate-pulse text-center">{t('add_property_form.recording_status')}</p>}{isGeocoding && <p className="text-sm text-primary/80 animate-pulse text-center">{t('add_property_form.geocoding_status')}</p>}</div>
+           <div className="space-y-2"><Label htmlFor="image">{t('add_property_form.label_images')}</Label><Input id="image" type="file" accept="image/*" multiple onChange={handleImageChange} className="hidden" ref={fileInputRef} disabled={allImagePreviews.length >= 6} /><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={allImagePreviews.length >= 6} className="w-full"><UploadCloud className="ms-2 h-5 w-5" />{allImagePreviews.length > 0 ? t('add_property_form.button_change_images').replace('{count}', allImagePreviews.length.toString()) : t('add_property_form.button_select_images')}</Button>{allImagePreviews.length > 0 && (<div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">{allImagePreviews.map((preview, index) => (<div key={index} className="relative aspect-video rounded-md overflow-hidden group"><Image src={preview} alt="Preview" fill className="object-cover" unoptimized={preview.startsWith('data:') || preview.startsWith('blob:')} /><div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Button type="button" variant="destructive" size="icon" className="h-8 w-8" onClick={() => { if (index < existingImageUrls.length) handleRemoveExistingImage(existingImageUrls[index]); else handleRemoveNewImage(index - existingImageUrls.length); }}><Trash2 className="h-4 w-4" /></Button></div></div>))}</div>)}</div>
         </CardContent>
       </Card>
 
-      {/* 4. Map Location */}
       <Card className={!detectedRegion ? 'opacity-50 pointer-events-none' : ''}>
-        <CardHeader>
-            <CardTitle>{t('add_property_form.label_map_location')}</CardTitle>
-        </CardHeader>
-        <CardContent className="p-6">
-            <div className="space-y-2">
-              {!mapboxToken || mapboxToken === 'YOUR_MAPBOX_TOKEN_HERE' || mapboxToken === '' ? (
-                <div className="text-sm text-center p-4 bg-muted/50 rounded-md border border-dashed">
-                  <p className="text-muted-foreground">{t('map.unavailable_short_description')}</p>
-                </div>
-              ) : (
-                <div className="h-64 w-full rounded-md overflow-hidden border">
-                   <Map
-                      ref={mapRef}
-                      mapboxAccessToken={mapboxToken}
-                      initialViewState={{
-                        longitude: propertyToEdit?.location?.lng || 51.3890,
-                        latitude: propertyToEdit?.location?.lat || 35.6892,
-                        zoom: 10,
-                      }}
-                      mapStyle="mapbox://styles/mapbox/streets-v11"
-                      style={{ width: '100%', height: '100%' }}
-                      onClick={handleMapClick}
-                      onLoad={handleMapLoad}
-                  >
-                    {markerLocation && (
-                       <Marker longitude={markerLocation.lng} latitude={markerLocation.lat} anchor="bottom" >
-                         <MapPin className="w-8 h-8 text-red-500 fill-current" />
-                       </Marker>
-                    )}
-                  </Map>
-                </div>
-              )}
-               <p className="text-xs text-muted-foreground text-center">{t('add_property_form.info_map_click')}</p>
-            </div>
-        </CardContent>
+        <CardHeader><CardTitle>{t('add_property_form.label_map_location')}</CardTitle></CardHeader>
+        <CardContent className="p-6"><div className="space-y-2">{!mapboxToken || mapboxToken === 'YOUR_MAPBOX_TOKEN_HERE' || mapboxToken === '' ? (<div className="text-sm text-center p-4 bg-muted/50 rounded-md border border-dashed"><p className="text-muted-foreground">{t('map.unavailable_short_description')}</p></div>) : (<div className="h-64 w-full rounded-md overflow-hidden border"><Map ref={mapRef} mapboxAccessToken={mapboxToken} initialViewState={{ longitude: propertyToEdit?.location?.lng || 51.3890, latitude: propertyToEdit?.location?.lat || 35.6892, zoom: 10 }} mapStyle="mapbox://styles/mapbox/streets-v11" style={{ width: '100%', height: '100%' }} onClick={handleMapClick} onLoad={handleMapLoad}>{markerLocation && (<Marker longitude={markerLocation.lng} latitude={markerLocation.lat} anchor="bottom" ><MapPin className="w-8 h-8 text-red-500 fill-current" /></Marker>)}</Map></div>)}<p className="text-xs text-muted-foreground text-center">{t('add_property_form.info_map_click')}</p></div></CardContent>
       </Card>
 
-      {/* 5. Legal & Investment Details (Proportional to Location) */}
-      {markerLocation && (
-        <Card className="animate-in fade-in slide-in-from-top-4 duration-500">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Landmark className="h-5 w-5 text-primary" />
-              {t('property_detail.investment_title')}
-            </CardTitle>
-            <CardDescription>
-              {t('add_property_form.section_desc_legal')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-6 space-y-4">
-            <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                    <Label htmlFor="deedStatus">{t('add_property_form.label_deed_status')}</Label>
-                    <Tooltip>
-                        <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
-                        <TooltipContent><p>{t('add_property_form.tooltip_deed_status')}</p></TooltipContent>
-                    </Tooltip>
-                </div>
-                <Select value={deedStatus} onValueChange={(v) => setDeedStatus(v)} required>
-                    <SelectTrigger id="deedStatus"><SelectValue/></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="ready">{t('deed_statuses.ready')}</SelectItem>
-                        <SelectItem value="under_construction">{t('deed_statuses.under_construction')}</SelectItem>
-                        <SelectItem value="not_applicable">{t('deed_statuses.not_applicable')}</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-            
-            {(detectedRegion === 'turkey' || detectedRegion === 'uae') && (
-              <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm bg-accent/5">
-                  <div className="flex items-center gap-2">
-                      <Label htmlFor="suitableForCitizenship">{t('add_property_form.label_suitable_for_citizenship')}</Label>
-                      <Tooltip>
-                          <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
-                          <TooltipContent><p>{t('add_property_form.tooltip_suitable_for_citizenship')}</p></TooltipContent>
-                      </Tooltip>
-                  </div>
-                  <Switch id="suitableForCitizenship" checked={suitableForCitizenship} onCheckedChange={setSuitableForCitizenship} />
-              </div>
-            )}
+      {markerLocation && (<Card className="animate-in fade-in slide-in-from-top-4"><CardHeader><CardTitle className="flex items-center gap-2"><Landmark className="h-5 w-5 text-primary" />{t('property_detail.investment_title')}</CardTitle><CardDescription>{t('add_property_form.section_desc_legal')}</CardDescription></CardHeader><CardContent className="p-6 space-y-4"><div className="space-y-2"><div className="flex items-center gap-2"><Label htmlFor="deedStatus">{t('add_property_form.label_deed_status')}</Label><Tooltip><TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger><TooltipContent><p>{t('add_property_form.tooltip_deed_status')}</p></TooltipContent></Tooltip></div><Select value={deedStatus} onValueChange={setDeedStatus} required><SelectTrigger id="deedStatus"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="ready">{t('deed_statuses.ready')}</SelectItem><SelectItem value="under_construction">{t('deed_statuses.under_construction')}</SelectItem><SelectItem value="not_applicable">{t('deed_statuses.not_applicable')}</SelectItem></SelectContent></Select></div>{(detectedRegion === 'turkey' || detectedRegion === 'uae') && (<div className="flex items-center justify-between rounded-lg border p-3 shadow-sm bg-accent/5"><div className="flex items-center gap-2"><Label htmlFor="suitableForCitizenship">{t('add_property_form.label_suitable_for_citizenship')}</Label><Tooltip><TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger><TooltipContent><p>{t('add_property_form.tooltip_suitable_for_citizenship')}</p></TooltipContent></Tooltip></div><Switch id="suitableForCitizenship" checked={suitableForCitizenship} onCheckedChange={setSuitableForCitizenship} /></div>)}{detectedRegion === 'uae' && (<div className="space-y-2"><div className="flex items-center gap-2"><Label htmlFor="reraPermitNumber">{t('add_property_form.label_rera')}</Label><Tooltip><TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger><TooltipContent><p>{t('add_property_form.tooltip_rera')}</p></TooltipContent></Tooltip></div><Input id="reraPermitNumber" placeholder="e.g. 1234567890" value={reraPermitNumber} onChange={e => setReraPermitNumber(e.target.value)} /></div>)}</CardContent></Card>)}
 
-            {detectedRegion === 'uae' && (
-              <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                      <Label htmlFor="reraPermitNumber">{t('add_property_form.label_rera')}</Label>
-                      <Tooltip>
-                          <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
-                          <TooltipContent><p>{t('add_property_form.tooltip_rera')}</p></TooltipContent>
-                      </Tooltip>
-                  </div>
-                  <Input 
-                    id="reraPermitNumber" 
-                    name="reraPermitNumber" 
-                    placeholder="e.g. 1234567890"
-                    value={reraPermitNumber} 
-                    onChange={e => setReraPermitNumber(e.target.value)} 
-                  />
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* 6. Pricing (Automatic AI Estimation) */}
       <Card className={!detectedRegion ? 'opacity-50 pointer-events-none' : ''}>
-         <CardHeader>
-            <CardTitle>{t('add_property_form.section_title_pricing')}</CardTitle>
-            <CardDescription>{t('add_property_form.section_desc_pricing')}</CardDescription>
-        </CardHeader>
+         <CardHeader><CardTitle>{t('add_property_form.section_title_pricing')}</CardTitle><CardDescription>{t('add_property_form.section_desc_pricing')}</CardDescription></CardHeader>
         <CardContent className="p-6 space-y-4">
-            {transactionType === 'sale' ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="price">{t('add_property_form.label_price_sale')}</Label>
-                        <Input id="price" name="price" placeholder={t('add_property_form.placeholder_price')} required type="text" inputMode='numeric' value={price} onChange={e => setPrice(e.target.value)} />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="currency">{t('currency_label')}</Label>
-                        <Select value={currency} onValueChange={(value) => setCurrency(value as any)} required>
-                            <SelectTrigger id="currency"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="toman">{t('currencies.toman')}</SelectItem>
-                                <SelectItem value="lira">{t('currencies.lira')}</SelectItem>
-                                <SelectItem value="usd">{t('currencies.usd')}</SelectItem>
-                                <SelectItem value="eur">{t('currencies.eur')}</SelectItem>
-                                <SelectItem value="aed">{t('currencies.aed')}</SelectItem>
-                                <SelectItem value="rub">{t('currencies.rub')}</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-            ) : (
-                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                     <div className="space-y-2">
-                        <Label htmlFor="rentPrice">{t('add_property_form.label_price_rent')}</Label>
-                        <Input id="rentPrice" name="rentPrice" placeholder={t('add_property_form.placeholder_price_rent')} required type="text" inputMode='numeric' value={rentPrice} onChange={e => setRentPrice(e.target.value)} />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="deposit">{t('add_property_form.label_deposit')}</Label>
-                        <Input id="deposit" name="deposit" placeholder={t('add_property_form.placeholder_deposit')} type="text" inputMode='numeric' value={deposit} onChange={e => setDeposit(e.target.value)} />
-                    </div>
-                     <div className="space-y-2 sm:col-span-2">
-                        <Label htmlFor="currency_rent">{t('currency_label')}</Label>
-                        <Select value={currency} onValueChange={(value) => setCurrency(value as any)} required>
-                            <SelectTrigger id="currency_rent"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="toman">{t('currencies.toman')}</SelectItem>
-                                <SelectItem value="lira">{t('currencies.lira')}</SelectItem>
-                                <SelectItem value="usd">{t('currencies.usd')}</SelectItem>
-                                <SelectItem value="eur">{t('currencies.eur')}</SelectItem>
-                                <SelectItem value="aed">{t('currencies.aed')}</SelectItem>
-                                <SelectItem value="rub">{t('currencies.rub')}</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-            )}
-
-            {/* Smart Price Guide Section (Automatic) */}
+            {transactionType === 'sale' ? (<div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="price">{t('add_property_form.label_price_sale')}</Label><Input id="price" placeholder={t('add_property_form.placeholder_price')} required type="text" inputMode='numeric' value={price} onChange={e => setPrice(e.target.value)} /></div><div className="space-y-2"><Label htmlFor="currency">{t('currency_label')}</Label><Select value={currency} onValueChange={(value) => setCurrency(value as any)} required><SelectTrigger id="currency"><SelectValue /></SelectTrigger><SelectContent>{['toman', 'lira', 'usd', 'eur', 'aed', 'rub'].map(c => (<SelectItem key={c} value={c}>{t(`currencies.${c}`)}</SelectItem>))}</SelectContent></Select></div></div>) : (<div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="rentPrice">{t('add_property_form.label_price_rent')}</Label><Input id="rentPrice" placeholder={t('add_property_form.placeholder_price_rent')} required type="text" inputMode='numeric' value={rentPrice} onChange={e => setRentPrice(e.target.value)} /></div><div className="space-y-2"><Label htmlFor="deposit">{t('add_property_form.label_deposit')}</Label><Input id="deposit" placeholder={t('add_property_form.placeholder_deposit')} type="text" inputMode='numeric' value={deposit} onChange={e => setDeposit(e.target.value)} /></div><div className="space-y-2 sm:col-span-2"><Label htmlFor="currency_rent">{t('currency_label')}</Label><Select value={currency} onValueChange={(value) => setCurrency(value as any)} required><SelectTrigger id="currency_rent"><SelectValue /></SelectTrigger><SelectContent>{['toman', 'lira', 'usd', 'eur', 'aed', 'rub'].map(c => (<SelectItem key={c} value={c}>{t(`currencies.${c}`)}</SelectItem>))}</SelectContent></Select></div></div>)}
             <div className="pt-4 border-t border-dashed">
-                {isEstimatingPrice && (
-                    <div className="flex items-center justify-center gap-2 p-4 bg-muted/30 rounded-lg animate-pulse">
-                        <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                        <span className="text-sm text-muted-foreground">{t('add_property_form.analyzing')}</span>
-                    </div>
-                )}
-                
-                {suggestedPrice && !isEstimatingPrice && (
-                    <div className="mt-2 p-4 bg-primary/5 rounded-lg border border-primary/10 animate-in fade-in slide-in-from-top-2">
-                        <div className="flex items-center gap-2 mb-2">
-                            <Sparkles className="h-4 w-4 text-primary" />
-                            <h4 className="font-bold text-sm text-primary">{t('add_property_form.estimate_result_title')}</h4>
-                        </div>
-                        <p className="text-lg font-black text-primary">
-                            {new Intl.NumberFormat(locale).format(suggestedPrice.suggestedMin)} - {new Intl.NumberFormat(locale).format(suggestedPrice.suggestedMax)} {t(`currencies.${currency}`)}
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-2 leading-relaxed italic">
-                            {suggestedPrice.reasoning[language] || suggestedPrice.reasoning.fa}
-                        </p>
-                    </div>
-                )}
-                
-                {!markerLocation && !isEstimatingPrice && (
-                    <p className="text-[10px] text-muted-foreground text-center mt-2">
-                        {t('add_property_form.estimate_price_location_required')}
-                    </p>
-                )}
+                {isEstimatingPrice && (<div className="flex items-center justify-center gap-2 p-4 bg-muted/30 rounded-lg animate-pulse"><Loader2 className="h-4 w-4 animate-spin text-primary" /><span className="text-sm text-muted-foreground">{t('add_property_form.analyzing')}</span></div>)}
+                {suggestedPrice && !isEstimatingPrice && (<div className="mt-2 p-4 bg-primary/5 rounded-lg border border-primary/10 animate-in fade-in slide-in-from-top-2"><div className="flex items-center gap-2 mb-2"><Sparkles className="h-4 w-4 text-primary" /><h4 className="font-bold text-sm text-primary">{t('add_property_form.estimate_result_title')}</h4></div><p className="text-lg font-black text-primary">{new Intl.NumberFormat(locale).format(suggestedPrice.suggestedMin)} - {new Intl.NumberFormat(locale).format(suggestedPrice.suggestedMax)} {t(`currencies.${currency}`)}</p><p className="text-xs text-muted-foreground mt-2 leading-relaxed italic">{suggestedPrice.reasoning[language] || suggestedPrice.reasoning.fa}</p></div>)}
+                {!markerLocation && !isEstimatingPrice && (<p className="text-[10px] text-muted-foreground text-center mt-2">{t('add_property_form.estimate_price_location_required')}</p>)}
             </div>
         </CardContent>
       </Card>
       
-      <div className="px-6">
-        <SubmitButton isSubmitting={isSubmitting} submissionStep={submissionStep} isEditMode={isEditMode} t={t} uploadProgress={uploadProgress} />
-      </div>
+      <div className="px-6"><SubmitButton isSubmitting={isSubmitting} submissionStep={submissionStep} isEditMode={isEditMode} t={t} uploadProgress={uploadProgress} /></div>
 
       <AlertDialog open={isLocationConflictDialogOpen} onOpenChange={setIsLocationConflictDialogOpen}>
-        <AlertDialogContent>
-            <AlertDialogHeader>
-                <AlertDialogTitle>{t('add_property_form.dialog_conflict_title')}</AlertDialogTitle>
-                <AlertDialogDescription>
-                    {t('add_property_form.dialog_conflict_desc')}
-                </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter className="flex-col-reverse gap-2 pt-2 sm:flex-row-reverse">
-                <AlertDialogCancel>{t('add_property_form.dialog_conflict_cancel')}</AlertDialogCancel>
-                <AlertDialogAction onClick={() => handleResolveConflict('user')}>
-                    {t('add_property_form.dialog_conflict_confirm_user')}
-                </AlertDialogAction>
-                <Button variant="secondary" onClick={() => handleResolveConflict('ai')}>
-                    {t('add_property_form.dialog_conflict_confirm_ai')}
-                </Button>
-            </AlertDialogFooter>
-        </AlertDialogContent>
+        <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t('add_property_form.dialog_conflict_title')}</AlertDialogTitle><AlertDialogDescription>{t('add_property_form.dialog_conflict_desc')}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter className="flex-col-reverse gap-2 pt-2 sm:flex-row-reverse"><AlertDialogCancel>{t('add_property_form.dialog_conflict_cancel')}</AlertDialogCancel><AlertDialogAction onClick={() => handleResolveConflict('user')}>{t('add_property_form.dialog_conflict_confirm_user')}</AlertDialogAction><Button variant="secondary" onClick={() => handleResolveConflict('ai')}>{t('add_property_form.dialog_conflict_confirm_ai')}</Button></AlertDialogFooter></AlertDialogContent>
       </AlertDialog>
     </form>
     </TooltipProvider>

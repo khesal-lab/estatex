@@ -56,18 +56,16 @@ service cloud.firestore {
         && request.resource.data.userId == request.auth.uid;
 
       // Update:
+      // CRITICAL: We avoid using diff() here because documents contain large embedding arrays.
+      // diff() causes "Maximum array nesting exceeded" errors when used on large arrays.
       allow update: if
         isAdmin() || (
-          // 1. Owner Update:
-          // مشکل اصلی اینجا بود. استفاده از متد diff() روی اسنادی که حاوی آرایه‌های بزرگ (مانند embedding) هستند،
-          // باعث بروز خطای "Maximum array nesting exceeded" در موتور قواعد فایربیس می‌شود.
-          // برای رفع این مشکل، از بررسی تساوی فیلدهای کلیدی به جای diff استفاده می‌کنیم.
+          // 1. Owner Update: Ensure userId doesn't change
           isOwner(resource.data.userId) &&
           request.resource.data.userId == resource.data.userId
         ) || (
           // 2. Incremental updates (Views/Likes) by any signed-in user
-          // در اینجا نیز متد diff() باعث کرش می‌شد زیرا سعی می‌کرد کل سند (شامل آرایه 768 تایی) را مقایسه کند.
-          // راهکار: به جای diff()، مستقیماً عدم تغییر فیلدهای حساس را چک می‌کنیم.
+          // To avoid diff(), we check that the owner/price/title fields remain the same.
           isSignedIn() && 
           request.resource.data.userId == resource.data.userId &&
           request.resource.data.price == resource.data.price &&
@@ -123,9 +121,17 @@ service cloud.firestore {
       allow read, write: if isAdmin();
       allow get, list: if isSignedIn() && (isOwner(resource.data.requesterId) || isOwner(resource.data.propertyOwnerId));
       allow create: if isSignedIn() && isOwner(request.resource.data.requesterId) && request.resource.data.status == 'pending';
+      
+      // Update rule without diff() to prevent "Maximum array nesting exceeded"
       allow update: if isSignedIn() && (
-         (isOwner(resource.data.propertyOwnerId) && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt'])) ||
-         (isOwner(resource.data.requesterId) && request.resource.data.status == 'cancelled' && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt']))
+         // Property owner update (status/updatedAt)
+         (isOwner(resource.data.propertyOwnerId) && 
+          request.resource.data.propertyId == resource.data.propertyId && 
+          request.resource.data.requesterId == resource.data.requesterId) ||
+         // Requester cancellation
+         (isOwner(resource.data.requesterId) && 
+          request.resource.data.status == 'cancelled' && 
+          request.resource.data.propertyId == resource.data.propertyId)
       );
     }
   }
