@@ -55,14 +55,12 @@ service cloud.firestore {
       allow create: if isSignedIn()
         && request.resource.data.userId == request.auth.uid;
 
-      // Update:
-      // Minimalist update rule to prevent "Maximum array nesting exceeded"
-      // We allow the update if the user is the owner OR an admin.
-      // For views/likes (public non-owner updates), we allow them as long as the userId field is unchanged.
+      // Update: 
+      // Simplified to check ownership against EXISTING data to avoid deep scans of merged data
       allow update: if
         isAdmin() || (
           isSignedIn() && 
-          request.resource.data.userId == resource.data.userId
+          resource.data.userId == request.auth.uid
         );
 
       allow delete: if isAdmin() || isOwner(resource.data.userId);

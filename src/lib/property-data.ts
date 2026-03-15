@@ -65,9 +65,8 @@ export type Property = {
   createdAt: Timestamp;
   aiAnalysis?: AIAnalysis;
   aiSummary?: LocalizedString;
-  embedding?: {
-    values: number[];
-  };
+  // Embedding is stored as a string to bypass Firestore Security Rules nesting limits
+  embedding?: string | { values: number[] } | number[];
   viewCount?: number;
   likeCount?: number;
   

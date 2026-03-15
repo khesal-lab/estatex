@@ -122,6 +122,16 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
     return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
+function parseEmbedding(emb: any): number[] {
+  if (!emb) return [];
+  if (typeof emb === 'string') {
+    return emb.split(',').map(Number);
+  }
+  if (Array.isArray(emb)) return emb;
+  if (emb?.values && Array.isArray(emb.values)) return emb.values;
+  return [];
+}
+
 export default function PropertyDetailPage() {
   const params = useParams();
   const id = params.id as string;
@@ -153,21 +163,24 @@ export default function PropertyDetailPage() {
         viewCount: increment(1)
       }).catch(err => {
         // This is a non-critical operation, so we can fail silently.
-        // Log to console for debugging purposes.
         console.warn("Failed to increment view count:", err.message);
       });
     }
   }, [propertyRef, isLoading]);
 
   useEffect(() => {
-    const currentEmbedding = property?.embedding?.values;
-    if (property && currentEmbedding && allProperties) {
+    const currentEmbedding = parseEmbedding(property?.embedding);
+    if (property && currentEmbedding.length > 0 && allProperties) {
         const similar = allProperties
-            .filter(p => p.id !== property.id && p.embedding?.values)
-            .map(p => ({
-                ...p,
-                similarity: cosineSimilarity(currentEmbedding, p.embedding!.values)
-            }))
+            .filter(p => p.id !== property.id)
+            .map(p => {
+                const pEmb = parseEmbedding(p.embedding);
+                if (pEmb.length === 0) return { ...p, similarity: 0 };
+                return {
+                    ...p,
+                    similarity: cosineSimilarity(currentEmbedding, pEmb)
+                };
+            })
             .filter(p => p.similarity > 0.7) // Similarity threshold
             .sort((a, b) => b.similarity - a.similarity)
             .slice(0, 10); // Take top 10
@@ -387,7 +400,7 @@ export default function PropertyDetailPage() {
             {(property.features?.[language] && property.features[language].length > 0) && (
                 <div className="mt-6">
                     <h3 className="font-bold text-lg">{t('property_detail.features_title')}</h3>
-                    <div className="flex flex-wrap gap-2 mt-2">
+                    <div className="flex wrap gap-2 mt-2">
                     {property.features[language].map((feature, index) => (
                         <Badge key={index} variant="secondary">{feature}</Badge>
                     ))}

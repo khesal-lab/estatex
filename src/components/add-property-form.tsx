@@ -459,7 +459,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   }, [size, title, markerLocation, newImages, description, propertyType, transactionType, bedrooms]);
 
   // Use a stable dependency list for the watcher.
-  // DO NOT include handleEstimatePrice in dependencies if it changes frequently (e.g. during state updates)
   useEffect(() => {
     if (!markerLocation || !size || !title) return;
 
@@ -471,7 +470,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   }, [markerLocation?.lat, markerLocation?.lng, size, bedrooms, transactionType, title, handleEstimatePrice]);
 
 
- const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user || !userDocRef) return;
     
@@ -537,7 +536,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           description: normalizeLocalizedString(analysisResult.description),
           features: normalizeLocalizedStringArray(analysisResult.suggestedFeatures),
           aiSummary: normalizeLocalizedString(analysisResult.summary),
-          embedding: { values: embeddingArray }, // Wrapped in an object to prevent Firestore SDK nesting errors
+          // Store embedding as a comma-separated string to bypass Firestore nesting limits in rules
+          embedding: embeddingArray.join(','),
           transactionType,
           propertyType,
           size: validatedFields.data.size,
@@ -564,7 +564,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           location: markerLocation || null,
       };
       
-      // Deep clone and clean the object to ensure only simple properties are sent
+      // Deep clone and clean the object
       const sanitizedPropertyData = JSON.parse(JSON.stringify(propertyData, (key, value) => {
           return value === undefined ? null : value;
       }));

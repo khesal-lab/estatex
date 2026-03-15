@@ -42,6 +42,16 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
   return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
+function parseEmbedding(emb: any): number[] {
+  if (!emb) return [];
+  if (typeof emb === 'string') {
+    return emb.split(',').map(Number);
+  }
+  if (Array.isArray(emb)) return emb;
+  if (emb?.values && Array.isArray(emb.values)) return emb.values;
+  return [];
+}
+
 type PropertyWithSimilarity = Property & { similarity?: number };
 
 
@@ -76,9 +86,9 @@ function HomeContent() {
       const results = allProperties
         .map(property => {
           let similarity = 0;
-          // Calculate semantic similarity if embedding is available (wrapped in values object)
-          const embeddingValues = property.embedding?.values;
-          if (embeddingValues && embeddingValues.length > 0) {
+          // Calculate semantic similarity from parsed embedding
+          const embeddingValues = parseEmbedding(property.embedding);
+          if (embeddingValues.length > 0) {
             similarity = cosineSimilarity(state.embedding!, embeddingValues);
           }
           
