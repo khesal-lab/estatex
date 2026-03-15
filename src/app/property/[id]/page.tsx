@@ -155,6 +155,9 @@ export default function PropertyDetailPage() {
   const [visitRequestSent, setVisitRequestSent] = useState(false);
   const viewCountedRef = useRef(false);
 
+  // Determine direction based on language
+  const dir = ['fa', 'ar'].includes(language) ? 'rtl' : 'ltr';
+
   useEffect(() => {
     // Increment view count once per page load when data is available
     if (propertyRef && !isLoading && !viewCountedRef.current) {
@@ -298,7 +301,7 @@ export default function PropertyDetailPage() {
     <div className="container mx-auto max-w-4xl py-8 px-4">
       <Card className="overflow-hidden">
         <CardHeader className="p-0 relative">
-           <Carousel className="w-full" opts={{ direction: 'rtl', loop: true }}>
+           <Carousel className="w-full" opts={{ direction: dir, loop: true }}>
               <CarouselContent>
                 {images.map((url, index) => (
                   <CarouselItem key={index}>
