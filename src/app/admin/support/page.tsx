@@ -23,9 +23,7 @@ type SupportTicket = {
   userDisplayName: string;
   subject: string;
   status: 'open' | 'closed';
-  lastUpdatedAt: {
-    toDate: () => Date;
-  };
+  lastUpdatedAt: any;
 };
 
 const dateLocales: Record<string, Locale> = {
@@ -41,7 +39,6 @@ export default function AdminSupportPage() {
   const { t, language } = useLanguage();
   const { isAdmin } = useAdmin();
 
-  // کوئری فقط در صورتی اجرا می‌شود که کاربر ادمین باشد تا از خطای عدم دسترسی جلوگیری شود
   const ticketsRef = useMemo(() => {
     if (!isAdmin) return null;
     return query(collection(firestore, 'supportTickets'), orderBy('lastUpdatedAt', 'desc'));
@@ -70,28 +67,36 @@ export default function AdminSupportPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {tickets.map((ticket) => (
-                  <TableRow key={ticket.id}>
-                    <TableCell>
-                      <div className="font-medium">{ticket.userDisplayName}</div>
-                      <div className="text-sm text-muted-foreground">{ticket.userEmail}</div>
-                    </TableCell>
-                    <TableCell>{ticket.subject}</TableCell>
-                    <TableCell>
-                      <Badge variant={ticket.status === 'open' ? 'destructive' : 'secondary'}>
-                        {t(`support.status_${ticket.status}`)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {ticket.lastUpdatedAt ? formatDistanceToNow(ticket.lastUpdatedAt.toDate(), { addSuffix: true, locale: dateLocales[language] }) : '---'}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/admin/support/${ticket.id}`}>{t('admin.support.view_ticket_button')}</Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {tickets.map((ticket) => {
+                  const safeDate = ticket.lastUpdatedAt && typeof ticket.lastUpdatedAt.toDate === 'function' 
+                    ? ticket.lastUpdatedAt.toDate() 
+                    : (ticket.lastUpdatedAt as any)?.seconds 
+                      ? new Date((ticket.lastUpdatedAt as any).seconds * 1000) 
+                      : null;
+
+                  return (
+                    <TableRow key={ticket.id}>
+                      <TableCell>
+                        <div className="font-medium">{ticket.userDisplayName}</div>
+                        <div className="text-sm text-muted-foreground">{ticket.userEmail}</div>
+                      </TableCell>
+                      <TableCell>{ticket.subject}</TableCell>
+                      <TableCell>
+                        <Badge variant={ticket.status === 'open' ? 'destructive' : 'secondary'}>
+                          {t(`support.status_${ticket.status}`)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {safeDate ? formatDistanceToNow(safeDate, { addSuffix: true, locale: dateLocales[language] }) : '---'}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/admin/support/${ticket.id}`}>{t('admin.support.view_ticket_button')}</Link>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>

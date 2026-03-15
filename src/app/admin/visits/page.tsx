@@ -32,7 +32,6 @@ export default function AdminVisitsPage() {
   const { toast } = useToast();
   const { isAdmin } = useAdmin();
   
-  // کوئری فقط در صورتی اجرا می‌شود که کاربر ادمین باشد
   const visitsQuery = useMemo(() => {
     if (!isAdmin) return null;
     return query(collection(firestore, 'visitRequests'), orderBy('requestedAt', 'desc'));
@@ -79,39 +78,47 @@ export default function AdminVisitsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {visits.map((visit) => (
-                  <TableRow key={visit.id}>
-                    <TableCell>
-                      <Link href={`/property/${visit.propertyId}`} className="font-medium hover:underline text-primary">
-                        {visit.propertyTitle}
-                      </Link>
-                    </TableCell>
-                    <TableCell>
-                      <div className="font-medium">{visit.requesterName}</div>
-                      <div className="text-sm text-muted-foreground">{visit.requesterEmail}</div>
-                    </TableCell>
-                    <TableCell>
-                      {visit.requestedAt && format(visit.requestedAt.toDate(), 'PPP', { locale: dateLocales[language] })}
-                    </TableCell>
-                    <TableCell>
-                      <Select
-                        value={visit.status}
-                        onValueChange={(value) => handleStatusChange(visit.id, value as any)}
-                        disabled={updatingStatus === visit.id}
-                      >
-                        <SelectTrigger className="w-[180px]">
-                           {updatingStatus === visit.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <SelectValue />}
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="pending">{t('visits.status_pending')}</SelectItem>
-                          <SelectItem value="confirmed">{t('visits.status_confirmed')}</SelectItem>
-                          <SelectItem value="rejected">{t('visits.status_rejected')}</SelectItem>
-                          <SelectItem value="cancelled">{t('visits.status_cancelled')}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {visits.map((visit) => {
+                  const safeDate = visit.requestedAt && typeof visit.requestedAt.toDate === 'function' 
+                    ? visit.requestedAt.toDate() 
+                    : (visit.requestedAt as any)?.seconds 
+                      ? new Date((visit.requestedAt as any).seconds * 1000) 
+                      : null;
+
+                  return (
+                    <TableRow key={visit.id}>
+                      <TableCell>
+                        <Link href={`/property/${visit.propertyId}`} className="font-medium hover:underline text-primary">
+                          {visit.propertyTitle}
+                        </Link>
+                      </TableCell>
+                      <TableCell>
+                        <div className="font-medium">{visit.requesterName}</div>
+                        <div className="text-sm text-muted-foreground">{visit.requesterEmail}</div>
+                      </TableCell>
+                      <TableCell>
+                        {safeDate ? format(safeDate, 'PPP', { locale: dateLocales[language] }) : '---'}
+                      </TableCell>
+                      <TableCell>
+                        <Select
+                          value={visit.status}
+                          onValueChange={(value) => handleStatusChange(visit.id, value as any)}
+                          disabled={updatingStatus === visit.id}
+                        >
+                          <SelectTrigger className="w-[180px]">
+                             {updatingStatus === visit.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <SelectValue />}
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending">{t('visits.status_pending')}</SelectItem>
+                            <SelectItem value="confirmed">{t('visits.status_confirmed')}</SelectItem>
+                            <SelectItem value="rejected">{t('visits.status_rejected')}</SelectItem>
+                            <SelectItem value="cancelled">{t('visits.status_cancelled')}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>

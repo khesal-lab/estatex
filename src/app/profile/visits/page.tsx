@@ -127,31 +127,39 @@ export default function UserVisitsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {visits.map((visit) => (
-                    <TableRow key={visit.id}>
-                      <TableCell className="text-right">
-                        <Link href={`/property/${visit.propertyId}`} className="font-medium hover:underline text-primary">
-                          {visit.propertyTitle}
-                        </Link>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {visit.requestedAt && format(visit.requestedAt.toDate(), 'PPP', { locale: dateLocales[language] })}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Badge variant={statusVariants[visit.status]}>
-                          {t(`visits.status_${visit.status}`)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {user?.uid === visit.requesterId && ['pending', 'confirmed'].includes(visit.status) && (
-                           <Button variant="ghost" size="sm" onClick={() => openCancelDialog(visit.id)}>
-                              <X className="h-4 w-4 mr-1" />
-                              {t('profile.visits_cancel_button')}
-                            </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {visits.map((visit) => {
+                    const safeDate = visit.requestedAt && typeof visit.requestedAt.toDate === 'function' 
+                      ? visit.requestedAt.toDate() 
+                      : (visit.requestedAt as any)?.seconds 
+                        ? new Date((visit.requestedAt as any).seconds * 1000) 
+                        : null;
+
+                    return (
+                      <TableRow key={visit.id}>
+                        <TableCell className="text-right">
+                          <Link href={`/property/${visit.propertyId}`} className="font-medium hover:underline text-primary">
+                            {visit.propertyTitle}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {safeDate ? format(safeDate, 'PPP', { locale: dateLocales[language] }) : '---'}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Badge variant={statusVariants[visit.status]}>
+                            {t(`visits.status_${visit.status}`)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {user?.uid === visit.requesterId && ['pending', 'confirmed'].includes(visit.status) && (
+                             <Button variant="ghost" size="sm" onClick={() => openCancelDialog(visit.id)}>
+                                <X className="h-4 w-4 mr-1" />
+                                {t('profile.visits_cancel_button')}
+                              </Button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>

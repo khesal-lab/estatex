@@ -24,7 +24,7 @@ type SupportTicket = {
   id: string;
   subject: string;
   status: 'open' | 'closed';
-  lastUpdatedAt: { toDate: () => Date };
+  lastUpdatedAt: any;
 };
 
 const dateLocales: Record<string, Locale> = {
@@ -46,16 +46,11 @@ function NewTicketDialog({ onTicketCreated }: { onTicketCreated: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleCreateTicket = async () => {
-    // Subject must be between 3 and 200 chars and message must be non-empty per security rules.
     if (!user || subject.trim().length < 3 || subject.trim().length > 200 || !message.trim()) return;
 
     setIsCreating(true);
     try {
       const now = serverTimestamp();
-
-      // 1. Create the main ticket document first.
-      // Sequential creation is necessary because the subcollection message rule
-      // uses get() to check the parent's userId, and get() reads the committed state.
       const ticketCollectionRef = collection(firestore, 'supportTickets');
       const newTicketRef = doc(ticketCollectionRef);
       
@@ -70,8 +65,6 @@ function NewTicketDialog({ onTicketCreated }: { onTicketCreated: () => void }) {
         lastMessage: message.trim().substring(0, 50),
       });
 
-      // 2. Now that the parent ticket document is committed, create the first message.
-      // This ensures the security rule's get() check on the parent document succeeds.
       const messagesRef = collection(newTicketRef, 'messages');
       await addDoc(messagesRef, {
         senderId: user.uid,
@@ -178,25 +171,33 @@ export default function UserSupportPage() {
 
           {tickets && tickets.length > 0 && (
             <div className="flex flex-col gap-3">
-              {tickets.map((ticket) => (
-                <Link key={ticket.id} href={`/profile/support/${ticket.id}`} className="block">
-                  <div className="flex items-center justify-between rounded-lg border bg-card p-4 transition-all hover:bg-muted/50">
-                    <div className="flex items-center gap-4">
-                        <Ticket className="h-6 w-6 text-muted-foreground" />
-                        <div>
-                            <p className="font-semibold">{ticket.subject}</p>
-                            <p className="text-sm text-muted-foreground">
-                                {ticket.lastUpdatedAt ? format(ticket.lastUpdatedAt.toDate(), 'PPP', { locale: dateLocales[language] }) : '---'}
-                            </p>
-                        </div>
+              {tickets.map((ticket) => {
+                const safeDate = ticket.lastUpdatedAt && typeof ticket.lastUpdatedAt.toDate === 'function' 
+                  ? ticket.lastUpdatedAt.toDate() 
+                  : (ticket.lastUpdatedAt as any)?.seconds 
+                    ? new Date((ticket.lastUpdatedAt as any).seconds * 1000) 
+                    : null;
+
+                return (
+                  <Link key={ticket.id} href={`/profile/support/${ticket.id}`} className="block">
+                    <div className="flex items-center justify-between rounded-lg border bg-card p-4 transition-all hover:bg-muted/50">
+                      <div className="flex items-center gap-4">
+                          <Ticket className="h-6 w-6 text-muted-foreground" />
+                          <div>
+                              <p className="font-semibold">{ticket.subject}</p>
+                              <p className="text-sm text-muted-foreground">
+                                  {safeDate ? format(safeDate, 'PPP', { locale: dateLocales[language] }) : '---'}
+                              </p>
+                          </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                          <Badge variant={ticket.status === 'open' ? 'destructive' : 'secondary'}>{t(`support.status_${ticket.status}`)}</Badge>
+                          <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Badge variant={ticket.status === 'open' ? 'destructive' : 'secondary'}>{t(`support.status_${ticket.status}`)}</Badge>
-                        <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                    </div>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           )}
         </CardContent>

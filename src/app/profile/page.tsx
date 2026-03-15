@@ -198,7 +198,7 @@ function LoginPrompt() {
         }
     };
     return (
-        <div className="container mx-auto max-w-md py-8 px-4 flex flex-col items-center">
+        <div className="container mx-auto max-md py-8 px-4 flex flex-col items-center">
             <Card className="w-full text-center">
                 <CardHeader>
                     <LogIn className="mx-auto h-12 w-12 text-primary/80" />
@@ -412,11 +412,17 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
     const expiredProperties: Property[] = [];
 
     properties.forEach(p => {
-        if (!p.createdAt) {
+        const safeDate = p.createdAt && typeof p.createdAt.toDate === 'function' 
+          ? p.createdAt.toDate() 
+          : (p.createdAt as any)?.seconds 
+            ? new Date((p.createdAt as any).seconds * 1000) 
+            : null;
+
+        if (!safeDate) {
             activeProperties.push(p);
             return;
         }
-        const isExpired = now.getTime() > (p.createdAt.toDate().getTime() + thirtyDaysInMs);
+        const isExpired = now.getTime() > (safeDate.getTime() + thirtyDaysInMs);
         if (isExpired) {
             expiredProperties.push(p);
         } else {

@@ -125,8 +125,15 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
   const similarityPercentage = property.similarity != null && !isNaN(property.similarity) ? Math.round(property.similarity * 100) : null;
   const features = property.features?.[language]?.slice(0, 3) ?? [];
 
-  const timeSinceCreation = property.createdAt
-    ? formatDistanceToNow(property.createdAt.toDate(), { addSuffix: true, locale: dateLocales[language] })
+  // Safe Date conversion for Timestamps
+  const safeDate = property.createdAt && typeof property.createdAt.toDate === 'function' 
+    ? property.createdAt.toDate() 
+    : (property.createdAt as any)?.seconds 
+      ? new Date((property.createdAt as any).seconds * 1000) 
+      : null;
+
+  const timeSinceCreation = safeDate
+    ? formatDistanceToNow(safeDate, { addSuffix: true, locale: dateLocales[language] })
     : '';
     
   const handleLike = async (e: React.MouseEvent) => {
