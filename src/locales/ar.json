@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "الرئيسية",
@@ -171,6 +172,35 @@
     "toast_description": "سيتم تفعيل عرض القصص قريباً."
   },
   "add_property_form": {
+    "modern_title": "إعلان جديد",
+    "modern_subtitle": "فقط أخبرنا عن عقارك. سيتولى الذكاء الاصطناعي الباقي.",
+    "photos_label": "الصور",
+    "photos_upload_prompt": "انقر أو اسحب لرفع الصور",
+    "photos_limit_hint": "حتى ١٥ صورة بجودة عالية",
+    "story_label": "قصة العقار",
+    "voice_input_start": "إدخال صوتی",
+    "voice_input_stop": "توقف",
+    "voice_listening": "جاري الاستماع لقصتك...",
+    "analyze_button": "تحليل وتجهيز",
+    "ai_reading": "الذكاء الاصطناعي يقرأ عقارك...",
+    "review_title": "مراجعة وتأكيد",
+    "review_edit_description": "تعديل الوصف",
+    "review_confirmed_price": "السعر النهائي ({currency})",
+    "review_features_title": "الميزات المستخرجة",
+    "review_publish_button": "نشر الإعلان",
+    "review_uploading_hint": "جاري رفع الصور...",
+    "review_ai_warning": "راجع جميع التفاصيل بعناية. قد تتطلب البيانات الناتجة عن الذكاء الاصطناعي تصحيحات.",
+    "spec_labels": {
+      "type": "النوع",
+      "size": "المساحة",
+      "layout": "التخطيط",
+      "floor": "الطابق",
+      "age": "العمر",
+      "furnished": "مفروش",
+      "status": "الحالة",
+      "fee": "الرسوم"
+    },
+    "age_unit": "سنوات",
     "section_title_region": "اختر المنطقة",
     "section_desc_region": "اختر الدولة التي يقع فيها العقار.",
     "label_region": "الدولة / المنطقة",
@@ -212,7 +242,7 @@
     "label_floor_level": "رقم الطابق",
     "label_total_floors": "عدد الطوابق",
     "label_heating_system": "نظام التدفئة",
-    "label_monthly_fee": "الرسوم الشهرية (Aidat)",
+    "label_monthly_fee": "الرسوم الشهري (Aidat)",
     "label_occupancy_status": "حالة الإشغال",
     "button_estimate_price": "تخمين السعر (AI)",
     "estimate_result_title": "النطاق المقترح من AI:",

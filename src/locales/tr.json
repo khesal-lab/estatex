@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Anasayfa",
@@ -171,6 +172,35 @@
     "toast_description": "Hikaye görüntüleme yakında aktif edilecektir."
   },
   "add_property_form": {
+    "modern_title": "Yeni İlan",
+    "modern_subtitle": "Sadece mülkünüzü anlatın. Yapay zeka gerisini halleder.",
+    "photos_label": "Fotoğraflar",
+    "photos_upload_prompt": "Yüklemek için tıklayın veya sürükleyin",
+    "photos_limit_hint": "15 adet yüksek kaliteli görsele kadar",
+    "story_label": "Mülk Hikayesi",
+    "voice_input_start": "Sesli Giriş",
+    "voice_input_stop": "Durdur",
+    "voice_listening": "Hikayenizi dinliyorum...",
+    "analyze_button": "Analiz Et ve Hazırla",
+    "ai_reading": "AI mülkünüzü okuyor...",
+    "review_title": "Gözden Geçir ve Onayla",
+    "review_edit_description": "Açıklamayı Düzenle",
+    "review_confirmed_price": "Final Fiyat ({currency})",
+    "review_features_title": "Çıkartılan Özellikler",
+    "review_publish_button": "İlanı Yayınla",
+    "review_uploading_hint": "Yüksek çözünürlüklü görseller yükleniyor...",
+    "review_ai_warning": "Tüm detayları dikkatlice inceleyin. AI tarafından oluşturulan veriler düzeltme gerektirebilir.",
+    "spec_labels": {
+      "type": "Mülk Tipi",
+      "size": "Metrekare",
+      "layout": "Oda Sayısı",
+      "floor": "Kat",
+      "age": "Bina Yaşı",
+      "furnished": "Eşyalı",
+      "status": "Durum",
+      "fee": "Aidat"
+    },
+    "age_unit": "Yıl",
     "section_title_region": "Bölge Seçimi",
     "section_desc_region": "Mülkün bulunduğu ülkeyi seçin.",
     "label_region": "Ülke / Bölge",
