@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
@@ -75,24 +74,60 @@ export default function AddPropertyForm() {
   };
 
   const handleToggleRecording = () => {
-    if (isRecording) { speechRecognitionRef.current?.stop(); return; }
+    if (isRecording) { 
+      speechRecognitionRef.current?.stop(); 
+      return; 
+    }
+
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       toast({ variant: 'destructive', title: t('add_property_form.error_speech_unsupported_title') });
       return;
     }
+
     const recognition = new SpeechRecognition();
     speechRecognitionRef.current = recognition;
-    recognition.lang = language === 'fa' ? 'fa-IR' : (language === 'tr' ? 'tr-TR' : 'en-US');
+    
+    // Set language based on app context
+    const langMap: Record<string, string> = {
+      fa: 'fa-IR',
+      tr: 'tr-TR',
+      en: 'en-US',
+      ar: 'ar-SA',
+      ru: 'ru-RU'
+    };
+    recognition.lang = langMap[language] || 'en-US';
+    
     recognition.continuous = true;
     recognition.interimResults = true;
+
     recognition.onstart = () => setIsRecording(true);
     recognition.onend = () => setIsRecording(false);
+    
     recognition.onresult = (event: any) => {
-      let result = '';
-      for (let i = 0; i < event.results.length; ++i) result += event.results[i][0].transcript;
-      setDescription(prev => prev + (prev.endsWith(' ') || prev === '' ? '' : ' ') + result);
+      let finalTranscript = '';
+
+      // Only iterate from the index of the new results to avoid duplications
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript;
+        }
+      }
+
+      if (finalTranscript) {
+        setDescription(prev => {
+          const trimmedPrev = prev.trim();
+          const separator = (trimmedPrev === '' || trimmedPrev.endsWith('.')) ? ' ' : ' ';
+          return (trimmedPrev + separator + finalTranscript.trim()).trim();
+        });
+      }
     };
+
+    recognition.onerror = (event: any) => {
+      console.error('Speech recognition error', event.error);
+      setIsRecording(false);
+    };
+
     recognition.start();
   };
 
