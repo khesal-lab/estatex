@@ -42,6 +42,7 @@ export type Property = {
   monthlyFee?: number; // Aidat
   occupancyStatus?: string;
   isFurnished: boolean;
+  yearBuilt?: number;
   deedStatus?: 'ready' | 'under_construction' | 'not_applicable';
   suitableForCitizenship?: boolean;
   reraPermitNumber?: string;

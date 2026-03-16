@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "الرئيسية",
@@ -200,6 +199,7 @@
     "label_size": "المساحة الكلية (Brüt)",
     "label_net_size": "المساحة الصافية (Net)",
     "label_bedrooms": "غرف النوم",
+    "label_year_built": "سنة البناء",
     "label_room_layout": "تخطيط الغرف (X+Y)",
     "label_bathrooms": "الحمامات",
     "label_is_furnished": "مفروش",
@@ -231,7 +231,7 @@
     "error_rent_price_positive": "يجب أن يكون الإيجار الشهري موجباً.",
     "error_size_positive": "يجب أن تكون المساحة رقماً موجباً.",
     "error_max_images_title": "صور كثيرة جداً",
-    "error_max_images_desc": "يمكنك تحميل ٦ صور كحد أقصى.",
+    "error_max_images_desc": "يمكنك تحميل ١٥ صورة كحد أقصى.",
     "error_speech_unsupported_title": "متصفح غير مدعوم",
     "error_speech_unsupported_desc": "متصفحك لا يدعم التعرف على الكلام.",
     "error_speech_title": "خطأ في الكلام",
@@ -265,9 +265,9 @@
     "placeholder_description": "اكتب أو قل شيئاً عن العقار...",
     "recording_status": "جاري تسجيل الصوت...",
     "geocoding_status": "جاري البحث عن الموقع...",
-    "label_images": "صور العقار (بحد أقصى ۶ صور)",
+    "label_images": "صور العقار (بحد أقصى ۱۵ صورة)",
     "button_select_images": "اختر الصور",
-    "button_change_images": "تغيير الصور ({count}/6)",
+    "button_change_images": "تغيير الصور ({count}/15)",
     "label_remove_image": "إزالة الصورة",
     "label_map_location": "الموقع على الخريطة",
     "info_map_click": "انقر على الخريطة لتحديد الموقع.",
@@ -281,7 +281,7 @@
     "info_geocoding_not_found_title": "لم يتم العثور على الموقع",
     "info_geocoding_not_found_desc": "لم يتمكن الذكاء الاصطناعي من العثور على موقع محدد.",
     "limit_reached_title": "رصيد الإعلانات نفد",
-    "limit_reached_desc": "لتسجيل إعلان جديد، تحتاج إلى رصيد.",
+    "limit_reached_desc": "لتسجيل إعلان جدید، تحتاج إلى رصید.",
     "limit_reached_desc_short": "لقد نفد رصيد الإعلانات الخاص بك.",
     "limit_reached_contact": "احصل على رصيد"
   },
@@ -328,6 +328,7 @@
     "bedrooms": "غرف نوم",
     "bathrooms": "حمامات",
     "size": "المساحة",
+    "year_built": "سنة البناء",
     "property_type": "نوع العقار",
     "furnished": "مفروش",
     "deposit": "تأمين",

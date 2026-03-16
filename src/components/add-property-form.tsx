@@ -120,6 +120,7 @@ const createFormSchema = (t: (key: string) => string, transactionType: 'sale' | 
         title: z.string().min(3, { message: t('add_property_form.error_title_min') }),
         description: z.string().optional(),
         size: z.preprocess(val => Number(String(val).trim() || '0'), z.number().positive({ message: t('add_property_form.error_size_positive') })),
+        yearBuilt: z.preprocess(val => val === '' ? undefined : Number(val), z.number().optional()),
         bedrooms: z.preprocess(val => Number(String(val).trim() || '0'), z.number().min(0)),
         bathrooms: z.preprocess(val => Number(String(val).trim() || '0'), z.number().min(0)),
     };
@@ -187,6 +188,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const [deposit, setDeposit] = useState('');
   const [currency, setCurrency] = useState('toman');
   const [size, setSize] = useState('');
+  const [yearBuilt, setYearBuilt] = useState('');
   const [netSize, setNetSize] = useState('');
   const [bedrooms, setBedrooms] = useState('');
   const [roomLayout, setRoomLayout] = useState('');
@@ -270,6 +272,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       setDeposit(propertyToEdit.deposit?.toString() || '');
       setCurrency(propertyToEdit.currency || 'toman');
       setSize(propertyToEdit.size?.toString() || '');
+      setYearBuilt(propertyToEdit.yearBuilt?.toString() || '');
       setNetSize(propertyToEdit.netSize?.toString() || '');
       setBedrooms(propertyToEdit.bedrooms?.toString() || '');
       setRoomLayout(propertyToEdit.roomLayout || '');
@@ -302,7 +305,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     const selectedFiles = Array.from(files);
     const currentTotal = existingImageUrls.length + newImages.length;
 
-    if (currentTotal + selectedFiles.length > 6) {
+    if (currentTotal + selectedFiles.length > 15) {
         toast({ variant: "destructive", title: t('add_property_form.error_max_images_title'), description: t('add_property_form.error_max_images_desc') });
         if (fileInputRef.current) fileInputRef.current.value = '';
         return;
@@ -453,7 +456,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
               bedrooms: data.bedrooms,
           }));
 
-        const thumbnailPromises = newImages.map(img => generateAIThumbnail(img.file));
+        // Limit to 6 photos for AI analysis
+        const thumbnailPromises = newImages.slice(0, 6).map(img => generateAIThumbnail(img.file));
         const photoDataUris = await Promise.all(thumbnailPromises);
 
         const result = await estimatePropertyPrice({
@@ -494,7 +498,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     if (!user || !userDocRef) return;
     
     const FormSchema = createFormSchema(t, transactionType);
-    const dataToValidate = { title, description, size, bedrooms, bathrooms, ...(transactionType === 'sale' ? { price } : { rentPrice, deposit }) };
+    const dataToValidate = { title, description, size, bedrooms, bathrooms, yearBuilt, ...(transactionType === 'sale' ? { price } : { rentPrice, deposit }) };
     const validatedFields = FormSchema.safeParse(dataToValidate);
 
     if (!validatedFields.success) {
@@ -514,7 +518,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       const originalTitle = validatedFields.data.title;
 
       setSubmissionStep('analyzing');
-      const thumbnailPromises = newImages.map(img => generateAIThumbnail(img.file));
+      // Limit to 6 photos for AI analysis
+      const thumbnailPromises = newImages.slice(0, 6).map(img => generateAIThumbnail(img.file));
       const photoDataUrisForAI = await Promise.all(thumbnailPromises);
 
       const analysisResult = await expertPropertyAnalysis({
@@ -524,6 +529,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           description: finalDesc || '',
           propertyType,
           size: validatedFields.data.size,
+          yearBuilt: validatedFields.data.yearBuilt,
           bedrooms: validatedFields.data.bedrooms,
           bathrooms: validatedFields.data.bathrooms,
           isFurnished,
@@ -555,6 +561,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           transactionType,
           propertyType,
           size: validatedFields.data.size,
+          yearBuilt: validatedFields.data.yearBuilt || null,
           netSize: Number(netSize) || 0,
           roomLayout: roomLayout || null,
           bedrooms: validatedFields.data.bedrooms,
@@ -687,6 +694,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         <CardContent className="p-6 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                  <div className="space-y-2"><Label htmlFor="size">{t('add_property_form.label_size')}</Label><Input id="size" type="number" placeholder="120" required value={size} onChange={e => setSize(e.target.value)} /></div>
+                 <div className="space-y-2"><Label htmlFor="yearBuilt">{t('add_property_form.label_year_built')}</Label><Input id="yearBuilt" type="number" placeholder="1400" value={yearBuilt} onChange={e => setYearBuilt(e.target.value)} /></div>
                 {detectedRegion === 'turkey' && (<div className="space-y-2"><Label htmlFor="netSize">{t('add_property_form.label_net_size')}</Label><Input id="netSize" type="number" placeholder="105" value={netSize} onChange={e => setNetSize(e.target.value)} /></div>)}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -710,7 +718,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           <CardHeader><CardTitle>{t('add_property_form.section_title_desc_photos')}</CardTitle></CardHeader>
         <CardContent className="p-6 space-y-4">
             <div className="space-y-2"><div className="flex justify-between items-center"><Label htmlFor="description">{t('add_property_form.label_description')}</Label><Button type="button" variant="ghost" size="icon" onClick={handleToggleRecording} className="h-9 w-9">{isRecording ? <Square className="h-5 w-5 text-red-500 fill-current" /> : <Mic className="h-5 w-5" />}</Button></div><Textarea id="description" placeholder={t('add_property_form.placeholder_description')} rows={5} value={description} onChange={(e) => setDescription(e.target.value)} onBlur={handleDescriptionBlur}/>{isRecording && <p className="text-sm text-primary/80 animate-pulse text-center">{t('add_property_form.recording_status')}</p>}{isGeocoding && <p className="text-sm text-primary/80 animate-pulse text-center">{t('add_property_form.geocoding_status')}</p>}</div>
-           <div className="space-y-2"><Label htmlFor="image">{t('add_property_form.label_images')}</Label><Input id="image" type="file" accept="image/*" multiple onChange={handleImageChange} className="hidden" ref={fileInputRef} disabled={allImagePreviews.length >= 6} /><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={allImagePreviews.length >= 6} className="w-full"><UploadCloud className="ms-2 h-5 w-5" />{allImagePreviews.length > 0 ? t('add_property_form.button_change_images').replace('{count}', allImagePreviews.length.toString()) : t('add_property_form.button_select_images')}</Button>{allImagePreviews.length > 0 && (<div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">{allImagePreviews.map((preview, index) => (<div key={index} className="relative aspect-video rounded-md overflow-hidden group"><Image src={preview} alt="Preview" fill className="object-cover" unoptimized={preview.startsWith('data:') || preview.startsWith('blob:')} /><div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Button type="button" variant="destructive" size="icon" className="h-8 w-8" onClick={() => { if (index < existingImageUrls.length) handleRemoveExistingImage(existingImageUrls[index]); else handleRemoveNewImage(index - existingImageUrls.length); }}><Trash2 className="h-4 w-4" /></Button></div></div>))}</div>)}</div>
+           <div className="space-y-2"><Label htmlFor="image">{t('add_property_form.label_images')}</Label><Input id="image" type="file" accept="image/*" multiple onChange={handleImageChange} className="hidden" ref={fileInputRef} disabled={allImagePreviews.length >= 15} /><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={allImagePreviews.length >= 15} className="w-full"><UploadCloud className="ms-2 h-5 w-5" />{allImagePreviews.length > 0 ? t('add_property_form.button_change_images').replace('{count}', allImagePreviews.length.toString()) : t('add_property_form.button_select_images')}</Button>{allImagePreviews.length > 0 && (<div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">{allImagePreviews.map((preview, index) => (<div key={index} className="relative aspect-video rounded-md overflow-hidden group"><Image src={preview} alt="Preview" fill className="object-cover" unoptimized={preview.startsWith('data:') || preview.startsWith('blob:')} /><div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Button type="button" variant="destructive" size="icon" className="h-8 w-8" onClick={() => { if (index < existingImageUrls.length) handleRemoveExistingImage(existingImageUrls[index]); else handleRemoveNewImage(index - existingImageUrls.length); }}><Trash2 className="h-4 w-4" /></Button></div></div>))}</div>)}</div>
         </CardContent>
       </Card>
 

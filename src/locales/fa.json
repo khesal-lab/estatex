@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "خانه",
@@ -200,6 +199,7 @@
     "label_size": "متراژ کل (Brüt)",
     "label_net_size": "متراژ خالص (Net)",
     "label_bedrooms": "تعداد اتاق خواب",
+    "label_year_built": "سال ساخت",
     "label_room_layout": "تعداد اتاق (X+Y)",
     "label_bathrooms": "تعداد حمام/سرویس",
     "label_is_furnished": "مبله",
@@ -231,7 +231,7 @@
     "error_rent_price_positive": "اجاره ماهانه باید مثبت باشد.",
     "error_size_positive": "متراژ باید مثبت باشد.",
     "error_max_images_title": "تعداد تصاویر بیش از حد مجاز",
-    "error_max_images_desc": "شما می‌توانید حداکثر ۶ تصویر آپلود کنید.",
+    "error_max_images_desc": "شما می‌توانید حداکثر ۱۵ تصویر آپلود کنید.",
     "error_speech_unsupported_title": "مرورگر پشتیبانی نمی‌شود",
     "error_speech_unsupported_desc": "متاسفانه مرورگر شما از قابلیت تشخیص گفتار پشتیبانی نمی‌کند.",
     "error_speech_title": "خطای گفتار",
@@ -265,9 +265,9 @@
     "placeholder_description": "توضیحاتی در مورد ملک بنویسید یا با دکمه میکروفون بگویید...",
     "recording_status": "در حال ضبط صدا...",
     "geocoding_status": "در حال یافتن موقعیت مکانی از روی توضیحات...",
-    "label_images": "تصاویر ملک (حداکثر ۶ تصویر)",
+    "label_images": "تصاویر ملک (حداکثر ۱۵ تصویر)",
     "button_select_images": "انتخاب تصاویر",
-    "button_change_images": "تغییر تصاویر ({count}/6)",
+    "button_change_images": "تغییر تصاویر ({count}/15)",
     "label_remove_image": "حذف تصویر",
     "label_map_location": "موقعیت مکانی روی نقشه",
     "info_map_click": "برای انتخاب یا تغییر موقعیت، روی نقشه کلیک کنید.",
@@ -328,6 +328,7 @@
     "bedrooms": "اتاق خواب",
     "bathrooms": "حمام",
     "size": "متراژ",
+    "year_built": "سال ساخت",
     "property_type": "نوع ملک",
     "furnished": "مبله",
     "deposit": "ودیعه",
@@ -523,7 +524,7 @@
     "liability_title": "محدودیت مسؤولیت",
     "liability_text": "MakanX صرفاً یک پلتفرم معرفی است.",
     "changes_title": "تغييرات در شرایط",
-    "changes_text": "ما حق تغییر این شرایط را داریم."
+    "changes_text": "ما حق تغییر این شرایط را داریم.",
   },
   "footer": {
     "all_rights_reserved": "تمامی حقوق محفوظ است.",

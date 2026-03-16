@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Home",
@@ -200,6 +199,7 @@
     "label_size": "Total Size (Brüt)",
     "label_net_size": "Net Size",
     "label_bedrooms": "Bedrooms",
+    "label_year_built": "Year Built",
     "label_room_layout": "Room Layout (X+Y)",
     "label_bathrooms": "Bathrooms",
     "label_is_furnished": "Furnished",
@@ -231,7 +231,7 @@
     "error_rent_price_positive": "Monthly rent must be positive.",
     "error_size_positive": "Size must be a positive number.",
     "error_max_images_title": "Too many images",
-    "error_max_images_desc": "You can upload a maximum of 6 images.",
+    "error_max_images_desc": "You can upload a maximum of 15 images.",
     "error_speech_unsupported_title": "Unsupported Browser",
     "error_speech_unsupported_desc": "Your browser does not support speech recognition.",
     "error_speech_title": "Speech Error",
@@ -265,9 +265,9 @@
     "placeholder_description": "Write or say something about the property...",
     "recording_status": "Recording voice...",
     "geocoding_status": "Finding location from description...",
-    "label_images": "Property Images (max 6)",
+    "label_images": "Property Images (max 15)",
     "button_select_images": "Select Images",
-    "button_change_images": "Change Images ({count}/6)",
+    "button_change_images": "Change Images ({count}/15)",
     "label_remove_image": "Remove Image",
     "label_map_location": "Location on Map",
     "info_map_click": "Click on the map to select or change the location.",
@@ -328,6 +328,7 @@
     "bedrooms": "Bedrooms",
     "bathrooms": "Bathrooms",
     "size": "Size",
+    "year_built": "Year Built",
     "property_type": "Property Type",
     "furnished": "Furnished",
     "deposit": "Deposit",

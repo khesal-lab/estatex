@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Anasayfa",
@@ -200,6 +199,7 @@
     "label_size": "Metrekare (Brüt)",
     "label_net_size": "Metrekare (Net)",
     "label_bedrooms": "Oda Sayısı",
+    "label_year_built": "Bina Yaşı / Yapım Yılı",
     "label_room_layout": "Tüm Odalar (X+Y)",
     "label_bathrooms": "Banyo Sayısı",
     "label_is_furnished": "Eşyalı",
@@ -231,7 +231,7 @@
     "error_rent_price_positive": "Aylık kira pozitif olmalıdır.",
     "error_size_positive": "Metrekare pozitif olmalıdır.",
     "error_max_images_title": "Çok fazla resim",
-    "error_max_images_desc": "En fazla 6 resim yükleyebilirsiniz.",
+    "error_max_images_desc": "En fazla 15 resim yükleyebilirsiniz.",
     "error_speech_unsupported_title": "Desteklenmeyen Tarayıcı",
     "error_speech_unsupported_desc": "Lütfen Google Chrome kullanın.",
     "error_speech_title": "Konuşma Hatası",
@@ -265,9 +265,9 @@
     "placeholder_description": "Mülk hakkında bir şeyler yazın veya söyleyin...",
     "recording_status": "Ses kaydediliyor...",
     "geocoding_status": "Konum bulunuyor...",
-    "label_images": "İlan Resimleri (maksimum 6)",
+    "label_images": "İlan Resimleri (maksimum 15)",
     "button_select_images": "Resimleri Seç",
-    "button_change_images": "Resimleri Değiştir ({count}/6)",
+    "button_change_images": "Resimleri Değiştir ({count}/15)",
     "label_remove_image": "Resmi Kaldır",
     "label_map_location": "Haritadaki Konum",
     "info_map_click": "Konumu seçmek için haritaya tıklayın.",
@@ -328,6 +328,7 @@
     "bedrooms": "Oda Sayısı",
     "bathrooms": "Banyo",
     "size": "Metrekare",
+    "year_built": "Bina Yaşı / Yapım Yılı",
     "property_type": "Mülk Tipi",
     "furnished": "Eşyalı",
     "deposit": "Depozito",

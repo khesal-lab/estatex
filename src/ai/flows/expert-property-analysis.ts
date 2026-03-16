@@ -19,6 +19,7 @@ const ExpertAnalysisInputSchema = z.object({
   currency: z.string(),
   propertyType: z.string().optional(),
   size: z.number().optional(),
+  yearBuilt: z.number().optional(),
   bedrooms: z.number().optional(),
   bathrooms: z.number().optional(),
   isFurnished: z.boolean().optional(),
@@ -88,6 +89,7 @@ Analyze the following property details:
 - Price: {{{price}}} {{{currency}}}
 - Property Type: {{{propertyType}}}
 - Size: {{{size}}} m²
+- Year Built: {{#if yearBuilt}}{{{yearBuilt}}}{{else}}Not specified{{/if}}
 - Bedrooms: {{{bedrooms}}}
 - Bathrooms: {{{bathrooms}}}
 - **Furnished Status:** {{#if isFurnished}}YES{{else}}NO{{/if}}

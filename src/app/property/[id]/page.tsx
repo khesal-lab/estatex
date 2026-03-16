@@ -8,7 +8,7 @@ import { useFirestore, useUser } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import { doc, collection, updateDoc, increment, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
 import Image from 'next/image';
-import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark, CalendarClock } from 'lucide-react';
+import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark, CalendarClock, Calendar } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
@@ -294,6 +294,7 @@ export default function PropertyDetailPage() {
     { icon: Bath, label: t('property_detail.bathrooms'), value: property.bathrooms ?? '-' },
     { icon: Ruler, label: t('property_detail.size'), value: property.size ? `${property.size} m²` : '- m²' },
     { icon: Building, label: t('property_detail.property_type'), value: property.propertyType ? t(`property_types.${property.propertyType}`) : '-' },
+    { icon: Calendar, label: t('property_detail.year_built'), value: property.yearBuilt ?? '-' },
     { icon: Check, label: t('property_detail.furnished'), value: !!property.isFurnished ? t('yes') : t('no'), highlight: !!property.isFurnished },
   ];
 
