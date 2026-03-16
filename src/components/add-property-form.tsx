@@ -1,12 +1,12 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertCircle, Edit3, Globe, Coins, BadgeCheck, Play, Pause } from 'lucide-react';
+import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertCircle, Edit3, Globe, Coins, BadgeCheck, Play, Info, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -22,6 +22,7 @@ import { generateAIThumbnail } from '@/lib/image-optimizer';
 import { Badge } from './ui/badge';
 import { Separator } from './ui/separator';
 import { Input } from './ui/input';
+import { cn } from '@/lib/utils';
 
 type ImageFile = {
   file: File;
@@ -52,8 +53,13 @@ export default function AddPropertyForm() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<ExpertAnalysisOutput | null>(null);
   
-  // Final Review State
+  // Final Review State (Editable)
   const [editedPrice, setEditedPrice] = useState<string>('');
+  const [editedSize, setEditedSize] = useState<string>('');
+  const [editedBedrooms, setEditedBedrooms] = useState<string>('');
+  const [editedBathrooms, setEditedBathrooms] = useState<string>('');
+  const [editedYearBuilt, setEditedYearBuilt] = useState<string>('');
+  
   const [isPublishing, setIsPublishing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
@@ -78,7 +84,6 @@ export default function AddPropertyForm() {
     });
   };
 
-  // Audio Recording Logic
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -128,11 +133,9 @@ export default function AddPropertyForm() {
 
     setIsAnalyzing(true);
     try {
-      // 1. Prepare Photos (Thumbnails for AI)
       const thumbnailPromises = newImages.slice(0, 6).map(img => generateAIThumbnail(img.file));
       const photoDataUris = await Promise.all(thumbnailPromises);
 
-      // 2. Prepare Audio
       let audioDataUri = undefined;
       if (audioBlob) {
         const reader = new FileReader();
@@ -142,15 +145,20 @@ export default function AddPropertyForm() {
         });
       }
 
-      // 3. Call AI Flow
       const result = await expertPropertyAnalysis({ 
         description: description || undefined, 
         photoDataUris,
-        audioDataUri
+        audioDataUri,
+        preferredLanguage: language
       });
 
       setAnalysisResult(result);
+      // Initialize editable states
       setEditedPrice(result.specs.price?.toString() || '');
+      setEditedSize(result.specs.size?.toString() || '');
+      setEditedBedrooms(result.specs.bedrooms?.toString() || '');
+      setEditedBathrooms(result.specs.bathrooms?.toString() || '');
+      setEditedYearBuilt(result.specs.yearBuilt?.toString() || '');
       
       toast({ title: t('add_property_form.success_geocoding_title') });
     } catch (error: any) {
@@ -168,7 +176,7 @@ export default function AddPropertyForm() {
       const uploadPromises = newImages.map(img => uploadFile(img.file));
       const imageUrls = await Promise.all(uploadPromises);
 
-      const embedText = `${analysisResult.title.fa} - ${analysisResult.specs.propertyType} - ${analysisResult.specs.bedrooms}+${analysisResult.specs.bathrooms} - ${analysisResult.location?.address || ''}`;
+      const embedText = `${analysisResult.title.fa} - ${analysisResult.specs.propertyType} - ${editedBedrooms}+${editedBathrooms} - ${analysisResult.location?.address || ''}`;
       const embedding = await generateEmbedding(embedText);
 
       const propertyData = {
@@ -182,15 +190,15 @@ export default function AddPropertyForm() {
         embedding: embedding.join(','),
         transactionType: analysisResult.specs.transactionType,
         propertyType: analysisResult.specs.propertyType,
-        price: Number(editedPrice) || analysisResult.specs.price || 0,
-        rentPrice: analysisResult.specs.transactionType === 'rent' ? (Number(editedPrice) || analysisResult.specs.price || 0) : 0,
+        price: Number(editedPrice) || 0,
+        rentPrice: analysisResult.specs.transactionType === 'rent' ? Number(editedPrice) : 0,
         deposit: analysisResult.specs.deposit || 0,
         currency: analysisResult.specs.currency,
-        size: analysisResult.specs.size,
+        size: Number(editedSize) || 0,
         netSize: analysisResult.specs.netSize || null,
-        bedrooms: analysisResult.specs.bedrooms,
-        bathrooms: analysisResult.specs.bathrooms,
-        yearBuilt: analysisResult.specs.yearBuilt || null,
+        bedrooms: Number(editedBedrooms) || 0,
+        bathrooms: Number(editedBathrooms) || 0,
+        yearBuilt: Number(editedYearBuilt) || null,
         roomLayout: analysisResult.specs.roomLayout || null,
         floorLevel: analysisResult.specs.floorLevel || null,
         totalFloors: analysisResult.specs.totalFloors || null,
@@ -244,14 +252,26 @@ export default function AddPropertyForm() {
     );
   }
 
-  // REVIEW MODE
+  // REVIEW & REFINEMENT MODE
   if (analysisResult) {
     const specs = analysisResult.specs;
     const currentTitle = analysisResult.title[language] || analysisResult.title.en;
     const currentAddress = analysisResult.location?.address || t('add_property_form.info_geocoding_not_found_title');
+    const isMissingCritical = analysisResult.missingFields.length > 0;
 
     return (
       <div className="space-y-6 max-w-3xl mx-auto pb-24">
+        {/* MISSING INFO ALERT */}
+        {isMissingCritical && (
+          <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 animate-bounce">
+            <AlertTriangle className="h-5 w-5" />
+            <AlertTitle className="font-bold">{t('add_property_form.missing_info_alert_title') || "Incomplete Information Detected"}</AlertTitle>
+            <AlertDescription className="text-xs">
+              {t('add_property_form.missing_info_alert_desc') || "Some technical details were not found in your media. Please fill them manually below."}
+            </AlertDescription>
+          </Alert>
+        )}
+
         <Card className="border-primary/20 shadow-xl overflow-hidden">
           <CardHeader className="bg-primary/5 border-b">
             <div className="flex justify-between items-center">
@@ -266,39 +286,37 @@ export default function AddPropertyForm() {
           </CardHeader>
           
           <CardContent className="p-6 space-y-8">
-            {/* PRICE EDIT */}
-            <div className="bg-accent/10 p-4 rounded-xl border border-accent/20">
-              <Label className="text-xs font-bold text-accent mb-2 block uppercase tracking-wider">
-                {t('add_property_form.review_confirmed_price').replace('{currency}', t(`currencies.${specs.currency}`).toUpperCase())}
-              </Label>
-              <div className="flex items-center gap-4">
-                <Input 
-                  type="number" 
-                  value={editedPrice} 
-                  onChange={(e) => setEditedPrice(e.target.value)} 
-                  className="text-2xl font-black bg-background border-none focus-visible:ring-1"
-                />
-                <Coins className="h-8 w-8 text-primary/40" />
-              </div>
+            {/* DYNAMIC EDITABLE FIELDS */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('add_property_form.review_confirmed_price').replace('{currency}', t(`currencies.${specs.currency}`).toUpperCase())}</Label>
+                    <div className={cn("relative", !editedPrice && "ring-2 ring-destructive ring-offset-2 rounded-md")}>
+                        <Input type="number" value={editedPrice} onChange={e => setEditedPrice(e.target.value)} className="text-xl font-bold h-12" />
+                        <Coins className="absolute end-3 top-3 h-6 w-6 text-primary/20" />
+                    </div>
+                </div>
+                <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('add_property_form.spec_labels.size')} (m²)</Label>
+                    <div className={cn("relative", !editedSize && "ring-2 ring-destructive ring-offset-2 rounded-md")}>
+                        <Input type="number" value={editedSize} onChange={e => setEditedSize(e.target.value)} className="text-xl font-bold h-12" />
+                        <Ruler className="absolute end-3 top-3 h-6 w-6 text-primary/20" />
+                    </div>
+                </div>
             </div>
 
-            {/* SPECS GRID */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {[
-                { label: t('add_property_form.spec_labels.type'), value: t(`property_types.${specs.propertyType}`) },
-                { label: t('add_property_form.spec_labels.size'), value: `${specs.size} m²` },
-                { label: t('add_property_form.spec_labels.layout'), value: specs.roomLayout || `${specs.bedrooms} ${t('property_card.bedrooms')}` },
-                { label: t('add_property_form.spec_labels.floor'), value: specs.floorLevel || "-" },
-                { label: t('add_property_form.spec_labels.age'), value: specs.yearBuilt ? `${new Date().getFullYear() - specs.yearBuilt} ${t('add_property_form.age_unit')}` : "-" },
-                { label: t('add_property_form.spec_labels.furnished'), value: specs.isFurnished ? t('yes') : t('no') },
-                { label: t('add_property_form.spec_labels.status'), value: specs.occupancyStatus || "-" },
-                { label: t('add_property_form.spec_labels.fee'), value: specs.monthlyFee ? `${new Intl.NumberFormat(locale).format(specs.monthlyFee)} ${t(`currencies.${specs.currency}`)}` : "-" },
-              ].map((item, i) => (
-                <div key={i} className="p-3 bg-muted/30 rounded-lg">
-                  <p className="text-[10px] uppercase font-bold text-muted-foreground">{item.label}</p>
-                  <p className="font-semibold">{item.value}</p>
+            <div className="grid grid-cols-3 gap-4">
+                <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase text-muted-foreground">{t('add_property_form.spec_labels.layout')}</Label>
+                    <Input type="number" value={editedBedrooms} onChange={e => setEditedBedrooms(e.target.value)} className={cn("font-bold", !editedBedrooms && "border-destructive")} placeholder="Beds" />
                 </div>
-              ))}
+                <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase text-muted-foreground">{t('add_property_form.spec_labels.bathrooms') || "Baths"}</Label>
+                    <Input type="number" value={editedBathrooms} onChange={e => setEditedBathrooms(e.target.value)} className={cn("font-bold", !editedBathrooms && "border-destructive")} placeholder="Baths" />
+                </div>
+                <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase text-muted-foreground">{t('add_property_form.spec_labels.age')}</Label>
+                    <Input type="number" value={editedYearBuilt} onChange={e => setEditedYearBuilt(e.target.value)} className={cn("font-bold", !editedYearBuilt && "border-destructive")} placeholder="Year" />
+                </div>
             </div>
 
             <Separator />
@@ -315,7 +333,7 @@ export default function AddPropertyForm() {
 
             {/* MAP PREVIEW */}
             {analysisResult.location && mapboxToken && (
-              <div className="h-48 rounded-xl overflow-hidden border">
+              <div className="h-48 rounded-xl overflow-hidden border group relative">
                 <Map
                   mapboxAccessToken={mapboxToken}
                   initialViewState={{ longitude: analysisResult.location.lng, latitude: analysisResult.location.lat, zoom: 13 }}
@@ -327,16 +345,24 @@ export default function AddPropertyForm() {
                     <MapPin className="w-8 h-8 text-red-500 fill-current" />
                   </Marker>
                 </Map>
+                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <p className="text-white text-xs font-bold bg-black/40 px-3 py-1 rounded-full">{t('add_property_form.label_map_location')}</p>
+                </div>
               </div>
             )}
           </CardContent>
 
           <CardFooter className="p-6 bg-muted/20 border-t flex flex-col gap-4">
-            <div className="flex items-center gap-2 text-xs text-amber-600 bg-amber-50 p-3 rounded-lg w-full">
-              <AlertCircle className="h-4 w-4" />
+            <div className="flex items-center gap-2 text-xs text-amber-600 bg-amber-50 p-3 rounded-lg w-full border border-amber-100">
+              <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{t('add_property_form.review_ai_warning')}</span>
             </div>
-            <Button size="lg" className="w-full h-14 text-lg font-bold" onClick={handlePublish} disabled={isPublishing}>
+            <Button 
+                size="lg" 
+                className="w-full h-14 text-lg font-bold shadow-lg shadow-primary/20" 
+                onClick={handlePublish} 
+                disabled={isPublishing || !editedPrice || !editedSize || !editedBedrooms}
+            >
               {isPublishing ? <Loader2 className="animate-spin me-2" /> : <Globe className="me-2" />}
               {t('add_property_form.review_publish_button')}
             </Button>
@@ -352,7 +378,7 @@ export default function AddPropertyForm() {
     );
   }
 
-  // INPUT MODE
+  // INPUT MODE (UNCHANGED)
   return (
     <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="text-center space-y-2">

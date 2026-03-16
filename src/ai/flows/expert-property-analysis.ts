@@ -4,7 +4,7 @@
  * @fileOverview An AI expert that extracts property details from descriptions, photos, and audio.
  * 
  * This flow performs multimodal extraction to identify technical specifications,
- * location, and generate professional titles and summaries.
+ * location, and generate professional titles and summaries in the user's preferred language.
  */
 
 import {ai} from '@/ai/genkit';
@@ -15,6 +15,7 @@ const ExpertAnalysisInputSchema = z.object({
   description: z.string().optional().describe('The user provided description of the property.'),
   photoDataUris: z.array(z.string()).optional().describe('Photos of the property for visual analysis.'),
   audioDataUri: z.string().optional().describe("A voice recording of the agent describing the property, as a data URI. Expected format: 'data:audio/<mimetype>;base64,<encoded_data>'."),
+  preferredLanguage: z.string().describe("The language in which the extracted features and labels should be returned (e.g., 'fa', 'tr', 'en')."),
 });
 export type ExpertAnalysisInput = z.infer<typeof ExpertAnalysisInputSchema>;
 
@@ -33,31 +34,30 @@ const ExpertAnalysisOutputSchema = z.object({
   specs: z.object({
     transactionType: z.enum(['sale', 'rent']),
     propertyType: z.string(),
-    price: z.number().optional().describe("Extract total price or monthly rent from text/voice if available."),
-    deposit: z.number().optional(),
+    price: z.number().nullable().describe("Extract total price or monthly rent from text/voice if available."),
+    deposit: z.number().nullable(),
     currency: z.string().describe("Currency detected (toman, lira, usd, eur, aed, rub)."),
-    size: z.number().describe("Gross area in m2."),
-    netSize: z.number().optional().describe("Net area in m2."),
-    bedrooms: z.number(),
-    bathrooms: z.number(),
-    yearBuilt: z.number().optional(),
-    roomLayout: z.string().optional().describe("For Turkey: e.g. 2+1, 3+1."),
-    floorLevel: z.string().optional(),
-    totalFloors: z.number().optional(),
-    isFurnished: z.boolean(),
-    heatingSystem: z.string().optional(),
-    monthlyFee: z.number().optional().describe("Aidat in local currency."),
-    occupancyStatus: z.string().optional(),
-    deedStatus: z.string().optional(),
-    suitableForCitizenship: z.boolean().optional(),
-    reraPermitNumber: z.string().optional(),
-    siteInside: z.boolean().optional(),
+    size: z.number().nullable().describe("Gross area in m2."),
+    netSize: z.number().nullable().describe("Net area in m2."),
+    bedrooms: z.number().nullable(),
+    bathrooms: z.number().nullable(),
+    yearBuilt: z.number().nullable(),
+    roomLayout: z.string().nullable().describe("For Turkey: e.g. 2+1, 3+1."),
+    floorLevel: z.string().nullable(),
+    totalFloors: z.number().nullable(),
+    isFurnished: z.boolean().nullable(),
+    heatingSystem: z.string().nullable(),
+    monthlyFee: z.number().nullable().describe("Aidat in local currency."),
+    occupancyStatus: z.string().nullable(),
+    deedStatus: z.string().nullable(),
+    suitableForCitizenship: z.boolean().nullable(),
+    siteInside: z.boolean().nullable(),
   }),
 
   features: z.object({
-    interior: z.array(z.string()),
-    exterior: z.array(z.string()),
-    view: z.array(z.string()),
+    interior: z.array(z.string()).describe("List of interior features in preferredLanguage."),
+    exterior: z.array(z.string()).describe("List of exterior features in preferredLanguage."),
+    view: z.array(z.string()).describe("List of view features in preferredLanguage."),
   }),
 
   location: z.object({
@@ -69,6 +69,9 @@ const ExpertAnalysisOutputSchema = z.object({
 
   analysis: AIAnalysisSchema,
   summary: LocalizedStringSchema,
+  
+  missingFields: z.array(z.string()).describe("List of technical keys from 'specs' that were NOT found in the provided media and need to be asked of the user."),
+  
   moderation: z.object({
     isApproved: z.boolean(),
     reason: z.string().optional(),
@@ -91,12 +94,15 @@ const prompt = ai.definePrompt({
 ### TASK:
 Analyze the provided information (text description, photos, and/or voice recording) to extract a structured JSON representation of the property.
 
+### LANGUAGE INSTRUCTIONS:
+- The user's preferred language is: {{{preferredLanguage}}}.
+- IMPORTANT: All strings in the 'features' arrays (interior, exterior, view) MUST be returned in {{{preferredLanguage}}}.
+- The 'title', 'description', and 'summary' must be translated into all 5 languages as requested in the schema.
+
 ### MULTIMODAL INSTRUCTIONS:
 1. **VOICE ANALYSIS:** If an audio recording is provided, listen to it carefully. It is the primary source of truth. Extract all technical details mentioned by the agent.
-2. **TEXT ANALYSIS:** If a description is provided, use it to supplement or clarify information.
-3. **IMAGE ANALYSIS:** Use the photos to verify features (e.g., if you see a pool, add it to exterior features; if you see a modern kitchen, note high-end materials).
-4. **LOCALIZE TITLE:** Translate the title into all required languages. Do not write a new creative title; translate the one provided by the user. If no title is provided, generate a professional one based on the facts.
-5. **LOCATION:** Extract the address and coordinates from the voice or text.
+2. **IMAGE ANALYSIS:** Use the photos to verify features (e.g., if you see a pool, add it to exterior features; if you see a modern kitchen, note high-end materials).
+3. **MISSING DATA:** If a critical technical spec (like price, size, bedrooms, bathrooms, yearBuilt, heatingSystem, deedStatus) is NOT mentioned in the audio and NOT visible in the photos, set its value to null and add the key to the 'missingFields' array.
 
 ### INPUT DATA:
 User Description: {{{description}}}

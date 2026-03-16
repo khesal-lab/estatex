@@ -192,6 +192,8 @@
     "review_publish_button": "انتشار آگهی",
     "review_uploading_hint": "در حال آپلود تصاویر با کیفیت بالا...",
     "review_ai_warning": "تمامی جزئیات را با دقت مرور کنید. داده‌های تولید شده توسط هوش مصنوعی ممکن است نیاز به اصلاح داشته باشند.",
+    "missing_info_alert_title": "اطلاعات ناقص شناسایی شد",
+    "missing_info_alert_desc": "برخی از جزئیات فنی در فایل‌های ارسالی شما یافت نشد. لطفاً موارد قرمز رنگ را به صورت دستی پر کنید.",
     "spec_labels": {
       "type": "نوع",
       "size": "متراژ",
@@ -200,7 +202,8 @@
       "age": "سن بنا",
       "furnished": "مبله",
       "status": "وضعیت",
-      "fee": "شارژ"
+      "fee": "شارژ",
+      "bathrooms": "حمام"
     },
     "age_unit": "سال",
     "section_title_region": "انتخاب منطقه",
@@ -292,7 +295,7 @@
     "unauthorized_card_go_to_login": "رفتن به صفحه ورود",
     "label_title": "عنوان آگهی",
     "placeholder_title": "مثلا: آپارتمان دوخوابه در سعادت آباد",
-    "label_description": "توضیحات ملک",
+    "label_description": "وصف العقار",
     "label_voice_record": "ضبط صدا",
     "placeholder_description": "توضیحاتی در مورد ملک بنویسید...",
     "recording_status": "در حال ضبط صدا...",
