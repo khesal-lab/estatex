@@ -80,6 +80,7 @@ const prompt = ai.definePrompt({
 1. **GROUND TRUTH:** The user-provided fields (like "Furnished Status", "Bedrooms", etc.) are the ABSOLUTE SOURCE OF TRUTH. 
 2. **CONFLICT RESOLUTION:** If there is a conflict between what you see in the photos and what the user has explicitly selected in the fields, you MUST prioritize the user's field selection.
 3. **LIMITED INFERENCE:** ONLY suggest features that are CLEARLY visible in the photos or EXPLICITLY mentioned in the description.
+4. **TITLE PRESERVATION:** You MUST NOT rewrite, "improve", or optimize the user's title. The user's input title is the definitive title.
 
 Analyze the following property details:
 - Title (User Input): {{{title}}}
@@ -106,7 +107,7 @@ Based on ALL the information, perform the following tasks:
     *   Safety Check: Prohibit adult content, nudity, or inappropriate imagery.
     *   Set 'isApproved' to false if violations are found.
 
-2.  **Optimize & Generate Content**:
+2.  **Translate & Localize**:
     *   **TITLE LOCALIZATION**: Use the user-provided title EXACTLY as it is for the Persian (fa) field. Do NOT rewrite, change, or "optimize" it. Provide faithful and professional translations for English (en), Arabic (ar), Turkish (tr), and Russian (ru).
     *   **Perform Analysis**: Rate scores from 1 to 10 for the predefined metrics.
     *   **Write Summary**: 2-3 expert sentences based on the data.

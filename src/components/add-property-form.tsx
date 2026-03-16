@@ -513,14 +513,14 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setIsSubmitting(true);
     try {
       const { description: finalDesc } = validatedFields.data;
-      const persianTitle = validatedFields.data.title;
+      const originalUserTitle = validatedFields.data.title;
 
       setSubmissionStep('analyzing');
       const thumbnailPromises = newImages.map(img => generateAIThumbnail(img.file));
       const photoDataUrisForAI = await Promise.all(thumbnailPromises);
 
       const analysisResult = await expertPropertyAnalysis({
-          title: persianTitle,
+          title: originalUserTitle,
           price: transactionType === 'sale' ? (validatedFields.data as any).price : (validatedFields.data as any).rentPrice,
           currency: t(`currencies.${currency}`),
           description: finalDesc || '',
@@ -535,7 +535,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
 
       if (!analysisResult?.title?.fa || !analysisResult?.description?.fa) throw new Error(t('add_property_form.error_ai_response'));
       
-      const textToEmbed = `${analysisResult.title.fa} - ${analysisResult.description.fa}`;
+      const textToEmbed = `${originalUserTitle} - ${analysisResult.description.fa}`;
       const embeddingArray = await generateEmbedding(textToEmbed);
 
       setSubmissionStep('uploading');
@@ -549,7 +549,10 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           userId: user.uid,
           createdAt: isEditMode ? propertyToEdit?.createdAt : serverTimestamp(),
           imageUrls: finalImageUrls,
-          title: normalizeLocalizedString(analysisResult.title),
+          title: {
+            ...normalizeLocalizedString(analysisResult.title),
+            fa: originalUserTitle // Always use user's exact Persian title
+          },
           description: normalizeLocalizedString(analysisResult.description),
           features: normalizeLocalizedStringArray(analysisResult.suggestedFeatures),
           aiSummary: normalizeLocalizedString(analysisResult.summary),
