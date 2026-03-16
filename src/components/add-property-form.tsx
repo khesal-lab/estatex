@@ -1,12 +1,12 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertCircle, Edit3, Globe, Coins, BadgeCheck, Play, Info, AlertTriangle, Ruler, Home, Building, Layers, Thermometer, Briefcase, UserCheck, ShieldCheck, X, Tags, Warehouse, TreePine } from 'lucide-react';
+import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -32,12 +32,23 @@ type ImageFile = {
   preview: string;
 }
 
+// --- OPTIONS LISTS ---
+const ROOM_LAYOUTS = ['1+0', '1+1', '2+1', '2+2', '3+1', '3+2', '4+1', '4+2', '5+1', '5+2', '6+1', '6+2', '7+1', '7+2'];
+const HEATING_SYSTEMS = ['Kombi', 'Merkezi', 'Yerden Isıtma', 'Klima', 'Doğalgaz Sobası', 'Güneş Enerjisi', 'Isı Pompası'];
+const OCCUPANCY_STATUSES = ['Boş', 'Kiracılı', 'Mülk Sahibi'];
+const DEED_STATUSES = ['Kat Mülkiyeti', 'Kat İrtifakı', 'Arsa Tapulu', 'Hisseli Tapu', 'Müstakil Tapu'];
+
+const PROPERTY_SUB_TYPES: Record<string, string[]> = {
+  konut: ['Daire', 'Rezidans', 'Villa', 'Müstakil Ev', 'Yalı', 'Çiftlik Evi', 'Prefabrik Ev', 'Köy Evi'],
+  is_yeri: ['Ofis', 'Dükkan', 'Komple Bina', 'Fabrika', 'Depo', 'Akaryakıt İstasyonu', 'Oteller & Turistik Tesis'],
+  arsa: ['Konut İmarlı', 'Ticari İmarlı', 'Tarla', 'Bahçe', 'Sanayi İmarlı']
+};
+
 export default function AddPropertyForm() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
-  const router = useRouter();
-  const { t, language, locale } = useLanguage();
+  const { t, language } = useLanguage();
   const { uploadFile, progress: uploadProgress } = useR2Upload();
 
   const [description, setDescription] = useState('');
@@ -54,6 +65,8 @@ export default function AddPropertyForm() {
   const [analysisResult, setAnalysisResult] = useState<ExpertAnalysisOutput | null>(null);
   
   const [reviewData, setReviewData] = useState<any>(null);
+  const [excludedFeatures, setExcludedFeatures] = useState<Set<string>>(new Set());
+  
   const [isPublishing, setIsPublishing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
@@ -71,6 +84,8 @@ export default function AddPropertyForm() {
         summary: analysisResult.summary,
         analysis: analysisResult.analysis
       });
+      // Reset excluded features when new analysis comes in
+      setExcludedFeatures(new Set());
     }
   }, [analysisResult]);
 
@@ -184,13 +199,14 @@ export default function AddPropertyForm() {
     });
   };
 
-  const removeFeature = (type: 'interior' | 'exterior' | 'view', index: number) => {
-    const updated = [...reviewData.features[type]];
-    updated.splice(index, 1);
-    setReviewData({
-      ...reviewData,
-      features: { ...reviewData.features, [type]: updated }
-    });
+  const toggleFeature = (feature: string) => {
+    const newSet = new Set(excludedFeatures);
+    if (newSet.has(feature)) {
+      newSet.delete(feature);
+    } else {
+      newSet.add(feature);
+    }
+    setExcludedFeatures(newSet);
   };
 
   const handlePublish = async () => {
@@ -202,6 +218,11 @@ export default function AddPropertyForm() {
 
       const embedText = `${reviewData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${reviewData.location?.address || ''}`;
       const embedding = await generateEmbedding(embedText);
+
+      // Filter out excluded features
+      const finalInterior = reviewData.features.interior.filter((f: string) => !excludedFeatures.has(f));
+      const finalExterior = reviewData.features.exterior.filter((f: string) => !excludedFeatures.has(f));
+      const finalView = reviewData.features.view.filter((f: string) => !excludedFeatures.has(f));
 
       const propertyData = {
         userId: user.uid,
@@ -236,9 +257,9 @@ export default function AddPropertyForm() {
         location: reviewData.location ? { lat: reviewData.location.lat, lng: reviewData.location.lng, address: reviewData.location.address } : null,
         region: reviewData.location?.region || 'other',
         aiAnalysis: reviewData.analysis,
-        interiorFeatures: reviewData.features.interior,
-        exteriorFeatures: reviewData.features.exterior,
-        viewFeatures: reviewData.features.view,
+        interiorFeatures: finalInterior,
+        exteriorFeatures: finalExterior,
+        viewFeatures: finalView,
       };
 
       const batch = writeBatch(firestore);
@@ -278,6 +299,7 @@ export default function AddPropertyForm() {
 
   if (analysisResult && reviewData) {
     const isMissingCritical = analysisResult.missingFields.length > 0;
+    const subTypes = PROPERTY_SUB_TYPES[reviewData.category.main] || [];
 
     return (
       <div className="space-y-6 max-w-5xl mx-auto pb-32">
@@ -297,13 +319,20 @@ export default function AddPropertyForm() {
             <Card className="shadow-xl border-primary/10">
               <CardHeader className="bg-primary/5 py-4 flex flex-row items-center justify-between">
                 <CardTitle className="text-lg flex items-center gap-2"><Tags className="h-5 w-5 text-primary" /> Category & Title</CardTitle>
-                <Badge variant="outline">{reviewData.category.main.toUpperCase()}</Badge>
+                <Badge variant="outline" className="uppercase">{reviewData.category.main}</Badge>
               </CardHeader>
               <CardContent className="p-6 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_property_type')}</Label>
-                    <Input value={reviewData.category.sub} onChange={e => setReviewData({...reviewData, category: {...reviewData.category, sub: e.target.value}})} />
+                    <Select value={reviewData.category.sub} onValueChange={v => setReviewData({...reviewData, category: {...reviewData.category, sub: v}})}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {subTypes.map(type => (
+                          <SelectItem key={type} value={type}>{type}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div className="space-y-2">
                     <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_transaction_type')}</Label>
@@ -329,7 +358,6 @@ export default function AddPropertyForm() {
                 <CardTitle className="text-lg flex items-center gap-2"><Layers className="h-5 w-5 text-primary" /> Technical Specs</CardTitle>
               </CardHeader>
               <CardContent className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-                {/* Highlight missing fields with border-destructive */}
                 <div className={cn("space-y-2", analysisResult.missingFields.includes('size') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.spec_labels.size')} (Brüt m²)</Label>
                   <Input type="number" value={reviewData.size || ''} onChange={e => setReviewData({...reviewData, size: e.target.value})} />
@@ -340,7 +368,12 @@ export default function AddPropertyForm() {
                 </div>
                 <div className={cn("space-y-2", analysisResult.missingFields.includes('roomLayout') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_room_layout')}</Label>
-                  <Input value={reviewData.roomLayout || ''} onChange={e => setReviewData({...reviewData, roomLayout: e.target.value})} placeholder="e.g. 3+1" />
+                  <Select value={reviewData.roomLayout || ''} onValueChange={v => setReviewData({...reviewData, roomLayout: v})}>
+                    <SelectTrigger><SelectValue placeholder="Seçiniz" /></SelectTrigger>
+                    <SelectContent>
+                      {ROOM_LAYOUTS.map(r => <SelectItem key={v} value={r}>{r}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className={cn("space-y-2", analysisResult.missingFields.includes('yearBuilt') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_year_built')}</Label>
@@ -360,7 +393,12 @@ export default function AddPropertyForm() {
                 </div>
                 <div className={cn("space-y-2", analysisResult.missingFields.includes('heatingSystem') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_heating_system')}</Label>
-                  <Input value={reviewData.heatingSystem || ''} onChange={e => setReviewData({...reviewData, heatingSystem: e.target.value})} />
+                  <Select value={reviewData.heatingSystem || ''} onValueChange={v => setReviewData({...reviewData, heatingSystem: v})}>
+                    <SelectTrigger><SelectValue placeholder="Seçiniz" /></SelectTrigger>
+                    <SelectContent>
+                      {HEATING_SYSTEMS.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className={cn("space-y-2", analysisResult.missingFields.includes('monthlyFee') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_monthly_fee')} (Aidat)</Label>
@@ -386,9 +424,27 @@ export default function AddPropertyForm() {
                   </div>
                   <div className={cn("space-y-2", analysisResult.missingFields.includes('occupancyStatus') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                     <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_occupancy_status')}</Label>
-                    <Input value={reviewData.occupancyStatus || ''} onChange={e => setReviewData({...reviewData, occupancyStatus: e.target.value})} />
+                    <Select value={reviewData.occupancyStatus || ''} onValueChange={v => setReviewData({...reviewData, occupancyStatus: v})}>
+                      <SelectTrigger><SelectValue placeholder="Seçiniz" /></SelectTrigger>
+                      <SelectContent>
+                        {OCCUPANCY_STATUSES.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className={cn("space-y-2", analysisResult.missingFields.includes('deedStatus') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
+                    <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_deed_status')}</Label>
+                    <Select value={reviewData.deedStatus || ''} onValueChange={v => setReviewData({...reviewData, deedStatus: v})}>
+                      <SelectTrigger><SelectValue placeholder="Seçiniz" /></SelectTrigger>
+                      <SelectContent>
+                        {DEED_STATUSES.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
                 <Separator />
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="flex items-center justify-between p-3 bg-muted/20 rounded-xl border">
@@ -416,18 +472,26 @@ export default function AddPropertyForm() {
                 {['interior', 'exterior', 'view'].map((type: any) => (
                   <div key={type} className="space-y-4">
                     <div className="flex items-center gap-2">
-                      {type === 'interior' ? <Home className="h-4 w-4 text-primary" /> : type === 'exterior' ? <Building className="h-4 w-4 text-primary" /> : <MapPin className="h-4 w-4 text-primary" />}
                       <Label className="text-xs font-black text-primary uppercase tracking-widest">{type} Features</Label>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {reviewData.features[type].map((f: string, i: number) => (
-                        <Badge key={i} variant="secondary" className="px-4 py-1.5 bg-background border shadow-sm gap-2 text-sm">
-                          {f}
-                          <button onClick={() => removeFeature(type, i)} className="text-muted-foreground hover:text-destructive">
-                            <X className="h-3 w-3" />
-                          </button>
-                        </Badge>
-                      ))}
+                      {reviewData.features[type].map((f: string, i: number) => {
+                        const isExcluded = excludedFeatures.has(f);
+                        return (
+                          <Badge 
+                            key={i} 
+                            variant={isExcluded ? "outline" : "secondary"} 
+                            className={cn(
+                              "px-4 py-1.5 cursor-pointer transition-all gap-2 text-sm",
+                              isExcluded ? "opacity-50 line-through grayscale" : "bg-background border shadow-sm"
+                            )}
+                            onClick={() => toggleFeature(f)}
+                          >
+                            {f}
+                            {isExcluded ? <PlusCircle className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                          </Badge>
+                        );
+                      })}
                       {reviewData.features[type].length === 0 && <p className="text-xs text-muted-foreground italic">No features found</p>}
                     </div>
                   </div>
@@ -461,9 +525,6 @@ export default function AddPropertyForm() {
                     <p className="text-sm font-bold text-center px-4">{t('add_property_form.info_geocoding_not_found_title')}</p>
                   </div>
                 )}
-                <div className="absolute top-2 right-2 bg-black/60 text-white text-[10px] px-2 py-1 rounded-md">
-                  Draggable Marker
-                </div>
               </CardContent>
               <CardFooter className="p-4 bg-muted/10 border-t flex flex-col gap-2">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase w-full">Address Detected</Label>
@@ -479,10 +540,8 @@ export default function AddPropertyForm() {
               <CardContent className="p-4">
                 <p className="text-sm text-muted-foreground leading-relaxed italic">"{reviewData.summary[language] || reviewData.summary.en}"</p>
               </CardContent>
-            </Card>
 
-            {/* SUBMIT */}
-            <div className="space-y-4">
+            <div className="p-4 space-y-4">
               <Button 
                 size="lg" 
                 className="w-full h-20 text-2xl font-black shadow-2xl shadow-primary/40 rounded-3xl group" 
@@ -503,6 +562,7 @@ export default function AddPropertyForm() {
                 {t('add_property_form.review_edit_description')}
               </Button>
             </div>
+            </Card>
           </div>
         </div>
       </div>
