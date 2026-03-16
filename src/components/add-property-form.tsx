@@ -41,6 +41,7 @@ export default function AddPropertyForm() {
   const [newImages, setNewImages] = useState<ImageFile[]>([]);
   const [isRecording, setIsRecording] = useState(false);
   const speechRecognitionRef = useRef<any>(null);
+  const baseDescriptionRef = useRef(''); // Stores text present before recording started
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Analysis State
@@ -85,10 +86,12 @@ export default function AddPropertyForm() {
       return;
     }
 
+    // Capture the current description before we start appending session results
+    baseDescriptionRef.current = description;
+
     const recognition = new SpeechRecognition();
     speechRecognitionRef.current = recognition;
     
-    // Set language based on app context
     const langMap: Record<string, string> = {
       fa: 'fa-IR',
       tr: 'tr-TR',
@@ -105,21 +108,20 @@ export default function AddPropertyForm() {
     recognition.onend = () => setIsRecording(false);
     
     recognition.onresult = (event: any) => {
-      let finalTranscript = '';
+      let sessionTranscript = '';
 
-      // Only iterate from the index of the new results to avoid duplications
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript;
-        }
+      // Reconstruct the entire session transcript from index 0
+      // This is the most robust way to avoid duplicates across different browser implementations
+      for (let i = 0; i < event.results.length; ++i) {
+        sessionTranscript += event.results[i][0].transcript;
       }
 
-      if (finalTranscript) {
-        setDescription(prev => {
-          const trimmedPrev = prev.trim();
-          const separator = (trimmedPrev === '' || trimmedPrev.endsWith('.')) ? ' ' : ' ';
-          return (trimmedPrev + separator + finalTranscript.trim()).trim();
-        });
+      if (sessionTranscript) {
+        const base = baseDescriptionRef.current.trim();
+        const session = sessionTranscript.trim();
+        const separator = (base === '' || base.endsWith('.') || base.endsWith('!') || base.endsWith('؟')) ? ' ' : ' ';
+        
+        setDescription(base ? (base + separator + session) : session);
       }
     };
 
