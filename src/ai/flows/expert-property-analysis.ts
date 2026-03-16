@@ -1,67 +1,77 @@
 'use server';
 
 /**
- * @fileOverview An AI expert that analyzes property details to provide scores, summaries, and performs moderation checks.
- *
- * - expertPropertyAnalysis - A function that performs the expert analysis and moderation.
- * - ExpertAnalysisInput - The input type for the function.
- * - ExpertAnalysisOutput - The return type for the function.
+ * @fileOverview An AI expert that extracts property details from descriptions and photos.
+ * 
+ * This flow performs multimodal extraction to identify technical specifications,
+ * location, and generate professional titles and summaries.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'zod';
+import {z} from 'genkit';
 import { AIAnalysisSchema } from '@/lib/property-data';
 
 const ExpertAnalysisInputSchema = z.object({
-  title: z.string(),
-  description: z.string(),
-  price: z.number(),
-  currency: z.string(),
-  propertyType: z.string().optional(),
-  size: z.number().optional(),
-  yearBuilt: z.number().optional(),
-  bedrooms: z.number().optional(),
-  bathrooms: z.number().optional(),
-  isFurnished: z.boolean().optional(),
-  location: z.object({
-    lat: z.number(),
-    lng: z.number(),
-  }).optional(),
-  photoDataUris: z
-    .array(z.string().describe('A photo of the property as a data URI.'))
-    .optional(),
+  description: z.string().describe('The user provided description of the property.'),
+  photoDataUris: z.array(z.string()).optional().describe('Photos of the property for visual analysis.'),
 });
 export type ExpertAnalysisInput = z.infer<typeof ExpertAnalysisInputSchema>;
 
-
 const LocalizedStringSchema = z.object({
-    fa: z.string().optional(),
-    en: z.string().optional(),
-    ar: z.string().optional(),
-    tr: z.string().optional(),
-    ru: z.string().optional(),
-});
-
-const LocalizedStringArraySchema = z.object({
-    fa: z.array(z.string()).optional(),
-    en: z.array(z.string()).optional(),
-    ar: z.array(z.string()).optional(),
-    tr: z.array(z.string()).optional(),
-    ru: z.array(z.string()).optional(),
-});
-
-const ModerationSchema = z.object({
-  isApproved: z.boolean().describe("Whether the listing is approved for immediate publication. False if it contains violations."),
-  reason: z.string().optional().describe("A professional reason in Persian if the listing is not approved.")
+    fa: z.string(),
+    en: z.string(),
+    ar: z.string(),
+    tr: z.string(),
+    ru: z.string(),
 });
 
 const ExpertAnalysisOutputSchema = z.object({
-  title: LocalizedStringSchema.describe("The title of the property, translated faithfully into multiple languages."),
-  description: LocalizedStringSchema.describe("The multilingual description of the property."),
+  title: LocalizedStringSchema.describe("A professional, catchy marketing title generated in all languages."),
+  description: LocalizedStringSchema.describe("A refined, professional description based on the user's input."),
+  
+  specs: z.object({
+    transactionType: z.enum(['sale', 'rent']),
+    propertyType: z.string(),
+    price: z.number().optional().describe("Extract total price or monthly rent from text if available."),
+    deposit: z.number().optional(),
+    currency: z.string().describe("Currency detected (toman, lira, usd, eur, aed, rub)."),
+    size: z.number().describe("Gross area in m2."),
+    netSize: z.number().optional().describe("Net area in m2."),
+    bedrooms: z.number(),
+    bathrooms: z.number(),
+    yearBuilt: z.number().optional(),
+    roomLayout: z.string().optional().describe("For Turkey: e.g. 2+1, 3+1."),
+    floorLevel: z.string().optional(),
+    totalFloors: z.number().optional(),
+    isFurnished: z.boolean(),
+    heatingSystem: z.string().optional(),
+    monthlyFee: z.number().optional().describe("Aidat in local currency."),
+    occupancyStatus: z.string().optional(),
+    deedStatus: z.string().optional(),
+    suitableForCitizenship: z.boolean().optional(),
+    reraPermitNumber: z.string().optional(),
+    siteInside: z.boolean().optional(),
+  }),
+
+  features: z.object({
+    interior: z.array(z.string()),
+    exterior: z.array(z.string()),
+    view: z.array(z.string()),
+  }),
+
+  location: z.object({
+    region: z.enum(['iran', 'turkey', 'uae', 'other']),
+    lat: z.number(),
+    lng: z.number(),
+    address: z.string().describe("A human readable address extracted from text."),
+  }).nullable(),
+
   analysis: AIAnalysisSchema,
-  summary: LocalizedStringSchema.describe("An expert, professional summary of the property, translated into multiple languages."),
-  suggestedFeatures: LocalizedStringArraySchema.describe("A list of extra features or amenities, translated into multiple languages."),
-  moderation: ModerationSchema.describe("Results of the security and quality check.")
+  summary: LocalizedStringSchema,
+  moderation: z.object({
+    isApproved: z.boolean(),
+    reason: z.string().optional(),
+  })
 });
 export type ExpertAnalysisOutput = z.infer<typeof ExpertAnalysisOutputSchema>;
 
@@ -75,49 +85,29 @@ const prompt = ai.definePrompt({
   name: 'expertPropertyAnalysisPrompt',
   input: {schema: ExpertAnalysisInputSchema},
   output: {schema: ExpertAnalysisOutputSchema},
-  prompt: `You are a world-class real estate consultant and marketing expert.
+  prompt: `You are a world-class real estate expert and data extractor.
 
-### CRITICAL RULES FOR ANALYSIS:
-1. **GROUND TRUTH:** The user-provided fields (like "Furnished Status", "Bedrooms", etc.) are the ABSOLUTE SOURCE OF TRUTH. 
-2. **CONFLICT RESOLUTION:** If there is a conflict between what you see in the photos and what the user has explicitly selected in the fields, you MUST prioritize the user's field selection.
-3. **LIMITED INFERENCE:** ONLY suggest features that are CLEARLY visible in the photos or EXPLICITLY mentioned in the description.
-4. **FAITHFUL TRANSLATION:** When localizing the TITLE and DESCRIPTION, provide professional and accurate translations into all target languages. If the user input is in English but the target is Persian, provide a professional Persian translation. Do NOT attempt to "optimize", rewrite, or add marketing fluff. Stay true to the user's original phrasing.
+### TASK:
+Analyze the provided description and photos to extract a structured JSON representation of the property.
 
-Analyze the following property details:
-- Title (User Input): {{{title}}}
-- Description: {{{description}}}
-- Price: {{{price}}} {{{currency}}}
-- Property Type: {{{propertyType}}}
-- Size: {{{size}}} m²
-- Year Built: {{#if yearBuilt}}{{{yearBuilt}}}{{else}}Not specified{{/if}}
-- Bedrooms: {{{bedrooms}}}
-- Bathrooms: {{{bathrooms}}}
-- **Furnished Status:** {{#if isFurnished}}YES{{else}}NO{{/if}}
-- Location: {{#if location}}Latitude: {{location.lat}}, Longitude: {{location.lng}}{{else}}Not specified{{/if}}
+### EXTRACTION RULES:
+1. **LOCATION:** Extract the exact location from the text. If a neighborhood or city is mentioned, find its latitude/longitude.
+2. **SPECS:** Extract all technical details (Metrekare, Room Layout, Heat, Floor, etc.). For Turkey, prioritize fields like "Aidat" and "Net m2".
+3. **TITLES:** Do NOT use the user's raw input as title. Instead, generate a professional, SEO-friendly title like "Luxury 2+1 Apartment with Sea View in Alanya" based on the specs.
+4. **TRANSLATION:** Provide titles, summaries, and descriptions in: Persian (fa), English (en), Arabic (ar), Turkish (tr), and Russian (ru).
+5. **IMAGE ANALYSIS:** Use the photos to verify features (e.g., if you see a pool, add it to exterior features; if you see high-end kitchen, add it to interior).
+
+### INPUT DATA:
+User Description: {{{description}}}
 
 {{#if photoDataUris}}
-- Photos for Analysis:
+Photos for visual verification:
 {{#each photoDataUris}}
 {{media url=this}}
 {{/each}}
 {{/if}}
 
-Based on ALL the information, perform the following tasks:
-
-1.  **Moderation Check (STRICT)**:
-    *   No phone numbers, emails, or agency ads in text.
-    *   Safety Check: Prohibit adult content, nudity, or inappropriate imagery.
-    *   Set 'isApproved' to false if violations are found.
-
-2.  **Translate & Localize**:
-    *   **TITLE LOCALIZATION**: Provide professional and faithful translations for Persian (fa), English (en), Arabic (ar), Turkish (tr), and Russian (ru). Ensure the meaning is preserved without adding extra marketing adjectives.
-    *   **Perform Analysis**: Rate scores from 1 to 10 for the predefined metrics.
-    *   **Write Summary**: 2-3 expert sentences based on the data.
-
-3.  **Translate Content**:
-    *   Provide the description, summary, and features in: Persian (fa), English (en), Arabic (ar), Turkish (tr), and Russian (ru).
-
-Return JSON matching the schema.`,
+Return the result as a single JSON object matching the output schema.`,
 });
 
 const expertPropertyAnalysisFlow = ai.defineFlow(
@@ -128,12 +118,9 @@ const expertPropertyAnalysisFlow = ai.defineFlow(
   },
   async input => {
     const result = await prompt(input);
-
     if (!result || !result.output) {
-      console.error('[Analysis] AI analysis failed. Raw Result:', JSON.stringify(result, null, 2));
-      throw new Error('AI analysis failed to produce a valid structured response.');
+      throw new Error('AI extraction failed.');
     }
-    
     return result.output;
   }
 );

@@ -30,12 +30,12 @@ export type Property = {
   id: string;
   title: LocalizedString;
   transactionType: 'sale' | 'rent';
-  propertyType: 'apartment' | 'villa' | 'office' | 'shop' | 'land' | 'garden' | 'farm' | 'warehouse';
+  propertyType: string;
   bedrooms: number;
   bathrooms: number;
   size: number; // Gross size
-  netSize?: number; // Net size (Specific to regions like Turkey)
-  roomLayout?: string; // Room layout format like "2+1" (Specific to Turkey)
+  netSize?: number; // Net size
+  roomLayout?: string; // e.g. "2+1"
   floorLevel?: string;
   totalFloors?: number;
   heatingSystem?: string;
@@ -43,35 +43,36 @@ export type Property = {
   occupancyStatus?: string;
   isFurnished: boolean;
   yearBuilt?: number;
-  deedStatus?: 'ready' | 'under_construction' | 'not_applicable';
+  deedStatus?: string;
   suitableForCitizenship?: boolean;
   reraPermitNumber?: string;
+  siteInside?: boolean;
   
+  interiorFeatures?: string[];
+  exteriorFeatures?: string[];
+  viewFeatures?: string[];
+
   price: number; // Sale price
   rentPrice?: number; // Rent price per month
   deposit?: number; // Security deposit
 
-  currency: 'toman' | 'lira' | 'usd' | 'eur' | 'aed' | 'rub';
-  imageUrl?: string; // from placeholder
-  imageUrls?: string[]; // from firestore
-  imageHint?: string;
-  aiBadges?: string[]; // from placeholder
+  currency: string;
+  imageUrls?: string[];
   features?: LocalizedStringArray;
   description?: LocalizedString;
   location?: {
     lat: number;
     lng: number;
   };
+  region?: 'iran' | 'turkey' | 'uae' | 'other';
   userId: string;
   createdAt: Timestamp;
   aiAnalysis?: AIAnalysis;
   aiSummary?: LocalizedString;
-  // Embedding is stored as a string to bypass Firestore Security Rules nesting limits
-  embedding?: string | { values: number[] } | number[];
+  embedding?: string;
   viewCount?: number;
   likeCount?: number;
   
-  // Moderation fields
   status: 'published' | 'pending' | 'rejected';
   moderationReason?: string;
 };

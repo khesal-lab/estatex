@@ -8,7 +8,7 @@ import { useFirestore, useUser } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import { doc, collection, updateDoc, increment, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
 import Image from 'next/image';
-import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark, CalendarClock, Calendar } from 'lucide-react';
+import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark, CalendarClock, Calendar, Home, Waves, Trees, MapPin, Info } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
@@ -19,6 +19,7 @@ import { propertyChat, PropertyChatInput } from '@/ai/flows/property-chat';
 import PropertyCard from '@/components/property-card';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
+import { Separator } from '@/components/ui/separator';
 
 type Message = {
     role: 'user' | 'assistant';
@@ -66,7 +67,7 @@ function PropertyChat({ property }: { property: Property }) {
     };
 
     return (
-        <Card className="mt-8">
+        <Card className="mt-8 border-primary/10 shadow-lg">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <MessageSquare className="text-primary" />
@@ -75,18 +76,21 @@ function PropertyChat({ property }: { property: Property }) {
                  <CardDescription>{t('property_chat.description')}</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="space-y-4 h-64 overflow-y-auto p-4 border rounded-md bg-muted/50">
+                <div className="space-y-4 h-64 overflow-y-auto p-4 border rounded-xl bg-muted/30">
+                    {messages.length === 0 && (
+                        <p className="text-center text-muted-foreground text-sm py-12">No questions yet. Ask anything about the features, neighborhood, or investment potential!</p>
+                    )}
                     {messages.map((msg, index) => (
                         <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                            <div className={`max-w-xs md:max-w-md lg:max-w-lg rounded-lg px-4 py-2 ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-card'}`}>
+                            <div className={`max-w-xs md:max-w-md lg:max-w-lg rounded-2xl px-4 py-2 ${msg.role === 'user' ? 'bg-primary text-primary-foreground rounded-tr-none' : 'bg-card border rounded-tl-none shadow-sm'}`}>
                                 <p className="text-sm">{msg.content}</p>
                             </div>
                         </div>
                     ))}
                      {isLoading && (
                         <div className="flex justify-start">
-                            <div className="bg-card rounded-lg px-4 py-2 flex items-center gap-2">
-                                 <Loader2 className="h-4 w-4 animate-spin" />
+                            <div className="bg-card border rounded-2xl rounded-tl-none px-4 py-2 flex items-center gap-2 shadow-sm">
+                                 <Loader2 className="h-4 w-4 animate-spin text-primary" />
                                  <p className="text-sm text-muted-foreground">{t('property_chat.thinking')}</p>
                              </div>
                          </div>
@@ -100,8 +104,9 @@ function PropertyChat({ property }: { property: Property }) {
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder={t('property_chat.placeholder')}
                         disabled={isLoading}
+                        className="rounded-full"
                     />
-                    <Button type="submit" size="icon" disabled={isLoading}>
+                    <Button type="submit" size="icon" disabled={isLoading} className="rounded-full">
                         <Send className="h-5 w-5" />
                     </Button>
                 </form>
@@ -124,11 +129,8 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
 
 function parseEmbedding(emb: any): number[] {
   if (!emb) return [];
-  if (typeof emb === 'string') {
-    return emb.split(',').map(Number);
-  }
+  if (typeof emb === 'string') return emb.split(',').map(Number);
   if (Array.isArray(emb)) return emb;
-  if (emb?.values && Array.isArray(emb.values)) return emb.values;
   return [];
 }
 
@@ -140,11 +142,7 @@ export default function PropertyDetailPage() {
   const { user } = useUser();
   const { toast } = useToast();
 
-  const propertyRef = useMemo(() => {
-    if (!id) return null;
-    return doc(firestore, 'properties', id);
-  }, [firestore, id]);
-
+  const propertyRef = useMemo(() => id ? doc(firestore, 'properties', id) : null, [firestore, id]);
   const { data: property, isLoading, error } = useDoc<Property>(propertyRef);
   
   const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
@@ -155,19 +153,12 @@ export default function PropertyDetailPage() {
   const [visitRequestSent, setVisitRequestSent] = useState(false);
   const viewCountedRef = useRef(false);
 
-  // Determine direction based on language
   const dir = ['fa', 'ar'].includes(language) ? 'rtl' : 'ltr';
 
   useEffect(() => {
-    // Increment view count once per page load when data is available
     if (propertyRef && !isLoading && !viewCountedRef.current) {
-      viewCountedRef.current = true; // Mark as attempted to prevent re-triggering
-      updateDoc(propertyRef, {
-        viewCount: increment(1)
-      }).catch(err => {
-        // This is a non-critical operation, so we can fail silently.
-        console.warn("Failed to increment view count:", err.message);
-      });
+      viewCountedRef.current = true;
+      updateDoc(propertyRef, { viewCount: increment(1) }).catch(() => {});
     }
   }, [propertyRef, isLoading]);
 
@@ -176,18 +167,10 @@ export default function PropertyDetailPage() {
     if (property && currentEmbedding.length > 0 && allProperties) {
         const similar = allProperties
             .filter(p => p.id !== property.id)
-            .map(p => {
-                const pEmb = parseEmbedding(p.embedding);
-                if (pEmb.length === 0) return { ...p, similarity: 0 };
-                return {
-                    ...p,
-                    similarity: cosineSimilarity(currentEmbedding, pEmb)
-                };
-            })
-            .filter(p => p.similarity > 0.7) // Similarity threshold
+            .map(p => ({ ...p, similarity: cosineSimilarity(currentEmbedding, parseEmbedding(p.embedding)) }))
+            .filter(p => p.similarity > 0.7)
             .sort((a, b) => b.similarity - a.similarity)
-            .slice(0, 10); // Take top 10
-
+            .slice(0, 10);
         setSimilarProperties(similar);
     }
   }, [property, allProperties]);
@@ -195,42 +178,28 @@ export default function PropertyDetailPage() {
   useEffect(() => {
     if (!user || !property) return;
     const checkExistingRequest = async () => {
-      const visitsRef = collection(firestore, 'visitRequests');
-      const q = query(visitsRef, where('propertyId', '==', property.id), where('requesterId', '==', user.uid));
-      const querySnapshot = await getDocs(q);
-      if (!querySnapshot.empty) {
-        setVisitRequestSent(true);
-      }
+      const q = query(collection(firestore, 'visitRequests'), where('propertyId', '==', property.id), where('requesterId', '==', user.uid));
+      const snap = await getDocs(q);
+      if (!snap.empty) setVisitRequestSent(true);
     };
     checkExistingRequest();
   }, [user, property, firestore]);
 
   const handleRequestVisit = async () => {
     if (!user) {
-      toast({ variant: 'destructive', title: t('profile.login_card_title'), description: t('profile.login_card_description') });
+      toast({ variant: 'destructive', title: t('profile.login_card_title') });
       return;
     }
     if (!property) return;
-
     setIsRequestingVisit(true);
     try {
-      const visitsRef = collection(firestore, 'visitRequests');
-
-      // Check limit before writing
-      const q = query(visitsRef, where('requesterId', '==', user.uid), where('status', 'in', ['pending', 'confirmed']));
-      const querySnapshot = await getDocs(q);
-
-      if (querySnapshot.size >= 5) {
-        toast({
-          variant: 'destructive',
-          title: t('profile.visits_limit_reached_title'),
-          description: t('profile.visits_limit_reached_desc')
-        });
-        setIsRequestingVisit(false);
+      const q = query(collection(firestore, 'visitRequests'), where('requesterId', '==', user.uid), where('status', 'in', ['pending', 'confirmed']));
+      const snap = await getDocs(q);
+      if (snap.size >= 5) {
+        toast({ variant: 'destructive', title: t('profile.visits_limit_reached_title') });
         return;
       }
-      
-      await addDoc(visitsRef, {
+      await addDoc(collection(firestore, 'visitRequests'), {
         propertyId: property.id,
         propertyTitle: property.title[language] || property.title.fa,
         propertyOwnerId: property.userId,
@@ -241,192 +210,167 @@ export default function PropertyDetailPage() {
         requestedAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-      toast({ title: t('visits.request_success_title'), description: t('visits.request_success_desc') });
+      toast({ title: t('visits.request_success_title') });
       setVisitRequestSent(true);
     } catch (error) {
-      console.error('Error requesting visit:', error);
-      toast({ variant: 'destructive', title: t('visits.request_error_title'), description: t('visits.request_error_desc') });
+      toast({ variant: 'destructive', title: t('visits.request_error_title') });
     } finally {
       setIsRequestingVisit(false);
     }
   };
 
+  if (isLoading) return <div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  if (!property) return <div className="text-center py-24">{t('property_detail.not_found')}</div>;
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return <div className="text-center text-red-500 py-8">{t('property_detail.load_error')}</div>;
-  }
-
-  if (!property) {
-    return <div className="text-center text-muted-foreground py-8">{t('property_detail.not_found')}</div>;
-  }
-  
-  let formattedPrice: string;
-  if (property.transactionType === 'rent') {
-    const rentPrice = property.rentPrice || 0;
-    const deposit = property.deposit || 0;
-    const priceParts = [];
-    if (rentPrice > 0) {
-      priceParts.push(`${new Intl.NumberFormat(locale).format(rentPrice)} ${t(`currencies.${property.currency || 'toman'}`)} / ${t('property_card.monthly')}`);
-    }
-    if (deposit > 0) {
-      priceParts.push(`${t('property_detail.deposit')}: ${new Intl.NumberFormat(locale).format(deposit)} ${t(`currencies.${property.currency || 'toman'}`)}`);
-    }
-    formattedPrice = priceParts.length > 0 ? priceParts.join(' - ') : t('property_card.negotiable');
-  } else {
-    const salePrice = property.price || 0;
-    formattedPrice = salePrice > 0
-      ? `${new Intl.NumberFormat(locale).format(salePrice)} ${t(`currencies.${property.currency || 'toman'}`)}`
-      : t('property_card.negotiable');
-  }
-
-  
   const images = property.imageUrls && property.imageUrls.length > 0 ? property.imageUrls : ['https://picsum.photos/seed/not-available/1280/720'];
+  
   const keyDetails = [
-    { icon: BedDouble, label: t('property_detail.bedrooms'), value: property.bedrooms ?? '-' },
-    { icon: Bath, label: t('property_detail.bathrooms'), value: property.bathrooms ?? '-' },
-    { icon: Ruler, label: t('property_detail.size'), value: property.size ? `${property.size} m²` : '- m²' },
+    { icon: BedDouble, label: t('property_detail.bedrooms'), value: property.roomLayout || property.bedrooms || '-' },
+    { icon: Bath, label: t('property_detail.bathrooms'), value: property.bathrooms || '-' },
+    { icon: Ruler, label: t('property_detail.size'), value: property.size ? `${property.size} m²` : '-' },
     { icon: Building, label: t('property_detail.property_type'), value: property.propertyType ? t(`property_types.${property.propertyType}`) : '-' },
-    { icon: Calendar, label: t('property_detail.year_built'), value: property.yearBuilt ?? '-' },
-    { icon: Check, label: t('property_detail.furnished'), value: !!property.isFurnished ? t('yes') : t('no'), highlight: !!property.isFurnished },
+    { icon: Calendar, label: t('property_detail.year_built'), value: property.yearBuilt || '-' },
+    { icon: Check, label: t('property_detail.furnished'), value: property.isFurnished ? t('yes') : t('no') },
   ];
 
+  const priceStr = property.transactionType === 'rent' 
+    ? `${new Intl.NumberFormat(locale).format(property.rentPrice || 0)} ${t(`currencies.${property.currency}`)} / mo`
+    : `${new Intl.NumberFormat(locale).format(property.price || 0)} ${t(`currencies.${property.currency}`)}`;
+
   return (
-    <div className="container mx-auto max-w-4xl py-8 px-4">
-      <Card className="overflow-hidden">
+    <div className="container mx-auto max-w-5xl py-8 px-4 space-y-8">
+      <Card className="overflow-hidden border-none shadow-2xl">
         <CardHeader className="p-0 relative">
            <Carousel className="w-full" opts={{ direction: dir, loop: true }}>
               <CarouselContent>
                 {images.map((url, index) => (
                   <CarouselItem key={index}>
-                    <div className="relative w-full h-64 md:h-96">
-                      <Image
-                        src={url}
-                        alt={t('property_detail.image_alt').replace('{title}', property.title[language] || property.title.fa).replace('{index}', (index + 1).toString())}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 768px) 100vw, 896px"
-                      />
+                    <div className="relative w-full h-[400px] md:h-[550px]">
+                      <Image src={url} alt="property" fill className="object-cover" priority={index === 0} />
                     </div>
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              <CarouselPrevious className="start-4" />
-              <CarouselNext className="end-4" />
+              <CarouselPrevious className="start-6 bg-white/20 backdrop-blur-md border-none text-white hover:bg-white/40" />
+              <CarouselNext className="end-6 bg-white/20 backdrop-blur-md border-none text-white hover:bg-white/40" />
             </Carousel>
-        </CardHeader>
-        <CardContent className="p-6">
-            <h2 className="text-xl font-semibold text-primary">{t(`transaction_types.${property.transactionType || 'sale'}`)}</h2>
-            <div className="flex justify-between items-center mt-1">
-                <h1 className="text-3xl font-bold">{property.title[language] || property.title.fa}</h1>
-                {user && user.uid !== property.userId && (
-                    <Button
-                      onClick={handleRequestVisit}
-                      disabled={isRequestingVisit || visitRequestSent}
-                      size="lg"
-                    >
-                      {isRequestingVisit && <Loader2 className="ms-2 h-4 w-4 animate-spin" />}
-                      {!isRequestingVisit && <CalendarClock className="ms-2 h-4 w-4" />}
-                      {visitRequestSent ? t('property_detail.request_sent') : t('property_detail.request_visit')}
-                    </Button>
-                )}
+            <div className="absolute top-6 start-6 flex flex-col gap-2">
+                <Badge className="bg-primary/90 text-white px-4 py-1 text-sm shadow-xl backdrop-blur-md">{t(`transaction_types.${property.transactionType}`)}</Badge>
+                {property.suitableForCitizenship && <Badge className="bg-green-600/90 text-white px-4 py-1 text-sm shadow-xl backdrop-blur-md flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> Citizenship Ready</Badge>}
             </div>
-            <p className="text-2xl text-primary font-semibold mt-2">{formattedPrice}</p>
-            
-            <div className="mt-6">
-                <h3 className="font-bold text-lg mb-3">{t('property_detail.key_details')}</h3>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 rounded-lg border p-4">
-                    {keyDetails.map(detail => (
-                        <div key={detail.label} className="flex items-center gap-3">
-                            <detail.icon className={`h-6 w-6 ${detail.highlight ? 'text-primary' : 'text-muted-foreground'}`} />
-                            <div>
-                                <p className="text-sm text-muted-foreground">{detail.label}</p>
-                                <p className="font-semibold">{detail.value}</p>
-                            </div>
-                        </div>
-                    ))}
+        </CardHeader>
+        <CardContent className="p-8">
+            <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-6">
+                <div className="space-y-2 flex-1">
+                    <h1 className="text-4xl font-black tracking-tight">{property.title[language] || property.title.fa}</h1>
+                    <p className="text-muted-foreground flex items-center gap-1"><MapPin className="h-4 w-4 text-primary" /> {property.location ? 'Location detected from description' : 'No exact location'}</p>
                 </div>
+                <div className="text-start md:text-end space-y-4">
+                    <p className="text-4xl font-black text-primary">{priceStr}</p>
+                    {user?.uid !== property.userId && (
+                        <Button onClick={handleRequestVisit} disabled={isRequestingVisit || visitRequestSent} size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20">
+                            {isRequestingVisit ? <Loader2 className="animate-spin" /> : <CalendarClock className="me-2 h-5 w-5" />}
+                            {visitRequestSent ? t('property_detail.request_sent') : t('property_detail.request_visit')}
+                        </Button>
+                    )}
+                </div>
+            </div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mt-12 bg-muted/30 p-6 rounded-3xl border border-muted">
+                {keyDetails.map((detail, i) => (
+                    <div key={i} className="flex flex-col items-center justify-center text-center p-2">
+                        <detail.icon className="h-6 w-6 text-primary/60 mb-2" />
+                        <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">{detail.label}</p>
+                        <p className="font-bold text-sm">{detail.value}</p>
+                    </div>
+                ))}
             </div>
 
             {property.aiSummary?.[language] && (
-                <div className="mt-6 p-4 bg-muted/50 rounded-lg">
-                    <h3 className="font-bold text-lg flex items-center gap-2"><Sparkles className="text-primary" /> {t('property_detail.ai_analysis_title')}</h3>
-                    <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.aiSummary[language]}</p>
-                </div>
-            )}
-            
-            {(property.suitableForCitizenship || property.deedStatus || property.reraPermitNumber) && (
-                <div className="mt-6">
-                    <h3 className="font-bold text-lg mb-3">{t('property_detail.investment_title')}</h3>
-                     <div className="space-y-3">
-                        {property.suitableForCitizenship && (
-                             <div className="flex items-start gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                                <ShieldCheck className="h-6 w-6 text-green-600 mt-1 flex-shrink-0" />
-                                <div>
-                                    <p className="font-semibold text-green-800">{t('add_property_form.label_suitable_for_citizenship')}</p>
-                                </div>
-                            </div>
-                        )}
-                        {property.deedStatus && property.deedStatus !== 'not_applicable' && (
-                             <div className="flex items-start gap-3">
-                                <FileText className="h-5 w-5 text-muted-foreground mt-1 flex-shrink-0" />
-                                <div>
-                                    <p className="font-semibold">{t('add_property_form.label_deed_status')}: <span className="font-normal">{t(`deed_statuses.${property.deedStatus}`)}</span></p>
-                                </div>
-                            </div>
-                        )}
-                        {property.reraPermitNumber && (
-                             <div className="flex items-start gap-3">
-                                <Landmark className="h-5 w-5 text-muted-foreground mt-1 flex-shrink-0" />
-                                <div>
-                                    <p className="font-semibold">{t('add_property_form.label_rera')}: <span className="font-mono text-sm">{property.reraPermitNumber}</span></p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
+                <div className="mt-12 p-8 bg-gradient-to-br from-primary/5 to-accent/5 rounded-3xl border border-primary/10 relative overflow-hidden">
+                    <Sparkles className="absolute top-4 end-4 text-primary/20 h-12 w-12" />
+                    <h3 className="font-black text-xl flex items-center gap-2 mb-4"><Sparkles className="text-primary h-5 w-5" /> {t('property_detail.ai_analysis_title')}</h3>
+                    <p className="text-muted-foreground leading-relaxed text-lg whitespace-pre-wrap relative z-10">{property.aiSummary[language]}</p>
                 </div>
             )}
 
-            {property.description?.[language] && (
-                <div className="mt-6">
-                    <h3 className="font-bold text-lg">{t('property_detail.description_title')}</h3>
-                    <p className="mt-2 text-muted-foreground whitespace-pre-wrap">{property.description[language]}</p>
-                </div>
-            )}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 mt-12">
+                <div className="lg:col-span-2 space-y-8">
+                    <section className="space-y-4">
+                        <h3 className="font-black text-2xl flex items-center gap-2"><Info className="h-6 w-6 text-primary" /> {t('property_detail.description_title')}</h3>
+                        <p className="text-muted-foreground leading-relaxed text-lg whitespace-pre-wrap">{property.description?.[language] || property.description?.fa}</p>
+                    </section>
 
-            {(property.features?.[language] && property.features[language].length > 0) && (
-                <div className="mt-6">
-                    <h3 className="font-bold text-lg">{t('property_detail.features_title')}</h3>
-                    <div className="flex wrap gap-2 mt-2">
-                    {property.features[language].map((feature, index) => (
-                        <Badge key={index} variant="secondary">{feature}</Badge>
-                    ))}
-                    </div>
+                    <Separator className="opacity-50" />
+
+                    {(property.interiorFeatures || property.exteriorFeatures || property.viewFeatures) && (
+                        <section className="space-y-6">
+                            <h3 className="font-black text-2xl flex items-center gap-2"><BadgeCheck className="h-6 w-6 text-primary" /> {t('property_detail.features_title')}</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                {property.interiorFeatures && property.interiorFeatures.length > 0 && (
+                                    <div className="space-y-3">
+                                        <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Home className="h-4 w-4" /> Interior</h4>
+                                        <div className="flex flex-wrap gap-2">
+                                            {property.interiorFeatures.map((f, i) => <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">{f}</Badge>)}
+                                        </div>
+                                    </div>
+                                )}
+                                {property.viewFeatures && property.viewFeatures.length > 0 && (
+                                    <div className="space-y-3">
+                                        <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Waves className="h-4 w-4" /> Views</h4>
+                                        <div className="flex flex-wrap gap-2">
+                                            {property.viewFeatures.map((f, i) => <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">{f}</Badge>)}
+                                        </div>
+                                    </div>
+                                )}
+                                {property.exteriorFeatures && property.exteriorFeatures.length > 0 && (
+                                    <div className="space-y-3 md:col-span-2">
+                                        <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Trees className="h-4 w-4" /> Exterior & Building</h4>
+                                        <div className="flex flex-wrap gap-2">
+                                            {property.exteriorFeatures.map((f, i) => <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">{f}</Badge>)}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </section>
+                    )}
                 </div>
-            )}
+
+                <div className="space-y-8">
+                    <PropertyChat property={property} />
+                    
+                    {property.location && mapboxToken && (
+                        <Card className="rounded-3xl overflow-hidden border-none shadow-xl h-64">
+                            <Map
+                                mapboxAccessToken={mapboxToken}
+                                initialViewState={{ longitude: property.location.lng, latitude: property.location.lat, zoom: 12 }}
+                                mapStyle="mapbox://styles/mapbox/streets-v11"
+                                style={{ width: '100%', height: '100%' }}
+                                interactive={false}
+                            >
+                                <Marker longitude={property.location.lng} latitude={property.location.lat} anchor="bottom" >
+                                    <MapPin className="w-8 h-8 text-primary fill-current" />
+                                </Marker>
+                            </Map>
+                        </Card>
+                    )}
+                </div>
+            </div>
         </CardContent>
       </Card>
-      <PropertyChat property={property} />
 
        {similarProperties.length > 0 && (
-        <div className="mt-12">
-            <h3 className="text-2xl font-bold mb-4">{t('property_detail.similar_properties_title')}</h3>
-            <ScrollArea className="w-full whitespace-nowrap rounded-md">
-                <div className="flex w-max space-x-4 pb-4">
+        <div className="mt-16 space-y-6">
+            <h3 className="text-3xl font-black">{t('property_detail.similar_properties_title')}</h3>
+            <ScrollArea className="w-full whitespace-nowrap rounded-3xl">
+                <div className="flex w-max space-x-6 pb-6">
                     {similarProperties.map(p => (
-                        <div key={p.id} className="w-[320px] sm:w-[350px]">
+                        <div key={p.id} className="w-[320px] sm:w-[380px]">
                             <PropertyCard property={p} />
                         </div>
                     ))}
                 </div>
-                <ScrollBar orientation="horizontal" />
+                <ScrollBar orientation="horizontal" className="h-2" />
             </ScrollArea>
         </div>
     )}
