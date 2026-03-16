@@ -71,7 +71,7 @@ function getDistance(coord1: { lat: number; lng: number }, coord2: { lat: number
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos(coord1.lat * (Math.PI / 180)) * Math.cos(coord2.lat * (Math.PI / 180)) *
-    Math.sin(Lon / 2) * Math.sin(Lon / 2);
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c; 
 }
@@ -226,7 +226,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const mapRef = useRef<MapRef>(null);
 
-  // Use refs to track execution state and avoid infinite re-render loops
   const isEstimatingRef = useRef(false);
   const lastEstimatedRef = useRef<{
     lat: number;
@@ -412,10 +411,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
   };
 
   const handleEstimatePrice = useCallback(async () => {
-    // Basic validation and lock to prevent infinite loops
     if (!size || !title || !markerLocation || isEstimatingRef.current) return;
 
-    // Deep comparison to prevent redundant calls
     const last = lastEstimatedRef.current;
     if (last && 
         last.lat === markerLocation.lat && 
@@ -430,40 +427,37 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     isEstimatingRef.current = true;
     setIsEstimatingPrice(true);
     try {
-        // 1. Fetch similar properties from Firestore for RAG
         const propertiesRef = collection(firestore, 'properties');
         const sizeNum = Number(size);
         const sizeMin = sizeNum * 0.8;
         const sizeMax = sizeNum * 1.2;
 
+        // Simplified query to avoid missing index errors. 
+        // We filter by range in memory (client-side) instead of Firestore to stay compatible with generic indexes.
         const similarQuery = query(
           propertiesRef,
           where('transactionType', '==', transactionType),
           where('propertyType', '==', propertyType),
-          where('size', '>=', sizeMin),
-          where('size', '<=', sizeMax),
-          limit(10)
+          limit(50) 
         );
 
         const querySnapshot = await getDocs(similarQuery);
         const similarData = querySnapshot.docs
-          .map(doc => {
-            const data = doc.data() as Property;
-            return {
+          .map(doc => doc.data() as Property)
+          .filter(data => data.size >= sizeMin && data.size <= sizeMax) // Perform inequality filter in-memory
+          .slice(0, 10)
+          .map(data => ({
               title: data.title.fa,
               price: data.price || 0,
               rentPrice: data.rentPrice || 0,
               deposit: data.deposit || 0,
               size: data.size,
               bedrooms: data.bedrooms,
-            };
-          });
+          }));
 
-        // 2. Prepare photos - USE THUMBNAILS for AI estimation too
         const thumbnailPromises = newImages.map(img => generateAIThumbnail(img.file));
         const photoDataUris = await Promise.all(thumbnailPromises);
 
-        // 3. Call AI with similar listings as context
         const result = await estimatePropertyPrice({
             title,
             description,
@@ -486,13 +480,12 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     }
   }, [size, title, markerLocation, newImages, description, propertyType, transactionType, bedrooms, firestore]);
 
-  // Use a stable dependency list for the watcher.
   useEffect(() => {
     if (!markerLocation || !size || !title) return;
 
     const timer = setTimeout(() => {
       handleEstimatePrice();
-    }, 2000); // 2 second debounce
+    }, 2000); 
     
     return () => clearTimeout(timer);
   }, [markerLocation?.lat, markerLocation?.lng, size, bedrooms, transactionType, title, handleEstimatePrice]);
@@ -522,7 +515,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       const { description: finalDesc } = validatedFields.data;
       const persianTitle = validatedFields.data.title;
 
-      // STEP 1: Generate AI Thumbnails (fast, client-side)
       setSubmissionStep('analyzing');
       const thumbnailPromises = newImages.map(img => generateAIThumbnail(img.file));
       const photoDataUrisForAI = await Promise.all(thumbnailPromises);
@@ -546,7 +538,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
       const textToEmbed = `${analysisResult.title.fa} - ${analysisResult.description.fa}`;
       const embeddingArray = await generateEmbedding(textToEmbed);
 
-      // STEP 2: Upload Main Images (standard optimized WebP)
       setSubmissionStep('uploading');
       const uploadPromises = newImages.map(image => uploadFile(image.file));
       const newImageUrls = await Promise.all(uploadPromises);
