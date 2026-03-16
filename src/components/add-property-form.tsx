@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertCircle, Edit3, Globe, Coins, BadgeCheck } from 'lucide-react';
+import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertCircle, Edit3, Globe, Coins, BadgeCheck, Play, Pause } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -36,19 +36,23 @@ export default function AddPropertyForm() {
   const { t, language, locale } = useLanguage();
   const { uploadFile, progress: uploadProgress } = useR2Upload();
 
-  // Initial State
+  // Input State
   const [description, setDescription] = useState('');
   const [newImages, setNewImages] = useState<ImageFile[]>([]);
-  const [isRecording, setIsRecording] = useState(false);
-  const speechRecognitionRef = useRef<any>(null);
-  const baseDescriptionRef = useRef(''); // Stores text present before recording started
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Audio Recording State
+  const [isRecording, setIsRecording] = useState(false);
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
 
   // Analysis State
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<ExpertAnalysisOutput | null>(null);
   
-  // Final Review State (Manual edits if AI missed something)
+  // Final Review State
   const [editedPrice, setEditedPrice] = useState<string>('');
   const [isPublishing, setIsPublishing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -74,77 +78,77 @@ export default function AddPropertyForm() {
     });
   };
 
-  const handleToggleRecording = () => {
-    if (isRecording) { 
-      speechRecognitionRef.current?.stop(); 
-      return; 
-    }
+  // Audio Recording Logic
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+      audioChunksRef.current = [];
 
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SpeechRecognition) {
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        setAudioBlob(blob);
+        setAudioUrl(URL.createObjectURL(blob));
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      mediaRecorder.start();
+      setIsRecording(true);
+    } catch (err) {
+      console.error("Error accessing microphone:", err);
       toast({ variant: 'destructive', title: t('add_property_form.error_speech_unsupported_title') });
-      return;
     }
+  };
 
-    // Capture the current description before we start appending session results
-    baseDescriptionRef.current = description;
-
-    const recognition = new SpeechRecognition();
-    speechRecognitionRef.current = recognition;
-    
-    const langMap: Record<string, string> = {
-      fa: 'fa-IR',
-      tr: 'tr-TR',
-      en: 'en-US',
-      ar: 'ar-SA',
-      ru: 'ru-RU'
-    };
-    recognition.lang = langMap[language] || 'en-US';
-    
-    recognition.continuous = true;
-    recognition.interimResults = true;
-
-    recognition.onstart = () => setIsRecording(true);
-    recognition.onend = () => setIsRecording(false);
-    
-    recognition.onresult = (event: any) => {
-      let sessionTranscript = '';
-
-      // Reconstruct the entire session transcript from index 0
-      // This is the most robust way to avoid duplicates across different browser implementations
-      for (let i = 0; i < event.results.length; ++i) {
-        sessionTranscript += event.results[i][0].transcript;
-      }
-
-      if (sessionTranscript) {
-        const base = baseDescriptionRef.current.trim();
-        const session = sessionTranscript.trim();
-        const separator = (base === '' || base.endsWith('.') || base.endsWith('!') || base.endsWith('؟')) ? ' ' : ' ';
-        
-        setDescription(base ? (base + separator + session) : session);
-      }
-    };
-
-    recognition.onerror = (event: any) => {
-      console.error('Speech recognition error', event.error);
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
       setIsRecording(false);
-    };
+    }
+  };
 
-    recognition.start();
+  const deleteRecording = () => {
+    setAudioBlob(null);
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+    setAudioUrl(null);
   };
 
   const handleStartAnalysis = async () => {
-    if (!description.trim() || newImages.length === 0) {
+    if (!description.trim() && !audioBlob && newImages.length === 0) {
         toast({ variant: "destructive", title: t('add_property_form.error_validation_title'), description: t('add_property_form.error_validation_desc') });
         return;
     }
 
     setIsAnalyzing(true);
     try {
+      // 1. Prepare Photos (Thumbnails for AI)
       const thumbnailPromises = newImages.slice(0, 6).map(img => generateAIThumbnail(img.file));
       const photoDataUris = await Promise.all(thumbnailPromises);
 
-      const result = await expertPropertyAnalysis({ description, photoDataUris });
+      // 2. Prepare Audio
+      let audioDataUri = undefined;
+      if (audioBlob) {
+        const reader = new FileReader();
+        audioDataUri = await new Promise<string>((resolve) => {
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.readAsDataURL(audioBlob);
+        });
+      }
+
+      // 3. Call AI Flow
+      const result = await expertPropertyAnalysis({ 
+        description: description || undefined, 
+        photoDataUris,
+        audioDataUri
+      });
+
       setAnalysisResult(result);
       setEditedPrice(result.specs.price?.toString() || '');
       
@@ -390,25 +394,47 @@ export default function AddPropertyForm() {
             )}
           </div>
 
-          {/* DESCRIPTION SECTION */}
+          {/* DESCRIPTION & VOICE SECTION */}
           <div className="space-y-4">
             <div className="flex justify-between items-center">
               <Label className="text-lg font-bold">{t('add_property_form.story_label')}</Label>
-              <Button 
-                type="button" 
-                variant={isRecording ? "destructive" : "outline"} 
-                size="sm" 
-                onClick={handleToggleRecording}
-                className="rounded-full px-4"
-              >
-                {isRecording ? <Square className="h-4 w-4 me-2 fill-current" /> : <Mic className="h-4 w-4 me-2" />}
-                {isRecording ? t('add_property_form.voice_input_stop') : t('add_property_form.voice_input_start')}
-              </Button>
+              <div className="flex gap-2">
+                {audioUrl && !isRecording && (
+                  <Button type="button" variant="destructive" size="sm" onClick={deleteRecording} className="rounded-full h-9 w-9 p-0">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
+                <Button 
+                  type="button" 
+                  variant={isRecording ? "destructive" : audioUrl ? "secondary" : "outline"} 
+                  size="sm" 
+                  onClick={isRecording ? stopRecording : startRecording}
+                  className="rounded-full px-4"
+                >
+                  {isRecording ? <Square className="h-4 w-4 me-2 fill-current" /> : <Mic className="h-4 w-4 me-2" />}
+                  {isRecording ? t('add_property_form.voice_input_stop') : audioUrl ? t('add_property_form.voice_input_recorded') : t('add_property_form.voice_input_start')}
+                </Button>
+              </div>
             </div>
+
+            {/* AUDIO PREVIEW */}
+            {audioUrl && !isRecording && (
+              <div className="p-4 bg-primary/5 rounded-2xl flex items-center gap-4 border border-primary/10">
+                <div className="bg-primary/10 p-3 rounded-full">
+                  <Play className="h-5 w-5 text-primary fill-current" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs font-bold text-primary uppercase tracking-wider">{t('add_property_form.voice_ready')}</p>
+                  <p className="text-[10px] text-muted-foreground">{t('add_property_form.voice_ready_desc')}</p>
+                </div>
+                <audio src={audioUrl} controls className="hidden" />
+              </div>
+            )}
+
             <div className="relative">
               <Textarea 
                 placeholder={t('add_property_form.placeholder_description')}
-                className="min-h-[250px] text-lg p-6 rounded-2xl bg-background border-none shadow-inner focus-visible:ring-2 focus-visible:ring-primary/20"
+                className="min-h-[200px] text-lg p-6 rounded-2xl bg-background border-none shadow-inner focus-visible:ring-2 focus-visible:ring-primary/20"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
@@ -426,7 +452,7 @@ export default function AddPropertyForm() {
             className="w-full h-16 text-xl font-black rounded-2xl shadow-lg shadow-primary/20" 
             size="lg" 
             onClick={handleStartAnalysis}
-            disabled={isAnalyzing || !description.trim() || newImages.length === 0}
+            disabled={isAnalyzing || (!description.trim() && !audioBlob) || newImages.length === 0}
           >
             {isAnalyzing ? (
               <>
