@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "خانه",
@@ -171,6 +172,35 @@
     "toast_description": "نمایش استوری‌ها به زودی فعال خواهد شد."
   },
   "add_property_form": {
+    "modern_title": "آگهی جدید",
+    "modern_subtitle": "فقط در مورد ملک خود بگویید. هوش مصنوعی بقیه کارها را انجام می‌دهد.",
+    "photos_label": "تصاویر",
+    "photos_upload_prompt": "برای آپلود تصاویر کلیک کنید یا بکشید",
+    "photos_limit_hint": "حداکثر ۱۵ تصویر با کیفیت بالا",
+    "story_label": "داستان ملک",
+    "voice_input_start": "ورودی صوتی",
+    "voice_input_stop": "توقف",
+    "voice_listening": "در حال گوش دادن به داستان شما...",
+    "analyze_button": "تحلیل و آماده‌سازی",
+    "ai_reading": "هوش مصنوعی در حال بررسی ملک شماست...",
+    "review_title": "بازبینی و تایید",
+    "review_edit_description": "ویرایش توضیحات",
+    "review_confirmed_price": "قیمت نهایی ({currency})",
+    "review_features_title": "ویژگی‌های استخراج شده",
+    "review_publish_button": "انتشار آگهی",
+    "review_uploading_hint": "در حال آپلود تصاویر با کیفیت بالا...",
+    "review_ai_warning": "تمامی جزئیات را با دقت مرور کنید. داده‌های تولید شده توسط هوش مصنوعی ممکن است نیاز به اصلاح داشته باشند.",
+    "spec_labels": {
+      "type": "نوع",
+      "size": "متراژ",
+      "layout": "تعداد اتاق",
+      "floor": "طبقه",
+      "age": "سن بنا",
+      "furnished": "مبله",
+      "status": "وضعیت",
+      "fee": "شارژ"
+    },
+    "age_unit": "سال",
     "section_title_region": "انتخاب منطقه",
     "section_desc_region": "کشور محل قرارگیری ملک را انتخاب کنید.",
     "label_region": "کشور / منطقه",

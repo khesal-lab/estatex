@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useRef, useState, useEffect, useMemo } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -97,25 +98,23 @@ export default function AddPropertyForm() {
 
   const handleStartAnalysis = async () => {
     if (!description.trim() || newImages.length === 0) {
-        toast({ variant: "destructive", title: t('add_property_form.error_validation_title'), description: "Please provide both a description and photos." });
+        toast({ variant: "destructive", title: t('add_property_form.error_validation_title'), description: t('add_property_form.error_validation_desc') });
         return;
     }
 
     setIsAnalyzing(true);
     try {
-      // 1. Prepare small thumbnails for AI
       const thumbnailPromises = newImages.slice(0, 6).map(img => generateAIThumbnail(img.file));
       const photoDataUris = await Promise.all(thumbnailPromises);
 
-      // 2. Multimodal Extraction
       const result = await expertPropertyAnalysis({ description, photoDataUris });
       setAnalysisResult(result);
       setEditedPrice(result.specs.price?.toString() || '');
       
-      toast({ title: "Analysis Complete", description: "Please review the extracted details." });
+      toast({ title: t('add_property_form.success_geocoding_title') });
     } catch (error: any) {
       console.error(error);
-      toast({ variant: "destructive", title: "Analysis Failed", description: error.message });
+      toast({ variant: "destructive", title: t('add_property_form.error_submission_title'), description: error.message });
     } finally {
       setIsAnalyzing(false);
     }
@@ -125,15 +124,12 @@ export default function AddPropertyForm() {
     if (!analysisResult || !user) return;
     setIsPublishing(true);
     try {
-      // 1. Upload Full-size images to R2
       const uploadPromises = newImages.map(img => uploadFile(img.file));
       const imageUrls = await Promise.all(uploadPromises);
 
-      // 2. Generate Search Embedding
       const embedText = `${analysisResult.title.fa} - ${analysisResult.specs.propertyType} - ${analysisResult.specs.bedrooms}+${analysisResult.specs.bathrooms} - ${analysisResult.location?.address || ''}`;
       const embedding = await generateEmbedding(embedText);
 
-      // 3. Prepare Final Document
       const propertyData = {
         userId: user.uid,
         createdAt: serverTimestamp(),
@@ -182,14 +178,14 @@ export default function AddPropertyForm() {
       toast({ title: t('add_property_form.success_create_title') });
     } catch (error: any) {
       console.error(error);
-      toast({ variant: "destructive", title: "Publishing Failed", description: error.message });
+      toast({ variant: "destructive", title: t('add_property_form.error_submission_title'), description: error.message });
     } finally {
       setIsPublishing(false);
     }
   };
 
   if (isUserLoading) return <div className="flex justify-center p-12"><Loader2 className="animate-spin h-8 w-8" /></div>;
-  if (!user) return <Card className="text-center p-12"><CardTitle>{t('add_property_form.unauthorized_card_title')}</CardTitle><Link href="/profile"><Button className="mt-4">Login</Button></Link></Card>;
+  if (!user) return <Card className="text-center p-12"><CardTitle>{t('add_property_form.unauthorized_card_title')}</CardTitle><Link href="/profile"><Button className="mt-4">{t('header.profile.login')}</Button></Link></Card>;
 
   if (isSuccess) {
     return (
@@ -210,22 +206,30 @@ export default function AddPropertyForm() {
   // REVIEW MODE
   if (analysisResult) {
     const specs = analysisResult.specs;
+    const currentTitle = analysisResult.title[language] || analysisResult.title.en;
+    const currentAddress = analysisResult.location?.address || t('add_property_form.info_geocoding_not_found_title');
+
     return (
       <div className="space-y-6 max-w-3xl mx-auto pb-24">
         <Card className="border-primary/20 shadow-xl overflow-hidden">
           <CardHeader className="bg-primary/5 border-b">
             <div className="flex justify-between items-center">
-              <Badge variant="outline" className="bg-background">{specs.transactionType.toUpperCase()}</Badge>
-              <Button variant="ghost" size="sm" onClick={() => setAnalysisResult(null)}><Edit3 className="h-4 w-4 me-2" />Edit Description</Button>
+              <Badge variant="outline" className="bg-background">{t(`transaction_types.${specs.transactionType}`).toUpperCase()}</Badge>
+              <Button variant="ghost" size="sm" onClick={() => setAnalysisResult(null)}>
+                <Edit3 className="h-4 w-4 me-2" />
+                {t('add_property_form.review_edit_description')}
+              </Button>
             </div>
-            <CardTitle className="text-2xl mt-4">{analysisResult.title[language] || analysisResult.title.en}</CardTitle>
-            <p className="text-muted-foreground text-sm flex items-center gap-1"><MapPin className="h-3 w-3" />{analysisResult.location?.address || "Unknown Location"}</p>
+            <CardTitle className="text-2xl mt-4">{currentTitle}</CardTitle>
+            <p className="text-muted-foreground text-sm flex items-center gap-1"><MapPin className="h-3 w-3" />{currentAddress}</p>
           </CardHeader>
           
           <CardContent className="p-6 space-y-8">
             {/* PRICE EDIT */}
             <div className="bg-accent/10 p-4 rounded-xl border border-accent/20">
-              <Label className="text-xs font-bold text-accent mb-2 block uppercase tracking-wider">Confirmed Price ({specs.currency.toUpperCase()})</Label>
+              <Label className="text-xs font-bold text-accent mb-2 block uppercase tracking-wider">
+                {t('add_property_form.review_confirmed_price').replace('{currency}', t(`currencies.${specs.currency}`).toUpperCase())}
+              </Label>
               <div className="flex items-center gap-4">
                 <Input 
                   type="number" 
@@ -240,14 +244,14 @@ export default function AddPropertyForm() {
             {/* SPECS GRID */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {[
-                { label: "Type", value: t(`property_types.${specs.propertyType}`) },
-                { label: "Size", value: `${specs.size} m²` },
-                { label: "Layout", value: specs.roomLayout || `${specs.bedrooms} Bed` },
-                { label: "Floor", value: specs.floorLevel || "-" },
-                { label: "Age", value: specs.yearBuilt ? `${new Date().getFullYear() - specs.yearBuilt} Years` : "-" },
-                { label: "Furnished", value: specs.isFurnished ? "Yes" : "No" },
-                { label: "Status", value: specs.occupancyStatus || "-" },
-                { label: "Fee", value: specs.monthlyFee ? `${specs.monthlyFee} ${specs.currency}` : "-" },
+                { label: t('add_property_form.spec_labels.type'), value: t(`property_types.${specs.propertyType}`) },
+                { label: t('add_property_form.spec_labels.size'), value: `${specs.size} m²` },
+                { label: t('add_property_form.spec_labels.layout'), value: specs.roomLayout || `${specs.bedrooms} ${t('property_card.bedrooms')}` },
+                { label: t('add_property_form.spec_labels.floor'), value: specs.floorLevel || "-" },
+                { label: t('add_property_form.spec_labels.age'), value: specs.yearBuilt ? `${new Date().getFullYear() - specs.yearBuilt} ${t('add_property_form.age_unit')}` : "-" },
+                { label: t('add_property_form.spec_labels.furnished'), value: specs.isFurnished ? t('yes') : t('no') },
+                { label: t('add_property_form.spec_labels.status'), value: specs.occupancyStatus || "-" },
+                { label: t('add_property_form.spec_labels.fee'), value: specs.monthlyFee ? `${new Intl.NumberFormat(locale).format(specs.monthlyFee)} ${t(`currencies.${specs.currency}`)}` : "-" },
               ].map((item, i) => (
                 <div key={i} className="p-3 bg-muted/30 rounded-lg">
                   <p className="text-[10px] uppercase font-bold text-muted-foreground">{item.label}</p>
@@ -260,7 +264,7 @@ export default function AddPropertyForm() {
 
             {/* FEATURES */}
             <div className="space-y-4">
-              <h4 className="font-bold flex items-center gap-2"><BadgeCheck className="h-5 w-5 text-green-600" /> Extracted Features</h4>
+              <h4 className="font-bold flex items-center gap-2"><BadgeCheck className="h-5 w-5 text-green-600" /> {t('add_property_form.review_features_title')}</h4>
               <div className="flex flex-wrap gap-2">
                 {[...analysisResult.features.interior, ...analysisResult.features.exterior, ...analysisResult.features.view].map((f, i) => (
                   <Badge key={i} variant="secondary" className="px-3 py-1 font-medium">{f}</Badge>
@@ -289,16 +293,16 @@ export default function AddPropertyForm() {
           <CardFooter className="p-6 bg-muted/20 border-t flex flex-col gap-4">
             <div className="flex items-center gap-2 text-xs text-amber-600 bg-amber-50 p-3 rounded-lg w-full">
               <AlertCircle className="h-4 w-4" />
-              <span>Review all details carefully. AI generated data might require corrections.</span>
+              <span>{t('add_property_form.review_ai_warning')}</span>
             </div>
             <Button size="lg" className="w-full h-14 text-lg font-bold" onClick={handlePublish} disabled={isPublishing}>
               {isPublishing ? <Loader2 className="animate-spin me-2" /> : <Globe className="me-2" />}
-              Publish Listing
+              {t('add_property_form.review_publish_button')}
             </Button>
             {isPublishing && uploadProgress !== null && (
               <div className="w-full space-y-1">
                 <Progress value={uploadProgress} className="h-1" />
-                <p className="text-[10px] text-center text-muted-foreground">Uploading high-res photos...</p>
+                <p className="text-[10px] text-center text-muted-foreground">{t('add_property_form.review_uploading_hint')}</p>
               </div>
             )}
           </CardFooter>
@@ -311,15 +315,15 @@ export default function AddPropertyForm() {
   return (
     <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="text-center space-y-2">
-        <h2 className="text-4xl font-black tracking-tight text-primary">New Listing</h2>
-        <p className="text-muted-foreground">Just tell us about your property. AI handles the rest.</p>
+        <h2 className="text-4xl font-black tracking-tight text-primary">{t('add_property_form.modern_title')}</h2>
+        <p className="text-muted-foreground">{t('add_property_form.modern_subtitle')}</p>
       </div>
 
       <Card className="border-none shadow-2xl bg-card/50 backdrop-blur-sm">
         <CardContent className="p-8 space-y-8">
           {/* PHOTO SECTION */}
           <div className="space-y-4">
-            <Label className="text-lg font-bold flex items-center gap-2"><UploadCloud className="h-5 w-5 text-primary" /> Photos</Label>
+            <Label className="text-lg font-bold flex items-center gap-2"><UploadCloud className="h-5 w-5 text-primary" /> {t('add_property_form.photos_label')}</Label>
             <div 
               className="border-2 border-dashed border-primary/20 rounded-2xl p-8 text-center hover:bg-primary/5 transition-colors cursor-pointer group"
               onClick={() => fileInputRef.current?.click()}
@@ -328,8 +332,8 @@ export default function AddPropertyForm() {
               <div className="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                 <UploadCloud className="h-8 w-8 text-primary" />
               </div>
-              <p className="font-bold text-lg">Click or drag to upload photos</p>
-              <p className="text-muted-foreground text-sm">Up to 15 high-quality images</p>
+              <p className="font-bold text-lg">{t('add_property_form.photos_upload_prompt')}</p>
+              <p className="text-muted-foreground text-sm">{t('add_property_form.photos_limit_hint')}</p>
             </div>
 
             {newImages.length > 0 && (
@@ -352,7 +356,7 @@ export default function AddPropertyForm() {
           {/* DESCRIPTION SECTION */}
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <Label className="text-lg font-bold">Property Story</Label>
+              <Label className="text-lg font-bold">{t('add_property_form.story_label')}</Label>
               <Button 
                 type="button" 
                 variant={isRecording ? "destructive" : "outline"} 
@@ -361,19 +365,19 @@ export default function AddPropertyForm() {
                 className="rounded-full px-4"
               >
                 {isRecording ? <Square className="h-4 w-4 me-2 fill-current" /> : <Mic className="h-4 w-4 me-2" />}
-                {isRecording ? "Stop" : "Voice Input"}
+                {isRecording ? t('add_property_form.voice_input_stop') : t('add_property_form.voice_input_start')}
               </Button>
             </div>
             <div className="relative">
               <Textarea 
-                placeholder="Example: Beautiful 2+1 apartment in Alanya, Mahmutlar. 110m2, 5th floor, fully furnished with sea view. Building is 5 years old, includes pool and security. Price is 150,000 Euro..."
+                placeholder={t('add_property_form.placeholder_description')}
                 className="min-h-[250px] text-lg p-6 rounded-2xl bg-background border-none shadow-inner focus-visible:ring-2 focus-visible:ring-primary/20"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
               {isRecording && (
                 <div className="absolute inset-0 bg-primary/5 rounded-2xl flex items-center justify-center animate-pulse pointer-events-none">
-                  <p className="font-bold text-primary flex items-center gap-2"><Sparkles className="h-5 w-5" /> Listening to your story...</p>
+                  <p className="font-bold text-primary flex items-center gap-2"><Sparkles className="h-5 w-5" /> {t('add_property_form.voice_listening')}</p>
                 </div>
               )}
             </div>
@@ -390,11 +394,11 @@ export default function AddPropertyForm() {
             {isAnalyzing ? (
               <>
                 <Loader2 className="h-6 w-6 animate-spin me-3" />
-                AI is reading your property...
+                {t('add_property_form.ai_reading')}
               </>
             ) : (
               <>
-                Analyze & Prepare <ChevronRight className="ms-2 h-6 w-6" />
+                {t('add_property_form.analyze_button')} <ChevronRight className="ms-2 h-6 w-6" />
               </>
             )}
           </Button>

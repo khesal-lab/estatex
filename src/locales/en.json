@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Home",
@@ -171,6 +172,35 @@
     "toast_description": "Story viewing will be enabled soon."
   },
   "add_property_form": {
+    "modern_title": "New Listing",
+    "modern_subtitle": "Just tell us about your property. AI handles the rest.",
+    "photos_label": "Photos",
+    "photos_upload_prompt": "Click or drag to upload photos",
+    "photos_limit_hint": "Up to 15 high-quality images",
+    "story_label": "Property Story",
+    "voice_input_start": "Voice Input",
+    "voice_input_stop": "Stop",
+    "voice_listening": "Listening to your story...",
+    "analyze_button": "Analyze & Prepare",
+    "ai_reading": "AI is reading your property...",
+    "review_title": "Review & Confirm",
+    "review_edit_description": "Edit Description",
+    "review_confirmed_price": "Final Price ({currency})",
+    "review_features_title": "Extracted Features",
+    "review_publish_button": "Publish Listing",
+    "review_uploading_hint": "Uploading high-res photos...",
+    "review_ai_warning": "Review all details carefully. AI generated data might require corrections.",
+    "spec_labels": {
+      "type": "Type",
+      "size": "Size",
+      "layout": "Layout",
+      "floor": "Floor",
+      "age": "Age",
+      "furnished": "Furnished",
+      "status": "Status",
+      "fee": "Fee"
+    },
+    "age_unit": "Years",
     "section_title_region": "Select Region",
     "section_desc_region": "Choose the country where the property is located.",
     "label_region": "Country / Region",
