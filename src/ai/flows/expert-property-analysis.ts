@@ -14,7 +14,7 @@ import { AIAnalysisSchema } from '@/lib/property-data';
 const ExpertAnalysisInputSchema = z.object({
   description: z.string().optional().describe('The user provided description of the property.'),
   photoDataUris: z.array(z.string()).optional().describe('Photos of the property for visual analysis.'),
-  audioDataUri: z.string().optional().describe("A voice recording of the agent describing the property, as a data URI. Expected format: 'data:audio/<mimetype>;base64,<encoded_data>'."),
+  audioDataUri: z.string().optional().describe("A voice recording of the agent describing the property, as a data URI."),
   preferredLanguage: z.string().describe("The language in which the extracted features and labels should be returned (e.g., 'fa', 'tr', 'en')."),
 });
 export type ExpertAnalysisInput = z.infer<typeof ExpertAnalysisInputSchema>;
@@ -28,35 +28,51 @@ const LocalizedStringSchema = z.object({
 });
 
 const ExpertAnalysisOutputSchema = z.object({
-  title: LocalizedStringSchema.describe("A professional, catchment marketing title generated in all languages based on user input."),
-  description: LocalizedStringSchema.describe("A refined, professional description based on the user's input (text or voice)."),
+  title: LocalizedStringSchema.describe("A direct translation of the user's title. DO NOT rewrite for marketing, just translate accurately."),
+  description: LocalizedStringSchema.describe("A professional translation of the user's input."),
   
+  category: z.object({
+    main: z.enum(['konut', 'is_yeri', 'arsa']),
+    sub: z.string().describe("Specific type: e.g. Daire, Rezidans, Villa, Ofis, Dükkan, Tarla, etc."),
+  }),
+
   specs: z.object({
     transactionType: z.enum(['sale', 'rent']),
-    propertyType: z.string(),
-    price: z.number().nullable().describe("Extract total price or monthly rent from text/voice if available."),
+    price: z.number().nullable(),
     deposit: z.number().nullable(),
-    currency: z.string().describe("Currency detected (toman, lira, usd, eur, aed, rub)."),
-    size: z.number().nullable().describe("Gross area in m2."),
+    currency: z.string().describe("Detected currency: toman, lira, usd, eur, aed, rub."),
+    size: z.number().nullable().describe("Gross area in m2 (Brüt)."),
     netSize: z.number().nullable().describe("Net area in m2."),
+    roomLayout: z.string().nullable().describe("Room configuration: e.g. 1+0, 2+1, 3+1."),
     bedrooms: z.number().nullable(),
     bathrooms: z.number().nullable(),
-    yearBuilt: z.number().nullable(),
-    roomLayout: z.string().nullable().describe("For Turkey: e.g. 2+1, 3+1."),
+    yearBuilt: z.number().nullable().describe("Full year or age."),
     floorLevel: z.string().nullable(),
     totalFloors: z.number().nullable(),
+    heatingSystem: z.string().nullable().describe("e.g. Kombi, Merkezi, Yerden Isıtma, Klima."),
+    heatingFuel: z.string().nullable().describe("e.g. Doğalgaz, Elektrik."),
     isFurnished: z.boolean().nullable(),
-    heatingSystem: z.string().nullable(),
+    occupancyStatus: z.string().nullable().describe("e.g. Boş, Kiracılı, Mülk Sahibi."),
+    deedStatus: z.string().nullable().describe("e.g. Kat Mülkiyeti, Kat İrtifakı, Hisseli."),
     monthlyFee: z.number().nullable().describe("Aidat in local currency."),
-    occupancyStatus: z.string().nullable(),
-    deedStatus: z.string().nullable(),
-    suitableForCitizenship: z.boolean().nullable(),
+    loanSuitable: z.boolean().nullable(),
+    tradeInAvailable: z.boolean().nullable(),
     siteInside: z.boolean().nullable(),
+    balconyCount: z.number().nullable(),
+    hasMasterBathroom: z.boolean().nullable(),
+    
+    // Land Specifics
+    landConstructionPermitRatio: z.string().nullable().describe("Kaks / Taks."),
+    landInfrastructureStatus: z.string().nullable().describe("Electricity, water, road access."),
+    
+    // Commercial Specifics
+    ceilingHeight: z.string().nullable(),
+    frontageWidth: z.string().nullable(),
   }),
 
   features: z.object({
     interior: z.array(z.string()).describe("List of interior features in preferredLanguage."),
-    exterior: z.array(z.string()).describe("List of exterior features in preferredLanguage."),
+    exterior: z.array(z.string()).describe("List of exterior/site features in preferredLanguage."),
     view: z.array(z.string()).describe("List of view features in preferredLanguage."),
   }),
 
@@ -64,13 +80,13 @@ const ExpertAnalysisOutputSchema = z.object({
     region: z.enum(['iran', 'turkey', 'uae', 'other']),
     lat: z.number(),
     lng: z.number(),
-    address: z.string().describe("A human readable address extracted from text or voice."),
+    address: z.string().describe("Human readable address."),
   }).nullable(),
 
   analysis: AIAnalysisSchema,
   summary: LocalizedStringSchema,
   
-  missingFields: z.array(z.string()).describe("List of technical keys from 'specs' that were NOT found in the provided media and need to be asked of the user."),
+  missingFields: z.array(z.string()).describe("List of technical keys from 'specs' NOT found in media. CRITICAL: Include: size, netSize, yearBuilt, deedStatus, monthlyFee, heatingSystem, bathrooms, roomLayout, floorLevel, totalFloors, occupancyStatus if missing."),
   
   moderation: z.object({
     isApproved: z.boolean(),
@@ -89,36 +105,29 @@ const prompt = ai.definePrompt({
   name: 'expertPropertyAnalysisPrompt',
   input: {schema: ExpertAnalysisInputSchema},
   output: {schema: ExpertAnalysisOutputSchema},
-  prompt: `You are a world-class real estate expert and data extractor.
+  prompt: `You are a world-class real estate data extractor specialized in Turkey and UAE markets.
 
 ### TASK:
-Analyze the provided information (text description, photos, and/or voice recording) to extract a structured JSON representation of the property.
+Extract structured data from the provided text, photos, and/or voice.
 
-### LANGUAGE INSTRUCTIONS:
-- The user's preferred language is: {{{preferredLanguage}}}.
-- IMPORTANT: All strings in the 'features' arrays (interior, exterior, view) MUST be returned in {{{preferredLanguage}}}.
-- The 'title', 'description', and 'summary' must be translated into all 5 languages as requested in the schema.
+### CATEGORY TREE:
+1. Konut (Residential): Daire, Rezidans, Villa, Müstakil Ev, Yalı, Prefabrik, Köy Evi.
+2. İş Yeri (Commercial): Ofis, Dükkan, Komple Bina, Fabrika, Depo, Akaryakıt, Otel.
+3. Arsa (Land): Konut İmarlı, Ticari İmarlı, Tarla, Bahçe, Sanayi İmarlı.
 
-### MULTIMODAL INSTRUCTIONS:
-1. **VOICE ANALYSIS:** If an audio recording is provided, listen to it carefully. It is the primary source of truth. Extract all technical details mentioned by the agent.
-2. **IMAGE ANALYSIS:** Use the photos to verify features (e.g., if you see a pool, add it to exterior features; if you see a modern kitchen, note high-end materials).
-3. **MISSING DATA:** If a critical technical spec (like price, size, bedrooms, bathrooms, yearBuilt, heatingSystem, deedStatus) is NOT mentioned in the audio and NOT visible in the photos, set its value to null and add the key to the 'missingFields' array.
+### SPECIFIC INSTRUCTIONS:
+- TRANSLATION ONLY: For 'title', simply translate the user's input into all 5 languages. Do not improve or change the meaning.
+- MULTIMODAL: Listen to the audio (priority) and look at photos to detect features (e.g. if you see a 'Çelik Kapı' or 'Pool').
+- MISSING DATA: If any of these are missing, add the key to 'missingFields': size, netSize, yearBuilt, deedStatus, monthlyFee, heatingSystem, bathrooms, roomLayout, floorLevel, totalFloors, occupancyStatus.
+- LANGUAGE: Return all feature names in {{{preferredLanguage}}}.
 
-### INPUT DATA:
-User Description: {{{description}}}
+INPUT:
+Description: {{{description}}}
+{{#if audioDataUri}}Voice: {{media url=audioDataUri}}{{/if}}
+{{#if photoDataUris}}{{#each photoDataUris}}Photo: {{media url=this}}
+{{/each}}{{/if}}
 
-{{#if audioDataUri}}
-Voice Recording: {{media url=audioDataUri}}
-{{/if}}
-
-{{#if photoDataUris}}
-Photos for visual verification:
-{{#each photoDataUris}}
-{{media url=this}}
-{{/each}}
-{{/if}}
-
-Return the result as a single JSON object matching the output schema.`,
+Return JSON.`,
 });
 
 const expertPropertyAnalysisFlow = ai.defineFlow(

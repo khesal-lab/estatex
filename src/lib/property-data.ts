@@ -39,15 +39,26 @@ export type Property = {
   floorLevel?: string;
   totalFloors?: number;
   heatingSystem?: string;
+  heatingFuel?: string;
   monthlyFee?: number; // Aidat
   occupancyStatus?: string;
   isFurnished: boolean;
   yearBuilt?: number;
   deedStatus?: string;
-  suitableForCitizenship?: boolean;
-  reraPermitNumber?: string;
+  loanSuitable?: boolean;
+  tradeInAvailable?: boolean;
   siteInside?: boolean;
+  balconyCount?: number;
+  hasMasterBathroom?: boolean;
   
+  // Specific for Land
+  landConstructionPermitRatio?: string; // Kaks/Taks
+  landInfrastructureStatus?: string; // Water, Electric, etc.
+  
+  // Specific for Commercial
+  ceilingHeight?: string;
+  frontageWidth?: string;
+
   interiorFeatures?: string[];
   exteriorFeatures?: string[];
   viewFeatures?: string[];
@@ -58,11 +69,11 @@ export type Property = {
 
   currency: string;
   imageUrls?: string[];
-  features?: LocalizedStringArray;
   description?: LocalizedString;
   location?: {
     lat: number;
     lng: number;
+    address?: string;
   };
   region?: 'iran' | 'turkey' | 'uae' | 'other';
   userId: string;
