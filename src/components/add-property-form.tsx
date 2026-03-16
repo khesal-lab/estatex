@@ -13,7 +13,7 @@ import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import Link from 'next/link';
 import { z } from 'zod';
-import { collection, addDoc, updateDoc, doc, serverTimestamp, setDoc, query, where, writeBatch, increment } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, doc, serverTimestamp, setDoc, query, where, writeBatch, increment, getDocs, limit, orderBy } from 'firebase/firestore';
 import { expertPropertyAnalysis } from '@/ai/flows/expert-property-analysis';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import { estimatePropertyPrice, type PriceEstimationOutput } from '@/ai/flows/estimate-property-price';
@@ -429,6 +429,36 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     isEstimatingRef.current = true;
     setIsEstimatingPrice(true);
     try {
+        // 1. Fetch similar properties from Firestore for RAG
+        const propertiesRef = collection(firestore, 'properties');
+        const sizeNum = Number(size);
+        const sizeMin = sizeNum * 0.8;
+        const sizeMax = sizeNum * 1.2;
+
+        const similarQuery = query(
+          propertiesRef,
+          where('transactionType', '==', transactionType),
+          where('propertyType', '==', propertyType),
+          where('size', '>=', sizeMin),
+          where('size', '<=', sizeMax),
+          limit(10)
+        );
+
+        const querySnapshot = await getDocs(similarQuery);
+        const similarData = querySnapshot.docs
+          .map(doc => {
+            const data = doc.data() as Property;
+            return {
+              title: data.title.fa,
+              price: data.price || 0,
+              rentPrice: data.rentPrice || 0,
+              deposit: data.deposit || 0,
+              size: data.size,
+              bedrooms: data.bedrooms,
+            };
+          });
+
+        // 2. Prepare photos
         const base64Promises = newImages.map(img => new Promise<string>((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => resolve(reader.result as string);
@@ -437,6 +467,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         }));
         const photoDataUris = await Promise.all(base64Promises);
 
+        // 3. Call AI with similar listings as context
         const result = await estimatePropertyPrice({
             title,
             description,
@@ -445,7 +476,8 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             size: Number(size),
             bedrooms: Number(bedrooms || 0),
             location: markerLocation,
-            photoDataUris: photoDataUris.length > 0 ? photoDataUris : undefined
+            photoDataUris: photoDataUris.length > 0 ? photoDataUris : undefined,
+            similarProperties: similarData.length > 0 ? similarData : undefined
         });
         
         setSuggestedPrice(result);
@@ -456,7 +488,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         isEstimatingRef.current = false;
         setIsEstimatingPrice(false);
     }
-  }, [size, title, markerLocation, newImages, description, propertyType, transactionType, bedrooms]);
+  }, [size, title, markerLocation, newImages, description, propertyType, transactionType, bedrooms, firestore]);
 
   // Use a stable dependency list for the watcher.
   useEffect(() => {
@@ -714,7 +746,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             {transactionType === 'sale' ? (<div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="price">{t('add_property_form.label_price_sale')}</Label><Input id="price" placeholder={t('add_property_form.placeholder_price')} required type="text" inputMode='numeric' value={price} onChange={e => setPrice(e.target.value)} /></div><div className="space-y-2"><Label htmlFor="currency">{t('currency_label')}</Label><Select value={currency} onValueChange={(value) => setCurrency(value as any)} required><SelectTrigger id="currency"><SelectValue /></SelectTrigger><SelectContent>{['toman', 'lira', 'usd', 'eur', 'aed', 'rub'].map(c => (<SelectItem key={c} value={c}>{t(`currencies.${c}`)}</SelectItem>))}</SelectContent></Select></div></div>) : (<div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="rentPrice">{t('add_property_form.label_price_rent')}</Label><Input id="rentPrice" placeholder={t('add_property_form.placeholder_price_rent')} required type="text" inputMode='numeric' value={rentPrice} onChange={e => setRentPrice(e.target.value)} /></div><div className="space-y-2"><Label htmlFor="deposit">{t('add_property_form.label_deposit')}</Label><Input id="deposit" placeholder={t('add_property_form.placeholder_deposit')} type="text" inputMode='numeric' value={deposit} onChange={e => setDeposit(e.target.value)} /></div><div className="space-y-2 sm:col-span-2"><Label htmlFor="currency_rent">{t('currency_label')}</Label><Select value={currency} onValueChange={(value) => setCurrency(value as any)} required><SelectTrigger id="currency_rent"><SelectValue /></SelectTrigger><SelectContent>{['toman', 'lira', 'usd', 'eur', 'aed', 'rub'].map(c => (<SelectItem key={c} value={c}>{t(`currencies.${c}`)}</SelectItem>))}</SelectContent></Select></div></div>)}
             <div className="pt-4 border-t border-dashed">
                 {isEstimatingPrice && (<div className="flex items-center justify-center gap-2 p-4 bg-muted/30 rounded-lg animate-pulse"><Loader2 className="h-4 w-4 animate-spin text-primary" /><span className="text-sm text-muted-foreground">{t('add_property_form.analyzing')}</span></div>)}
-                {suggestedPrice && !isEstimatingPrice && (<div className="mt-2 p-4 bg-primary/5 rounded-lg border border-primary/10 animate-in fade-in slide-in-from-top-2"><div className="flex items-center gap-2 mb-2"><Sparkles className="h-4 w-4 text-primary" /><h4 className="font-bold text-sm text-primary">{t('add_property_form.estimate_result_title')}</h4></div><p className="text-lg font-black text-primary">{new Intl.NumberFormat(locale).format(suggestedPrice.suggestedMin)} - {new Intl.NumberFormat(locale).format(suggestedPrice.suggestedMax)} {t(`currencies.${currency}`)}</p><p className="text-xs text-muted-foreground mt-2 leading-relaxed italic">{suggestedPrice.reasoning[language] || suggestedPrice.reasoning.fa}</p></div>)}
+                {suggestedPrice && suggestedPrice.canEstimate && !isEstimatingPrice && (<div className="mt-2 p-4 bg-primary/5 rounded-lg border border-primary/10 animate-in fade-in slide-in-from-top-2"><div className="flex items-center gap-2 mb-2"><Sparkles className="h-4 w-4 text-primary" /><h4 className="font-bold text-sm text-primary">{t('add_property_form.estimate_result_title')}</h4></div><p className="text-lg font-black text-primary">{new Intl.NumberFormat(locale).format(suggestedPrice.suggestedMin!)} - {new Intl.NumberFormat(locale).format(suggestedPrice.suggestedMax!)} {t(`currencies.${currency}`)}</p><p className="text-xs text-muted-foreground mt-2 leading-relaxed italic">{suggestedPrice.reasoning![language] || suggestedPrice.reasoning!.fa}</p></div>)}
                 {!markerLocation && !isEstimatingPrice && (<p className="text-[10px] text-muted-foreground text-center mt-2">{t('add_property_form.estimate_price_location_required')}</p>)}
             </div>
         </CardContent>
