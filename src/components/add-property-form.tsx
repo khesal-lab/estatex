@@ -1,12 +1,12 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertCircle, Edit3, Globe, Coins, BadgeCheck, Play, Info, AlertTriangle, Ruler } from 'lucide-react';
+import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertCircle, Edit3, Globe, Coins, BadgeCheck, Play, Info, AlertTriangle, Ruler, Home, Building, Layers, Thermometer, Briefcase, UserCheck, ShieldCheck, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -24,6 +24,8 @@ import { Separator } from './ui/separator';
 import { Input } from './ui/input';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 
 type ImageFile = {
   file: File;
@@ -54,17 +56,27 @@ export default function AddPropertyForm() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<ExpertAnalysisOutput | null>(null);
   
-  // Final Review State (Editable)
-  const [editedPrice, setEditedPrice] = useState<string>('');
-  const [editedSize, setEditedSize] = useState<string>('');
-  const [editedBedrooms, setEditedBedrooms] = useState<string>('');
-  const [editedBathrooms, setEditedBathrooms] = useState<string>('');
-  const [editedYearBuilt, setEditedYearBuilt] = useState<string>('');
-  
+  // Final Review State (Fully Editable)
+  const [reviewData, setReviewData] = useState<any>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+
+  // Initialize review data when analysis completes
+  useEffect(() => {
+    if (analysisResult) {
+      setReviewData({
+        ...analysisResult.specs,
+        location: analysisResult.location,
+        features: analysisResult.features,
+        title: analysisResult.title,
+        description: analysisResult.description,
+        summary: analysisResult.summary,
+        analysis: analysisResult.analysis
+      });
+    }
+  }, [analysisResult]);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -154,13 +166,6 @@ export default function AddPropertyForm() {
       });
 
       setAnalysisResult(result);
-      // Initialize editable states
-      setEditedPrice(result.specs.price?.toString() || '');
-      setEditedSize(result.specs.size?.toString() || '');
-      setEditedBedrooms(result.specs.bedrooms?.toString() || '');
-      setEditedBathrooms(result.specs.bathrooms?.toString() || '');
-      setEditedYearBuilt(result.specs.yearBuilt?.toString() || '');
-      
       toast({ title: t('add_property_form.success_geocoding_title') });
     } catch (error: any) {
       console.error(error);
@@ -170,52 +175,74 @@ export default function AddPropertyForm() {
     }
   };
 
+  const handleMapClick = (e: any) => {
+    if (!reviewData) return;
+    setReviewData({
+      ...reviewData,
+      location: {
+        ...reviewData.location,
+        lat: e.lngLat.lat,
+        lng: e.lngLat.lng,
+        address: "Manually selected location"
+      }
+    });
+  };
+
+  const removeFeature = (type: 'interior' | 'exterior' | 'view', index: number) => {
+    const updated = [...reviewData.features[type]];
+    updated.splice(index, 1);
+    setReviewData({
+      ...reviewData,
+      features: { ...reviewData.features, [type]: updated }
+    });
+  };
+
   const handlePublish = async () => {
-    if (!analysisResult || !user) return;
+    if (!reviewData || !user) return;
     setIsPublishing(true);
     try {
       const uploadPromises = newImages.map(img => uploadFile(img.file));
       const imageUrls = await Promise.all(uploadPromises);
 
-      const embedText = `${analysisResult.title.fa} - ${analysisResult.specs.propertyType} - ${editedBedrooms}+${editedBathrooms} - ${analysisResult.location?.address || ''}`;
+      const embedText = `${reviewData.title.fa} - ${reviewData.propertyType} - ${reviewData.bedrooms}+${reviewData.bathrooms} - ${reviewData.location?.address || ''}`;
       const embedding = await generateEmbedding(embedText);
 
       const propertyData = {
         userId: user.uid,
         createdAt: serverTimestamp(),
-        status: analysisResult.moderation.isApproved ? 'published' : 'pending',
+        status: analysisResult?.moderation.isApproved ? 'published' : 'pending',
         imageUrls,
-        title: analysisResult.title,
-        description: analysisResult.description,
-        aiSummary: analysisResult.summary,
+        title: reviewData.title,
+        description: reviewData.description,
+        aiSummary: reviewData.summary,
         embedding: embedding.join(','),
-        transactionType: analysisResult.specs.transactionType,
-        propertyType: analysisResult.specs.propertyType,
-        price: Number(editedPrice) || 0,
-        rentPrice: analysisResult.specs.transactionType === 'rent' ? Number(editedPrice) : 0,
-        deposit: analysisResult.specs.deposit || 0,
-        currency: analysisResult.specs.currency,
-        size: Number(editedSize) || 0,
-        netSize: analysisResult.specs.netSize || null,
-        bedrooms: Number(editedBedrooms) || 0,
-        bathrooms: Number(editedBathrooms) || 0,
-        yearBuilt: Number(editedYearBuilt) || null,
-        roomLayout: analysisResult.specs.roomLayout || null,
-        floorLevel: analysisResult.specs.floorLevel || null,
-        totalFloors: analysisResult.specs.totalFloors || null,
-        isFurnished: analysisResult.specs.isFurnished,
-        heatingSystem: analysisResult.specs.heatingSystem || null,
-        monthlyFee: analysisResult.specs.monthlyFee || null,
-        occupancyStatus: analysisResult.specs.occupancyStatus || null,
-        deedStatus: analysisResult.specs.deedStatus || null,
-        suitableForCitizenship: analysisResult.specs.suitableForCitizenship || false,
-        siteInside: analysisResult.specs.siteInside || false,
-        location: analysisResult.location ? { lat: analysisResult.location.lat, lng: analysisResult.location.lng } : null,
-        region: analysisResult.location?.region || 'other',
-        aiAnalysis: analysisResult.analysis,
-        interiorFeatures: analysisResult.features.interior,
-        exteriorFeatures: analysisResult.features.exterior,
-        viewFeatures: analysisResult.features.view,
+        transactionType: reviewData.transactionType,
+        propertyType: reviewData.propertyType,
+        price: Number(reviewData.price) || 0,
+        rentPrice: reviewData.transactionType === 'rent' ? Number(reviewData.price) : 0,
+        deposit: Number(reviewData.deposit) || 0,
+        currency: reviewData.currency,
+        size: Number(reviewData.size) || 0,
+        netSize: Number(reviewData.netSize) || null,
+        bedrooms: Number(reviewData.bedrooms) || 0,
+        bathrooms: Number(reviewData.bathrooms) || 0,
+        yearBuilt: Number(reviewData.yearBuilt) || null,
+        roomLayout: reviewData.roomLayout || null,
+        floorLevel: reviewData.floorLevel || null,
+        totalFloors: Number(reviewData.totalFloors) || null,
+        isFurnished: reviewData.isFurnished || false,
+        heatingSystem: reviewData.heatingSystem || null,
+        monthlyFee: Number(reviewData.monthlyFee) || null,
+        occupancyStatus: reviewData.occupancyStatus || null,
+        deedStatus: reviewData.deedStatus || null,
+        suitableForCitizenship: reviewData.suitableForCitizenship || false,
+        siteInside: reviewData.siteInside || false,
+        location: reviewData.location ? { lat: reviewData.location.lat, lng: reviewData.location.lng } : null,
+        region: reviewData.location?.region || 'other',
+        aiAnalysis: reviewData.analysis,
+        interiorFeatures: reviewData.features.interior,
+        exteriorFeatures: reviewData.features.exterior,
+        viewFeatures: reviewData.features.view,
       };
 
       const batch = writeBatch(firestore);
@@ -254,127 +281,248 @@ export default function AddPropertyForm() {
   }
 
   // REVIEW & REFINEMENT MODE
-  if (analysisResult) {
-    const specs = analysisResult.specs;
-    const currentTitle = analysisResult.title[language] || analysisResult.title.en;
-    const currentAddress = analysisResult.location?.address || t('add_property_form.info_geocoding_not_found_title');
+  if (analysisResult && reviewData) {
     const isMissingCritical = analysisResult.missingFields.length > 0;
 
     return (
-      <div className="space-y-6 max-w-3xl mx-auto pb-24">
-        {/* MISSING INFO ALERT */}
+      <div className="space-y-6 max-w-4xl mx-auto pb-24">
         {isMissingCritical && (
-          <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 animate-bounce">
+          <Alert variant="destructive" className="bg-destructive/5 border-destructive/20">
             <AlertTriangle className="h-5 w-5" />
-            <AlertTitle className="font-bold">{t('add_property_form.missing_info_alert_title') || "Incomplete Information Detected"}</AlertTitle>
+            <AlertTitle className="font-bold">{t('add_property_form.missing_info_alert_title')}</AlertTitle>
             <AlertDescription className="text-xs">
-              {t('add_property_form.missing_info_alert_desc') || "Some technical details were not found in your media. Please fill them manually below."}
+              {t('add_property_form.missing_info_alert_desc')}
             </AlertDescription>
           </Alert>
         )}
 
-        <Card className="border-primary/20 shadow-xl overflow-hidden">
-          <CardHeader className="bg-primary/5 border-b">
-            <div className="flex justify-between items-center">
-              <Badge variant="outline" className="bg-background">{t(`transaction_types.${specs.transactionType}`).toUpperCase()}</Badge>
-              <Button variant="ghost" size="sm" onClick={() => setAnalysisResult(null)}>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            {/* BASIC SPECS CARD */}
+            <Card className="shadow-lg border-primary/10 overflow-hidden">
+              <CardHeader className="bg-primary/5 py-4">
+                <CardTitle className="text-lg flex items-center gap-2"><Layers className="h-5 w-5 text-primary" /> {t('add_property_form.section_title_basic')}</CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_transaction_type')}</Label>
+                  <Select value={reviewData.transactionType} onValueChange={v => setReviewData({...reviewData, transactionType: v})}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="sale">{t('add_property_form.label_sale')}</SelectItem>
+                      <SelectItem value="rent">{t('add_property_form.label_rent')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_property_type')}</Label>
+                  <Select value={reviewData.propertyType} onValueChange={v => setReviewData({...reviewData, propertyType: v})}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="apartment">{t('property_types.apartment')}</SelectItem>
+                      <SelectItem value="residence">Residence</SelectItem>
+                      <SelectItem value="villa">{t('property_types.villa')}</SelectItem>
+                      <SelectItem value="detached">Müstakil Ev</SelectItem>
+                      <SelectItem value="office">{t('property_types.office')}</SelectItem>
+                      <SelectItem value="shop">{t('property_types.shop')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_price_sale')} ({t(`currencies.${reviewData.currency}`).toUpperCase()})</Label>
+                  <div className="relative">
+                    <Input type="number" value={reviewData.price} onChange={e => setReviewData({...reviewData, price: e.target.value})} className="font-bold" />
+                    <Coins className="absolute end-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.spec_labels.size')} (Brüt m²)</Label>
+                  <div className="relative">
+                    <Input type="number" value={reviewData.size} onChange={e => setReviewData({...reviewData, size: e.target.value})} className="font-bold" />
+                    <Ruler className="absolute end-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_net_size')} (Net m²)</Label>
+                  <Input type="number" value={reviewData.netSize || ''} onChange={e => setReviewData({...reviewData, netSize: e.target.value})} />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_room_layout')}</Label>
+                  <Input value={reviewData.roomLayout || ''} onChange={e => setReviewData({...reviewData, roomLayout: e.target.value})} placeholder="e.g. 2+1" />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* TECHNICAL SPECS */}
+            <Card className="shadow-lg border-primary/10">
+              <CardHeader className="bg-primary/5 py-4">
+                <CardTitle className="text-lg flex items-center gap-2"><Building className="h-5 w-5 text-primary" /> {t('add_property_form.section_title_details')}</CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_heating_system')}</Label>
+                  <Select value={reviewData.heatingSystem || 'none'} onValueChange={v => setReviewData({...reviewData, heatingSystem: v})}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="kombi">Kombi (Doğalgaz)</SelectItem>
+                      <SelectItem value="merkezi">Merkezi</SelectItem>
+                      <SelectItem value="yerden">Yerden Isıtma</SelectItem>
+                      <SelectItem value="klima">Klima</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_occupancy_status')}</Label>
+                  <Select value={reviewData.occupancyStatus || 'vacant'} onValueChange={v => setReviewData({...reviewData, occupancyStatus: v})}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="vacant">{t('occupancy_statuses.vacant')}</SelectItem>
+                      <SelectItem value="tenanted">{t('occupancy_statuses.tenanted')}</SelectItem>
+                      <SelectItem value="owner_occupied">{t('occupancy_statuses.owner_occupied')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_monthly_fee')} (Aidat)</Label>
+                  <Input type="number" value={reviewData.monthlyFee || ''} onChange={e => setReviewData({...reviewData, monthlyFee: e.target.value})} />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_deed_status')}</Label>
+                  <Select value={reviewData.deedStatus || 'ready'} onValueChange={v => setReviewData({...reviewData, deedStatus: v})}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="kat_mulkiyeti">Kat Mülkiyeti</SelectItem>
+                      <SelectItem value="kat_irtifaki">Kat İrtifakı</SelectItem>
+                      <SelectItem value="arsa_tapulu">Arsa Tapulu</SelectItem>
+                      <SelectItem value="hisseli">Hisseli Tapu</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border">
+                  <div className="space-y-0.5">
+                    <Label className="text-sm font-bold">{t('add_property_form.label_is_furnished')}</Label>
+                    <p className="text-[10px] text-muted-foreground">Is the unit fully furnished?</p>
+                  </div>
+                  <Switch checked={reviewData.isFurnished} onCheckedChange={v => setReviewData({...reviewData, isFurnished: v})} />
+                </div>
+
+                <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border">
+                  <div className="space-y-0.5">
+                    <Label className="text-sm font-bold">{t('add_property_form.label_suitable_for_citizenship')}</Label>
+                    <p className="text-[10px] text-muted-foreground">High-value investment ready</p>
+                  </div>
+                  <Switch checked={reviewData.suitableForCitizenship} onCheckedChange={v => setReviewData({...reviewData, suitableForCitizenship: v})} />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* FEATURES TAGS MANAGEMENT */}
+            <Card className="shadow-lg border-primary/10">
+              <CardHeader className="bg-primary/5 py-4">
+                <CardTitle className="text-lg flex items-center gap-2"><BadgeCheck className="h-5 w-5 text-primary" /> {t('add_property_form.review_features_title')}</CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 space-y-6">
+                {['interior', 'exterior', 'view'].map((type: any) => (
+                  <div key={type} className="space-y-3">
+                    <Label className="text-xs font-black text-primary uppercase tracking-widest">{type} Features</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {reviewData.features[type].map((f: string, i: number) => (
+                        <Badge key={i} variant="secondary" className="px-3 py-1 bg-background border gap-2">
+                          {f}
+                          <button onClick={() => removeFeature(type, i)} className="text-muted-foreground hover:text-destructive">
+                            <X className="h-3 w-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                      {reviewData.features[type].length === 0 && <p className="text-xs text-muted-foreground italic">No features detected</p>}
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="space-y-6">
+            {/* MAP CARD */}
+            <Card className="shadow-lg border-primary/10 overflow-hidden">
+              <CardHeader className="bg-primary/5 py-4">
+                <CardTitle className="text-lg flex items-center gap-2"><MapPin className="h-5 w-5 text-primary" /> {t('add_property_form.label_map_location')}</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0 h-64 relative group">
+                {reviewData.location && mapboxToken ? (
+                  <Map
+                    mapboxAccessToken={mapboxToken}
+                    initialViewState={{ longitude: reviewData.location.lng, latitude: reviewData.location.lat, zoom: 13 }}
+                    mapStyle="mapbox://styles/mapbox/streets-v11"
+                    style={{ width: '100%', height: '100%' }}
+                    onClick={handleMapClick}
+                  >
+                    <Marker longitude={reviewData.location.lng} latitude={reviewData.location.lat} anchor="bottom" draggable onDragEnd={(e) => setReviewData({...reviewData, location: {...reviewData.location, lat: e.lngLat.lat, lng: e.lngLat.lng}})}>
+                      <MapPin className="w-8 h-8 text-destructive fill-current" />
+                    </Marker>
+                  </Map>
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-full bg-muted/20 gap-2">
+                    <AlertTriangle className="h-8 w-8 text-amber-500" />
+                    <p className="text-xs font-bold">{t('add_property_form.info_geocoding_not_found_title')}</p>
+                  </div>
+                )}
+                <div className="absolute bottom-2 inset-x-2 bg-black/60 text-white text-[10px] p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity">
+                  {t('add_property_form.info_map_click')}
+                </div>
+              </CardContent>
+              <CardFooter className="p-4 bg-muted/10 border-t">
+                <div className="flex flex-col gap-1 w-full">
+                  <Label className="text-[10px] font-bold text-muted-foreground uppercase">Extracted Address</Label>
+                  <p className="text-xs font-medium truncate">{reviewData.location?.address || "N/A"}</p>
+                </div>
+              </CardFooter>
+            </Card>
+
+            {/* AI ANALYSIS SUMMARY */}
+            <Card className="shadow-lg border-primary/10 bg-gradient-to-br from-primary/5 to-accent/5">
+              <CardHeader className="py-4">
+                <CardTitle className="text-lg flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> {t('property_detail.ai_analysis_title')}</CardTitle>
+              </CardHeader>
+              <CardContent className="p-4">
+                <p className="text-xs text-muted-foreground leading-relaxed italic">"{reviewData.summary[language] || reviewData.summary.en}"</p>
+              </CardContent>
+            </Card>
+
+            {/* PUBLISH BUTTON */}
+            <div className="pt-4 sticky bottom-24 space-y-4">
+              <Button 
+                size="lg" 
+                className="w-full h-16 text-xl font-black shadow-xl shadow-primary/30 rounded-2xl" 
+                onClick={handlePublish} 
+                disabled={isPublishing}
+              >
+                {isPublishing ? <Loader2 className="animate-spin me-2 h-6 w-6" /> : <Globe className="me-2 h-6 w-6" />}
+                {t('add_property_form.review_publish_button')}
+              </Button>
+              {isPublishing && uploadProgress !== null && (
+                <div className="space-y-2">
+                  <Progress value={uploadProgress} className="h-2" />
+                  <p className="text-center text-[10px] font-bold text-primary animate-pulse">{t('add_property_form.review_uploading_hint')}</p>
+                </div>
+              )}
+              <Button variant="ghost" className="w-full text-muted-foreground" onClick={() => setAnalysisResult(null)}>
                 <Edit3 className="h-4 w-4 me-2" />
                 {t('add_property_form.review_edit_description')}
               </Button>
             </div>
-            <CardTitle className="text-2xl mt-4">{currentTitle}</CardTitle>
-            <p className="text-muted-foreground text-sm flex items-center gap-1"><MapPin className="h-3 w-3" />{currentAddress}</p>
-          </CardHeader>
-          
-          <CardContent className="p-6 space-y-8">
-            {/* DYNAMIC EDITABLE FIELDS */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('add_property_form.review_confirmed_price').replace('{currency}', t(`currencies.${specs.currency}`).toUpperCase())}</Label>
-                    <div className={cn("relative", !editedPrice && "ring-2 ring-destructive ring-offset-2 rounded-md")}>
-                        <Input type="number" value={editedPrice} onChange={e => setEditedPrice(e.target.value)} className="text-xl font-bold h-12" />
-                        <Coins className="absolute end-3 top-3 h-6 w-6 text-primary/20" />
-                    </div>
-                </div>
-                <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('add_property_form.spec_labels.size')} (m²)</Label>
-                    <div className={cn("relative", !editedSize && "ring-2 ring-destructive ring-offset-2 rounded-md")}>
-                        <Input type="number" value={editedSize} onChange={e => setEditedSize(e.target.value)} className="text-xl font-bold h-12" />
-                        <Ruler className="absolute end-3 top-3 h-6 w-6 text-primary/20" />
-                    </div>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4">
-                <div className="space-y-2">
-                    <Label className="text-[10px] font-bold uppercase text-muted-foreground">{t('add_property_form.spec_labels.layout')}</Label>
-                    <Input type="number" value={editedBedrooms} onChange={e => setEditedBedrooms(e.target.value)} className={cn("font-bold", !editedBedrooms && "border-destructive")} placeholder="Beds" />
-                </div>
-                <div className="space-y-2">
-                    <Label className="text-[10px] font-bold uppercase text-muted-foreground">{t('add_property_form.spec_labels.bathrooms') || "Baths"}</Label>
-                    <Input type="number" value={editedBathrooms} onChange={e => setEditedBathrooms(e.target.value)} className={cn("font-bold", !editedBathrooms && "border-destructive")} placeholder="Baths" />
-                </div>
-                <div className="space-y-2">
-                    <Label className="text-[10px] font-bold uppercase text-muted-foreground">{t('add_property_form.spec_labels.age')}</Label>
-                    <Input type="number" value={editedYearBuilt} onChange={e => setEditedYearBuilt(e.target.value)} className={cn("font-bold", !editedYearBuilt && "border-destructive")} placeholder="Year" />
-                </div>
-            </div>
-
-            <Separator />
-
-            {/* FEATURES */}
-            <div className="space-y-4">
-              <h4 className="font-bold flex items-center gap-2"><BadgeCheck className="h-5 w-5 text-green-600" /> {t('add_property_form.review_features_title')}</h4>
-              <div className="flex flex-wrap gap-2">
-                {[...analysisResult.features.interior, ...analysisResult.features.exterior, ...analysisResult.features.view].map((f, i) => (
-                  <Badge key={i} variant="secondary" className="px-3 py-1 font-medium">{f}</Badge>
-                ))}
-              </div>
-            </div>
-
-            {/* MAP PREVIEW */}
-            {analysisResult.location && mapboxToken && (
-              <div className="h-48 rounded-xl overflow-hidden border group relative">
-                <Map
-                  mapboxAccessToken={mapboxToken}
-                  initialViewState={{ longitude: analysisResult.location.lng, latitude: analysisResult.location.lat, zoom: 13 }}
-                  mapStyle="mapbox://styles/mapbox/streets-v11"
-                  style={{ width: '100%', height: '100%' }}
-                  interactive={false}
-                >
-                  <Marker longitude={analysisResult.location.lng} latitude={analysisResult.location.lat} anchor="bottom" >
-                    <MapPin className="w-8 h-8 text-red-500 fill-current" />
-                  </Marker>
-                </Map>
-                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <p className="text-white text-xs font-bold bg-black/40 px-3 py-1 rounded-full">{t('add_property_form.label_map_location')}</p>
-                </div>
-              </div>
-            )}
-          </CardContent>
-
-          <CardFooter className="p-6 bg-muted/20 border-t flex flex-col gap-4">
-            <div className="flex items-center gap-2 text-xs text-amber-600 bg-amber-50 p-3 rounded-lg w-full border border-amber-100">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{t('add_property_form.review_ai_warning')}</span>
-            </div>
-            <Button 
-                size="lg" 
-                className="w-full h-14 text-lg font-bold shadow-lg shadow-primary/20" 
-                onClick={handlePublish} 
-                disabled={isPublishing || !editedPrice || !editedSize || !editedBedrooms}
-            >
-              {isPublishing ? <Loader2 className="animate-spin me-2" /> : <Globe className="me-2" />}
-              {t('add_property_form.review_publish_button')}
-            </Button>
-            {isPublishing && uploadProgress !== null && (
-              <div className="w-full space-y-1">
-                <Progress value={uploadProgress} className="h-1" />
-                <p className="text-[10px] text-center text-muted-foreground">{t('add_property_form.review_uploading_hint')}</p>
-              </div>
-            )}
-          </CardFooter>
-        </Card>
+          </div>
+        </div>
       </div>
     );
   }
