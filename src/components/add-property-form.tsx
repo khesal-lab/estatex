@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X } from 'lucide-react';
+import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -34,7 +34,7 @@ type ImageFile = {
 
 // --- OPTIONS LISTS ---
 const ROOM_LAYOUTS = ['1+0', '1+1', '2+1', '2+2', '3+1', '3+2', '4+1', '4+2', '5+1', '5+2', '6+1', '6+2', '7+1', '7+2'];
-const HEATING_SYSTEMS = ['Kombi', 'Merkezi', 'Yerden Isıtma', 'Klima', 'Doğalgaz Sobası', 'Güneş Enerjisi', 'Isı Pompası'];
+const HEATING_SYSTEMS = ['Kombi', 'Merkezi', 'Yerden Isıtma', 'Klima', 'Doğalgaz Sobası', 'Güneş Enerجیسی', 'Isı Pompası'];
 const OCCUPANCY_STATUSES = ['Boş', 'Kiracılı', 'Mülk Sahibi'];
 const DEED_STATUSES = ['Kat Mülkiyeti', 'Kat İrtifakı', 'Arsa Tapulu', 'Hisseli Tapu', 'Müstakil Tapu'];
 
@@ -84,7 +84,6 @@ export default function AddPropertyForm() {
         summary: analysisResult.summary,
         analysis: analysisResult.analysis
       });
-      // Reset excluded features when new analysis comes in
       setExcludedFeatures(new Set());
     }
   }, [analysisResult]);
@@ -219,7 +218,6 @@ export default function AddPropertyForm() {
       const embedText = `${reviewData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${reviewData.location?.address || ''}`;
       const embedding = await generateEmbedding(embedText);
 
-      // Filter out excluded features
       const finalInterior = reviewData.features.interior.filter((f: string) => !excludedFeatures.has(f));
       const finalExterior = reviewData.features.exterior.filter((f: string) => !excludedFeatures.has(f));
       const finalView = reviewData.features.view.filter((f: string) => !excludedFeatures.has(f));
@@ -315,7 +313,6 @@ export default function AddPropertyForm() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-8 space-y-8">
-            {/* CATEGORY CARD */}
             <Card className="shadow-xl border-primary/10">
               <CardHeader className="bg-primary/5 py-4 flex flex-row items-center justify-between">
                 <CardTitle className="text-lg flex items-center gap-2"><Tags className="h-5 w-5 text-primary" /> Category & Title</CardTitle>
@@ -352,7 +349,6 @@ export default function AddPropertyForm() {
               </CardContent>
             </Card>
 
-            {/* SPECS CARD */}
             <Card className="shadow-xl border-primary/10">
               <CardHeader className="bg-primary/5 py-4">
                 <CardTitle className="text-lg flex items-center gap-2"><Layers className="h-5 w-5 text-primary" /> Technical Specs</CardTitle>
@@ -371,7 +367,7 @@ export default function AddPropertyForm() {
                   <Select value={reviewData.roomLayout || ''} onValueChange={v => setReviewData({...reviewData, roomLayout: v})}>
                     <SelectTrigger><SelectValue placeholder="Seçiniz" /></SelectTrigger>
                     <SelectContent>
-                      {ROOM_LAYOUTS.map(r => <SelectItem key={v} value={r}>{r}</SelectItem>)}
+                      {ROOM_LAYOUTS.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -407,7 +403,6 @@ export default function AddPropertyForm() {
               </CardContent>
             </Card>
 
-            {/* PRICING & STATUS */}
             <Card className="shadow-xl border-primary/10">
               <CardHeader className="bg-primary/5 py-4">
                 <CardTitle className="text-lg flex items-center gap-2"><Coins className="h-5 w-5 text-primary" /> Financials & Status</CardTitle>
@@ -463,7 +458,6 @@ export default function AddPropertyForm() {
               </CardContent>
             </Card>
 
-            {/* FEATURES TAGS */}
             <Card className="shadow-xl border-primary/10">
               <CardHeader className="bg-primary/5 py-4">
                 <CardTitle className="text-lg flex items-center gap-2"><BadgeCheck className="h-5 w-5 text-primary" /> {t('add_property_form.review_features_title')}</CardTitle>
@@ -501,7 +495,6 @@ export default function AddPropertyForm() {
           </div>
 
           <div className="lg:col-span-4 space-y-8">
-            {/* MAP CARD */}
             <Card className="shadow-xl border-primary/10 overflow-hidden sticky top-24">
               <CardHeader className="bg-primary/5 py-4">
                 <CardTitle className="text-lg flex items-center gap-2"><MapPin className="h-5 w-5 text-primary" /> {t('add_property_form.label_map_location')}</CardTitle>
@@ -532,7 +525,6 @@ export default function AddPropertyForm() {
               </CardFooter>
             </Card>
 
-            {/* AI SUMMARY */}
             <Card className="shadow-xl border-none bg-gradient-to-br from-primary/10 to-accent/10">
               <CardHeader className="py-4">
                 <CardTitle className="text-lg flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> AI Expert Analysis</CardTitle>
@@ -578,7 +570,6 @@ export default function AddPropertyForm() {
 
       <Card className="border-none shadow-2xl bg-card/50 backdrop-blur-sm">
         <CardContent className="p-8 space-y-8">
-          {/* PHOTO SECTION */}
           <div className="space-y-4">
             <Label className="text-lg font-bold flex items-center gap-2"><UploadCloud className="h-5 w-5 text-primary" /> {t('add_property_form.photos_label')}</Label>
             <div 
@@ -610,7 +601,6 @@ export default function AddPropertyForm() {
             )}
           </div>
 
-          {/* DESCRIPTION & VOICE SECTION */}
           <div className="space-y-4">
             <div className="flex justify-between items-center">
               <Label className="text-lg font-bold">{t('add_property_form.story_label')}</Label>
@@ -633,7 +623,6 @@ export default function AddPropertyForm() {
               </div>
             </div>
 
-            {/* AUDIO PREVIEW */}
             {audioUrl && !isRecording && (
               <div className="p-4 bg-primary/5 rounded-2xl flex items-center gap-4 border border-primary/10">
                 <div className="bg-primary/10 p-3 rounded-full">
