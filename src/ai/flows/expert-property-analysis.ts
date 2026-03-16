@@ -55,7 +55,7 @@ const ModerationSchema = z.object({
 });
 
 const ExpertAnalysisOutputSchema = z.object({
-  title: LocalizedStringSchema.describe("The title of the property, localized across languages. For 'fa', use the exact user input."),
+  title: LocalizedStringSchema.describe("The title of the property, translated faithfully into multiple languages."),
   description: LocalizedStringSchema.describe("The multilingual description of the property."),
   analysis: AIAnalysisSchema,
   summary: LocalizedStringSchema.describe("An expert, professional summary of the property, translated into multiple languages."),
@@ -80,7 +80,7 @@ const prompt = ai.definePrompt({
 1. **GROUND TRUTH:** The user-provided fields (like "Furnished Status", "Bedrooms", etc.) are the ABSOLUTE SOURCE OF TRUTH. 
 2. **CONFLICT RESOLUTION:** If there is a conflict between what you see in the photos and what the user has explicitly selected in the fields, you MUST prioritize the user's field selection.
 3. **LIMITED INFERENCE:** ONLY suggest features that are CLEARLY visible in the photos or EXPLICITLY mentioned in the description.
-4. **TITLE PRESERVATION:** You MUST NOT rewrite, "improve", or optimize the user's title. The user's input title is the definitive title.
+4. **FAITHFUL TRANSLATION:** When localizing the TITLE and DESCRIPTION, provide professional and accurate translations into all target languages. If the user input is in English but the target is Persian, provide a professional Persian translation. Do NOT attempt to "optimize", rewrite, or add marketing fluff. Stay true to the user's original phrasing.
 
 Analyze the following property details:
 - Title (User Input): {{{title}}}
@@ -108,7 +108,7 @@ Based on ALL the information, perform the following tasks:
     *   Set 'isApproved' to false if violations are found.
 
 2.  **Translate & Localize**:
-    *   **TITLE LOCALIZATION**: Use the user-provided title EXACTLY as it is for the Persian (fa) field. Do NOT rewrite, change, or "optimize" it. Provide faithful and professional translations for English (en), Arabic (ar), Turkish (tr), and Russian (ru).
+    *   **TITLE LOCALIZATION**: Provide professional and faithful translations for Persian (fa), English (en), Arabic (ar), Turkish (tr), and Russian (ru). Ensure the meaning is preserved without adding extra marketing adjectives.
     *   **Perform Analysis**: Rate scores from 1 to 10 for the predefined metrics.
     *   **Write Summary**: 2-3 expert sentences based on the data.
 

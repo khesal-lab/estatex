@@ -364,7 +364,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     recognition.start();
   };
 
- const handleDescriptionBlur = async () => {
+  const handleDescriptionBlur = async () => {
     if (!description.trim() || !mapboxToken) return;
     setIsGeocoding(true);
     try {
@@ -432,8 +432,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         const sizeMin = sizeNum * 0.8;
         const sizeMax = sizeNum * 1.2;
 
-        // Simplified query to avoid missing index errors. 
-        // We filter by range in memory (client-side) instead of Firestore to stay compatible with generic indexes.
         const similarQuery = query(
           propertiesRef,
           where('transactionType', '==', transactionType),
@@ -444,7 +442,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
         const querySnapshot = await getDocs(similarQuery);
         const similarData = querySnapshot.docs
           .map(doc => doc.data() as Property)
-          .filter(data => data.size >= sizeMin && data.size <= sizeMax) // Perform inequality filter in-memory
+          .filter(data => data.size >= sizeMin && data.size <= sizeMax) 
           .slice(0, 10)
           .map(data => ({
               title: data.title.fa,
@@ -513,15 +511,15 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
     setIsSubmitting(true);
     try {
       const { description: finalDesc } = validatedFields.data;
-      const originalUserTitle = validatedFields.data.title;
+      const originalTitle = validatedFields.data.title;
 
       setSubmissionStep('analyzing');
       const thumbnailPromises = newImages.map(img => generateAIThumbnail(img.file));
       const photoDataUrisForAI = await Promise.all(thumbnailPromises);
 
       const analysisResult = await expertPropertyAnalysis({
-          title: originalUserTitle,
-          price: transactionType === 'sale' ? (validatedFields.data as any).price : (validatedFields.data as any).rentPrice,
+        title: originalTitle,
+        price: transactionType === 'sale' ? (validatedFields.data as any).price : (validatedFields.data as any).rentPrice,
           currency: t(`currencies.${currency}`),
           description: finalDesc || '',
           propertyType,
@@ -535,7 +533,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
 
       if (!analysisResult?.title?.fa || !analysisResult?.description?.fa) throw new Error(t('add_property_form.error_ai_response'));
       
-      const textToEmbed = `${originalUserTitle} - ${analysisResult.description.fa}`;
+      const textToEmbed = `${analysisResult.title.fa} - ${analysisResult.description.fa}`;
       const embeddingArray = await generateEmbedding(textToEmbed);
 
       setSubmissionStep('uploading');
@@ -549,10 +547,7 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           userId: user.uid,
           createdAt: isEditMode ? propertyToEdit?.createdAt : serverTimestamp(),
           imageUrls: finalImageUrls,
-          title: {
-            ...normalizeLocalizedString(analysisResult.title),
-            fa: originalUserTitle // Always use user's exact Persian title
-          },
+          title: normalizeLocalizedString(analysisResult.title),
           description: normalizeLocalizedString(analysisResult.description),
           features: normalizeLocalizedStringArray(analysisResult.suggestedFeatures),
           aiSummary: normalizeLocalizedString(analysisResult.summary),
