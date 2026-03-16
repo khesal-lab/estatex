@@ -1,39 +1,60 @@
 import imageCompression from 'browser-image-compression';
 
-const options = {
-  maxSizeMB: 0.5, // Target 500KB per image to keep total payload safe for Server Actions
-  maxWidthOrHeight: 1280,
+/**
+ * Options for standard high-quality display images
+ */
+const standardOptions = {
+  maxSizeMB: 0.8, // Target 800KB for clear display
+  maxWidthOrHeight: 1920, // Full HD max
   useWebWorker: true,
   fileType: 'image/webp',
-  initialQuality: 0.75
+  initialQuality: 0.8
 };
 
 /**
- * Compresses and converts an image file to WebP in the browser before uploading.
- * @param {File} imageFile The original image file.
- * @returns {Promise<File>} The optimized image file as WebP format.
+ * Options for AI analysis thumbnails
+ */
+const aiThumbnailOptions = {
+  maxSizeMB: 0.05, // Target 50KB for fast AI processing
+  maxWidthOrHeight: 512, // Sufficient for AI recognition
+  useWebWorker: true,
+  fileType: 'image/webp',
+  initialQuality: 0.5
+};
+
+/**
+ * Compresses and converts an image file to WebP for storage.
  */
 export async function optimizeImage(imageFile: File): Promise<File> {
   try {
-    // Compress image
-    const compressedBlob = await imageCompression(imageFile, options);
-    
-    // Convert Blob to File with proper name and type
-    const optimizedFile = new File(
-      [compressedBlob],
-      'image.webp',
-      { type: 'image/webp' }
-    );
-    
-    console.log(
-      `Compressed from ${(imageFile.size / 1024 / 1024).toFixed(2)}MB to ${(optimizedFile.size / 1024 / 1024).toFixed(2)}MB`
-    );
-    
-    return optimizedFile;
+    const compressedBlob = await imageCompression(imageFile, standardOptions);
+    return new File([compressedBlob], 'image.webp', { type: 'image/webp' });
   } catch (error) {
-    console.error('Image compression error:', error);
-    // If compression fails, return original file
-    // Note: This bypasses WebP conversion but ensures upload continues
+    console.error('Standard image compression error:', error);
     return imageFile;
+  }
+}
+
+/**
+ * Generates a tiny Base64 thumbnail for AI analysis.
+ */
+export async function generateAIThumbnail(imageFile: File): Promise<string> {
+  try {
+    const compressedBlob = await imageCompression(imageFile, aiThumbnailOptions);
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(compressedBlob);
+    });
+  } catch (error) {
+    console.error('AI thumbnail generation error:', error);
+    // Fallback to basic conversion if compression fails
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(imageFile);
+    });
   }
 }

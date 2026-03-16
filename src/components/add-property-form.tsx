@@ -39,6 +39,7 @@ import { useDoc } from '@/firebase/firestore/use-doc';
 import type { UserProfile } from '@/app/profile/page';
 import { useR2Upload } from '@/hooks/use-r2-upload';
 import { Progress } from './ui/progress';
+import { generateAIThumbnail } from '@/lib/image-optimizer';
 
 
 type SubmissionStep = '' | 'analyzing' | 'uploading' | 'saving';
@@ -70,7 +71,7 @@ function getDistance(coord1: { lat: number; lng: number }, coord2: { lat: number
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos(coord1.lat * (Math.PI / 180)) * Math.cos(coord2.lat * (Math.PI / 180)) *
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    Math.sin(Lon / 2) * Math.sin(Lon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c; 
 }
@@ -458,14 +459,9 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
             };
           });
 
-        // 2. Prepare photos
-        const base64Promises = newImages.map(img => new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = reject;
-            reader.readAsDataURL(img.file);
-        }));
-        const photoDataUris = await Promise.all(base64Promises);
+        // 2. Prepare photos - USE THUMBNAILS for AI estimation too
+        const thumbnailPromises = newImages.map(img => generateAIThumbnail(img.file));
+        const photoDataUris = await Promise.all(thumbnailPromises);
 
         // 3. Call AI with similar listings as context
         const result = await estimatePropertyPrice({
@@ -523,40 +519,38 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
 
     setIsSubmitting(true);
     try {
-      const { description } = validatedFields.data;
+      const { description: finalDesc } = validatedFields.data;
       const persianTitle = validatedFields.data.title;
-      setSubmissionStep('uploading');
-      const uploadPromises = newImages.map(image => uploadFile(image.file));
-      const newImageUrls = await Promise.all(uploadPromises);
-      const finalImageUrls = [...existingImageUrls, ...newImageUrls];
 
+      // STEP 1: Generate AI Thumbnails (fast, client-side)
       setSubmissionStep('analyzing');
-      const base64Promises = newImages.map(img => new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(img.file);
-      }));
-      const photoDataUris = await Promise.all(base64Promises);
+      const thumbnailPromises = newImages.map(img => generateAIThumbnail(img.file));
+      const photoDataUrisForAI = await Promise.all(thumbnailPromises);
 
       const analysisResult = await expertPropertyAnalysis({
           title: persianTitle,
           price: transactionType === 'sale' ? (validatedFields.data as any).price : (validatedFields.data as any).rentPrice,
           currency: t(`currencies.${currency}`),
-          description: description || '',
+          description: finalDesc || '',
           propertyType,
           size: validatedFields.data.size,
           bedrooms: validatedFields.data.bedrooms,
           bathrooms: validatedFields.data.bathrooms,
           isFurnished,
           location: markerLocation || undefined,
-          photoDataUris: photoDataUris,
+          photoDataUris: photoDataUrisForAI,
       });
 
       if (!analysisResult?.title?.fa || !analysisResult?.description?.fa) throw new Error(t('add_property_form.error_ai_response'));
       
       const textToEmbed = `${analysisResult.title.fa} - ${analysisResult.description.fa}`;
       const embeddingArray = await generateEmbedding(textToEmbed);
+
+      // STEP 2: Upload Main Images (standard optimized WebP)
+      setSubmissionStep('uploading');
+      const uploadPromises = newImages.map(image => uploadFile(image.file));
+      const newImageUrls = await Promise.all(uploadPromises);
+      const finalImageUrls = [...existingImageUrls, ...newImageUrls];
 
       setSubmissionStep('saving');
       const status = analysisResult.moderation?.isApproved ? 'published' : 'pending';
@@ -568,7 +562,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           description: normalizeLocalizedString(analysisResult.description),
           features: normalizeLocalizedStringArray(analysisResult.suggestedFeatures),
           aiSummary: normalizeLocalizedString(analysisResult.summary),
-          // Store embedding as a comma-separated string to bypass Firestore nesting limits in rules
           embedding: embeddingArray.join(','),
           transactionType,
           propertyType,
@@ -596,7 +589,6 @@ export default function AddPropertyForm({ propertyToEdit }: PropertyFormProps) {
           location: markerLocation || null,
       };
       
-      // Deep clone and clean the object
       const sanitizedPropertyData = JSON.parse(JSON.stringify(propertyData, (key, value) => {
           return value === undefined ? null : value;
       }));
