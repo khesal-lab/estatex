@@ -83,7 +83,7 @@ Property Details:
 {{#if similarProperties}}
 Reference Data (Similar Listings in Database):
 {{#each similarProperties}}
-- {{{title}}}: {{#if ../transactionType 'sale'}}{{price}}{{else}}{{rentPrice}} (Rent) + {{deposit}} (Deposit){{/if}} currency, Size: {{size}}m², Beds: {{bedrooms}}
+- {{{title}}}: Price: {{price}}, Rent: {{rentPrice}}, Deposit: {{deposit}}, Size: {{size}}m², Beds: {{bedrooms}}
 {{/each}}
 {{/if}}
 
