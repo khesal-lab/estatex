@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "الرئيسية",
@@ -226,6 +227,7 @@
       "mustakil_tapu": "سند مستقل"
     },
     "sub_type_options": {
+      "apartment": "شقة",
       "daire": "شقة",
       "rezidans": "سكن فندقي",
       "villa": "فيلا",
@@ -469,7 +471,7 @@
       "delete_button": "حذف",
       "delete_success": "تم حذف العقار بنجاح.",
       "status_updated": "تم تحديث حالة القائمة.",
-      "status_error": "خطأ في تحديث الحالة."
+      "status_error": "خطا في تحديث الحالة."
     },
     "content": {
       "title": "إدارة محتوى الصفحات",

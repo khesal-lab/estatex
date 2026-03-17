@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Anasayfa",
@@ -226,6 +227,7 @@
       "mustakil_tapu": "Müstakil Tapu"
     },
     "sub_type_options": {
+      "apartment": "Daire",
       "daire": "Daire",
       "rezidans": "Rezidans",
       "villa": "Villa",

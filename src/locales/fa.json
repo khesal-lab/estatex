@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "خانه",
@@ -226,6 +227,7 @@
       "mustakil_tapu": "سند مستقل"
     },
     "sub_type_options": {
+      "apartment": "آپارتمان",
       "daire": "آپارتمان",
       "rezidans": "رزیدنس",
       "villa": "ویلا",
