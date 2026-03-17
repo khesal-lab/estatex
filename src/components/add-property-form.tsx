@@ -37,6 +37,7 @@ const ROOM_LAYOUTS = ['1+0', '1+1', '2+1', '2+2', '3+1', '3+2', '4+1', '4+2', '5
 const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgaz_sobasi', 'gunes_enerjisi', 'isi_pompasi'];
 const OCCUPANCY_STATUSES = ['bos', 'kiracili', 'mulk_sahibi'];
 const DEED_STATUSES = ['kat_mulkiyeti', 'kat_irtifaki', 'arsa_tapulu', 'hisseli_tapu', 'mustakil_tapu'];
+const CURRENCIES = ['toman', 'lira', 'usd', 'eur', 'aed', 'rub'];
 
 const PROPERTY_SUB_TYPES: Record<string, string[]> = {
   konut: ['daire', 'rezidans', 'villa', 'mustakil_ev', 'yali', 'ciftlik_evi', 'prefabrik_ev', 'koy_evi'],
@@ -380,7 +381,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                   </Select>
                 </div>
                 <div className={cn("space-y-2", analysisResult.missingFields.includes('yearBuilt') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
-                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_year_built')}</Label>
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_year_built')} (e.g. 2024)</Label>
                   <Input type="number" value={reviewData.yearBuilt || ''} onChange={e => setReviewData({...reviewData, yearBuilt: e.target.value})} />
                 </div>
                 <div className={cn("space-y-2", analysisResult.missingFields.includes('floorLevel') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
@@ -416,15 +417,28 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                 <CardTitle className="text-lg flex items-center gap-2"><Coins className="h-5 w-5 text-primary" /> {t('add_property_form.section_title_pricing')}</CardTitle>
               </CardHeader>
               <CardContent className="p-6 space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_price_sale')} ({reviewData.currency?.toUpperCase() || ''})</Label>
-                    <Input type="number" value={reviewData.price || ''} onChange={e => setReviewData({...reviewData, price: e.target.value})} className="font-black text-primary" />
+                    <Label className="text-xs font-bold text-muted-foreground uppercase">{reviewData.transactionType === 'rent' ? t('add_property_form.label_price_rent') : t('add_property_form.label_price_sale')}</Label>
+                    <div className="flex gap-2">
+                      <Input type="number" value={reviewData.price || ''} onChange={e => setReviewData({...reviewData, price: e.target.value})} className="font-black text-primary flex-1" />
+                      <Select value={reviewData.currency || 'usd'} onValueChange={v => setReviewData({...reviewData, currency: v})}>
+                        <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {CURRENCIES.map(c => <SelectItem key={c} value={c}>{t(`currencies.${c}`)}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_deposit')}</Label>
-                    <Input type="number" value={reviewData.deposit || ''} onChange={e => setReviewData({...reviewData, deposit: e.target.value})} />
-                  </div>
+                  {reviewData.transactionType === 'rent' && (
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_deposit')}</Label>
+                      <Input type="number" value={reviewData.deposit || ''} onChange={e => setReviewData({...reviewData, deposit: e.target.value})} />
+                    </div>
+                  )}
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className={cn("space-y-2", analysisResult.missingFields.includes('occupancyStatus') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                     <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_occupancy_status')}</Label>
                     <Select value={reviewData.occupancyStatus || ''} onValueChange={v => setReviewData({...reviewData, occupancyStatus: v})}>
@@ -434,9 +448,6 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                       </SelectContent>
                     </Select>
                   </div>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className={cn("space-y-2", analysisResult.missingFields.includes('deedStatus') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                     <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_deed_status')}</Label>
                     <Select value={reviewData.deedStatus || ''} onValueChange={v => setReviewData({...reviewData, deedStatus: v})}>

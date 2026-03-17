@@ -104,7 +104,7 @@
     "delete_dialog_description": "Bu işlem geri alınamaz. Mülkünüz kalıcı olarak silinecektir.",
     "delete_dialog_cancel": "İptal",
     "delete_dialog_confirm": "Sil",
-    "signin_error_title": "Giriş Başarısız",
+    "signin_error_title": "Giriş Başارsız",
     "signin_error_not_allowed": "Firebase projenizde Google Giriş etkin değil.",
     "signin_error_unauthorized_domain": "Bu alan adı Google Giriş için yetkilendirilmemiş.",
     "signin_error_generic": "Google ile giriş yapılırken bir hata oluştu. (Kod: {code})",
@@ -187,11 +187,13 @@
     "ai_reading": "AI mülkünüzü okuyor...",
     "review_title": "Gözden Geçir ve Onayla",
     "review_edit_description": "Açıklamayı Düzenle",
-    "review_confirmed_price": "Final Fiyat ({currency})",
+    "review_confirmed_price": "Final Fiyat",
     "review_features_title": "Çıkartılan Özellikler",
     "review_publish_button": "İlanı Yayınla",
     "review_uploading_hint": "Yüksek çözünürlüklü görseller yükleniyor...",
     "review_ai_warning": "Tüm detayları dikkatlice inceleyin. AI tarafından oluşturulan veriler düzeltme gerektirebilir.",
+    "missing_info_alert_title": "Eksik Bilgi Tespit Edildi",
+    "missing_info_alert_desc": "Bazı teknik detaylar sağladığınız medyada bulunamadı. Lütfen kırmızı çerçeveli alanları manuel olarak doldurun.",
     "select_placeholder": "Seçiniz...",
     "address_detected_label": "Tespit Edilen Adres",
     "no_features_found": "Belirli bir özellik bulunamadı",
@@ -480,7 +482,7 @@
       "pages": {
         "about": "Hakkımızda",
         "co-construction": "Kat Karşılığı İnşaat",
-        "pre-sale": "Ön Satış",
+        "pre-sale": "Öن Satış",
         "special-projects": "Özel Projeler",
         "offers": "Teklifler"
       }
