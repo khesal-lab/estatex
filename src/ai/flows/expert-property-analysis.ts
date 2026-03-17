@@ -46,7 +46,7 @@ const ExpertAnalysisOutputSchema = z.object({
     roomLayout: z.string().nullable().describe("Room configuration key: e.g. 1+0, 2+1, 3+1."),
     bedrooms: z.number().nullable(),
     bathrooms: z.number().nullable(),
-    yearBuilt: z.number().nullable().describe("Full year or age."),
+    yearBuilt: z.number().nullable().describe("Full calendar year (e.g., 2020). DO NOT use building age."),
     floorLevel: z.string().nullable(),
     totalFloors: z.number().nullable(),
     heatingSystem: z.string().nullable().describe("Key: kombi, merkezi, yerden_isitma, klima, dogalgaz_sobasi, gunes_enerjisi, isi_pompasi."),
@@ -110,6 +110,10 @@ const prompt = ai.definePrompt({
 ### TASK:
 Extract structured data from the provided text, photos, and/or voice.
 
+### CRITICAL INSTRUCTION ON MISSING DATA:
+If any field in 'specs' or 'location' is not mentioned or cannot be identified from the media, you MUST return 'null' for that field. 
+DO NOT return strings like "unknown", "N/A", or "0" if the value is truly unknown.
+
 ### CATEGORY TREE (Use these keys for 'sub'):
 1. konut: daire, rezidans, villa, mustakil_ev, yali, ciftlik_evi, prefabrik_ev, koy_evi.
 2. is_yeri: ofis, dukkan, komple_bina, fabrika, depo, akaryakit_istasyonu, turistik_tesis.
@@ -119,6 +123,7 @@ Extract structured data from the provided text, photos, and/or voice.
 - heatingSystem: kombi, merkezi, yerden_isitma, klima, dogalgaz_sobasi, gunes_enerjisi, isi_pompasi.
 - occupancyStatus: bos, kiracili, mulk_sahibi.
 - deedStatus: kat_mulkiyeti, kat_irtifaki, arsa_tapulu, hisseli_tapu, mustakil_tapu.
+- yearBuilt: Always return the full calendar year (e.g., 2018).
 
 ### SPECIFIC INSTRUCTIONS:
 - TRANSLATION ONLY: For 'title', simply translate the user's input into all 5 languages. Do not improve or change the meaning.

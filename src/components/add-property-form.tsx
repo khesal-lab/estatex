@@ -378,7 +378,7 @@ export default function AddPropertyForm() {
                 </div>
                 <div className={cn("space-y-2", analysisResult.missingFields.includes('floorLevel') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_floor_level')}</Label>
-                  <Input value={reviewData.floorLevel || ''} onChange={e => setReviewData({...reviewData, floorLevel: e.target.value})} />
+                  <Input value={(reviewData.floorLevel === 'unknown' || !reviewData.floorLevel) ? '' : reviewData.floorLevel} onChange={e => setReviewData({...reviewData, floorLevel: e.target.value})} />
                 </div>
                 <div className={cn("space-y-2", analysisResult.missingFields.includes('totalFloors') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_total_floors')}</Label>
@@ -398,7 +398,7 @@ export default function AddPropertyForm() {
                   </Select>
                 </div>
                 <div className={cn("space-y-2", analysisResult.missingFields.includes('monthlyFee') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
-                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_monthly_fee')} (Aidat)</Label>
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_monthly_fee')}</Label>
                   <Input type="number" value={reviewData.monthlyFee || ''} onChange={e => setReviewData({...reviewData, monthlyFee: e.target.value})} />
                 </div>
               </CardContent>
@@ -497,7 +497,7 @@ export default function AddPropertyForm() {
 
           {/* Action & Map Sidebar */}
           <div className="lg:col-span-4 space-y-8 lg:sticky lg:top-24">
-            {/* Publish & Summary Card (MOVED TO TOP FOR VISIBILITY) */}
+            {/* Publish & Summary Card */}
             <Card className="shadow-2xl border-none bg-gradient-to-br from-primary/10 to-accent/10 overflow-hidden">
               <CardHeader className="py-4 bg-white/50 backdrop-blur-sm border-b">
                 <CardTitle className="text-lg flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> {t('add_property_form.ai_reading')}</CardTitle>
