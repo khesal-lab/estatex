@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle } from 'lucide-react';
+import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle, Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -74,8 +74,74 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   const isEdit = !!propertyToEdit;
 
+  // Initialize editing state if propertyToEdit is provided
   useEffect(() => {
-    if (analysisResult) {
+    if (isEdit && propertyToEdit) {
+      const initialReviewData = {
+        transactionType: propertyToEdit.transactionType,
+        price: propertyToEdit.price,
+        rentPrice: propertyToEdit.rentPrice,
+        deposit: propertyToEdit.deposit,
+        currency: propertyToEdit.currency,
+        size: propertyToEdit.size,
+        netSize: propertyToEdit.netSize,
+        bedrooms: propertyToEdit.bedrooms,
+        bathrooms: propertyToEdit.bathrooms,
+        yearBuilt: propertyToEdit.yearBuilt,
+        roomLayout: propertyToEdit.roomLayout,
+        floorLevel: propertyToEdit.floorLevel,
+        totalFloors: propertyToEdit.totalFloors,
+        isFurnished: propertyToEdit.isFurnished,
+        heatingSystem: propertyToEdit.heatingSystem,
+        monthlyFee: propertyToEdit.monthlyFee,
+        occupancyStatus: propertyToEdit.occupancyStatus,
+        deedStatus: propertyToEdit.deedStatus,
+        suitableForCitizenship: propertyToEdit.suitableForCitizenship,
+        siteInside: propertyToEdit.siteInside,
+        loanSuitable: propertyToEdit.loanSuitable,
+        tradeInAvailable: propertyToEdit.tradeInAvailable,
+        category: {
+          main: propertyToEdit.region === 'iran' ? 'konut' : 'konut', // Fallback
+          sub: propertyToEdit.propertyType,
+        },
+        location: propertyToEdit.location,
+        features: {
+          interior: propertyToEdit.interiorFeatures || [],
+          exterior: propertyToEdit.exteriorFeatures || [],
+          view: propertyToEdit.viewFeatures || [],
+        },
+        title: propertyToEdit.title,
+        description: propertyToEdit.description,
+        summary: propertyToEdit.aiSummary || propertyToEdit.title,
+        analysis: propertyToEdit.aiAnalysis || { studentSuitability: 5, familySuitability: 5, investmentPotential: 5, luxuryLevel: 5 }
+      };
+
+      // Detect main category based on sub-type
+      for (const [main, subs] of Object.entries(PROPERTY_SUB_TYPES)) {
+        if (subs.includes(propertyToEdit.propertyType)) {
+          initialReviewData.category.main = main;
+          break;
+        }
+      }
+
+      setReviewData(initialReviewData);
+      setAnalysisResult({
+        title: propertyToEdit.title,
+        description: propertyToEdit.description || propertyToEdit.title,
+        category: initialReviewData.category as any,
+        specs: initialReviewData as any,
+        features: initialReviewData.features as any,
+        location: propertyToEdit.location as any,
+        analysis: initialReviewData.analysis as any,
+        summary: initialReviewData.summary as any,
+        missingFields: [],
+        moderation: { isApproved: true }
+      });
+    }
+  }, [isEdit, propertyToEdit]);
+
+  useEffect(() => {
+    if (analysisResult && !isEdit) {
       setReviewData({
         ...analysisResult.specs,
         category: analysisResult.category,
@@ -88,13 +154,14 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       });
       setExcludedFeatures(new Set());
     }
-  }, [analysisResult]);
+  }, [analysisResult, isEdit]);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files) return;
     const selectedFiles = Array.from(files);
-    if (newImages.length + selectedFiles.length > 15) {
+    const existingCount = isEdit ? (propertyToEdit?.imageUrls?.length || 0) : 0;
+    if (newImages.length + selectedFiles.length + existingCount > 15) {
         toast({ variant: "destructive", title: t('add_property_form.error_max_images_title') });
         return;
     }
@@ -228,7 +295,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       const propertyData = {
         userId: user.uid,
         createdAt: isEdit ? propertyToEdit.createdAt : serverTimestamp(),
-        status: analysisResult?.moderation.isApproved ? 'published' : 'pending',
+        status: (isEdit ? propertyToEdit.status : (analysisResult?.moderation.isApproved ? 'published' : 'pending')),
         imageUrls,
         title: reviewData.title,
         description: reviewData.description,
@@ -255,6 +322,8 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         deedStatus: reviewData.deedStatus || null,
         suitableForCitizenship: reviewData.suitableForCitizenship || false,
         siteInside: reviewData.siteInside || false,
+        loanSuitable: reviewData.loanSuitable || false,
+        tradeInAvailable: reviewData.tradeInAvailable || false,
         location: reviewData.location ? { lat: reviewData.location.lat, lng: reviewData.location.lng, address: reviewData.location.address } : null,
         region: reviewData.location?.region || 'other',
         aiAnalysis: reviewData.analysis,
@@ -322,6 +391,19 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8 space-y-8">
+            {isEdit && (
+              <div className="flex items-center justify-between bg-primary/10 p-4 rounded-2xl border border-primary/20">
+                <div className="flex items-center gap-3">
+                  <Badge className="bg-primary text-white p-2 h-10 w-10 flex items-center justify-center rounded-xl"><Edit3 className="h-5 w-5"/></Badge>
+                  <div>
+                    <h2 className="font-black text-xl text-primary">{t('edit_property_page_title')}</h2>
+                    <p className="text-xs text-muted-foreground">{t('add_property_form.modern_subtitle')}</p>
+                  </div>
+                </div>
+                <Button variant="ghost" className="text-muted-foreground" asChild><Link href="/profile">{t('profile.cancel')}</Link></Button>
+              </div>
+            )}
+
             <Card className="shadow-xl border-primary/10">
               <CardHeader className="bg-primary/5 py-4 flex flex-row items-center justify-between">
                 <CardTitle className="text-lg flex items-center gap-2"><Tags className="h-5 w-5 text-primary" /> {t('add_property_form.section_title_basic')}</CardTitle>
@@ -355,6 +437,10 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_title')}</Label>
                   <Input value={reviewData.title[language] || reviewData.title.fa} onChange={e => setReviewData({...reviewData, title: {...reviewData.title, [language]: e.target.value}})} className="font-bold text-lg h-12" />
                 </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_description')}</Label>
+                  <Textarea value={reviewData.description[language] || reviewData.description.fa} onChange={e => setReviewData({...reviewData, description: {...reviewData.description, [language]: e.target.value}})} className="min-h-[120px]" />
+                </div>
               </CardContent>
             </Card>
 
@@ -363,15 +449,15 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                 <CardTitle className="text-lg flex items-center gap-2"><Layers className="h-5 w-5 text-primary" /> {t('add_property_form.section_title_details')}</CardTitle>
               </CardHeader>
               <CardContent className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className={cn("space-y-2", analysisResult.missingFields.includes('size') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
+                <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('size') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.spec_labels.size')} (Brüt m²)</Label>
                   <Input type="number" value={reviewData.size || ''} onChange={e => setReviewData({...reviewData, size: e.target.value})} />
                 </div>
-                <div className={cn("space-y-2", analysisResult.missingFields.includes('netSize') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
+                <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('netSize') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_net_size')} (Net m²)</Label>
                   <Input type="number" value={reviewData.netSize || ''} onChange={e => setReviewData({...reviewData, netSize: e.target.value})} />
                 </div>
-                <div className={cn("space-y-2", analysisResult.missingFields.includes('roomLayout') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
+                <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('roomLayout') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_room_layout')}</Label>
                   <Select value={reviewData.roomLayout || ''} onValueChange={v => setReviewData({...reviewData, roomLayout: v})}>
                     <SelectTrigger><SelectValue placeholder={t('add_property_form.select_placeholder')} /></SelectTrigger>
@@ -380,23 +466,23 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                     </SelectContent>
                   </Select>
                 </div>
-                <div className={cn("space-y-2", analysisResult.missingFields.includes('yearBuilt') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
+                <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('yearBuilt') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_year_built')} (e.g. 2024)</Label>
                   <Input type="number" value={reviewData.yearBuilt || ''} onChange={e => setReviewData({...reviewData, yearBuilt: e.target.value})} />
                 </div>
-                <div className={cn("space-y-2", analysisResult.missingFields.includes('floorLevel') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
+                <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('floorLevel') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_floor_level')}</Label>
                   <Input value={(reviewData.floorLevel === 'unknown' || !reviewData.floorLevel) ? '' : reviewData.floorLevel} onChange={e => setReviewData({...reviewData, floorLevel: e.target.value})} />
                 </div>
-                <div className={cn("space-y-2", analysisResult.missingFields.includes('totalFloors') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
+                <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('totalFloors') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_total_floors')}</Label>
                   <Input type="number" value={reviewData.totalFloors || ''} onChange={e => setReviewData({...reviewData, totalFloors: e.target.value})} />
                 </div>
-                <div className={cn("space-y-2", analysisResult.missingFields.includes('bathrooms') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
+                <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('bathrooms') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_bathrooms')}</Label>
                   <Input type="number" value={reviewData.bathrooms || ''} onChange={e => setReviewData({...reviewData, bathrooms: e.target.value})} />
                 </div>
-                <div className={cn("space-y-2", analysisResult.missingFields.includes('heatingSystem') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
+                <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('heatingSystem') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_heating_system')}</Label>
                   <Select value={reviewData.heatingSystem || ''} onValueChange={v => setReviewData({...reviewData, heatingSystem: v})}>
                     <SelectTrigger><SelectValue placeholder={t('add_property_form.select_placeholder')} /></SelectTrigger>
@@ -405,7 +491,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                     </SelectContent>
                   </Select>
                 </div>
-                <div className={cn("space-y-2", analysisResult.missingFields.includes('monthlyFee') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
+                <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('monthlyFee') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                   <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_monthly_fee')}</Label>
                   <Input type="number" value={reviewData.monthlyFee || ''} onChange={e => setReviewData({...reviewData, monthlyFee: e.target.value})} />
                 </div>
@@ -439,7 +525,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className={cn("space-y-2", analysisResult.missingFields.includes('occupancyStatus') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
+                  <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('occupancyStatus') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                     <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_occupancy_status')}</Label>
                     <Select value={reviewData.occupancyStatus || ''} onValueChange={v => setReviewData({...reviewData, occupancyStatus: v})}>
                       <SelectTrigger><SelectValue placeholder={t('add_property_form.select_placeholder')} /></SelectTrigger>
@@ -448,7 +534,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className={cn("space-y-2", analysisResult.missingFields.includes('deedStatus') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
+                  <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('deedStatus') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                     <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_deed_status')}</Label>
                     <Select value={reviewData.deedStatus || ''} onValueChange={v => setReviewData({...reviewData, deedStatus: v})}>
                       <SelectTrigger><SelectValue placeholder={t('add_property_form.select_placeholder')} /></SelectTrigger>
@@ -476,6 +562,45 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                 </div>
               </CardContent>
             </Card>
+
+            <div className="space-y-4">
+              <Label className="text-lg font-bold flex items-center gap-2"><UploadCloud className="h-5 w-5 text-primary" /> {isEdit ? t('add_property_form.button_change_images').replace('{count}', (propertyToEdit?.imageUrls?.length || 0).toString()) : t('add_property_form.photos_label')}</Label>
+              <div 
+                className="border-2 border-dashed border-primary/20 rounded-2xl p-8 text-center hover:bg-primary/5 transition-colors cursor-pointer group"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <input type="file" multiple accept="image/*" className="hidden" ref={fileInputRef} onChange={handleImageChange} />
+                <div className="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                  <UploadCloud className="h-8 w-8 text-primary" />
+                </div>
+                <p className="font-bold text-lg">{t('add_property_form.photos_upload_prompt')}</p>
+                <p className="text-muted-foreground text-sm">{t('add_property_form.photos_limit_hint')}</p>
+              </div>
+
+              {(newImages.length > 0 || (isEdit && propertyToEdit?.imageUrls?.length > 0)) && (
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 mt-4">
+                  {isEdit && propertyToEdit?.imageUrls?.map((url, i) => (
+                    <div key={`existing-${i}`} className="relative aspect-square rounded-xl overflow-hidden border shadow-sm opacity-70">
+                      <Image src={url} alt="existing" fill className="object-cover" />
+                      <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                        <CheckCircle2 className="text-white h-6 w-6" />
+                      </div>
+                    </div>
+                  ))}
+                  {newImages.map((img, i) => (
+                    <div key={`new-${i}`} className="relative aspect-square rounded-xl overflow-hidden group border shadow-sm">
+                      <Image src={img.preview} alt="preview" fill className="object-cover" />
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); handleRemoveImage(i); }}
+                        className="absolute top-1 right-1 bg-destructive text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <Card className="shadow-xl border-primary/10">
               <CardHeader className="bg-primary/5 py-4">
@@ -516,10 +641,10 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
           <div className="lg:col-span-4 space-y-8 lg:sticky lg:top-24">
             <Card className="shadow-2xl border-none bg-gradient-to-br from-primary/10 to-accent/10 overflow-hidden">
               <CardHeader className="py-4 bg-white/50 backdrop-blur-sm border-b">
-                <CardTitle className="text-lg flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> {t('add_property_form.ai_reading')}</CardTitle>
+                <CardTitle className="text-lg flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> {isEdit ? t('profile.save_changes') : t('add_property_form.ai_reading')}</CardTitle>
               </CardHeader>
               <CardContent className="p-6">
-                <p className="text-sm text-muted-foreground leading-relaxed italic mb-6">"{reviewData.summary[language] || reviewData.summary.en}"</p>
+                <p className="text-sm text-muted-foreground leading-relaxed italic mb-6">"{reviewData.summary[language] || reviewData.summary.fa || reviewData.summary.en}"</p>
                 
                 <div className="space-y-4">
                   <Button 
@@ -528,8 +653,8 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                     onClick={handlePublish} 
                     disabled={isPublishing}
                   >
-                    {isPublishing ? <Loader2 className="animate-spin me-2 h-8 w-8" /> : <Globe className="me-2 h-8 w-8 group-hover:scale-110 transition-transform" />}
-                    {t('add_property_form.review_publish_button')}
+                    {isPublishing ? <Loader2 className="animate-spin me-2 h-8 w-8" /> : (isEdit ? <Save className="me-2 h-8 w-8" /> : <Globe className="me-2 h-8 w-8 group-hover:scale-110 transition-transform" />)}
+                    {isEdit ? t('profile.save_changes') : t('add_property_form.review_publish_button')}
                   </Button>
                   
                   {isPublishing && uploadProgress !== null && (
@@ -539,10 +664,12 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                     </div>
                   )}
                   
-                  <Button variant="ghost" className="w-full text-muted-foreground hover:bg-muted/50 rounded-2xl h-12" onClick={() => setAnalysisResult(null)}>
-                    <Edit3 className="h-4 w-4 me-2" />
-                    {t('add_property_form.review_edit_description')}
-                  </Button>
+                  {!isEdit && (
+                    <Button variant="ghost" className="w-full text-muted-foreground hover:bg-muted/50 rounded-2xl h-12" onClick={() => setAnalysisResult(null)}>
+                      <Edit3 className="h-4 w-4 me-2" />
+                      {t('add_property_form.review_edit_description')}
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>
