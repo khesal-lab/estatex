@@ -8,7 +8,7 @@ import { useFirestore, useUser } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import { doc, collection, updateDoc, increment, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
 import Image from 'next/image';
-import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark, CalendarClock, Calendar, Home, Waves, Trees, MapPin, Info } from 'lucide-react';
+import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark, CalendarClock, Calendar, Home, Waves, Trees, MapPin, Info, BadgeCheck } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
@@ -20,6 +20,7 @@ import PropertyCard from '@/components/property-card';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
+import Map, { Marker } from 'react-map-gl';
 
 type Message = {
     role: 'user' | 'assistant';
@@ -153,6 +154,7 @@ export default function PropertyDetailPage() {
   const [visitRequestSent, setVisitRequestSent] = useState(false);
   const viewCountedRef = useRef(false);
 
+  const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   const dir = ['fa', 'ar'].includes(language) ? 'rtl' : 'ltr';
 
   useEffect(() => {

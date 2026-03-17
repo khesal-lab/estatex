@@ -39,7 +39,7 @@ const OCCUPANCY_STATUSES = ['Boş', 'Kiracılı', 'Mülk Sahibi'];
 const DEED_STATUSES = ['Kat Mülkiyeti', 'Kat İrtifakı', 'Arsa Tapulu', 'Hisseli Tapu', 'Müstakil Tapu'];
 
 const PROPERTY_SUB_TYPES: Record<string, string[]> = {
-  konut: ['Daire', 'Rezidans', 'Villa', 'Müstakil Ev', 'Yalı', 'Çiftlik Evi', 'Prefabrik Ev', 'Köy Evi'],
+  konut: ['Daire', 'Rezidans', 'Villa', 'Müstakil Ev', 'Yalı', 'Çفتلیک Evi', 'Prefabrik Ev', 'Köy Evi'],
   is_yeri: ['Ofis', 'Dükkan', 'Komple Bina', 'Fabrika', 'Depo', 'Akaryakıt İstasyonu', 'Oteller & Turistik Tesis'],
   arsa: ['Konut İmarlı', 'Ticari İmarlı', 'Tarla', 'Bahçe', 'Sanayi İmarlı']
 };
@@ -410,7 +410,7 @@ export default function AddPropertyForm() {
               <CardContent className="p-6 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_price_sale')} ({reviewData.currency.toUpperCase()})</Label>
+                    <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_price_sale')} ({reviewData.currency?.toUpperCase() || ''})</Label>
                     <Input type="number" value={reviewData.price || ''} onChange={e => setReviewData({...reviewData, price: e.target.value})} className="font-black text-primary" />
                   </div>
                   <div className="space-y-2">
@@ -500,7 +500,7 @@ export default function AddPropertyForm() {
                 <CardTitle className="text-lg flex items-center gap-2"><MapPin className="h-5 w-5 text-primary" /> {t('add_property_form.label_map_location')}</CardTitle>
               </CardHeader>
               <CardContent className="p-0 h-[300px] relative group">
-                {reviewData.location && mapboxToken ? (
+                {reviewData.location && mapboxToken && mapboxToken !== 'YOUR_MAPBOX_TOKEN_HERE' ? (
                   <Map
                     mapboxAccessToken={mapboxToken}
                     initialViewState={{ longitude: reviewData.location.lng, latitude: reviewData.location.lat, zoom: 13 }}
