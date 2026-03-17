@@ -300,7 +300,7 @@ export default function AddPropertyForm() {
     const subTypes = PROPERTY_SUB_TYPES[reviewData.category.main] || [];
 
     return (
-      <div className="space-y-6 max-w-5xl mx-auto pb-32">
+      <div className="space-y-6 max-w-5xl mx-auto pb-40">
         {isMissingCritical && (
           <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 sticky top-20 z-30 backdrop-blur-md">
             <AlertTriangle className="h-5 w-5" />
@@ -311,7 +311,8 @@ export default function AddPropertyForm() {
           </Alert>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Main Specs Column */}
           <div className="lg:col-span-8 space-y-8">
             <Card className="shadow-xl border-primary/10">
               <CardHeader className="bg-primary/5 py-4 flex flex-row items-center justify-between">
@@ -494,8 +495,44 @@ export default function AddPropertyForm() {
             </Card>
           </div>
 
-          <div className="lg:col-span-4 space-y-8">
-            <Card className="shadow-xl border-primary/10 overflow-hidden sticky top-24">
+          {/* Action & Map Sidebar */}
+          <div className="lg:col-span-4 space-y-8 lg:sticky lg:top-24">
+            {/* Publish & Summary Card (MOVED TO TOP FOR VISIBILITY) */}
+            <Card className="shadow-2xl border-none bg-gradient-to-br from-primary/10 to-accent/10 overflow-hidden">
+              <CardHeader className="py-4 bg-white/50 backdrop-blur-sm border-b">
+                <CardTitle className="text-lg flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> {t('add_property_form.ai_reading')}</CardTitle>
+              </CardHeader>
+              <CardContent className="p-6">
+                <p className="text-sm text-muted-foreground leading-relaxed italic mb-6">"{reviewData.summary[language] || reviewData.summary.en}"</p>
+                
+                <div className="space-y-4">
+                  <Button 
+                    size="lg" 
+                    className="w-full h-20 text-2xl font-black shadow-2xl shadow-primary/40 rounded-3xl group" 
+                    onClick={handlePublish} 
+                    disabled={isPublishing}
+                  >
+                    {isPublishing ? <Loader2 className="animate-spin me-2 h-8 w-8" /> : <Globe className="me-2 h-8 w-8 group-hover:scale-110 transition-transform" />}
+                    {t('add_property_form.review_publish_button')}
+                  </Button>
+                  
+                  {isPublishing && uploadProgress !== null && (
+                    <div className="space-y-2">
+                      <Progress value={uploadProgress} className="h-3 rounded-full" />
+                      <p className="text-center text-xs font-bold text-primary animate-pulse">{t('add_property_form.review_uploading_hint')}</p>
+                    </div>
+                  )}
+                  
+                  <Button variant="ghost" className="w-full text-muted-foreground hover:bg-muted/50 rounded-2xl h-12" onClick={() => setAnalysisResult(null)}>
+                    <Edit3 className="h-4 w-4 me-2" />
+                    {t('add_property_form.review_edit_description')}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Map Card */}
+            <Card className="shadow-xl border-primary/10 overflow-hidden">
               <CardHeader className="bg-primary/5 py-4">
                 <CardTitle className="text-lg flex items-center gap-2"><MapPin className="h-5 w-5 text-primary" /> {t('add_property_form.label_map_location')}</CardTitle>
               </CardHeader>
@@ -524,37 +561,6 @@ export default function AddPropertyForm() {
                 <p className="text-xs font-medium leading-relaxed italic">"{reviewData.location?.address || t('add_property_form.info_geocoding_not_found_desc')}"</p>
               </CardFooter>
             </Card>
-
-            <Card className="shadow-xl border-none bg-gradient-to-br from-primary/10 to-accent/10">
-              <CardHeader className="py-4">
-                <CardTitle className="text-lg flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> {t('add_property_form.ai_reading')}</CardTitle>
-              </CardHeader>
-              <CardContent className="p-4">
-                <p className="text-sm text-muted-foreground leading-relaxed italic">"{reviewData.summary[language] || reviewData.summary.en}"</p>
-              </CardContent>
-
-            <div className="p-4 space-y-4">
-              <Button 
-                size="lg" 
-                className="w-full h-20 text-2xl font-black shadow-2xl shadow-primary/40 rounded-3xl group" 
-                onClick={handlePublish} 
-                disabled={isPublishing}
-              >
-                {isPublishing ? <Loader2 className="animate-spin me-2 h-8 w-8" /> : <Globe className="me-2 h-8 w-8 group-hover:scale-110 transition-transform" />}
-                {t('add_property_form.review_publish_button')}
-              </Button>
-              {isPublishing && uploadProgress !== null && (
-                <div className="space-y-2">
-                  <Progress value={uploadProgress} className="h-3 rounded-full" />
-                  <p className="text-center text-xs font-bold text-primary animate-pulse">{t('add_property_form.review_uploading_hint')}</p>
-                </div>
-              )}
-              <Button variant="ghost" className="w-full text-muted-foreground hover:bg-muted/50 rounded-2xl h-12" onClick={() => setAnalysisResult(null)}>
-                <Edit3 className="h-4 w-4 me-2" />
-                {t('add_property_form.review_edit_description')}
-              </Button>
-            </div>
-            </Card>
           </div>
         </div>
       </div>
@@ -562,7 +568,7 @@ export default function AddPropertyForm() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
       <div className="text-center space-y-2">
         <h2 className="text-4xl font-black tracking-tight text-primary">{t('add_property_form.modern_title')}</h2>
         <p className="text-muted-foreground">{t('add_property_form.modern_subtitle')}</p>
