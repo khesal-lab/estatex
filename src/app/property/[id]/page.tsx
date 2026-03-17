@@ -79,7 +79,7 @@ function PropertyChat({ property }: { property: Property }) {
             <CardContent>
                 <div className="space-y-4 h-64 overflow-y-auto p-4 border rounded-xl bg-muted/30">
                     {messages.length === 0 && (
-                        <p className="text-center text-muted-foreground text-sm py-12">No questions yet. Ask anything about the features, neighborhood, or investment potential!</p>
+                        <p className="text-center text-muted-foreground text-sm py-12">{t('property_chat.no_questions')}</p>
                     )}
                     {messages.map((msg, index) => (
                         <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -230,14 +230,20 @@ export default function PropertyDetailPage() {
     { icon: BedDouble, label: t('property_detail.bedrooms'), value: property.roomLayout || property.bedrooms || '-' },
     { icon: Bath, label: t('property_detail.bathrooms'), value: property.bathrooms || '-' },
     { icon: Ruler, label: t('property_detail.size'), value: property.size ? `${property.size} m²` : '-' },
-    { icon: Building, label: t('property_detail.property_type'), value: property.propertyType ? t(`property_types.${property.propertyType}`) : '-' },
+    { icon: Building, label: t('property_detail.property_type'), value: property.propertyType ? t(`add_property_form.sub_type_options.${property.propertyType}`) : '-' },
     { icon: Calendar, label: t('property_detail.year_built'), value: property.yearBuilt || '-' },
     { icon: Check, label: t('property_detail.furnished'), value: property.isFurnished ? t('yes') : t('no') },
   ];
 
   const priceStr = property.transactionType === 'rent' 
-    ? `${new Intl.NumberFormat(locale).format(property.rentPrice || 0)} ${t(`currencies.${property.currency}`)} / mo`
+    ? `${new Intl.NumberFormat(locale).format(property.rentPrice || 0)} ${t(`currencies.${property.currency}`)} / ${t('property_card.monthly')}`
     : `${new Intl.NumberFormat(locale).format(property.price || 0)} ${t(`currencies.${property.currency}`)}`;
+
+  const locationText = property.location?.address 
+    ? property.location.address 
+    : property.location 
+      ? t('property_detail.location_detected') 
+      : t('property_detail.location_not_found');
 
   return (
     <div className="container mx-auto max-w-5xl py-8 px-4 space-y-8">
@@ -265,7 +271,7 @@ export default function PropertyDetailPage() {
             <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-6">
                 <div className="space-y-2 flex-1">
                     <h1 className="text-4xl font-black tracking-tight">{property.title[language] || property.title.fa}</h1>
-                    <p className="text-muted-foreground flex items-center gap-1"><MapPin className="h-4 w-4 text-primary" /> {property.location ? 'Location detected from description' : 'No exact location'}</p>
+                    <p className="text-muted-foreground flex items-center gap-1"><MapPin className="h-4 w-4 text-primary" /> {locationText}</p>
                 </div>
                 <div className="text-start md:text-end space-y-4">
                     <p className="text-4xl font-black text-primary">{priceStr}</p>
@@ -311,7 +317,7 @@ export default function PropertyDetailPage() {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 {property.interiorFeatures && property.interiorFeatures.length > 0 && (
                                     <div className="space-y-3">
-                                        <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Home className="h-4 w-4" /> Interior</h4>
+                                        <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Home className="h-4 w-4" /> {t('add_property_form.feature_sections.interior')}</h4>
                                         <div className="flex flex-wrap gap-2">
                                             {property.interiorFeatures.map((f, i) => <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">{f}</Badge>)}
                                         </div>
@@ -319,7 +325,7 @@ export default function PropertyDetailPage() {
                                 )}
                                 {property.viewFeatures && property.viewFeatures.length > 0 && (
                                     <div className="space-y-3">
-                                        <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Waves className="h-4 w-4" /> Views</h4>
+                                        <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Waves className="h-4 w-4" /> {t('add_property_form.feature_sections.view')}</h4>
                                         <div className="flex flex-wrap gap-2">
                                             {property.viewFeatures.map((f, i) => <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">{f}</Badge>)}
                                         </div>
@@ -327,7 +333,7 @@ export default function PropertyDetailPage() {
                                 )}
                                 {property.exteriorFeatures && property.exteriorFeatures.length > 0 && (
                                     <div className="space-y-3 md:col-span-2">
-                                        <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Trees className="h-4 w-4" /> Exterior & Building</h4>
+                                        <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Trees className="h-4 w-4" /> {t('add_property_form.feature_sections.exterior')}</h4>
                                         <div className="flex flex-wrap gap-2">
                                             {property.exteriorFeatures.map((f, i) => <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">{f}</Badge>)}
                                         </div>
