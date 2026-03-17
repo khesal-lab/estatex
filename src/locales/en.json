@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Home",
@@ -180,7 +179,10 @@
     "story_label": "Property Story",
     "voice_input_start": "Voice Input",
     "voice_input_stop": "Stop",
+    "voice_input_recorded": "Voice recorded",
     "voice_listening": "Listening to your story...",
+    "voice_ready": "Audio file ready",
+    "voice_ready_desc": "AI will analyze your description.",
     "analyze_button": "Analyze & Prepare",
     "ai_reading": "AI is reading your property...",
     "review_title": "Review & Confirm",
@@ -190,6 +192,59 @@
     "review_publish_button": "Publish Listing",
     "review_uploading_hint": "Uploading high-res photos...",
     "review_ai_warning": "Review all details carefully. AI generated data might require corrections.",
+    "select_placeholder": "Select...",
+    "address_detected_label": "Address Detected",
+    "no_features_found": "No specific features found",
+    "loan_suitable_label": "Suitable for Loan",
+    "trade_in_label": "Trade-in available",
+    "feature_sections": {
+      "interior": "Interior Features",
+      "exterior": "Exterior & Shared Facilities",
+      "view": "View & Access"
+    },
+    "heating_options": {
+      "kombi": "Combi Boiler",
+      "merkezi": "Central Heating",
+      "yerden_isitma": "Underfloor Heating",
+      "klima": "Air Conditioning",
+      "dogalgaz_sobasi": "Gas Stove",
+      "gunes_enerjisi": "Solar Energy",
+      "isi_pompasi": "Heat Pump"
+    },
+    "occupancy_options": {
+      "bos": "Vacant",
+      "kiracili": "Tenanted",
+      "mulk_sahibi": "Owner Occupied"
+    },
+    "deed_options": {
+      "kat_mulkiyeti": "Full Title (Kat Mülkiyeti)",
+      "kat_irtifaki": "Servitude (Kat İrtifakı)",
+      "arsa_tapulu": "Land Share",
+      "hisseli_tapu": "Shared Deed",
+      "mustakil_tapu": "Independent Deed"
+    },
+    "sub_type_options": {
+      "daire": "Apartment",
+      "rezidans": "Residence",
+      "villa": "Villa",
+      "mustakil_ev": "Detached House",
+      "yali": "Waterfront (Yalı)",
+      "ciftlik_evi": "Farm House",
+      "prefabrik_ev": "Prefabricated House",
+      "koy_evi": "Village House",
+      "ofis": "Office",
+      "dukkan": "Shop / Commercial",
+      "komple_bina": "Whole Building",
+      "fabrika": "Factory",
+      "depo": "Warehouse",
+      "akaryakit_istasyonu": "Gas Station",
+      "turistik_tesis": "Hotel / Resort",
+      "konut_imarli": "Residential Land",
+      "ticari_imarli": "Commercial Land",
+      "tarla": "Agricultural Field",
+      "bahce": "Garden",
+      "sanayi_imarli": "Industrial Land"
+    },
     "spec_labels": {
       "type": "Type",
       "size": "Size",
@@ -198,13 +253,17 @@
       "age": "Age",
       "furnished": "Furnished",
       "status": "Status",
-      "fee": "Fee"
+      "fee": "Fee",
+      "bathrooms": "Baths"
     },
     "age_unit": "Years",
     "section_title_region": "Select Region",
     "section_desc_region": "Choose the country where the property is located.",
     "label_region": "Country / Region",
     "regions": {
+      "konut": "Residential",
+      "is_yeri": "Commercial",
+      "arsa": "Land",
       "iran": "Iran",
       "turkey": "Turkey",
       "uae": "UAE",
@@ -213,7 +272,7 @@
     "section_title_basic": "Basic Information",
     "section_title_pricing": "Pricing",
     "section_desc_pricing": "Enter your property price or use the smart assistant for a suggestion.",
-    "section_title_details": "Property Details",
+    "section_title_details": "Technical Specs",
     "section_title_desc_photos": "Description & Photos",
     "section_desc_legal": "Legal information and investment details specific to the property's geographic region.",
     "label_transaction_type": "Transaction Type",

@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "الرئيسية",
@@ -180,8 +179,11 @@
     "story_label": "قصة العقار",
     "voice_input_start": "إدخال صوتی",
     "voice_input_stop": "توقف",
+    "voice_input_recorded": "تم تسجيل الصوت",
     "voice_listening": "جاري الاستماع لقصتك...",
-    "analyze_button": "تحليل وتجهيز",
+    "voice_ready": "الملف الصوتي جاهز",
+    "voice_ready_desc": "سيحلل الذكاء الاصطناعي وصفك.",
+    "analyze_button": "تحليل وتجهیز",
     "ai_reading": "الذكاء الاصطناعي يقرأ عقارك...",
     "review_title": "مراجعة وتأكيد",
     "review_edit_description": "تعديل الوصف",
@@ -190,6 +192,59 @@
     "review_publish_button": "نشر الإعلان",
     "review_uploading_hint": "جاري رفع الصور...",
     "review_ai_warning": "راجع جميع التفاصيل بعناية. قد تتطلب البيانات الناتجة عن الذكاء الاصطناعي تصحيحات.",
+    "select_placeholder": "اختر...",
+    "address_detected_label": "العنوان المكتشف",
+    "no_features_found": "لم يتم العثور على ميزات محددة",
+    "loan_suitable_label": "مناسب للقرض",
+    "trade_in_label": "متاح للمقايضة",
+    "feature_sections": {
+      "interior": "المميزات الداخلية",
+      "exterior": "المميزات الخارجية والمرافق",
+      "view": "الإطلالة والوصول"
+    },
+    "heating_options": {
+      "kombi": "غلاية كومبي",
+      "merkezi": "تدفئة مركزية",
+      "yerden_isitma": "تدفئة تحت الأرضية",
+      "klima": "تكييف هواء",
+      "dogalgaz_sobasi": "موقد غاز",
+      "gunes_enerjisi": "طاقة شمسية",
+      "isi_pompasi": "مضخة حرارية"
+    },
+    "occupancy_options": {
+      "bos": "شاغر",
+      "kiracili": "مؤجر",
+      "mulk_sahibi": "يسكنه المالك"
+    },
+    "deed_options": {
+      "kat_mulkiyeti": "سند ملكية كامل (Kat Mülkiyeti)",
+      "kat_irtifaki": "سند ارتفاق (Kat İrtifakı)",
+      "arsa_tapulu": "حصة في الأرض",
+      "hisseli_tapu": "سند مشاع",
+      "mustakil_tapu": "سند مستقل"
+    },
+    "sub_type_options": {
+      "daire": "شقة",
+      "rezidans": "سكن فندقي",
+      "villa": "فيلا",
+      "mustakil_ev": "منزل مستقل",
+      "yali": "قصر ساحلي (Yalı)",
+      "ciftlik_evi": "منزل مزرعة",
+      "prefabrik_ev": "منزل جاهز",
+      "koy_evi": "منزل ريفي",
+      "ofis": "مكتب",
+      "dukkan": "محل / تجاري",
+      "komple_bina": "مبنى كامل",
+      "fabrika": "مصنع",
+      "depo": "مستودع",
+      "akaryakit_istasyonu": "محطة وقود",
+      "turistik_tesis": "فندق / منتجع",
+      "konut_imarli": "أرض سكنية",
+      "ticari_imarli": "أرض تجارية",
+      "tarla": "حقل زراعي",
+      "bahce": "حديقة",
+      "sanayi_imarli": "أرض صناعية"
+    },
     "spec_labels": {
       "type": "النوع",
       "size": "المساحة",
@@ -198,13 +253,17 @@
       "age": "العمر",
       "furnished": "مفروش",
       "status": "الحالة",
-      "fee": "الرسوم"
+      "fee": "الرسوم",
+      "bathrooms": "حمامات"
     },
     "age_unit": "سنوات",
     "section_title_region": "اختر المنطقة",
     "section_desc_region": "اختر الدولة التي يقع فيها العقار.",
     "label_region": "الدولة / المنطقة",
     "regions": {
+      "konut": "سكنى",
+      "is_yeri": "تجاري",
+      "arsa": "أرض",
       "iran": "إيران",
       "turkey": "تركيا",
       "uae": "الإمارات",
@@ -213,7 +272,7 @@
     "section_title_basic": "المعلومات الأساسية",
     "section_title_pricing": "التسعير",
     "section_desc_pricing": "أدخل سعر عقارك یا استخدم المساعد الذكي للحصول على اقتراح.",
-    "section_title_details": "تفاصيل العقار",
+    "section_title_details": "المواصفات الفنية",
     "section_title_desc_photos": "المعاملة والصور",
     "section_desc_legal": "المعلومات القانونية وتفاصيل الاستثمار الخاصة بالمنطقة الجغرافية للعقار.",
     "label_transaction_type": "نوع المعاملة",
@@ -280,7 +339,7 @@
     "success_pending_desc": "تم إرسال قائمتك ولكن تم وضع علامة عليها للمراجعة.",
     "error_submission_title": "خطأ في الإرسال أو التحليل",
     "error_submission_desc": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
-    "error_ai_response": "فشل التحليل الذكي.",
+    "error_ai_response": "فشل التحليل الذکی.",
     "success_card_title": "تم إرسال القائمة بنجاح!",
     "success_card_desc": "تم إرسال قائمتك بعد التحليل والترجمة الذكية.",
     "success_card_add_new": "إضافة قائمة جديدة",

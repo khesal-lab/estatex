@@ -33,7 +33,7 @@ const ExpertAnalysisOutputSchema = z.object({
   
   category: z.object({
     main: z.enum(['konut', 'is_yeri', 'arsa']),
-    sub: z.string().describe("Specific type: e.g. Daire, Rezidans, Villa, Ofis, Dükkan, Tarla, etc."),
+    sub: z.string().describe("Specific type key: e.g. daire, rezidans, villa, ofis, dukkan, tarla, etc."),
   }),
 
   specs: z.object({
@@ -43,17 +43,17 @@ const ExpertAnalysisOutputSchema = z.object({
     currency: z.string().describe("Detected currency: toman, lira, usd, eur, aed, rub."),
     size: z.number().nullable().describe("Gross area in m2 (Brüt)."),
     netSize: z.number().nullable().describe("Net area in m2."),
-    roomLayout: z.string().nullable().describe("Room configuration: e.g. 1+0, 2+1, 3+1."),
+    roomLayout: z.string().nullable().describe("Room configuration key: e.g. 1+0, 2+1, 3+1."),
     bedrooms: z.number().nullable(),
     bathrooms: z.number().nullable(),
     yearBuilt: z.number().nullable().describe("Full year or age."),
     floorLevel: z.string().nullable(),
     totalFloors: z.number().nullable(),
-    heatingSystem: z.string().nullable().describe("e.g. Kombi, Merkezi, Yerden Isıtma, Klima."),
-    heatingFuel: z.string().nullable().describe("e.g. Doğalgaz, Elektrik."),
+    heatingSystem: z.string().nullable().describe("Key: kombi, merkezi, yerden_isitma, klima, dogalgaz_sobasi, gunes_enerjisi, isi_pompasi."),
+    heatingFuel: z.string().nullable().describe("e.g. gas, electric."),
     isFurnished: z.boolean().nullable(),
-    occupancyStatus: z.string().nullable().describe("e.g. Boş, Kiracılı, Mülk Sahibi."),
-    deedStatus: z.string().nullable().describe("e.g. Kat Mülkiyeti, Kat İrtifakı, Hisseli."),
+    occupancyStatus: z.string().nullable().describe("Key: bos, kiracili, mulk_sahibi."),
+    deedStatus: z.string().nullable().describe("Key: kat_mulkiyeti, kat_irtifaki, arsa_tapulu, hisseli_tapu, mustakil_tapu."),
     monthlyFee: z.number().nullable().describe("Aidat in local currency."),
     loanSuitable: z.boolean().nullable(),
     tradeInAvailable: z.boolean().nullable(),
@@ -110,15 +110,20 @@ const prompt = ai.definePrompt({
 ### TASK:
 Extract structured data from the provided text, photos, and/or voice.
 
-### CATEGORY TREE:
-1. Konut (Residential): Daire, Rezidans, Villa, Müstakil Ev, Yalı, Prefabrik, Köy Evi.
-2. İş Yeri (Commercial): Ofis, Dükkan, Komple Bina, Fabrika, Depo, Akaryakıt, Otel.
-3. Arsa (Land): Konut İmarlı, Ticari İmarlı, Tarla, Bahçe, Sanayi İmarlı.
+### CATEGORY TREE (Use these keys for 'sub'):
+1. konut: daire, rezidans, villa, mustakil_ev, yali, ciftlik_evi, prefabrik_ev, koy_evi.
+2. is_yeri: ofis, dukkan, komple_bina, fabrika, depo, akaryakit_istasyonu, turistik_tesis.
+3. arsa: konut_imarli, ticari_imarli, tarla, bahce, sanayi_imarli.
+
+### SPECS KEYS:
+- heatingSystem: kombi, merkezi, yerden_isitma, klima, dogalgaz_sobasi, gunes_enerjisi, isi_pompasi.
+- occupancyStatus: bos, kiracili, mulk_sahibi.
+- deedStatus: kat_mulkiyeti, kat_irtifaki, arsa_tapulu, hisseli_tapu, mustakil_tapu.
 
 ### SPECIFIC INSTRUCTIONS:
 - TRANSLATION ONLY: For 'title', simply translate the user's input into all 5 languages. Do not improve or change the meaning.
-- MULTIMODAL: Listen to the audio (priority) and look at photos to detect features (e.g. if you see a 'Çelik Kapı' or 'Pool').
-- MISSING DATA: If any of these are missing, add the key to 'missingFields': size, netSize, yearBuilt, deedStatus, monthlyFee, heatingSystem, bathrooms, roomLayout, floorLevel, totalFloors, occupancyStatus.
+- MULTIMODAL: Listen to the audio (priority) and look at photos to detect features.
+- MISSING DATA: If any technical spec is missing, add the key to 'missingFields'.
 - LANGUAGE: Return all feature names in {{{preferredLanguage}}}.
 
 INPUT:

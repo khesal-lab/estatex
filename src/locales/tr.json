@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Anasayfa",
@@ -180,7 +179,10 @@
     "story_label": "Mülk Hikayesi",
     "voice_input_start": "Sesli Giriş",
     "voice_input_stop": "Durdur",
+    "voice_input_recorded": "Ses kaydedildi",
     "voice_listening": "Hikayenizi dinliyorum...",
+    "voice_ready": "Ses dosyası hazır",
+    "voice_ready_desc": "AI açıklamanızı analiz edecek.",
     "analyze_button": "Analiz Et ve Hazırla",
     "ai_reading": "AI mülkünüzü okuyor...",
     "review_title": "Gözden Geçir ve Onayla",
@@ -190,6 +192,59 @@
     "review_publish_button": "İlanı Yayınla",
     "review_uploading_hint": "Yüksek çözünürlüklü görseller yükleniyor...",
     "review_ai_warning": "Tüm detayları dikkatlice inceleyin. AI tarafından oluşturulan veriler düzeltme gerektirebilir.",
+    "select_placeholder": "Seçiniz...",
+    "address_detected_label": "Tespit Edilen Adres",
+    "no_features_found": "Belirli bir özellik bulunamadı",
+    "loan_suitable_label": "Krediye Uygun",
+    "trade_in_label": "Takaslı",
+    "feature_sections": {
+      "interior": "İç Özellikler",
+      "exterior": "Dış Özellikler & Ortak Alanlar",
+      "view": "Manzara & Ulaşım"
+    },
+    "heating_options": {
+      "kombi": "Kombi",
+      "merkezi": "Merkezi",
+      "yerden_isitma": "Yerden Isıtma",
+      "klima": "Klima",
+      "dogalgaz_sobasi": "Doğalgaz Sobası",
+      "gunes_enerjisi": "Güneş Enerjisi",
+      "isi_pompasi": "Isı Pompası"
+    },
+    "occupancy_options": {
+      "bos": "Boş",
+      "kiracili": "Kiracılı",
+      "mulk_sahibi": "Mülk Sahibi"
+    },
+    "deed_options": {
+      "kat_mulkiyeti": "Kat Mülkiyeti",
+      "kat_irtifaki": "Kat İrtifakı",
+      "arsa_tapulu": "Arsa Tapulu",
+      "hisseli_tapu": "Hisseli Tapu",
+      "mustakil_tapu": "Müstakil Tapu"
+    },
+    "sub_type_options": {
+      "daire": "Daire",
+      "rezidans": "Rezidans",
+      "villa": "Villa",
+      "mustakil_ev": "Müstakil Ev",
+      "yali": "Yalı / Yalı Dairesi",
+      "ciftlik_evi": "Çiftlik Evi",
+      "prefabrik_ev": "Prefabrik Ev",
+      "koy_evi": "Köy Evi",
+      "ofis": "Ofis / Büro",
+      "dukkan": "Dükkan / Mağaza",
+      "komple_bina": "Komple Bina",
+      "fabrika": "Fabrika / Atölye",
+      "depo": "Depo / Antrepo",
+      "akaryakit_istasyonu": "Akaryakıt İstasyonu",
+      "turistik_tesis": "Turistik Tesis / Otel",
+      "konut_imarli": "Konut İmarlı Arsa",
+      "ticari_imarli": "Ticari İmarlı Arsa",
+      "tarla": "Tarla",
+      "bahce": "Bağ / Bahçe",
+      "sanayi_imarli": "Sanayi İmarlı Arsa"
+    },
     "spec_labels": {
       "type": "Mülk Tipi",
       "size": "Metrekare",
@@ -198,13 +253,17 @@
       "age": "Bina Yaşı",
       "furnished": "Eşyalı",
       "status": "Durum",
-      "fee": "Aidat"
+      "fee": "Aidat",
+      "bathrooms": "Banyo"
     },
     "age_unit": "Yıl",
     "section_title_region": "Bölge Seçimi",
     "section_desc_region": "Mülkün bulunduğu ülkeyi seçin.",
     "label_region": "Ülke / Bölge",
     "regions": {
+      "konut": "Konut",
+      "is_yeri": "İş Yeri",
+      "arsa": "Arsa",
       "iran": "İran",
       "turkey": "Türkiye",
       "uae": "BAE",
@@ -213,7 +272,7 @@
     "section_title_basic": "Temel Bilgiler",
     "section_title_pricing": "Fiyatlandırma",
     "section_desc_pricing": "Mülk fiyatınızı girin veya bir öneri için akıllı asistanı kullanın.",
-    "section_title_details": "Mülk Detayları",
+    "section_title_details": "Teknik Özellikler",
     "section_title_desc_photos": "Açıklama ve Fotoğraflar",
     "section_desc_legal": "Mülkün coğrafi bölgesine özgü yasal bilgiler ve yatırım detayları.",
     "label_transaction_type": "İşlem Türü",

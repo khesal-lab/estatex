@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Главная",
@@ -180,7 +179,10 @@
     "story_label": "История объекта",
     "voice_input_start": "Голосовой ввод",
     "voice_input_stop": "Стоп",
+    "voice_input_recorded": "Голос записан",
     "voice_listening": "Слушаю вашу историю...",
+    "voice_ready": "Аудиофайл готов",
+    "voice_ready_desc": "ИИ проанализирует ваше описание.",
     "analyze_button": "Анализировать и подготовить",
     "ai_reading": "ИИ изучает ваш объект...",
     "review_title": "Проверка и подтверждение",
@@ -190,6 +192,59 @@
     "review_publish_button": "Опубликовать",
     "review_uploading_hint": "Загрузка качественных фото...",
     "review_ai_warning": "Внимательно проверьте все данные. Сгенерированные ИИ сведения могут требовать коррекции.",
+    "select_placeholder": "Выбрать...",
+    "address_detected_label": "Распознанный адрес",
+    "no_features_found": "Специфические особенности не найдены",
+    "loan_suitable_label": "Подходит для кредита",
+    "trade_in_label": "Доступен обмен",
+    "feature_sections": {
+      "interior": "Внутренние особенности",
+      "exterior": "Внешние и общие удобства",
+      "view": "Вид и доступ"
+    },
+    "heating_options": {
+      "kombi": "Комбинированный котел",
+      "merkezi": "Центральное отопление",
+      "yerden_isitma": "Подогрев пола",
+      "klima": "Кондиционер",
+      "dogalgaz_sobasi": "Газовая печь",
+      "gunes_enerjisi": "Солнечная энергия",
+      "isi_pompasi": "Тепловой насос"
+    },
+    "occupancy_options": {
+      "bos": "Свободно",
+      "kiracili": "Сдано в аренду",
+      "mulk_sahibi": "Занято владельцем"
+    },
+    "deed_options": {
+      "kat_mulkiyeti": "Полное право собственности (Kat Mülkiyeti)",
+      "kat_irtifaki": "Строительный сервитут (Kat İrtifakı)",
+      "arsa_tapulu": "Доля в земле",
+      "hisseli_tapu": "Долевая собственность",
+      "mustakil_tapu": "Независимое право собственности"
+    },
+    "sub_type_options": {
+      "daire": "Квартира",
+      "rezidans": "Резиденция",
+      "villa": "Вилла",
+      "mustakil_ev": "Отдельный дом",
+      "yali": "Набережная (Yalı)",
+      "ciftlik_evi": "Фермерский дом",
+      "prefabrik_ev": "Сборный дом",
+      "koy_evi": "Деревенский дом",
+      "ofis": "Офис",
+      "dukkan": "Магазин / Торговое помещение",
+      "komple_bina": "Здание целиком",
+      "fabrika": "Фабрика",
+      "depo": "Склад",
+      "akaryakit_istasyonu": "АЗС",
+      "turistik_tesis": "Отель / Курорт",
+      "konut_imarli": "Земля под застройку",
+      "ticari_imarli": "Коммерческая земля",
+      "tarla": "Сельхозугодья",
+      "bahce": "Сад",
+      "sanayi_imarli": "Промышленная земля"
+    },
     "spec_labels": {
       "type": "Тип",
       "size": "Площадь",
@@ -198,22 +253,26 @@
       "age": "Возраст",
       "furnished": "Мебель",
       "status": "Статус",
-      "fee": "Сборы"
+      "fee": "Сборы",
+      "bathrooms": "Ванные"
     },
     "age_unit": "Лет",
     "section_title_region": "Выбор региона",
     "section_desc_region": "Выберите страну, где находится объект.",
     "label_region": "Страна / Регион",
     "regions": {
+      "konut": "Жилая",
+      "is_yeri": "Коммерческая",
+      "arsa": "Земля",
       "iran": "Иран",
       "turkey": "Турция",
       "uae": "ОАЭ",
       "other": "Другие регионы"
     },
-    "section_title_basic": "Информация",
+    "section_title_basic": "Основная информация",
     "section_title_pricing": "Цена",
     "section_desc_pricing": "Введите цену вашей недвижимости или воспользуйтесь подсказкой умного ассистента.",
-    "section_title_details": "Детали",
+    "section_title_details": "Технические характеристики",
     "section_title_desc_photos": "Описание и фото",
     "section_desc_legal": "Юридическая информация и инвестиционные детали, специфичные для географического региона недвижимости.",
     "label_transaction_type": "Тип",
