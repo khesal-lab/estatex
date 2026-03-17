@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect, useMemo } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -26,13 +26,13 @@ import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import type { Property } from '@/lib/property-data';
 
 type ImageFile = {
   file: File;
   preview: string;
 }
 
-// --- OPTIONS LISTS (Using Keys for Translation) ---
 const ROOM_LAYOUTS = ['1+0', '1+1', '2+1', '2+2', '3+1', '3+2', '4+1', '4+2', '5+1', '5+2', '6+1', '6+2', '7+1', '7+2'];
 const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgaz_sobasi', 'gunes_enerjisi', 'isi_pompasi'];
 const OCCUPANCY_STATUSES = ['bos', 'kiracili', 'mulk_sahibi'];
@@ -44,14 +44,14 @@ const PROPERTY_SUB_TYPES: Record<string, string[]> = {
   arsa: ['konut_imarli', 'ticari_imarli', 'tarla', 'bahce', 'sanayi_imarli']
 };
 
-export default function AddPropertyForm() {
+export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const { t, language } = useLanguage();
   const { uploadFile, progress: uploadProgress } = useR2Upload();
 
-  const [description, setDescription] = useState('');
+  const [description, setDescription] = useState(propertyToEdit?.description?.[language as keyof typeof propertyToEdit.description] || propertyToEdit?.description?.fa || '');
   const [newImages, setNewImages] = useState<ImageFile[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -71,6 +71,7 @@ export default function AddPropertyForm() {
   const [isSuccess, setIsSuccess] = useState(false);
 
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  const isEdit = !!propertyToEdit;
 
   useEffect(() => {
     if (analysisResult) {
@@ -213,7 +214,8 @@ export default function AddPropertyForm() {
     setIsPublishing(true);
     try {
       const uploadPromises = newImages.map(img => uploadFile(img.file));
-      const imageUrls = await Promise.all(uploadPromises);
+      const uploadedUrls = await Promise.all(uploadPromises);
+      const imageUrls = isEdit ? [...(propertyToEdit.imageUrls || []), ...uploadedUrls] : uploadedUrls;
 
       const embedText = `${reviewData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${reviewData.location?.address || ''}`;
       const embedding = await generateEmbedding(embedText);
@@ -224,7 +226,7 @@ export default function AddPropertyForm() {
 
       const propertyData = {
         userId: user.uid,
-        createdAt: serverTimestamp(),
+        createdAt: isEdit ? propertyToEdit.createdAt : serverTimestamp(),
         status: analysisResult?.moderation.isApproved ? 'published' : 'pending',
         imageUrls,
         title: reviewData.title,
@@ -261,13 +263,19 @@ export default function AddPropertyForm() {
       };
 
       const batch = writeBatch(firestore);
-      const propRef = doc(collection(firestore, 'properties'));
-      batch.set(propRef, propertyData);
-      batch.update(doc(firestore, 'users', user.uid), { listingCredits: increment(-1) });
+      const propRef = isEdit ? doc(firestore, 'properties', propertyToEdit.id) : doc(collection(firestore, 'properties'));
+      
+      if (isEdit) {
+        batch.update(propRef, propertyData);
+      } else {
+        batch.set(propRef, propertyData);
+        batch.update(doc(firestore, 'users', user.uid), { listingCredits: increment(-1) });
+      }
+      
       await batch.commit();
 
       setIsSuccess(true);
-      toast({ title: t('add_property_form.success_create_title') });
+      toast({ title: isEdit ? t('add_property_form.success_update_title') : t('add_property_form.success_create_title') });
     } catch (error: any) {
       console.error(error);
       toast({ variant: "destructive", title: t('add_property_form.error_submission_title'), description: error.message });
@@ -285,8 +293,8 @@ export default function AddPropertyForm() {
         <div className="bg-green-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
           <CheckCircle2 className="h-12 w-12 text-green-600" />
         </div>
-        <CardTitle className="text-3xl mb-4">{t('add_property_form.success_card_title')}</CardTitle>
-        <CardDescription className="text-lg mb-8">{t('add_property_form.success_card_desc')}</CardDescription>
+        <CardTitle className="text-3xl mb-4">{isEdit ? t('add_property_form.success_update_title') : t('add_property_form.success_card_title')}</CardTitle>
+        <CardDescription className="text-lg mb-8">{isEdit ? t('add_property_form.success_update_desc') : t('add_property_form.success_card_desc')}</CardDescription>
         <div className="flex gap-4">
           <Button className="flex-1" onClick={() => window.location.reload()}>{t('add_property_form.success_card_add_new')}</Button>
           <Button variant="outline" className="flex-1" asChild><Link href="/">{t('add_property_form.success_card_back_home')}</Link></Button>
@@ -312,7 +320,6 @@ export default function AddPropertyForm() {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Main Specs Column */}
           <div className="lg:col-span-8 space-y-8">
             <Card className="shadow-xl border-primary/10">
               <CardHeader className="bg-primary/5 py-4 flex flex-row items-center justify-between">
@@ -495,9 +502,7 @@ export default function AddPropertyForm() {
             </Card>
           </div>
 
-          {/* Action & Map Sidebar */}
           <div className="lg:col-span-4 space-y-8 lg:sticky lg:top-24">
-            {/* Publish & Summary Card */}
             <Card className="shadow-2xl border-none bg-gradient-to-br from-primary/10 to-accent/10 overflow-hidden">
               <CardHeader className="py-4 bg-white/50 backdrop-blur-sm border-b">
                 <CardTitle className="text-lg flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> {t('add_property_form.ai_reading')}</CardTitle>
@@ -531,7 +536,6 @@ export default function AddPropertyForm() {
               </CardContent>
             </Card>
 
-            {/* Map Card */}
             <Card className="shadow-xl border-primary/10 overflow-hidden">
               <CardHeader className="bg-primary/5 py-4">
                 <CardTitle className="text-lg flex items-center gap-2"><MapPin className="h-5 w-5 text-primary" /> {t('add_property_form.label_map_location')}</CardTitle>
@@ -570,7 +574,9 @@ export default function AddPropertyForm() {
   return (
     <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
       <div className="text-center space-y-2">
-        <h2 className="text-4xl font-black tracking-tight text-primary">{t('add_property_form.modern_title')}</h2>
+        <h2 className="text-4xl font-black tracking-tight text-primary">
+          {isEdit ? t('edit_property_page_title') : t('add_property_form.modern_title')}
+        </h2>
         <p className="text-muted-foreground">{t('add_property_form.modern_subtitle')}</p>
       </div>
 
