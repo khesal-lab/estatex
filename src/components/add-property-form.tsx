@@ -35,7 +35,7 @@ type ImageFile = {
 }
 
 const ROOM_LAYOUTS = ['1+0', '1+1', '2+1', '2+2', '3+1', '3+2', '4+1', '4+2', '5+1', '5+2', '6+1', '6+2', '7+1', '7+2'];
-const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgaz_sobasi', 'gunes_enerجیسی', 'isi_pompasi'];
+const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgaz_sobasi', 'gunes_enerjisi', 'isi_pompasi'];
 const OCCUPANCY_STATUSES = ['bos', 'kiracili', 'mulk_sahibi'];
 const DEED_STATUSES = ['kat_mulkiyeti', 'kat_irtifaki', 'arsa_tapulu', 'hisseli_tapu', 'mustakil_tapu'];
 const CURRENCIES = ['toman', 'lira', 'usd', 'eur', 'aed', 'rub'];
@@ -798,7 +798,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                   <div className="flex justify-center">
                     <Button 
                       variant="outline" 
-                      className="border-primary/20 text-primary hover:bg-primary/5 rounded-full gap-2 px-8 h-11 transition-all active:scale-95" 
+                      className="border-primary/20 text-primary hover:bg-primary hover:text-primary-foreground rounded-full gap-2 px-8 h-11 transition-all active:scale-95" 
                       onClick={() => setShowTextDescription(true)}
                     >
                       <Edit3 className="h-4 w-4" />
