@@ -379,6 +379,12 @@
     "limit_reached_desc_short": "Нет кредитов.",
     "limit_reached_contact": "Пополнить"
   },
+  "footer": {
+    "all_rights_reserved": "Все права защищены.",
+    "privacy_policy": "Политика конфиденциальности",
+    "terms_of_service": "Условия использования",
+    "legal": "Юридическая информация"
+  },
   "occupancy_statuses": {
     "vacant": "Свободен (Boş)",
     "tenanted": "Сдан в аренду (Kiracılı)",

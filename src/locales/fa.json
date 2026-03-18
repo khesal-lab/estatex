@@ -379,6 +379,12 @@
     "limit_reached_desc_short": "اعتبار شما برای ثبت آگهی به پایان رسیده است.",
     "limit_reached_contact": "تهیه اعتبار"
   },
+  "footer": {
+    "all_rights_reserved": "تمامی حقوق محفوظ است.",
+    "privacy_policy": "سیاست حریم خصوصی",
+    "terms_of_service": "شرایط استفاده",
+    "legal": "اطلاعات حقوقی"
+  },
   "occupancy_statuses": {
     "vacant": "تخلیه (Boş)",
     "tenanted": "دارای مستاجر (Kiracılı)",

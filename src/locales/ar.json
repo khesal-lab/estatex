@@ -192,7 +192,7 @@
     "review_features_title": "الميزات المستخرجة",
     "review_publish_button": "نشر الإعلان",
     "review_uploading_hint": "جاري رفع الصور...",
-    "review_ai_warning": "راجع جميع التفاصيل بعناية. قد تتطلب البيانات الناتجة عن الذكاء الاصطناعي تصحيحات.",
+    "review_ai_warning": "راجع جميع التفاصيل بعناية. قد تتطلب البيانات الناتجة عن الذكاء الاصطناچی تصحيحات.",
     "missing_info_alert_title": "تحسين تفاصيل الإعلان",
     "missing_info_alert_desc": "لم يكتشف الذكاء الاصطناعي بعض التفاصيل الفنية في وصفك. لتعزيز ثقة العملاء ونشر إعلان احترافي، يرجى ملء الحقول المحددة.",
     "select_placeholder": "اختر...",
@@ -243,7 +243,7 @@
       "fabrika": "مصنع",
       "depo": "مستودع",
       "akaryakit_istasyonu": "محطة وقود",
-      "turistik_tesis": "فندق / منتجع",
+      "turistik_tesis": "هندق / منتجع",
       "konut_imarli": "أرض سكنية",
       "ticari_imarli": "أرض تجارية",
       "tarla": "حقل زراعي",
@@ -378,6 +378,12 @@
     "limit_reached_desc": "لتسجيل إعلان جدید، تحتاج إلى رصيد.",
     "limit_reached_desc_short": "لقد نفد رصيد الإعلانات الخاص بك.",
     "limit_reached_contact": "احصل على رصيد"
+  },
+  "footer": {
+    "all_rights_reserved": "جميع الحقوق محفوظة.",
+    "privacy_policy": "سياسة الخصوصية",
+    "terms_of_service": "شروط الخدمة",
+    "legal": "معلومات قانونية"
   },
   "occupancy_statuses": {
     "vacant": "شاغر (Boş)",

@@ -379,6 +379,12 @@
     "limit_reached_desc_short": "İlan krediniz بتی.",
     "limit_reached_contact": "Kredi Al"
   },
+  "footer": {
+    "all_rights_reserved": "Tüm hakları saklıdır.",
+    "privacy_policy": "Gizlilik Politikası",
+    "terms_of_service": "Hizmet Şartları",
+    "legal": "Yasal Bilgiler"
+  },
   "occupancy_statuses": {
     "vacant": "Boş (Boş)",
     "tenanted": "Kiracılı (Kiracılı)",
