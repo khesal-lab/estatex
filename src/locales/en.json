@@ -178,7 +178,7 @@
     "photos_upload_prompt": "Click or drag to upload photos",
     "photos_limit_hint": "Up to 15 high-quality images",
     "story_label": "Property Story",
-    "voice_input_start": "Voice Input",
+    "voice_input_start": "Describe by Voice",
     "voice_input_stop": "Stop",
     "voice_input_recorded": "Voice recorded",
     "voice_listening": "Listening to your story...",
@@ -221,6 +221,7 @@
       "mulk_sahibi": "Owner Occupied (Mülk Sahibi)"
     },
     "deed_options": {
+      "description": "Indicates if the property's title deed is ready for transfer.",
       "kat_mulkiyeti": "Full Title (Kat Mülkiyeti)",
       "kat_irtifaki": "Servitude (Kat İrtifakı)",
       "arsa_tapulu": "Land Share",
@@ -356,7 +357,7 @@
     "placeholder_title": "e.g., Two-bedroom apartment in a central location",
     "label_description": "Property Description",
     "label_voice_record": "Record Voice",
-    "placeholder_description": "Tell us about the property",
+    "placeholder_description": "Just record a voice message to describe all the property details.",
     "recording_status": "Recording voice...",
     "geocoding_status": "Finding location from description...",
     "label_images": "Property Images (max 15)",
