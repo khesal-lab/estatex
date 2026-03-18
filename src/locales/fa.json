@@ -200,6 +200,7 @@
     "no_features_found": "ویژگی خاصی یافت نشد",
     "loan_suitable_label": "قابلیت دریافت وام",
     "trade_in_label": "قابلیت معاوضه",
+    "button_write_instead": "می‌خواهم بنویسم",
     "feature_sections": {
       "interior": "ویژگی‌های داخلی",
       "exterior": "ویژگی‌های خارجی و مشاعات",
@@ -355,7 +356,7 @@
     "placeholder_title": "مثلا: آپارتمان دوخوابه در سعادت آباد",
     "label_description": "توضیحات ملک",
     "label_voice_record": "ضبط صدا",
-    "placeholder_description": "توضیحاتی در مورد ملک بنویسید...",
+    "placeholder_description": "توضیحاتی در مورد ملک بگویید",
     "recording_status": "در حال ضبط صدا...",
     "geocoding_status": "در حال یافتن موقعیت مکانی از روی توضیحات...",
     "label_images": "تصاویر ملک (حداکثر ۱۵ تصویر)",

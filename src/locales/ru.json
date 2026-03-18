@@ -200,6 +200,7 @@
     "no_features_found": "Специфические особенности не найдены",
     "loan_suitable_label": "Подходит для кредита",
     "trade_in_label": "Доступен обмен",
+    "button_write_instead": "Я хочу написать",
     "feature_sections": {
       "interior": "Внутренние особенности",
       "exterior": "Внешние и общие удобства",
@@ -355,7 +356,7 @@
     "placeholder_title": "Напр: Квартира в центре",
     "label_description": "Описание",
     "label_voice_record": "Голос",
-    "placeholder_description": "Напишите об объекте...",
+    "placeholder_description": "Расскажите об объекте",
     "recording_status": "Запись...",
     "geocoding_status": "Поиск места...",
     "label_images": "Фото (максимум 15)",

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
@@ -69,6 +70,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   
   const [reviewData, setReviewData] = useState<any>(null);
   const [excludedFeatures, setExcludedFeatures] = useState<Set<string>>(new Set());
+  const [showTextDescription, setShowTextDescription] = useState(false);
   
   const [isPublishing, setIsPublishing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -792,17 +794,37 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
             {/* Text and Photos Section */}
             <div className="space-y-8">
               <div className="space-y-4">
-                <Label className="text-lg font-bold flex items-center gap-2">
-                  <Edit3 className="h-5 w-5 text-primary" /> {t('add_property_form.label_description')}
-                </Label>
-                <div className="relative">
-                  <Textarea 
-                    placeholder={t('add_property_form.placeholder_description')}
-                    className="min-h-[150px] text-lg p-6 rounded-2xl bg-muted/30 border-none shadow-inner focus-visible:ring-2 focus-visible:ring-primary/20"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                  />
-                </div>
+                {!showTextDescription ? (
+                  <div className="flex justify-center">
+                    <Button 
+                      variant="ghost" 
+                      className="text-muted-foreground gap-2 hover:bg-primary/5 rounded-full" 
+                      onClick={() => setShowTextDescription(true)}
+                    >
+                      <Edit3 className="h-4 w-4" />
+                      {t('add_property_form.button_write_instead')}
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-4 animate-in slide-in-from-top-2 duration-300">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-lg font-bold flex items-center gap-2">
+                        <Edit3 className="h-5 w-5 text-primary" /> {t('add_property_form.label_description')}
+                      </Label>
+                      <Button variant="ghost" size="sm" onClick={() => setShowTextDescription(false)} className="h-8 w-8 p-0 rounded-full">
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <div className="relative">
+                      <Textarea 
+                        placeholder={t('add_property_form.placeholder_description')}
+                        className="min-h-[150px] text-lg p-6 rounded-2xl bg-muted/30 border-none shadow-inner focus-visible:ring-2 focus-visible:ring-primary/20"
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-4">

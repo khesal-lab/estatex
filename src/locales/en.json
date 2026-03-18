@@ -200,6 +200,7 @@
     "no_features_found": "No specific features found",
     "loan_suitable_label": "Suitable for Loan",
     "trade_in_label": "Trade-in available",
+    "button_write_instead": "I want to write",
     "feature_sections": {
       "interior": "Interior Features",
       "exterior": "Exterior & Shared Facilities",
@@ -355,7 +356,7 @@
     "placeholder_title": "e.g., Two-bedroom apartment in a central location",
     "label_description": "Property Description",
     "label_voice_record": "Record Voice",
-    "placeholder_description": "Write or say something about the property...",
+    "placeholder_description": "Tell us about the property",
     "recording_status": "Recording voice...",
     "geocoding_status": "Finding location from description...",
     "label_images": "Property Images (max 15)",

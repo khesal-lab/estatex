@@ -200,6 +200,7 @@
     "no_features_found": "Belirli bir özellik bulunamadı",
     "loan_suitable_label": "Krediye Uygun",
     "trade_in_label": "Takaslı",
+    "button_write_instead": "Yazmak istiyorum",
     "feature_sections": {
       "interior": "İç Özellikler",
       "exterior": "Dış Özellikler & Ortak Alanlar",
@@ -355,7 +356,7 @@
     "placeholder_title": "Örn: Merkezi konumda daire",
     "label_description": "Mülk Açıklaması",
     "label_voice_record": "Ses Kaydı",
-    "placeholder_description": "Mülk hakkında bir şeyler yazın veya söyleyin...",
+    "placeholder_description": "Mülk hakkında bir şeyler söyleyin",
     "recording_status": "Ses kaydediliyor...",
     "geocoding_status": "Konum bulunuyor...",
     "label_images": "İlan Resimleri (maksimum 15)",

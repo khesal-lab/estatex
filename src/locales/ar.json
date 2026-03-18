@@ -200,6 +200,7 @@
     "no_features_found": "لم يتم العثور على ميزات محددة",
     "loan_suitable_label": "مناسب للقرض",
     "trade_in_label": "متاح للمقايضة",
+    "button_write_instead": "أريد أن أكتب",
     "feature_sections": {
       "interior": "المميزات الداخلية",
       "exterior": "المميزات الخارجية والمرافق",
@@ -354,8 +355,8 @@
     "label_title": "عنوان آگهی",
     "placeholder_title": "مثلا: آپارتمان دوخوابه در سعادت آباد",
     "label_description": "توصیف العقار",
-    "label_voice_record": "تسجيل صوتي",
-    "placeholder_description": "اكتب أو قل شيئاً عن العقار...",
+    "label_voice_record": "تسجيل صوتی",
+    "placeholder_description": "قل شيئاً عن العقار",
     "recording_status": "جاري تسجيل الصوت...",
     "geocoding_status": "جاري البحث عن الموقع...",
     "label_images": "صور العقار (بحد أقصى ۱۵ صورة)",
