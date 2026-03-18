@@ -184,8 +184,8 @@
     "voice_listening": "Hikayenizi dinliyorum...",
     "voice_ready": "Ses dosyası hazır",
     "voice_ready_desc": "AI açıklamanızı analiz edecek.",
-    "analyze_button": "Analiz Et ve Hazırla",
-    "ai_reading": "Analiz ediliyor...",
+    "analyze_button": "Akıllı Analiz ve İnceleme",
+    "ai_reading": "Akıllı İşleniyor...",
     "review_title": "Gözden Geçir ve Onayla",
     "review_edit_description": "Geri ve Girişleri Düzenle",
     "review_confirmed_price": "Final Fiyat",
@@ -227,7 +227,7 @@
       "mustakil_tapu": "Müstakil Tapu"
     },
     "sub_type_options": {
-      "apartment": "Daire",
+      "apartment": "Apartman",
       "daire": "Daire",
       "rezidans": "Rezidans",
       "villa": "Villa",

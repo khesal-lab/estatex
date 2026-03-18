@@ -184,8 +184,8 @@
     "voice_listening": "جاري الاستماع لقصتك...",
     "voice_ready": "الملف الصوتي جاهز",
     "voice_ready_desc": "سيحلل الذكاء الاصطناعي وصفك.",
-    "analyze_button": "تحليل وتجهیز",
-    "ai_reading": "جاري التحليل...",
+    "analyze_button": "التحليل والمراجعة الذكية",
+    "ai_reading": "جاري المعالجة الذكية...",
     "review_title": "مراجعة وتأكيد",
     "review_edit_description": "رجوع وتعديل المدخلات",
     "review_confirmed_price": "السعر النهائي",
@@ -227,7 +227,7 @@
       "mustakil_tapu": "سند مستقل"
     },
     "sub_type_options": {
-      "apartment": "شقة",
+      "apartment": "أبارتمان",
       "daire": "شقة",
       "rezidans": "سكن فندقي",
       "villa": "فيلا",

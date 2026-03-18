@@ -184,8 +184,8 @@
     "voice_listening": "Слушаю вашу историю...",
     "voice_ready": "Аудиофайл готов",
     "voice_ready_desc": "ИИ проанализирует ваше описание.",
-    "analyze_button": "Анализировать и подготовить",
-    "ai_reading": "Анализ...",
+    "analyze_button": "Умный анализ и проверка",
+    "ai_reading": "Умная обработка...",
     "review_title": "Проверка и подтверждение",
     "review_edit_description": "Назад и уточнить данные",
     "review_confirmed_price": "Финальная цена",
@@ -227,7 +227,7 @@
       "mustakil_tapu": "Независимое право собственности"
     },
     "sub_type_options": {
-      "apartment": "Квартира",
+      "apartment": "Апартамент",
       "daire": "Квартира",
       "rezidans": "Резиденция",
       "villa": "Вилла",
