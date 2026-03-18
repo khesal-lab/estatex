@@ -127,7 +127,12 @@ DO NOT return strings like "unknown", "N/A", or "0" if the value is truly unknow
 
 ### SPECIFIC INSTRUCTIONS:
 - TRANSLATION ONLY: For 'title', simply translate the user's input into all 5 languages. Do not improve or change the meaning.
-- MULTIMODAL: Listen to the audio (priority) and look at photos to detect features.
+- MULTIMODAL ANALYSIS:
+    1. VOICE/TEXT: This is your primary source for specific values (price, size, year).
+    2. IMAGES: Use photos to detect visual features NOT mentioned in the voice. Look for:
+       - Interior: Kitchen type (open/closed), balcony presence, master bathroom, built-in wardrobes, ceiling spotlights, parquet floors.
+       - Exterior: Pool (indoor/outdoor), security cameras, garden, playground, parking (open/covered), building facade type.
+       - View: Sea view, city skyline, forest, pool view.
 - MISSING DATA: If any technical spec is missing, add the key to 'missingFields'.
 - LANGUAGE: Return all feature names in {{{preferredLanguage}}}.
 
