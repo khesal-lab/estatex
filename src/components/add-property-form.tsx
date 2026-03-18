@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
@@ -7,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle, Save, Undo2 } from 'lucide-react';
+import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle, Save, Undo2, Headphones } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -728,96 +727,126 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         <p className="text-muted-foreground">{t('add_property_form.modern_subtitle')}</p>
       </div>
 
-      <Card className="border-none shadow-2xl bg-card/50 backdrop-blur-sm">
-        <CardContent className="p-8 space-y-8">
-          <div className="space-y-4">
-            <Label className="text-lg font-bold flex items-center gap-2"><UploadCloud className="h-5 w-5 text-primary" /> {t('add_property_form.photos_label')}</Label>
-            <div 
-              className="border-2 border-dashed border-primary/20 rounded-2xl p-8 text-center hover:bg-primary/5 transition-colors cursor-pointer group"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <input type="file" multiple accept="image/*" className="hidden" ref={fileInputRef} onChange={handleImageChange} />
-              <div className="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                <UploadCloud className="h-8 w-8 text-primary" />
+      <Card className="border-none shadow-2xl bg-card/50 backdrop-blur-sm overflow-hidden">
+        <CardContent className="p-0">
+          <div className="p-8 space-y-10">
+            {/* Voice Hero Section */}
+            <div className="flex flex-col items-center justify-center space-y-6">
+              <div className="relative">
+                {isRecording && (
+                  <div className="absolute -inset-4 bg-primary/20 rounded-full animate-ping opacity-75" />
+                )}
+                <button
+                  type="button"
+                  onClick={isRecording ? stopRecording : startRecording}
+                  className={cn(
+                    "relative z-10 w-24 h-24 rounded-full flex items-center justify-center transition-all duration-300 shadow-2xl group",
+                    isRecording 
+                      ? "bg-destructive text-destructive-foreground scale-110" 
+                      : audioUrl 
+                        ? "bg-secondary text-secondary-foreground" 
+                        : "bg-primary text-primary-foreground hover:scale-105"
+                  )}
+                >
+                  {isRecording ? (
+                    <Square className="w-10 h-10 fill-current animate-pulse" />
+                  ) : audioUrl ? (
+                    <Headphones className="w-10 h-10" />
+                  ) : (
+                    <Mic className="w-10 h-10 group-hover:scale-110 transition-transform" />
+                  )}
+                </button>
               </div>
-              <p className="font-bold text-lg">{t('add_property_form.photos_upload_prompt')}</p>
-              <p className="text-muted-foreground text-sm">{t('add_property_form.photos_limit_hint')}</p>
-            </div>
-
-            {newImages.length > 0 && (
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 mt-4">
-                {newImages.map((img, i) => (
-                  <div key={i} className="relative aspect-square rounded-xl overflow-hidden group border shadow-sm">
-                    <Image src={img.preview} alt="preview" fill className="object-cover" />
-                    <button 
-                      onClick={(e) => { e.stopPropagation(); handleRemoveImage(i); }}
-                      className="absolute top-1 right-1 bg-destructive text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
+              
+              <div className="text-center space-y-2">
+                <h3 className="text-xl font-bold">
+                  {isRecording 
+                    ? t('add_property_form.recording_status') 
+                    : audioUrl 
+                      ? t('add_property_form.voice_ready') 
+                      : t('add_property_form.voice_input_start')}
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-xs mx-auto">
+                  {isRecording 
+                    ? t('add_property_form.voice_listening') 
+                    : audioUrl 
+                      ? t('add_property_form.voice_ready_desc') 
+                      : t('add_property_form.placeholder_description')}
+                </p>
               </div>
-            )}
-          </div>
 
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <Label className="text-lg font-bold">{t('add_property_form.story_label')}</Label>
-              <div className="flex gap-2">
-                {audioUrl && !isRecording && (
-                  <Button type="button" variant="destructive" size="sm" onClick={deleteRecording} className="rounded-full h-9 w-9 p-0">
+              {audioUrl && !isRecording && (
+                <div className="flex gap-3 animate-in zoom-in-95 duration-300">
+                  <Button variant="outline" className="rounded-full gap-2 px-6" onClick={() => audioUrl && window.open(audioUrl)}>
+                    <Play className="h-4 w-4 fill-current" /> {t('add_property_form.voice_input_recorded')}
+                  </Button>
+                  <Button variant="destructive" size="icon" className="rounded-full h-10 w-10" onClick={deleteRecording}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
-                )}
-                <Button 
-                  type="button" 
-                  variant={isRecording ? "destructive" : audioUrl ? "secondary" : "outline"} 
-                  size="sm" 
-                  onClick={isRecording ? stopRecording : startRecording}
-                  className="rounded-full px-4"
-                >
-                  {isRecording ? <Square className="h-4 w-4 me-2 fill-current" /> : <Mic className="h-4 w-4 me-2" />}
-                  {isRecording ? t('add_property_form.voice_input_stop') : audioUrl ? t('add_property_form.voice_input_recorded') : t('add_property_form.voice_input_start')}
-                </Button>
-              </div>
-            </div>
-
-            {audioUrl && !isRecording && (
-              <div className="p-4 bg-primary/5 rounded-2xl flex items-center gap-4 border border-primary/10">
-                <div className="bg-primary/10 p-3 rounded-full">
-                  <Play className="h-5 w-5 text-primary fill-current" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs font-bold text-primary uppercase tracking-wider">{t('add_property_form.voice_ready')}</p>
-                  <p className="text-[10px] text-muted-foreground">{t('add_property_form.voice_ready_desc')}</p>
-                </div>
-                <audio src={audioUrl} controls className="hidden" />
-              </div>
-            )}
-
-            <div className="relative">
-              <Textarea 
-                placeholder={t('add_property_form.placeholder_description')}
-                className="min-h-[200px] text-lg p-6 rounded-2xl bg-background border-none shadow-inner focus-visible:ring-2 focus-visible:ring-primary/20"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-              {isRecording && (
-                <div className="absolute inset-0 bg-primary/5 rounded-2xl flex items-center justify-center animate-pulse pointer-events-none">
-                  <p className="font-bold text-primary flex items-center gap-2"><Sparkles className="h-5 w-5" /> {t('add_property_form.voice_listening')}</p>
                 </div>
               )}
+            </div>
+
+            <Separator className="opacity-50" />
+
+            {/* Text and Photos Section */}
+            <div className="space-y-8">
+              <div className="space-y-4">
+                <Label className="text-lg font-bold flex items-center gap-2">
+                  <Edit3 className="h-5 w-5 text-primary" /> {t('add_property_form.label_description')}
+                </Label>
+                <div className="relative">
+                  <Textarea 
+                    placeholder={t('add_property_form.placeholder_description')}
+                    className="min-h-[150px] text-lg p-6 rounded-2xl bg-muted/30 border-none shadow-inner focus-visible:ring-2 focus-visible:ring-primary/20"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <Label className="text-lg font-bold flex items-center gap-2">
+                  <UploadCloud className="h-5 w-5 text-primary" /> {t('add_property_form.photos_label')}
+                </Label>
+                <div 
+                  className="border-2 border-dashed border-primary/20 rounded-2xl p-8 text-center hover:bg-primary/5 transition-colors cursor-pointer group"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <input type="file" multiple accept="image/*" className="hidden" ref={fileInputRef} onChange={handleImageChange} />
+                  <div className="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                    <UploadCloud className="h-8 w-8 text-primary" />
+                  </div>
+                  <p className="font-bold text-lg">{t('add_property_form.photos_upload_prompt')}</p>
+                  <p className="text-muted-foreground text-sm">{t('add_property_form.photos_limit_hint')}</p>
+                </div>
+
+                {newImages.length > 0 && (
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 mt-4">
+                    {newImages.map((img, i) => (
+                      <div key={i} className="relative aspect-square rounded-xl overflow-hidden group border shadow-sm">
+                        <Image src={img.preview} alt="preview" fill className="object-cover" />
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); handleRemoveImage(i); }}
+                          className="absolute top-1 right-1 bg-destructive text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </CardContent>
 
         <CardFooter className="p-8 pt-0">
           <Button 
-            className="w-full h-auto py-5 text-lg md:text-xl font-black rounded-2xl shadow-lg shadow-primary/20" 
+            className="w-full h-auto py-5 text-lg md:text-xl font-black rounded-3xl shadow-2xl shadow-primary/30 group" 
             size="lg" 
             onClick={handleStartAnalysis}
-            disabled={isAnalyzing || (!description.trim() && !audioBlob) || newImages.length === 0}
+            disabled={isAnalyzing || (!description.trim() && !audioBlob) || (newImages.length === 0 && !isEdit)}
           >
             {isAnalyzing ? (
               <>
@@ -826,7 +855,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
               </>
             ) : (
               <>
-                {t('add_property_form.analyze_button')} <ChevronRight className="ms-2 h-6 w-6 md:h-8 md:w-8" />
+                {t('add_property_form.analyze_button')} <ChevronRight className="ms-2 h-6 w-6 md:h-8 md:w-8 group-hover:translate-x-1 transition-transform" />
               </>
             )}
           </Button>
