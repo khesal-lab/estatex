@@ -1,10 +1,10 @@
 'use client';
 
 import { Input } from '@/components/ui/input';
-import { Search, Loader2 } from 'lucide-react';
+import { Search, Loader2, Mic, Square } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import PropertyCard from '@/components/property-card';
-import { useMemo, useEffect, useState, useActionState, Suspense } from 'react';
+import { useMemo, useEffect, useState, useActionState, Suspense, useRef } from 'react';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
@@ -13,13 +13,32 @@ import { useToast } from '@/hooks/use-toast';
 import { useFormStatus } from 'react-dom';
 import { searchAction, type SearchState } from './search-action';
 import { useSearchParams } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 
-function SearchButton() {
+function SearchButton({ isRecording, onToggleRecording }: { isRecording: boolean, onToggleRecording: () => void }) {
   const { pending } = useFormStatus();
+  
   return (
-    <button type="submit" className="h-12 w-12 rounded-full bg-primary text-primary-foreground grid place-items-center" disabled={pending} aria-label="Search">
-      {pending ? <Loader2 className="h-6 w-6 animate-spin" /> : <Search className="h-6 w-6" />}
+    <button 
+      type="button" 
+      onClick={(e) => {
+        if (!pending) onToggleRecording();
+      }}
+      className={cn(
+        "h-12 w-12 rounded-full grid place-items-center transition-all duration-300 shadow-lg",
+        isRecording ? "bg-destructive text-white scale-110 animate-pulse" : "bg-primary text-primary-foreground hover:scale-105"
+      )} 
+      disabled={pending} 
+      aria-label="Voice Search"
+    >
+      {pending ? (
+        <Loader2 className="h-6 w-6 animate-spin" />
+      ) : isRecording ? (
+        <Square className="h-5 w-5 fill-current" />
+      ) : (
+        <Mic className="h-6 w-6" />
+      )}
     </button>
   );
 }
@@ -60,7 +79,6 @@ function HomeContent() {
   const { t, language } = useLanguage();
   const { toast } = useToast();
   
-  // Only fetch properties that are approved and published
   const propertiesRef = useMemo(() => query(collection(firestore, 'properties'), where('status', '==', 'published')), [firestore]);
   const { data: allProperties, isLoading: isLoadingProperties } = useCollection<Property>(propertiesRef);
 
@@ -68,37 +86,92 @@ function HomeContent() {
   const [searchResults, setSearchResults] = useState<PropertyWithSimilarity[] | null>(null);
   const [currentQuery, setCurrentQuery] = useState('');
   
+  // Voice recording state
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const formRef = useRef<HTMLFormElement>(null);
+  const audioInputRef = useRef<HTMLInputElement>(null);
+
   const initialState: SearchState = { query: null, embedding: null, message: null };
   const [state, formAction] = useActionState(searchAction, initialState);
 
   const searchParams = useSearchParams();
   const transactionTypeFilter = searchParams.get('transactionType');
 
+  // Handle Recording
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+      audioChunksRef.current = [];
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) audioChunksRef.current.push(event.data);
+      };
+
+      mediaRecorder.onstop = async () => {
+        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (audioInputRef.current && formRef.current) {
+            audioInputRef.current.value = reader.result as string;
+            // Submit form automatically after recording
+            const formData = new FormData(formRef.current);
+            formAction(formData);
+          }
+        };
+        reader.readAsDataURL(blob);
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      mediaRecorder.start();
+      setIsRecording(true);
+    } catch (err) {
+      console.error("Recording error:", err);
+      toast({ variant: 'destructive', title: t('add_property_form.error_speech_unsupported_title') });
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+    }
+  };
+
+  const toggleRecording = () => {
+    if (isRecording) stopRecording();
+    else startRecording();
+  };
+
   useEffect(() => {
-    if (!state.query || !allProperties) {
+    if (state.query !== null) {
+      setCurrentQuery(state.query || '');
+    }
+
+    if (!state.query && !state.embedding) {
       setSearchResults(null);
       return;
     }
 
-    if (state.embedding) {
-      const lowerCaseQuery = state.query.toLowerCase();
+    if (state.embedding && allProperties) {
+      const lowerCaseQuery = (state.query || '').toLowerCase();
       
       const results = allProperties
         .map(property => {
           let similarity = 0;
-          // Calculate semantic similarity from parsed embedding
           const embeddingValues = parseEmbedding(property.embedding);
           if (embeddingValues.length > 0) {
             similarity = cosineSimilarity(state.embedding!, embeddingValues);
           }
           
-          // Check text match as fallback/complement
           const title = (property.title[language] || property.title.fa || '').toLowerCase();
           const description = (property.description?.[language] || property.description?.fa || '').toLowerCase();
-          const hasTextMatch = title.includes(lowerCaseQuery) || description.includes(lowerCaseQuery);
+          const hasTextMatch = lowerCaseQuery && (title.includes(lowerCaseQuery) || description.includes(lowerCaseQuery));
 
           if (similarity > 0.5 || hasTextMatch) {
-            // If it's a text match only, give it a baseline similarity if not semantic
             const finalSimilarity = similarity > 0 ? similarity : 0.51;
             return { ...property, similarity: finalSimilarity };
           }
@@ -108,8 +181,7 @@ function HomeContent() {
         .sort((a, b) => (b.similarity || 0) - (a.similarity || 0));
 
       setSearchResults(results);
-
-    } else {
+    } else if (state.query && allProperties) {
       const lowerCaseQuery = state.query.toLowerCase();
       const filtered = allProperties.filter(property => {
         const title = (property.title[language] || property.title.fa || '').toLowerCase();
@@ -186,27 +258,34 @@ function HomeContent() {
   return (
     <div className="flex flex-col">
       <div className="flex-grow p-4">
-        <form action={(formData) => {
-          const queryValue = formData.get('query') as string;
-          setCurrentQuery(queryValue);
-          if (!queryValue.trim()) {
-            setSearchResults(null);
-            const emptyFormData = new FormData();
-            formAction(emptyFormData);
-          } else {
-            formAction(formData);
-          }
-        }} className="relative w-full max-w-xl mx-auto my-4">
+        <form 
+          ref={formRef}
+          action={(formData) => {
+            const queryValue = formData.get('query') as string;
+            if (!queryValue.trim() && !formData.get('audioDataUri')) {
+              setSearchResults(null);
+              const emptyFormData = new FormData();
+              formAction(emptyFormData);
+            } else {
+              formAction(formData);
+            }
+          }} 
+          className="relative w-full max-w-xl mx-auto my-4"
+        >
           <Input
             type="search"
             name="query"
             value={currentQuery}
             onChange={(e) => setCurrentQuery(e.target.value)}
-            placeholder={t('home.search_placeholder')}
-            className="w-full h-16 rounded-full bg-card ps-6 pe-20 text-base shadow-lg border-none outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
+            placeholder={isRecording ? t('add_property_form.voice_listening') : t('home.search_placeholder')}
+            className={cn(
+              "w-full h-16 rounded-full bg-card ps-6 pe-20 text-base shadow-lg border-none outline-none focus:outline-none focus:ring-0 transition-all",
+              isRecording && "ring-2 ring-destructive/20 bg-destructive/5"
+            )}
           />
+          <input type="hidden" name="audioDataUri" ref={audioInputRef} />
           <div className="absolute inset-y-0 end-0 flex items-center p-2">
-            <SearchButton />
+            <SearchButton isRecording={isRecording} onToggleRecording={toggleRecording} />
           </div>
         </form>
          {noResults && <p className="text-center text-muted-foreground my-4">{t('home.search_no_results')}</p>}

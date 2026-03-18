@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "خانه",
@@ -66,7 +65,9 @@
     "search_no_results": "جستجو نتیجه‌ای نداشت. لطفا عبارت دیگری را امتحان کنید.",
     "search_error": "خطا در هنگام جستجوی هوشمند.",
     "similarity": "شباهت: {score}%",
-    "search_button": "جستجو"
+    "search_button": "جستجو",
+    "voice_search_ready": "جستجوی صوتی فعال است",
+    "voice_search_processing": "در حال تحلیل صدای شما..."
   },
   "property_card": {
     "negotiable": "قیمت توافقی",

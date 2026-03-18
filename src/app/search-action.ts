@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
+import { voiceSearch } from '@/ai/flows/voice-search-flow';
 
 
 export interface SearchState {
@@ -12,6 +13,7 @@ export interface SearchState {
 
 const SearchSchema = z.object({
   query: z.string().optional(),
+  audioDataUri: z.string().optional(),
 });
 
 export async function searchAction(
@@ -21,6 +23,7 @@ export async function searchAction(
   
   const validatedFields = SearchSchema.safeParse({
     query: formData.get('query'),
+    audioDataUri: formData.get('audioDataUri'),
   });
 
   if (!validatedFields.success) {
@@ -31,13 +34,24 @@ export async function searchAction(
     };
   }
   
-  const queryText = validatedFields.data.query;
-
-  if (!queryText) {
-    return { query: null, embedding: null, message: null };
-  }
+  const { query: queryText, audioDataUri } = validatedFields.data;
 
   try {
+    // If audio is provided, prioritize it for voice search
+    if (audioDataUri && audioDataUri.startsWith('data:audio')) {
+      const result = await voiceSearch({ audioDataUri });
+      return {
+        query: result.query,
+        embedding: result.embedding,
+        message: null,
+      };
+    }
+
+    // Fallback to text search
+    if (!queryText) {
+      return { query: null, embedding: null, message: null };
+    }
+
     const embedding = await generateEmbedding(queryText);
     return {
       query: queryText,
@@ -45,11 +59,11 @@ export async function searchAction(
       message: null,
     };
   } catch (error: any) {
-    console.error("Search Action - Embedding Error:", error);
+    console.error("Search Action Error:", error);
     return {
-      query: queryText,
+      query: queryText || null,
       embedding: null,
-      message: error.message || "Failed to generate embedding for search.",
+      message: error.message || "Search failed.",
     };
   }
 }
