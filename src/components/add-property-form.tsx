@@ -35,7 +35,7 @@ type ImageFile = {
 }
 
 const ROOM_LAYOUTS = ['1+0', '1+1', '2+1', '2+2', '3+1', '3+2', '4+1', '4+2', '5+1', '5+2', '6+1', '6+2', '7+1', '7+2'];
-const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgaz_sobasi', 'gunes_enerjisi', 'isi_pompasi'];
+const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgaz_sobasi', 'gunes_enerجیسی', 'isi_pompasi'];
 const OCCUPANCY_STATUSES = ['bos', 'kiracili', 'mulk_sahibi'];
 const DEED_STATUSES = ['kat_mulkiyeti', 'kat_irtifaki', 'arsa_tapulu', 'hisseli_tapu', 'mustakil_tapu'];
 const CURRENCIES = ['toman', 'lira', 'usd', 'eur', 'aed', 'rub'];
@@ -797,8 +797,8 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                 {!showTextDescription ? (
                   <div className="flex justify-center">
                     <Button 
-                      variant="ghost" 
-                      className="text-muted-foreground gap-2 hover:bg-primary/5 rounded-full" 
+                      variant="outline" 
+                      className="border-primary/20 text-primary hover:bg-primary/5 rounded-full gap-2 px-8 h-11 transition-all active:scale-95" 
                       onClick={() => setShowTextDescription(true)}
                     >
                       <Edit3 className="h-4 w-4" />
@@ -811,7 +811,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                       <Label className="text-lg font-bold flex items-center gap-2">
                         <Edit3 className="h-5 w-5 text-primary" /> {t('add_property_form.label_description')}
                       </Label>
-                      <Button variant="ghost" size="sm" onClick={() => setShowTextDescription(false)} className="h-8 w-8 p-0 rounded-full">
+                      <Button variant="outline" size="icon" onClick={() => setShowTextDescription(false)} className="h-8 w-8 rounded-full border-muted-foreground/20 text-muted-foreground hover:bg-muted">
                         <X className="h-4 w-4" />
                       </Button>
                     </div>
