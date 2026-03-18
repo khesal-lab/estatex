@@ -193,8 +193,8 @@
     "review_publish_button": "İlanı Yayınla",
     "review_uploading_hint": "Görseller yükleniyor...",
     "review_ai_warning": "Tüm detayları dikkatlice inceleyin. AI tarafından oluşturulan veriler düzeltme gerektirebilir.",
-    "missing_info_alert_title": "Eksik Bilgi Tespit Edildi",
-    "missing_info_alert_desc": "Bazı teknik detaylar sağladığınız medyada bulunamadı. Lütfen kırmızı çerçeveli alanları manuel olarak doldurun.",
+    "missing_info_alert_title": "İlan Detaylarını İyileştirin",
+    "missing_info_alert_desc": "Açıklamanızda bazı teknik detaylar tespit edilemedi. Müşteri güvenini artırmak ve profesyonel bir ilan oluşturmak için lütfen işaretli alanları tamamlayın.",
     "select_placeholder": "Seçiniz...",
     "address_detected_label": "Tespit Edilen Adres",
     "no_features_found": "Belirli bir özellik bulunamadı",
@@ -375,7 +375,7 @@
     "info_geocoding_not_found_desc": "Yapay zeka açıklamandan bir konum bulamadı.",
     "limit_reached_title": "İlan Krediniz Bitti",
     "limit_reached_desc": "İlan vermek için krediye ihtiyacınız var.",
-    "limit_reached_desc_short": "İlan krediniz bitti.",
+    "limit_reached_desc_short": "İlan krediniz بتی.",
     "limit_reached_contact": "Kredi Al"
   },
   "occupancy_statuses": {
