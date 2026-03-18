@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "خانه",
@@ -187,10 +188,10 @@
     "ai_reading": "در حال تحلیل...",
     "review_title": "بازبینی و تایید",
     "review_edit_description": "بازگشت و اصلاح ورودی‌ها",
-    "review_confirmed_price": "قیمت نهایی ({currency})",
+    "review_confirmed_price": "قیمت نهایی",
     "review_features_title": "ویژگی‌های استخراج شده",
     "review_publish_button": "انتشار آگهی",
-    "review_uploading_hint": "در حال آپلود تصاویر با کیفیت بالا...",
+    "review_uploading_hint": "در حال آپلود تصاویر...",
     "review_ai_warning": "تمامی جزئیات را با دقت مرور کنید. داده‌های تولید شده توسط هوش مصنوعی ممکن است نیاز به اصلاح داشته باشند.",
     "missing_info_alert_title": "اطلاعات ناقص شناسایی شد",
     "missing_info_alert_desc": "برخی از جزئیات فنی در فایل‌های ارسالی شما یافت نشد. لطفاً موارد قرمز رنگ را به صورت دستی پر کنید.",
@@ -214,9 +215,9 @@
       "isi_pompasi": "پمپ حرارتی"
     },
     "occupancy_options": {
-      "bos": "خالی (تخلیه)",
-      "kiracili": "دارای مستاجر",
-      "mulk_sahibi": "سکونت مالک"
+      "bos": "خالی (Boş)",
+      "kiracili": "دارای مستاجر (Kiracılı)",
+      "mulk_sahibi": "سکونت مالک (Mülk Sahibi)"
     },
     "deed_options": {
       "kat_mulkiyeti": "سند قطعی (Kat Mülkiyeti)",
@@ -284,7 +285,7 @@
     "label_property_type": "نوع ملک",
     "label_price_sale": "قیمت کل فروش",
     "label_price_rent": "اجاره ماهانه",
-    "label_deposit": "مبلغ ودیعه (رهن)",
+    "label_deposit": "مبلغ ودیعه",
     "placeholder_price": "به عدد وارد کنید، مثلا: ۲۵۰۰۰۰۰۰۰۰",
     "placeholder_price_rent": "مثلا: ۵۰۰۰۰۰۰",
     "placeholder_deposit": "مثلا: ۱۰۰۰۰۰۰۰۰",
@@ -304,7 +305,7 @@
     "label_floor_level": "طبقه",
     "label_total_floors": "کل طبقات",
     "label_heating_system": "سیستم گرمایشی",
-    "label_monthly_fee": "شارژ ماهانه (Aidat)",
+    "label_monthly_fee": "شارژ ماهانه",
     "label_occupancy_status": "وضعیت سکونت",
     "button_estimate_price": "تخمین هوشمند قیمت (AI)",
     "estimate_result_title": "بازه پیشنهادی هوش مصنوعی:",

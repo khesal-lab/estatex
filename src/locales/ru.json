@@ -185,13 +185,13 @@
     "voice_ready": "Аудиофайл готов",
     "voice_ready_desc": "ИИ проанализирует ваше описание.",
     "analyze_button": "Анализировать и подготовить",
-    "ai_reading": "ИИ изучает ваш объект...",
+    "ai_reading": "Анализ...",
     "review_title": "Проверка и подтверждение",
-    "review_edit_description": "Изменить описание",
+    "review_edit_description": "Назад и уточнить данные",
     "review_confirmed_price": "Финальная цена",
     "review_features_title": "Извлеченные характеристики",
     "review_publish_button": "Опубликовать",
-    "review_uploading_hint": "Загрузка качественных фото...",
+    "review_uploading_hint": "Загрузка фото...",
     "review_ai_warning": "Внимательно проверьте все данные. Сгенерированные ИИ сведения могут требовать коррекции.",
     "missing_info_alert_title": "Обнаружена неполная информация",
     "missing_info_alert_desc": "Некоторые технические детали не были найдены в предоставленных вами медиафайлах. Пожалуйста, заполните поля с красной рамкой вручную.",
@@ -215,9 +215,9 @@
       "isi_pompasi": "Тепловой насос"
     },
     "occupancy_options": {
-      "bos": "Свободно",
-      "kiracili": "Сдано в аренду",
-      "mulk_sahibi": "Занято владельцем"
+      "bos": "Свободно (Boş)",
+      "kiracili": "Сдано в аренду (Kiracılı)",
+      "mulk_sahibi": "Занято владельцем (Mülk Sahibi)"
     },
     "deed_options": {
       "kat_mulkiyeti": "Полное право собственности (Kat Mülkiyeti)",
@@ -292,7 +292,7 @@
     "label_size": "Площадь (Brüt)",
     "label_net_size": "Чистая площадь (Net)",
     "label_bedrooms": "Спальни",
-    "label_year_built": "Год постройки",
+    "label_year_built": "Год постройки (напр: 2024)",
     "label_room_layout": "Планировка (X+Y)",
     "label_bathrooms": "Ванные",
     "label_is_furnished": "Мебель",
@@ -305,7 +305,7 @@
     "label_floor_level": "Этаж",
     "label_total_floors": "Всего этажей",
     "label_heating_system": "Система отопления",
-    "label_monthly_fee": "Ежемесячная плата (Aidat)",
+    "label_monthly_fee": "Ежемесячная плата",
     "label_occupancy_status": "Статус проживания",
     "button_estimate_price": "Оценить цену (AI)",
     "estimate_result_title": "Рекомендуемый диапазон AI:",
@@ -377,253 +377,6 @@
     "limit_reached_desc": "Пополните баланс.",
     "limit_reached_desc_short": "Нет кредитов.",
     "limit_reached_contact": "Пополнить"
-  },
-  "about": {
-    "page_title": "О нас",
-    "company_title": "makanX.com",
-    "company_description": "makanx.com — лидер в сфере строительных решений и инвестиций.",
-    "partners_title": "Наши партнеры"
-  },
-  "co_construction": {
-    "page_title": "Строительство",
-    "card_title": "Возможности",
-    "card_description": "В разработке."
-  },
-  "map": {
-    "unavailable_title": "Карта недоступна",
-    "unavailable_description": "Ошибка конфигурации.",
-    "unavailable_short_description": "Недоступно сейчас."
-  },
-  "offers": {
-    "page_title": "Предложения",
-    "card_title": "Лучшее для вас",
-    "card_description": "В разработке."
-  },
-  "pre_sale": {
-    "page_title": "Предпродажа",
-    "card_title": "Инвестиции в будущее",
-    "card_description": "В разработке."
-  },
-  "special_projects": {
-    "page_title": "Спецпроекты",
-    "card_title": "Эксклюзив",
-    "card_description": "В разработке."
-  },
-  "property_detail": {
-    "load_error": "Ошибка загрузки.",
-    "not_found": "Не найдено.",
-    "image_alt": "{title} - фото {index}",
-    "ai_analysis_title": "Анализ ИИ",
-    "description_title": "Описание",
-    "features_title": "Удобства",
-    "key_details": "Детали",
-    "investment_title": "Инвестиции",
-    "bedrooms": "Спальни",
-    "bathrooms": "Ванные",
-    "size": "Площадь",
-    "year_built": "Год постройки",
-    "property_type": "Тип",
-    "furnished": "Мебель",
-    "deposit": "Залог",
-    "similar_properties_title": "Похожие",
-    "request_visit": "Запрос на просмотр",
-    "request_sent": "Отправлено",
-    "request_sending": "Отправка..."
-  },
-  "property_chat": {
-    "title": "Спросите ИИ",
-    "description": "Задайте вопрос о недвижимости.",
-    "placeholder": "Напр: это хорошая инвестиция?",
-    "thinking": "Думаю...",
-    "error": "Ошибка связи."
-  },
-  "filter": {
-    "description": "Фильтры.",
-    "all": "Все",
-    "more_filters_soon": "Скоро.",
-    "apply_filters": "Применить"
-  },
-  "admin": {
-    "dashboard": {
-      "title": "Админ-панель",
-      "welcome": "Привет, Админ!",
-      "description": "Управление приложением.",
-      "instruction": "Используйте меню слева.",
-      "go_to_site": "На сайт"
-    },
-    "sidebar": {
-      "panel_title": "Админ",
-      "dashboard": "Дашборд",
-      "properties": "Объекты",
-      "users": "Пользователи",
-      "pages": "Страницы",
-      "vouchers": "Ваучеры"
-    },
-    "properties": {
-      "title": "Управление",
-      "description": "Все объекты.",
-      "table_title": "Заголовок",
-      "table_price": "Цена",
-      "table_actions": "Действия",
-      "no_properties": "Пусто.",
-      "delete_confirm_title": "Уверены?",
-      "delete_confirm_desc": "Удалит навсегда.",
-      "delete_button": "Удалить",
-      "delete_success": "Удалено.",
-      "status_updated": "Статус обновлен.",
-      "status_error": "Ошибка."
-    },
-    "content": {
-      "title": "Контент",
-      "description": "Редактирование страниц.",
-      "edit_page_title": "Редактировать: {slug}",
-      "edit_page_desc": "Обновите перевод.",
-      "save_changes": "Сохранить",
-      "update_success": "Обновлено.",
-      "update_error": "Ошибка",
-      "pages": {
-        "about": "О нас",
-        "co-construction": "Строительство",
-        "pre-sale": "Предпродажа",
-        "special-projects": "Спецпроекты",
-        "offers": "Предложения"
-      }
-    },
-    "users": {
-      "title": "Пользователи",
-      "description": "Все пользователи.",
-      "avatar_column": "Фото",
-      "name_column": "Имя",
-      "email_column": "Email",
-      "id_column": "ID",
-      "limit_column": "Кредиты",
-      "edit_limit_dialog_title": "Кредиты",
-      "edit_limit_dialog_desc": "Установите лимит.",
-      "edit_limit_new_limit": "Новый лимит",
-      "save_button": "Сохранить",
-      "update_success": "Обновлено.",
-      "update_error": "Ошибка."
-    },
-    "support": {
-      "page_title": "Поддержка",
-      "page_description": "Ответы пользователям.",
-      "user_column": "Кто",
-      "subject_column": "Тема",
-      "status_column": "Статус",
-      "last_updated_column": "Обновлено",
-      "actions_column": "Действия",
-      "view_ticket_button": "Смотреть",
-      "no_tickets": "Нет тикетов.",
-      "resolve_ticket_button": "Решено",
-      "reopen_ticket_button": "Открыть",
-      "chat_title": "Чат с {user}",
-      "back_to_inbox": "Назад",
-      "status_update_success": "Статус изменен.",
-      "status_update_error": "Ошибка."
-    },
-    "vouchers": {
-      "page_title": "Ваучеры",
-      "create_title": "Создать",
-      "create_desc": "Генерация кода.",
-      "list_title": "Список",
-      "list_desc": "Все ваучеры.",
-      "code": "Код",
-      "credits": "Кредиты",
-      "status": "Статус",
-      "used_by": "Кто",
-      "generate_new": "Новый",
-      "create_button": "Создать",
-      "invalid_input": "Ошибка ввода.",
-      "create_success": "Создано.",
-      "create_error": "Ошибка.",
-      "status_used": "Использован",
-      "status_available": "Доступен",
-      "no_vouchers": "Нет ваучеров."
-    },
-    "visits": {
-      "page_title": "Запросы",
-      "page_description": "Управление запросами.",
-      "property_column": "Объект",
-      "requester_column": "Кто",
-      "date_column": "Дата",
-      "status_column": "Статус",
-      "actions_column": "Действия",
-      "no_visits": "Запросов нет."
-    }
-  },
-  "support": {
-    "page_title": "Мои тикеты",
-    "page_description": "Чат с поддержкой.",
-    "new_ticket": "Новый тикет",
-    "new_ticket_dialog_title": "Запрос",
-    "subject": "Тема",
-    "subject_placeholder": "Тема (мин 3 симв.)",
-    "error_subject_min": "Минимум 3 символа.",
-    "message": "Сообщение",
-    "send": "Отправить",
-    "no_tickets": "Нет открытых тикетов.",
-    "status": "Статус",
-    "status_open": "Открыт",
-    "status_closed": "Закрыт",
-    "create_ticket_success": "Создано.",
-    "create_ticket_error": "Ошибка.",
-    "send_message_error": "Ошибка отправки.",
-    "back_to_list": "К тикетам",
-    "not_found": "Не найден."
-  },
-  "visits": {
-    "status_pending": "Ожидание",
-    "status_confirmed": "Подтверждено",
-    "status_rejected": "Отклонено",
-    "status_cancelled": "Отменено",
-    "request_success_title": "Отправлено",
-    "request_success_desc": "Запрос отправлен.",
-    "request_error_title": "Ошибка",
-    "request_error_desc": "Ошибка отправки.",
-    "update_success_title": "Обновлено",
-    "update_error_title": "Ошибка",
-    "cancel_dialog_title": "Отменить?",
-    "cancel_dialog_desc": "Действие необратимо.",
-    "cancel_success_title": "Отменено",
-    "cancel_error_title": "Ошибка"
-  },
-  "privacy": {
-    "page_title": "Политика конфиденциальности",
-    "last_updated": "Март 2025",
-    "intro_title": "Введение",
-    "intro_text": "MakanX заботится о вашей приватности. Этот документ объясняет, какую информацию мы собираем.",
-    "collection_title": "Сбор данных",
-    "collection_text": "Мы получаем данные через Google Login.",
-    "usage_title": "Использование",
-    "usage_text": "Для улучшения сервиса.",
-    "sharing_title": "Передача данных",
-    "sharing_text": "Мы не продаем ваши данные.",
-    "rights_title": "Права",
-    "rights_text": "Вы можете удалить свои данные.",
-    "contact_title": "Контакты",
-    "contact_text": "Через раздел поддержки."
-  },
-  "terms": {
-    "page_title": "Условия использования",
-    "last_updated": "Март 2025",
-    "intro_title": "Согласие",
-    "intro_text": "Используя сайт, вы соглашаетесь с правилами.",
-    "user_title": "Ответственность",
-    "user_text": "Пользователи должны давать верные данные.",
-    "listings_title": "Объявления",
-    "listings_text": "Вы отвечаете за свой контент.",
-    "ip_title": "Интеллектуальная собственность",
-    "ip_text": "Весь контент принадлежит MakanX.",
-    "liability_title": "Лимиты",
-    "liability_text": "MakanX — это только платформа.",
-    "changes_title": "Изменения",
-    "changes_text": "Мы можем менять правила."
-  },
-  "footer": {
-    "all_rights_reserved": "Все права защищены.",
-    "privacy_policy": "Приватность",
-    "terms_of_service": "Условия",
-    "legal": "Инфо"
   },
   "occupancy_statuses": {
     "vacant": "Свободен (Boş)",

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
@@ -45,8 +46,7 @@ const PROPERTY_SUB_TYPES: Record<string, string[]> = {
   arsa: ['konut_imarli', 'ticari_imarli', 'tarla', 'bahce', 'sanayi_imarli']
 };
 
-// Default center for map if location is not found (Istanbul)
-const DEFAULT_MAP_CENTER = { lat: 41.0082, lng: 28.9784 };
+const DEFAULT_MAP_CENTER = { lat: 41.0082, lng: 28.9784 }; // Istanbul
 
 export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   const { user, isUserLoading } = useUser();
@@ -77,7 +77,6 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   const isEdit = !!propertyToEdit;
 
-  // Initialize editing state if propertyToEdit is provided
   useEffect(() => {
     if (isEdit && propertyToEdit) {
       const initialReviewData = {
@@ -144,7 +143,6 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
 
   useEffect(() => {
     if (analysisResult && !isEdit) {
-      // Validate location: if AI returned 0,0, treat it as null to avoid "middle of sea"
       const location = (analysisResult.location && analysisResult.location.lat !== 0 && analysisResult.location.lng !== 0) 
         ? analysisResult.location 
         : null;
@@ -383,8 +381,6 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   if (analysisResult && reviewData) {
     const isMissingCritical = analysisResult.missingFields.length > 0;
     const subTypes = PROPERTY_SUB_TYPES[reviewData.category.main] || [];
-    
-    // Sensible map center: either the detected location or a default city center
     const mapInitialViewState = (reviewData.location && reviewData.location.lat !== 0) 
       ? { longitude: reviewData.location.lng, latitude: reviewData.location.lat, zoom: 13 }
       : { longitude: DEFAULT_MAP_CENTER.lng, latitude: DEFAULT_MAP_CENTER.lat, zoom: 11 };
@@ -479,7 +475,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                   </Select>
                 </div>
                 <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('yearBuilt') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
-                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_year_built')} (e.g. 2024)</Label>
+                  <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_year_built')}</Label>
                   <Input type="number" value={reviewData.yearBuilt || ''} onChange={e => setReviewData({...reviewData, yearBuilt: e.target.value})} />
                 </div>
                 <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('floorLevel') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>

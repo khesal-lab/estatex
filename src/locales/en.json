@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Home",
@@ -190,7 +191,7 @@
     "review_confirmed_price": "Final Price",
     "review_features_title": "Extracted Features",
     "review_publish_button": "Publish Listing",
-    "review_uploading_hint": "Uploading high-res photos...",
+    "review_uploading_hint": "Uploading photos...",
     "review_ai_warning": "Review all details carefully. AI generated data might require corrections.",
     "missing_info_alert_title": "Incomplete Information Detected",
     "missing_info_alert_desc": "Some technical details were not found in your provided media. Please fill out the red-bordered fields manually.",
@@ -214,9 +215,9 @@
       "isi_pompasi": "Heat Pump"
     },
     "occupancy_options": {
-      "bos": "Vacant",
-      "kiracili": "Tenanted",
-      "mulk_sahibi": "Owner Occupied"
+      "bos": "Vacant (Boş)",
+      "kiracili": "Tenanted (Kiracılı)",
+      "mulk_sahibi": "Owner Occupied (Mülk Sahibi)"
     },
     "deed_options": {
       "kat_mulkiyeti": "Full Title (Kat Mülkiyeti)",
@@ -304,7 +305,7 @@
     "label_floor_level": "Floor Level",
     "label_total_floors": "Total Floors",
     "label_heating_system": "Heating System",
-    "label_monthly_fee": "Monthly Fee (Aidat)",
+    "label_monthly_fee": "Monthly Fee",
     "label_occupancy_status": "Occupancy Status",
     "button_estimate_price": "Estimate Price (AI)",
     "estimate_result_title": "AI Suggested Range:",
@@ -625,8 +626,8 @@
     "legal": "Legal Information"
   },
   "occupancy_statuses": {
-    "vacant": "Vacant",
-    "tenanted": "Tenanted",
-    "owner_occupied": "Owner Occupied"
+    "vacant": "Vacant (Boş)",
+    "tenanted": "Tenanted (Kiracılı)",
+    "owner_occupied": "Owner Occupied (Mülk Sahibi)"
   }
 }
