@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Search, Loader2, Mic, Square } from 'lucide-react';
 import { Property } from '@/lib/property-data';
 import PropertyCard from '@/components/property-card';
-import { useMemo, useEffect, useState, useActionState, Suspense, useRef } from 'react';
+import { useMemo, useEffect, useState, useActionState, Suspense, useRef, startTransition } from 'react';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
@@ -119,7 +119,9 @@ function HomeContent() {
             audioInputRef.current.value = reader.result as string;
             // Submit form automatically after recording
             const formData = new FormData(formRef.current);
-            formAction(formData);
+            startTransition(() => {
+              formAction(formData);
+            });
           }
         };
         reader.readAsDataURL(blob);
@@ -262,13 +264,15 @@ function HomeContent() {
           ref={formRef}
           action={(formData) => {
             const queryValue = formData.get('query') as string;
-            if (!queryValue.trim() && !formData.get('audioDataUri')) {
-              setSearchResults(null);
-              const emptyFormData = new FormData();
-              formAction(emptyFormData);
-            } else {
-              formAction(formData);
-            }
+            startTransition(() => {
+              if (!queryValue.trim() && !formData.get('audioDataUri')) {
+                setSearchResults(null);
+                const emptyFormData = new FormData();
+                formAction(emptyFormData);
+              } else {
+                formAction(formData);
+              }
+            });
           }} 
           className="relative w-full max-w-xl mx-auto my-4"
         >
