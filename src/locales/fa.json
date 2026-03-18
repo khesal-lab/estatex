@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "خانه",
@@ -185,9 +184,9 @@
     "voice_ready_desc": "هوش مصنوعی صدای شما را تحلیل خواهد کرد.",
     "voice_listening": "در حال شنیدن صدای شما...",
     "analyze_button": "تحلیل و آماده‌سازی",
-    "ai_reading": "هوش مصنوعی در حال تحلیل صوت و تصاویر...",
+    "ai_reading": "در حال تحلیل...",
     "review_title": "بازبینی و تایید",
-    "review_edit_description": "ویرایش توضیحات",
+    "review_edit_description": "بازگشت و اصلاح ورودی‌ها",
     "review_confirmed_price": "قیمت نهایی ({currency})",
     "review_features_title": "ویژگی‌های استخراج شده",
     "review_publish_button": "انتشار آگهی",

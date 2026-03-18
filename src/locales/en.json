@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Home",
@@ -185,9 +184,9 @@
     "voice_ready": "Audio file ready",
     "voice_ready_desc": "AI will analyze your description.",
     "analyze_button": "Analyze & Prepare",
-    "ai_reading": "AI is reading your property...",
+    "ai_reading": "Analyzing...",
     "review_title": "Review & Confirm",
-    "review_edit_description": "Edit Description",
+    "review_edit_description": "Back and Refine Inputs",
     "review_confirmed_price": "Final Price",
     "review_features_title": "Extracted Features",
     "review_publish_button": "Publish Listing",

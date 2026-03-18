@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle, Save } from 'lucide-react';
+import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle, Save, Undo2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
@@ -44,6 +44,9 @@ const PROPERTY_SUB_TYPES: Record<string, string[]> = {
   is_yeri: ['ofis', 'dukkan', 'komple_bina', 'fabrika', 'depo', 'akaryakit_istasyonu', 'turistik_tesis'],
   arsa: ['konut_imarli', 'ticari_imarli', 'tarla', 'bahce', 'sanayi_imarli']
 };
+
+// Default center for map if location is not found (Istanbul)
+const DEFAULT_MAP_CENTER = { lat: 41.0082, lng: 28.9784 };
 
 export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   const { user, isUserLoading } = useUser();
@@ -101,7 +104,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         loanSuitable: propertyToEdit.loanSuitable,
         tradeInAvailable: propertyToEdit.tradeInAvailable,
         category: {
-          main: propertyToEdit.region === 'iran' ? 'konut' : 'konut', // Fallback
+          main: 'konut',
           sub: propertyToEdit.propertyType,
         },
         location: propertyToEdit.location,
@@ -116,7 +119,6 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         analysis: propertyToEdit.aiAnalysis || { studentSuitability: 5, familySuitability: 5, investmentPotential: 5, luxuryLevel: 5 }
       };
 
-      // Detect main category based on sub-type
       for (const [main, subs] of Object.entries(PROPERTY_SUB_TYPES)) {
         if (subs.includes(propertyToEdit.propertyType)) {
           initialReviewData.category.main = main;
@@ -142,10 +144,15 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
 
   useEffect(() => {
     if (analysisResult && !isEdit) {
+      // Validate location: if AI returned 0,0, treat it as null to avoid "middle of sea"
+      const location = (analysisResult.location && analysisResult.location.lat !== 0 && analysisResult.location.lng !== 0) 
+        ? analysisResult.location 
+        : null;
+
       setReviewData({
         ...analysisResult.specs,
         category: analysisResult.category,
-        location: analysisResult.location,
+        location: location,
         features: analysisResult.features,
         title: analysisResult.title,
         description: analysisResult.description,
@@ -376,6 +383,11 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   if (analysisResult && reviewData) {
     const isMissingCritical = analysisResult.missingFields.length > 0;
     const subTypes = PROPERTY_SUB_TYPES[reviewData.category.main] || [];
+    
+    // Sensible map center: either the detected location or a default city center
+    const mapInitialViewState = (reviewData.location && reviewData.location.lat !== 0) 
+      ? { longitude: reviewData.location.lng, latitude: reviewData.location.lat, zoom: 13 }
+      : { longitude: DEFAULT_MAP_CENTER.lng, latitude: DEFAULT_MAP_CENTER.lat, zoom: 11 };
 
     return (
       <div className="space-y-6 max-w-5xl mx-auto pb-40">
@@ -649,11 +661,11 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                 <div className="space-y-4">
                   <Button 
                     size="lg" 
-                    className="w-full h-20 text-2xl font-black shadow-2xl shadow-primary/40 rounded-3xl group" 
+                    className="w-full h-auto py-5 text-lg md:text-xl font-black shadow-2xl shadow-primary/40 rounded-3xl group" 
                     onClick={handlePublish} 
                     disabled={isPublishing}
                   >
-                    {isPublishing ? <Loader2 className="animate-spin me-2 h-8 w-8" /> : (isEdit ? <Save className="me-2 h-8 w-8" /> : <Globe className="me-2 h-8 w-8 group-hover:scale-110 transition-transform" />)}
+                    {isPublishing ? <Loader2 className="animate-spin me-2 h-6 w-6 md:h-8 md:w-8" /> : (isEdit ? <Save className="me-2 h-6 w-6 md:h-8 md:w-8" /> : <Globe className="me-2 h-6 w-6 md:h-8 md:w-8 group-hover:scale-110 transition-transform" />)}
                     {isEdit ? t('profile.save_changes') : t('add_property_form.review_publish_button')}
                   </Button>
                   
@@ -665,8 +677,8 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                   )}
                   
                   {!isEdit && (
-                    <Button variant="ghost" className="w-full text-muted-foreground hover:bg-muted/50 rounded-2xl h-12" onClick={() => setAnalysisResult(null)}>
-                      <Edit3 className="h-4 w-4 me-2" />
+                    <Button variant="ghost" className="w-full text-muted-foreground hover:bg-muted/50 rounded-2xl h-12 gap-2" onClick={() => setAnalysisResult(null)}>
+                      <Undo2 className="h-4 w-4" />
                       {t('add_property_form.review_edit_description')}
                     </Button>
                   )}
@@ -679,17 +691,19 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                 <CardTitle className="text-lg flex items-center gap-2"><MapPin className="h-5 w-5 text-primary" /> {t('add_property_form.label_map_location')}</CardTitle>
               </CardHeader>
               <CardContent className="p-0 h-[300px] relative group">
-                {reviewData.location && mapboxToken && mapboxToken !== 'YOUR_MAPBOX_TOKEN_HERE' ? (
+                {mapboxToken && mapboxToken !== 'YOUR_MAPBOX_TOKEN_HERE' ? (
                   <Map
                     mapboxAccessToken={mapboxToken}
-                    initialViewState={{ longitude: reviewData.location.lng, latitude: reviewData.location.lat, zoom: 13 }}
+                    initialViewState={mapInitialViewState}
                     mapStyle="mapbox://styles/mapbox/streets-v11"
                     style={{ width: '100%', height: '100%' }}
                     onClick={handleMapClick}
                   >
-                    <Marker longitude={reviewData.location.lng} latitude={reviewData.location.lat} anchor="bottom" draggable onDragEnd={(e) => setReviewData({...reviewData, location: {...reviewData.location, lat: e.lngLat.lat, lng: e.lngLat.lng}})}>
-                      <MapPin className="w-10 h-10 text-destructive fill-current" />
-                    </Marker>
+                    {reviewData.location && reviewData.location.lat !== 0 && (
+                      <Marker longitude={reviewData.location.lng} latitude={reviewData.location.lat} anchor="bottom" draggable onDragEnd={(e) => setReviewData({...reviewData, location: {...reviewData.location, lat: e.lngLat.lat, lng: e.lngLat.lng}})}>
+                        <MapPin className="w-10 h-10 text-destructive fill-current" />
+                      </Marker>
+                    )}
                   </Map>
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full bg-muted/20 gap-4">
@@ -804,19 +818,19 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
 
         <CardFooter className="p-8 pt-0">
           <Button 
-            className="w-full h-16 text-xl font-black rounded-2xl shadow-lg shadow-primary/20" 
+            className="w-full h-auto py-5 text-lg md:text-xl font-black rounded-2xl shadow-lg shadow-primary/20" 
             size="lg" 
             onClick={handleStartAnalysis}
             disabled={isAnalyzing || (!description.trim() && !audioBlob) || newImages.length === 0}
           >
             {isAnalyzing ? (
               <>
-                <Loader2 className="h-6 w-6 animate-spin me-3" />
+                <Loader2 className="h-6 w-6 md:h-8 md:w-8 animate-spin me-3" />
                 {t('add_property_form.ai_reading')}
               </>
             ) : (
               <>
-                {t('add_property_form.analyze_button')} <ChevronRight className="ms-2 h-6 w-6" />
+                {t('add_property_form.analyze_button')} <ChevronRight className="ms-2 h-6 w-6 md:h-8 md:w-8" />
               </>
             )}
           </Button>
