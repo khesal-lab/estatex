@@ -22,6 +22,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import Map, { Marker } from 'react-map-gl';
 
+const MANUAL_LOCATION_TOKEN = '@@MANUAL_LOCATION@@';
+
 type Message = {
     role: 'user' | 'assistant';
     content: string;
