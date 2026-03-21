@@ -124,9 +124,10 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
   
   const similarityPercentage = property.similarity != null && !isNaN(property.similarity) ? Math.round(property.similarity * 100) : null;
   
-  // Extract features in current language for preview
+  // Extract features in current language for preview with legacy string support
   const features = property.interiorFeatures
-    ?.map(f => f[language as keyof LocalizedString] || f.fa)
+    ?.map(f => typeof f === 'string' ? f : (f[language as keyof LocalizedString] || f.fa))
+    .filter(Boolean)
     .slice(0, 3) ?? [];
 
   // Safe Date conversion for Timestamps

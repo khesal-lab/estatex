@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
@@ -299,7 +298,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       const embedText = `${reviewData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress}`;
       const embedding = await generateEmbedding(embedText);
 
-      // Filter localized feature objects by their Farsi name as key
+      // Filter localized feature objects by their Farsi name
       const finalInterior = reviewData.features.interior.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
       const finalExterior = reviewData.features.exterior.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
       const finalView = reviewData.features.view.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
@@ -559,10 +558,10 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                   </div>
                   <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('deedStatus') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                     <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_deed_status')}</Label>
-                    <Select value={reviewData.deedStatus || ''} onValueChange={v => setReviewData({...reviewData, deedStatus: v})}>
+                    <Select value={reviewData.occupancyStatus || ''} onValueChange={v => setReviewData({...reviewData, occupancyStatus: v})}>
                       <SelectTrigger><SelectValue placeholder={t('add_property_form.select_placeholder')} /></SelectTrigger>
                       <SelectContent>
-                        {DEED_STATUSES.map(d => <SelectItem key={d} value={d}>{t(`add_property_form.deed_options.${d}`)}</SelectItem>)}
+                        {OCCUPANCY_STATUSES.map(o => <SelectItem key={o} value={o}>{t(`add_property_form.occupancy_options.${o}`)}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -636,9 +635,11 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                       <Label className="text-xs font-black text-primary uppercase tracking-widest">{t(`add_property_form.feature_sections.${type}`)}</Label>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {reviewData.features[type].map((f: LocalizedString, i: number) => {
-                        const isExcluded = excludedFeatures.has(f.fa);
-                        const label = f[language as keyof LocalizedString] || f.fa;
+                      {reviewData.features[type].map((f: LocalizedString | string, i: number) => {
+                        const featureFa = typeof f === 'string' ? f : f.fa;
+                        const isExcluded = excludedFeatures.has(featureFa);
+                        const label = typeof f === 'string' ? f : (f[language as keyof LocalizedString] || f.fa);
+                        
                         return (
                           <Badge 
                             key={i} 
@@ -647,7 +648,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                               "px-4 py-1.5 cursor-pointer transition-all gap-2 text-sm",
                               isExcluded ? "opacity-50 line-through grayscale" : "bg-background border shadow-sm"
                             )}
-                            onClick={() => toggleFeature(f.fa)}
+                            onClick={() => toggleFeature(featureFa)}
                           >
                             {label}
                             {isExcluded ? <PlusCircle className="h-3 w-3" /> : <X className="h-3 w-3" />}

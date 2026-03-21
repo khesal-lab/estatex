@@ -51,7 +51,7 @@ function PropertyChat({ property }: { property: Property }) {
                     description: property.description?.[language] || property.description?.fa || '',
                     price: property.price,
                     currency: t(`currencies.${property.currency || 'toman'}`),
-                    features: property.interiorFeatures?.map(f => f[language as keyof LocalizedString] || f.fa) || [],
+                    features: property.interiorFeatures?.map(f => typeof f === 'string' ? f : (f[language as keyof LocalizedString] || f.fa)) || [],
                     aiAnalysis: property.aiAnalysis,
                     aiSummary: property.aiSummary?.[language] || property.aiSummary?.fa,
                 },
@@ -132,7 +132,7 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
 
 function parseEmbedding(emb: any): number[] {
   if (!emb) return [];
-  if (typeof emb === 'string') return emb.split(',').map(Number);
+  if (typeof mb === 'string') return emb.split(',').map(Number);
   if (Array.isArray(emb)) return emb;
   return [];
 }
@@ -245,6 +245,16 @@ export default function PropertyDetailPage() {
     ? t('add_property_form.manual_location') 
     : (property.location?.address || (property.location ? t('property_detail.location_detected') : t('property_detail.location_not_found')));
 
+  const renderFeatureBadge = (f: LocalizedString | string, index: number) => {
+    const label = typeof f === 'string' ? f : (f[language as keyof LocalizedString] || f.fa);
+    if (!label) return null;
+    return (
+      <Badge key={index} variant="secondary" className="bg-white border-muted shadow-sm px-3 py-1.5 text-sm">
+        {label}
+      </Badge>
+    );
+  };
+
   return (
     <div className="container mx-auto max-w-5xl py-8 px-4 space-y-8">
       <Card className="overflow-hidden border-none shadow-2xl">
@@ -319,11 +329,7 @@ export default function PropertyDetailPage() {
                                     <div className="space-y-3">
                                         <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Home className="h-4 w-4" /> {t('add_property_form.feature_sections.interior')}</h4>
                                         <div className="flex flex-wrap gap-2">
-                                            {property.interiorFeatures.map((f, i) => (
-                                                <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">
-                                                    {f[language as keyof LocalizedString] || f.fa}
-                                                </Badge>
-                                            ))}
+                                            {property.interiorFeatures.map((f, i) => renderFeatureBadge(f, i))}
                                         </div>
                                     </div>
                                 )}
@@ -331,11 +337,7 @@ export default function PropertyDetailPage() {
                                     <div className="space-y-3">
                                         <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Waves className="h-4 w-4" /> {t('add_property_form.feature_sections.view')}</h4>
                                         <div className="flex flex-wrap gap-2">
-                                            {property.viewFeatures.map((f, i) => (
-                                                <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">
-                                                    {f[language as keyof LocalizedString] || f.fa}
-                                                </Badge>
-                                            ))}
+                                            {property.viewFeatures.map((f, i) => renderFeatureBadge(f, i))}
                                         </div>
                                     </div>
                                 )}
@@ -343,11 +345,7 @@ export default function PropertyDetailPage() {
                                     <div className="space-y-3 md:col-span-2">
                                         <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Trees className="h-4 w-4" /> {t('add_property_form.feature_sections.exterior')}</h4>
                                         <div className="flex flex-wrap gap-2">
-                                            {property.exteriorFeatures.map((f, i) => (
-                                                <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">
-                                                    {f[language as keyof LocalizedString] || f.fa}
-                                                </Badge>
-                                            ))}
+                                            {property.exteriorFeatures.map((f, i) => renderFeatureBadge(f, i))}
                                         </div>
                                     </div>
                                 )}
