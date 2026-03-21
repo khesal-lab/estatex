@@ -237,7 +237,7 @@
     "voice_input_recorded": "تم تسجيل الصوت",
     "voice_listening": "جاري الاستماع لتفاصيل عقارك...",
     "recording_status": "جاري تسجيل الصوت",
-    "voice_ready": "الملف الصوتي جاهز",
+    "voice_ready": "الملف الصوتی جاهز",
     "voice_ready_desc": "سيحلل الذكاء الاصطناعي وصفك.",
     "analyze_button": "التحليل والمراجعة الذكية",
     "ai_reading": "جاري استخراج البيانات...",
@@ -331,5 +331,112 @@
     "privacy_policy": "سياسة الخصوصية",
     "terms_of_service": "شروط الخدمة",
     "legal": "معلومات قانونية"
+  },
+  "admin": {
+    "sidebar": {
+      "dashboard": "لوحة القيادة",
+      "properties": "إدارة الإعلانات",
+      "users": "إدارة المستخدمين",
+      "pages": "صفحات الموقع",
+      "vouchers": "أكواد القسائم",
+      "panel_title": "لوحة الإدارة"
+    },
+    "dashboard": {
+      "title": "لوحة تحكم المسؤول",
+      "welcome": "أهلاً بك مجدداً",
+      "description": "مرحبًا بك في لوحة تحكم MakanX.",
+      "instruction": "استخدم القائمة الجانبية للتنقل بين أقسام الإدارة.",
+      "go_to_site": "الذهاب للموقع"
+    },
+    "content": {
+      "title": "إدارة المحتوى",
+      "description": "تحرير محتوى الصفحات الثابتة في الموقع.",
+      "pages": {
+        "about": "معلومات عنا",
+        "co-construction": "مشاركة في البناء",
+        "pre-sale": "بيع مسبق",
+        "special-projects": "مشاريع خاصة",
+        "offers": "عروض"
+      },
+      "edit_page_title": "تحرير صفحة: {slug}",
+      "edit_page_desc": "تحرير المحتوى المترجم لهذه الصفحة.",
+      "save_changes": "حفظ التغييرات",
+      "update_success": "تم تحديث الصفحة {slug} بنجاح.",
+      "update_error": "خطأ في تحديث الصفحة"
+    },
+    "properties": {
+      "title": "إدارة العقارات",
+      "description": "الموافقة على الإعلانات أو تحريرها أو حذفها.",
+      "table_title": "العنوان",
+      "table_price": "السعر",
+      "table_actions": "الإجراءات",
+      "status_updated": "تم تحديث حالة العقار.",
+      "status_error": "خطأ في تحديث الحالة.",
+      "delete_success": "تم حذف العقار بنجاح.",
+      "delete_confirm_title": "حذف العقار",
+      "delete_confirm_desc": "هل أنت متأكد أنك تريد حذف هذا الإعلان وصوره نهائياً؟",
+      "delete_button": "تأكيد الحذف",
+      "no_properties": "لم يتم العثور على عقارات."
+    },
+    "users": {
+      "title": "إدارة المستخدمين",
+      "description": "عرض تفاصيل المستخدم وإدارة رصيد الإعلانات.",
+      "avatar_column": "الصورة",
+      "name_column": "الاسم",
+      "email_column": "البريد الإلكتروني",
+      "id_column": "المعرف",
+      "limit_column": "الرصيد",
+      "update_success": "تم تحديث رصيد المستخدم بنجاح.",
+      "update_error": "خطأ في تحديث الرصيد.",
+      "edit_limit_dialog_title": "تحرير الرصيد لـ {email}",
+      "edit_limit_dialog_desc": "تغيير عدد الإعلانات المسموح بها لهذا المستخدم.",
+      "edit_limit_new_limit": "الرصيد الجديد",
+      "save_button": "حفظ"
+    },
+    "vouchers": {
+      "list_title": "قائمة القسائم",
+      "list_desc": "عرض حالة أكواد القسائم التي تم إنشاؤها.",
+      "code": "الكود",
+      "credits": "الرصيد",
+      "status": "الحالة",
+      "used_by": "استخدم بواسطة",
+      "status_used": "مستعملة",
+      "status_available": "متاحة",
+      "no_vouchers": "لم يتم العثور على قسائم.",
+      "create_title": "إنشاء قسيمة جديدة",
+      "create_desc": "إنشاء أكواد لمنح رصيد إعلانات للمستخدمين.",
+      "generate_new": "توليد كود",
+      "create_button": "إنشاء القسيمة",
+      "invalid_input": "المعلومات المدخلة غير صالحة.",
+      "create_success": "تم إنشاء القسيمة بنجاح.",
+      "create_error": "خطأ في إنشاء القسيمة."
+    },
+    "support": {
+      "page_title": "مركز الدعم",
+      "page_description": "إدارة تذاكر الدعم والرد على المستخدمين.",
+      "user_column": "المستخدم",
+      "subject_column": "الموضوع",
+      "status_column": "الحالة",
+      "last_updated_column": "آخر تحديث",
+      "actions_column": "الإجراءات",
+      "view_ticket_button": "عرض المحادثة",
+      "no_tickets": "لا يوجد تذاكر.",
+      "status_update_success": "تم تحديث حالة التذكرة.",
+      "status_update_error": "خطأ في تحديث الحالة.",
+      "back_to_inbox": "العودة للقائمة",
+      "chat_title": "محادثة مع {user}",
+      "resolve_ticket_button": "إغلاق التذكرة",
+      "reopen_ticket_button": "إعادة فتح"
+    },
+    "visits": {
+      "page_title": "طلبات الزيارة",
+      "page_description": "تنسيق وإدارة زيارات العقارات الميدانية.",
+      "property_column": "العقار",
+      "requester_column": "صاحب الطلب",
+      "date_column": "تاريخ الطلب",
+      "status_column": "الحالة",
+      "actions_column": "الإجراءات",
+      "no_visits": "لا يوجد طلبات زيارة."
+    }
   }
 }

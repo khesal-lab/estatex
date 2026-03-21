@@ -288,7 +288,7 @@
       "yerden_isitma": "Underfloor Heating",
       "klima": "Air Conditioning",
       "dogalgaz_sobasi": "Gas Stove",
-      "gunes_enerjisi": "Solar Energy",
+      "gunes_enerجیسی": "Solar Energy",
       "isi_pompasi": "Heat Pump"
     },
     "occupancy_options": {
@@ -331,5 +331,112 @@
     "privacy_policy": "Privacy Policy",
     "terms_of_service": "Terms of Service",
     "legal": "Legal Information"
+  },
+  "admin": {
+    "sidebar": {
+      "dashboard": "Dashboard",
+      "properties": "Manage Listings",
+      "users": "Manage Users",
+      "pages": "CMS Pages",
+      "vouchers": "Voucher Codes",
+      "panel_title": "Admin Panel"
+    },
+    "dashboard": {
+      "title": "Admin Dashboard",
+      "welcome": "Welcome back",
+      "description": "Welcome to the MakanX administration panel.",
+      "instruction": "Use the sidebar to navigate between management sections.",
+      "go_to_site": "Go to Website"
+    },
+    "content": {
+      "title": "Content Management",
+      "description": "Edit the content of static pages across the site.",
+      "pages": {
+        "about": "About Us",
+        "co-construction": "Co-Construction",
+        "pre-sale": "Pre-Sale",
+        "special-projects": "Special Projects",
+        "offers": "Offers"
+      },
+      "edit_page_title": "Edit Page: {slug}",
+      "edit_page_desc": "Edit localized content for this page.",
+      "save_changes": "Save Changes",
+      "update_success": "Page {slug} updated successfully.",
+      "update_error": "Error updating page"
+    },
+    "properties": {
+      "title": "Property Management",
+      "description": "Approve, edit, or delete submitted property listings.",
+      "table_title": "Title",
+      "table_price": "Price",
+      "table_actions": "Actions",
+      "status_updated": "Property status updated.",
+      "status_error": "Error updating status.",
+      "delete_success": "Property deleted successfully.",
+      "delete_confirm_title": "Delete Property",
+      "delete_confirm_desc": "Are you sure you want to permanently delete this listing and its images?",
+      "delete_button": "Confirm Delete",
+      "no_properties": "No properties found."
+    },
+    "users": {
+      "title": "User Management",
+      "description": "View user details and manage listing credits.",
+      "avatar_column": "Avatar",
+      "name_column": "Name",
+      "email_column": "Email",
+      "id_column": "UID",
+      "limit_column": "Credits",
+      "update_success": "User credits updated successfully.",
+      "update_error": "Error updating credits.",
+      "edit_limit_dialog_title": "Edit Credits for {email}",
+      "edit_limit_dialog_desc": "Change the number of allowed listings for this user.",
+      "edit_limit_new_limit": "New Credit Limit",
+      "save_button": "Save"
+    },
+    "vouchers": {
+      "list_title": "Voucher List",
+      "list_desc": "View the status of generated voucher codes.",
+      "code": "Code",
+      "credits": "Credits",
+      "status": "Status",
+      "used_by": "Used By",
+      "status_used": "Redeemed",
+      "status_available": "Available",
+      "no_vouchers": "No vouchers found.",
+      "create_title": "Create New Voucher",
+      "create_desc": "Generate codes to grant listing credits to users.",
+      "generate_new": "Generate Code",
+      "create_button": "Create Voucher",
+      "invalid_input": "Invalid information provided.",
+      "create_success": "Voucher created successfully.",
+      "create_error": "Error creating voucher."
+    },
+    "support": {
+      "page_title": "Support Center",
+      "page_description": "Manage support tickets and respond to users.",
+      "user_column": "User",
+      "subject_column": "Subject",
+      "status_column": "Status",
+      "last_updated_column": "Last Updated",
+      "actions_column": "Actions",
+      "view_ticket_button": "View Chat",
+      "no_tickets": "No tickets found.",
+      "status_update_success": "Ticket status updated.",
+      "status_update_error": "Error updating status.",
+      "back_to_inbox": "Back to List",
+      "chat_title": "Chat with {user}",
+      "resolve_ticket_button": "Resolve Ticket",
+      "reopen_ticket_button": "Reopen Ticket"
+    },
+    "visits": {
+      "page_title": "Visit Requests",
+      "page_description": "Coordinate and manage physical property visits.",
+      "property_column": "Property",
+      "requester_column": "Requester",
+      "date_column": "Date Requested",
+      "status_column": "Status",
+      "actions_column": "Actions",
+      "no_visits": "No visit requests found."
+    }
   }
 }

@@ -330,5 +330,112 @@
     "privacy_policy": "Политика конфиденциальности",
     "terms_of_service": "Условия использования",
     "legal": "Информация"
+  },
+  "admin": {
+    "sidebar": {
+      "dashboard": "Панель",
+      "properties": "Объявления",
+      "users": "Пользователи",
+      "pages": "Страницы CMS",
+      "vouchers": "Ваучеры",
+      "panel_title": "Панель управления"
+    },
+    "dashboard": {
+      "title": "Админ-панель",
+      "welcome": "С возвращением",
+      "description": "Добро пожаловать в панель администратора MakanX.",
+      "instruction": "Используйте боковое меню для навигации.",
+      "go_to_site": "На сайт"
+    },
+    "content": {
+      "title": "Управление контентом",
+      "description": "Редактируйте содержание статических страниц.",
+      "pages": {
+        "about": "О нас",
+        "co-construction": "Соинвестирование",
+        "pre-sale": "Предпродажа",
+        "special-projects": "Спецпроекты",
+        "offers": "Предложения"
+      },
+      "edit_page_title": "Редактирование: {slug}",
+      "edit_page_desc": "Измените локализованный контент для этой страницы.",
+      "save_changes": "Сохранить изменения",
+      "update_success": "Страница {slug} успешно обновлена.",
+      "update_error": "Ошибка при обновлении страницы"
+    },
+    "properties": {
+      "title": "Управление объектами",
+      "description": "Одобряйте, редактируйте или удаляйте объявления.",
+      "table_title": "Заголовок",
+      "table_price": "Цена",
+      "table_actions": "Действия",
+      "status_updated": "Статус обновлен.",
+      "status_error": "Ошибка при обновлении статуса.",
+      "delete_success": "Объявление удалено.",
+      "delete_confirm_title": "Удалить объект",
+      "delete_confirm_desc": "Вы уверены, что хотите навсегда удалить это объявление и его изображения?",
+      "delete_button": "Подтвердить удаление",
+      "no_properties": "Объекты не найдены."
+    },
+    "users": {
+      "title": "Управление пользователями",
+      "description": "Просмотр данных и управление кредитами пользователей.",
+      "avatar_column": "Фото",
+      "name_column": "Имя",
+      "email_column": "Email",
+      "id_column": "UID",
+      "limit_column": "Кредиты",
+      "update_success": "Кредиты пользователя обновлены.",
+      "update_error": "Ошибка при обновлении кредитов.",
+      "edit_limit_dialog_title": "Кредиты для {email}",
+      "edit_limit_dialog_desc": "Измените лимит объявлений для этого пользователя.",
+      "edit_limit_new_limit": "Новый лимит",
+      "save_button": "Сохранить"
+    },
+    "vouchers": {
+      "list_title": "Список ваучеров",
+      "list_desc": "Статус сгенерированных кодов.",
+      "code": "Код",
+      "credits": "Кредиты",
+      "status": "Статус",
+      "used_by": "Кем использован",
+      "status_used": "Использован",
+      "status_available": "Доступен",
+      "no_vouchers": "Ваучеры не найдены.",
+      "create_title": "Создать ваучер",
+      "create_desc": "Генерируйте коды для пополнения кредитов пользователей.",
+      "generate_new": "Создать код",
+      "create_button": "Создать ваучер",
+      "invalid_input": "Некорректные данные.",
+      "create_success": "Ваучер успешно создан.",
+      "create_error": "Ошибка при создании ваучера."
+    },
+    "support": {
+      "page_title": "Центр поддержки",
+      "page_description": "Управляйте тикетами и отвечайте пользователям.",
+      "user_column": "Пользователь",
+      "subject_column": "Тема",
+      "status_column": "Статус",
+      "last_updated_column": "Обновлено",
+      "actions_column": "Действия",
+      "view_ticket_button": "Открыть чат",
+      "no_tickets": "Тикеты не найдены.",
+      "status_update_success": "Статус тикета обновлен.",
+      "status_update_error": "Ошибка при обновлении статуса.",
+      "back_to_inbox": "К списку",
+      "chat_title": "Чат с {user}",
+      "resolve_ticket_button": "Закрыть тикет",
+      "reopen_ticket_button": "Открыть снова"
+    },
+    "visits": {
+      "page_title": "Запросы на просмотр",
+      "page_description": "Координация и управление физическими просмотрами.",
+      "property_column": "Объект",
+      "requester_column": "Заявитель",
+      "date_column": "Дата запроса",
+      "status_column": "Статус",
+      "actions_column": "Действия",
+      "no_visits": "Запросы не найдены."
+    }
   }
 }

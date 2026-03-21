@@ -331,5 +331,112 @@
     "privacy_policy": "سیاست حریم خصوصی",
     "terms_of_service": "شرایط استفاده",
     "legal": "اطلاعات حقوقی"
+  },
+  "admin": {
+    "sidebar": {
+      "dashboard": "داشبورد",
+      "properties": "مدیریت آگهی‌ها",
+      "users": "مدیریت کاربران",
+      "pages": "صفحات سایت",
+      "vouchers": "کدهای ووچر",
+      "panel_title": "پنل مدیریت"
+    },
+    "dashboard": {
+      "title": "داشبورد مدیریت",
+      "welcome": "خوش آمدید",
+      "description": "به پنل مدیریت MakanX خوش آمدید.",
+      "instruction": "از منوی کناری برای مدیریت بخش‌های مختلف استفاده کنید.",
+      "go_to_site": "مشاهده سایت"
+    },
+    "content": {
+      "title": "مدیریت محتوا",
+      "description": "ویرایش محتوای صفحات استاتیک سایت",
+      "pages": {
+        "about": "درباره ما",
+        "co-construction": "مشارکت در ساخت",
+        "pre-sale": "پیش فروش",
+        "special-projects": "پروژه‌های ویژه",
+        "offers": "آفرها"
+      },
+      "edit_page_title": "ویرایش صفحه {slug}",
+      "edit_page_desc": "محتوای صفحه را به زبان‌های مختلف ویرایش کنید.",
+      "save_changes": "ذخیره تغییرات",
+      "update_success": "صفحه {slug} با موفقیت به‌روزرسانی شد.",
+      "update_error": "خطا در به‌روزرسانی صفحه"
+    },
+    "properties": {
+      "title": "مدیریت آگهی‌ها",
+      "description": "تایید، ویرایش یا حذف آگهی‌های ثبت شده",
+      "table_title": "عنوان",
+      "table_price": "قیمت",
+      "table_actions": "عملیات",
+      "status_updated": "وضعیت آگهی با موفقیت تغییر کرد.",
+      "status_error": "خطا در تغییر وضعیت آگهی",
+      "delete_success": "آگهی با موفقیت حذف شد.",
+      "delete_confirm_title": "حذف آگهی",
+      "delete_confirm_desc": "آیا از حذف دائمی این آگهی و تصاویر آن مطمئن هستید؟",
+      "delete_button": "حذف نهایی",
+      "no_properties": "هیچ آگهی یافت نشد."
+    },
+    "users": {
+      "title": "مدیریت کاربران",
+      "description": "مشاهده اطلاعات و مدیریت اعتبار کاربران",
+      "avatar_column": "تصویر",
+      "name_column": "نام",
+      "email_column": "ایمیل",
+      "id_column": "شناسه",
+      "limit_column": "اعتبار آگهی",
+      "update_success": "اعتبار کاربر با موفقیت به‌روزرسانی شد.",
+      "update_error": "خطا در به‌روزرسانی اعتبار",
+      "edit_limit_dialog_title": "ویرایش اعتبار {email}",
+      "edit_limit_dialog_desc": "تعداد اعتبارهای مجاز برای ثبت آگهی را تغییر دهید.",
+      "edit_limit_new_limit": "اعتبار جدید",
+      "save_button": "ذخیره"
+    },
+    "vouchers": {
+      "list_title": "لیست ووچرها",
+      "list_desc": "مشاهده وضعیت ووچرهای تولید شده",
+      "code": "کد",
+      "credits": "مقدار اعتبار",
+      "status": "وضعیت",
+      "used_by": "استفاده شده توسط",
+      "status_used": "استفاده شده",
+      "status_available": "آماده استفاده",
+      "no_vouchers": "هیچ ووچری یافت نشد.",
+      "create_title": "تولید ووچر جدید",
+      "create_desc": "کدهای هدیه برای افزایش اعتبار کاربران ایجاد کنید.",
+      "generate_new": "تولید کد جدید",
+      "create_button": "ایجاد ووچر",
+      "invalid_input": "اطلاعات وارد شده نامعتبر است.",
+      "create_success": "ووچر با موفقیت ایجاد شد.",
+      "create_error": "خطا در ایجاد ووچر"
+    },
+    "support": {
+      "page_title": "مرکز پشتیبانی",
+      "page_description": "مدیریت تیکت‌ها و پاسخگویی به کاربران",
+      "user_column": "کاربر",
+      "subject_column": "موضوع",
+      "status_column": "وضعیت",
+      "last_updated_column": "آخرین به‌روزرسانی",
+      "actions_column": "عملیات",
+      "view_ticket_button": "مشاهده گفتگو",
+      "no_tickets": "تیکتی یافت نشد.",
+      "status_update_success": "وضعیت تیکت با موفقیت تغییر کرد.",
+      "status_update_error": "خطا در تغییر وضعیت تیکت",
+      "back_to_inbox": "بازگشت به لیست",
+      "chat_title": "گفتگو با {user}",
+      "resolve_ticket_button": "بستن تیکت",
+      "reopen_ticket_button": "بازگشایی مجدد"
+    },
+    "visits": {
+      "page_title": "درخواست‌های بازدید",
+      "page_description": "مدیریت و هماهنگی بازدیدهای حضوری از املاک",
+      "property_column": "ملک",
+      "requester_column": "درخواست‌دهنده",
+      "date_column": "تاریخ ثبت",
+      "status_column": "وضعیت",
+      "actions_column": "عملیات",
+      "no_visits": "هیچ درخواستی ثبت نشده است."
+    }
   }
 }

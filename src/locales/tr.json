@@ -331,5 +331,112 @@
     "privacy_policy": "Gizlilik Politikası",
     "terms_of_service": "Hizmet Şartları",
     "legal": "Yasal Bilgiler"
+  },
+  "admin": {
+    "sidebar": {
+      "dashboard": "Panel",
+      "properties": "İlan Yönetimi",
+      "users": "Kullanıcı Yönetimi",
+      "pages": "Sayfa Yönetimi",
+      "vouchers": "Kupon Kodları",
+      "panel_title": "Yönetim Paneli"
+    },
+    "dashboard": {
+      "title": "Yönetici Paneli",
+      "welcome": "Tekrar hoş geldiniz",
+      "description": "MakanX yönetim paneline hoş geldiniz.",
+      "instruction": "Yönetim bölümleri arasında gezinmek için yan menüyü kullanın.",
+      "go_to_site": "Siteye Git"
+    },
+    "content": {
+      "title": "İçerik Yönetimi",
+      "description": "Sitedeki statik sayfaların içeriğini düzenleyin.",
+      "pages": {
+        "about": "Hakkımızda",
+        "co-construction": "Kat Karşılığı",
+        "pre-sale": "Ön Satış",
+        "special-projects": "Özel Projeler",
+        "offers": "Teklifler"
+      },
+      "edit_page_title": "Sayfa Düzenle: {slug}",
+      "edit_page_desc": "Bu sayfa için yerelleştirilmiş içeriği düzenleyin.",
+      "save_changes": "Değişiklikleri Kaydet",
+      "update_success": "{slug} sayfası başarıyla güncellendi.",
+      "update_error": "Sayfa güncellenirken hata oluştu"
+    },
+    "properties": {
+      "title": "İlan Yönetimi",
+      "description": "Gönderilen ilanları onaylayın, düzenleyin veya silin.",
+      "table_title": "Başlık",
+      "table_price": "Fiyat",
+      "table_actions": "İşlemler",
+      "status_updated": "İlan durumu güncellendi.",
+      "status_error": "Durum güncellenirken hata oluştu.",
+      "delete_success": "İlan başarıyla silindi.",
+      "delete_confirm_title": "İlanı Sil",
+      "delete_confirm_desc": "Bu ilanı ve görsellerini kalıcı olarak silmek istediğinizden emin misiniz?",
+      "delete_button": "Silmeyi Onayla",
+      "no_properties": "İlan bulunamadı."
+    },
+    "users": {
+      "title": "Kullanıcı Yönetimi",
+      "description": "Kullanıcı detaylarını görüntüleyin ve ilan kredilerini yönetin.",
+      "avatar_column": "Profil",
+      "name_column": "Ad Soyad",
+      "email_column": "E-posta",
+      "id_column": "UID",
+      "limit_column": "Kredi",
+      "update_success": "Kullanıcı kredisi başarıyla güncellendi.",
+      "update_error": "Kredi güncellenirken hata oluştu.",
+      "edit_limit_dialog_title": "{email} için Kredi Düzenle",
+      "edit_limit_dialog_desc": "Bu kullanıcı için izin verilen ilan sayısını değiştirin.",
+      "edit_limit_new_limit": "Yeni Kredi Sınırı",
+      "save_button": "Kaydet"
+    },
+    "vouchers": {
+      "list_title": "Kupon Listesi",
+      "list_desc": "Oluşturulan kupon kodlarının durumunu görüntüleyin.",
+      "code": "Kod",
+      "credits": "Kredi",
+      "status": "Durum",
+      "used_by": "Kullanan",
+      "status_used": "Kullanıldı",
+      "status_available": "Mevcut",
+      "no_vouchers": "Kupon bulunamadı.",
+      "create_title": "Yeni Kupon Oluştur",
+      "create_desc": "Kullanıcılara ilan kredisi vermek için kodlar oluşturun.",
+      "generate_new": "Kod Üret",
+      "create_button": "Kupon Oluştur",
+      "invalid_input": "Geçersiz bilgi girildi.",
+      "create_success": "Kupon başarıyla oluşturuldu.",
+      "create_error": "Kupon oluşturulurken hata oluştu."
+    },
+    "support": {
+      "page_title": "Destek Merkezi",
+      "page_description": "Destek taleplerini yönetin ve kullanıcılara yanıt verin.",
+      "user_column": "Kullanıcı",
+      "subject_column": "Konu",
+      "status_column": "Durum",
+      "last_updated_column": "Son Güncelleme",
+      "actions_column": "İşlemler",
+      "view_ticket_button": "Sohbeti Gör",
+      "no_tickets": "Talep bulunamadı.",
+      "status_update_success": "Talep durumu güncellendi.",
+      "status_update_error": "Durum güncellenirken hata oluştu.",
+      "back_to_inbox": "Listeye Dön",
+      "chat_title": "{user} ile Sohbet",
+      "resolve_ticket_button": "Talebi Çöz",
+      "reopen_ticket_button": "Tekrar Aç"
+    },
+    "visits": {
+      "page_title": "Ziyaret Talepleri",
+      "page_description": "Fiziksel mülk ziyaretlerini koordine edin ve yönetin.",
+      "property_column": "Mülk",
+      "requester_column": "Talep Eden",
+      "date_column": "Talep Tarihi",
+      "status_column": "Durum",
+      "actions_column": "İşlemler",
+      "no_visits": "Ziyaret talebi bulunamadı."
+    }
   }
 }
