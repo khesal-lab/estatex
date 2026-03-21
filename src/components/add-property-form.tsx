@@ -47,6 +47,7 @@ const PROPERTY_SUB_TYPES: Record<string, string[]> = {
 };
 
 const DEFAULT_MAP_CENTER = { lat: 41.0082, lng: 28.9784 }; // Istanbul
+const MANUAL_LOCATION_TOKEN = '@@MANUAL_LOCATION@@';
 
 export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   const { user, isUserLoading } = useUser();
@@ -268,7 +269,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         ...reviewData.location,
         lat: e.lngLat.lat,
         lng: e.lngLat.lng,
-        address: t('add_property_form.manual_location')
+        address: MANUAL_LOCATION_TOKEN
       }
     });
   };
@@ -291,7 +292,11 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       const uploadedUrls = await Promise.all(uploadPromises);
       const imageUrls = isEdit ? [...(propertyToEdit.imageUrls || []), ...uploadedUrls] : uploadedUrls;
 
-      const embedText = `${reviewData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${reviewData.location?.address || ''}`;
+      const displayAddress = reviewData.location?.address === MANUAL_LOCATION_TOKEN 
+        ? t('add_property_form.manual_location') 
+        : (reviewData.location?.address || '');
+
+      const embedText = `${reviewData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress}`;
       const embedding = await generateEmbedding(embedText);
 
       const finalInterior = reviewData.features.interior.filter((f: string) => !excludedFeatures.has(f));
@@ -330,7 +335,11 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         siteInside: reviewData.siteInside || false,
         loanSuitable: reviewData.loanSuitable || false,
         tradeInAvailable: reviewData.tradeInAvailable || false,
-        location: reviewData.location ? { lat: reviewData.location.lat, lng: reviewData.location.lng, address: reviewData.location.address } : null,
+        location: reviewData.location ? { 
+          lat: reviewData.location.lat, 
+          lng: reviewData.location.lng, 
+          address: displayAddress 
+        } : null,
         region: reviewData.location?.region || 'other',
         aiAnalysis: reviewData.analysis,
         interiorFeatures: finalInterior,
@@ -385,6 +394,10 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
     const mapInitialViewState = (reviewData.location && reviewData.location.lat !== 0) 
       ? { longitude: reviewData.location.lng, latitude: reviewData.location.lat, zoom: 13 }
       : { longitude: DEFAULT_MAP_CENTER.lng, latitude: DEFAULT_MAP_CENTER.lat, zoom: 11 };
+
+    const currentAddress = reviewData.location?.address === MANUAL_LOCATION_TOKEN 
+      ? t('add_property_form.manual_location') 
+      : (reviewData.location?.address || t('add_property_form.info_geocoding_not_found_desc'));
 
     return (
       <div className="space-y-6 max-w-5xl mx-auto pb-40">
@@ -711,7 +724,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
               </CardContent>
               <CardFooter className="p-4 bg-muted/10 border-t flex flex-col gap-2">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase w-full">{t('add_property_form.address_detected_label') || "Address Detected"}</Label>
-                <p className="text-xs font-medium leading-relaxed italic">"{reviewData.location?.address || t('add_property_form.info_geocoding_not_found_desc')}"</p>
+                <p className="text-xs font-medium leading-relaxed italic">"{currentAddress}"</p>
               </CardFooter>
             </Card>
           </div>
