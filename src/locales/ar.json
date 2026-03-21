@@ -191,6 +191,7 @@
   "add_property_form": {
     "modern_title": "إعلان جديد",
     "modern_subtitle": "فقط أخبرنا عن عقارك. سيتولى الذكاء الاصطناعي الباقي.",
+    "unauthorized_card_title": "يرجى تسجيل الدخول لإضافة عقار جديد",
     "photos_label": "الصور",
     "photos_upload_prompt": "انقر أو اسحب لرفع الصور",
     "photos_limit_hint": "حتى ١٥ صورة بجودة عالية",

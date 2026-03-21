@@ -191,6 +191,7 @@
   "add_property_form": {
     "modern_title": "Новое объявление",
     "modern_subtitle": "Просто расскажите о своем объекте. ИИ сделает остальное.",
+    "unauthorized_card_title": "Пожалуйста, войдите в систему, чтобы добавить новое объявление",
     "photos_label": "Фотографии",
     "photos_upload_prompt": "Нажмите или перетащите для загрузки",
     "photos_limit_hint": "До 15 качественных изображений",
@@ -235,7 +236,7 @@
     "occupancy_options": {
       "bos": "Свободно (Boş)",
       "kiracili": "Сдано в аренду (Kiracılı)",
-      "mulk_sahibi": "Занято владельцем (Mülk Sahibi)"
+      "mulk_sahibi": "Занято владельцем (Mülк Sahibi)"
     },
     "deed_options": {
       "kat_mulkiyeti": "Полное право собственности (Kat Mülkiyeti)",

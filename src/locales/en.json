@@ -191,6 +191,7 @@
   "add_property_form": {
     "modern_title": "New Listing",
     "modern_subtitle": "Just tell us about your property. AI handles the rest.",
+    "unauthorized_card_title": "Please login to add a new property",
     "photos_label": "Photos",
     "photos_upload_prompt": "Click or drag to upload photos",
     "photos_limit_hint": "Up to 15 high-quality images",

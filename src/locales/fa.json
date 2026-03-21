@@ -96,7 +96,7 @@
   },
   "profile": {
     "my_properties": "آگهی‌های من",
-    "no_properties": "شما هنوز هیچ آگهی ثبت نکرده‌اید.",
+    "no_properties": "شما هنوز هیچ آگهی ثبت نده‌اید.",
     "add_first_property": "ثبت اولین آگهی",
     "login_card_title": "ورود به حساب کاربری",
     "login_card_description": "برای مشاهده پروفایل و آگهی‌های خود، وارد شوید.",
@@ -114,7 +114,7 @@
     "signout_error_description": "مشکلی در هنگام خروج از حساب کاربری شما پیش آمد.",
     "delete_success_title": "آگهی با موفقیت حذف شد.",
     "delete_error_title": "خطا در حذف آگهی",
-    "delete_error_description": "مشکلی آمد. لطفا دوباره تلاش کنید.",
+    "delete_error_description": "مشکلی پیش آمد. لطفا دوباره تلاش کنید.",
     "avatar_change": "تغییر عکس",
     "avatar_success_title": "عکس پروفایل با موفقیت به‌روز شد!",
     "avatar_error_title": "خطا در به‌روزرسانی عکس",
@@ -191,6 +191,7 @@
   "add_property_form": {
     "modern_title": "آگهی جدید",
     "modern_subtitle": "فقط در مورد ملک خود بگویید. هوش مصنوعی بقیه کارها را انجام می‌دهد.",
+    "unauthorized_card_title": "برای ثبت آگهی ابتدا وارد حساب کاربری خود شوید",
     "photos_label": "تصاویر",
     "photos_upload_prompt": "برای آپلود تصاویر کلیک کنید یا بکشید",
     "photos_limit_hint": "حداکثر ۱۵ تصویر با کیفیت بالا",
