@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Anasayfa",
@@ -192,6 +193,7 @@
     "modern_title": "Yeni İlan",
     "modern_subtitle": "Sadece mülkünüzü anlatın. Yapay zeka gerisini halleder.",
     "unauthorized_card_title": "Yeni bir mülk eklemek için lütfen giriş yapın",
+    "placeholder_description": "Mülkünüzü burada tanımlayın (örn. harika doğal ışık alan ve özel otoparkı olan 3 yatak odalı daire)",
     "photos_label": "Fotoğraflar",
     "photos_upload_prompt": "Yüklemek için tıklayın veya sürükleyin",
     "photos_limit_hint": "15 adet yüksek kaliteli görsele kadar",
