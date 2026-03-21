@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Property } from '@/lib/property-data';
+import type { Property, LocalizedString } from '@/lib/property-data';
 import {
   Card,
   CardFooter,
@@ -123,7 +123,11 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
   }
   
   const similarityPercentage = property.similarity != null && !isNaN(property.similarity) ? Math.round(property.similarity * 100) : null;
-  const features = property.features?.[language]?.slice(0, 3) ?? [];
+  
+  // Extract features in current language for preview
+  const features = property.interiorFeatures
+    ?.map(f => f[language as keyof LocalizedString] || f.fa)
+    .slice(0, 3) ?? [];
 
   // Safe Date conversion for Timestamps
   const safeDate = property.createdAt && typeof property.createdAt.toDate === 'function' 

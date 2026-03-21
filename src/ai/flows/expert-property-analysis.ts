@@ -71,9 +71,9 @@ const ExpertAnalysisOutputSchema = z.object({
   }),
 
   features: z.object({
-    interior: z.array(z.string()).describe("List of interior features in preferredLanguage."),
-    exterior: z.array(z.string()).describe("List of exterior/site features in preferredLanguage."),
-    view: z.array(z.string()).describe("List of view features in preferredLanguage."),
+    interior: z.array(LocalizedStringSchema).describe("List of interior features translated into all 5 languages."),
+    exterior: z.array(LocalizedStringSchema).describe("List of exterior/site features translated into all 5 languages."),
+    view: z.array(LocalizedStringSchema).describe("List of view features translated into all 5 languages."),
   }),
 
   location: z.object({
@@ -86,7 +86,7 @@ const ExpertAnalysisOutputSchema = z.object({
   analysis: AIAnalysisSchema,
   summary: LocalizedStringSchema,
   
-  missingFields: z.array(z.string()).describe("List of technical keys from 'specs' NOT found in media. CRITICAL: Include: size, netSize, yearBuilt, deedStatus, monthlyFee, heatingSystem, bathrooms, roomLayout, floorLevel, totalFloors, occupancyStatus if missing."),
+  missingFields: z.array(z.string()).describe("List of technical keys from 'specs' NOT found in media."),
   
   moderation: z.object({
     isApproved: z.boolean(),
@@ -110,31 +110,23 @@ const prompt = ai.definePrompt({
 ### TASK:
 Extract structured data from the provided text, photos, and/or voice.
 
+### MULTILINGUAL FEATURES:
+For every identified feature (interior, exterior, view), you MUST provide its translation in all 5 supported languages: 
+- fa (Persian)
+- en (English)
+- ar (Arabic)
+- tr (Turkish)
+- ru (Russian)
+
+Example: { "fa": "استخر", "en": "Swimming Pool", "tr": "Havuz", "ar": "مسبح", "ru": "Бассейн" }
+
 ### CRITICAL INSTRUCTION ON MISSING DATA:
 If any field in 'specs' or 'location' is not mentioned or cannot be identified from the media, you MUST return 'null' for that field. 
-DO NOT return strings like "unknown", "N/A", or "0" if the value is truly unknown.
 
 ### CATEGORY TREE (Use these keys for 'sub'):
 1. konut: daire, rezidans, villa, mustakil_ev, yali, ciftlik_evi, prefabrik_ev, koy_evi.
 2. is_yeri: ofis, dukkan, komple_bina, fabrika, depo, akaryakit_istasyonu, turistik_tesis.
 3. arsa: konut_imarli, ticari_imarli, tarla, bahce, sanayi_imarli.
-
-### SPECS KEYS:
-- heatingSystem: kombi, merkezi, yerden_isitma, klima, dogalgaz_sobasi, gunes_enerjisi, isi_pompasi.
-- occupancyStatus: bos, kiracili, mulk_sahibi.
-- deedStatus: kat_mulkiyeti, kat_irtifaki, arsa_tapulu, hisseli_tapu, mustakil_tapu.
-- yearBuilt: Always return the full calendar year (e.g., 2018).
-
-### SPECIFIC INSTRUCTIONS:
-- TRANSLATION ONLY: For 'title', simply translate the user's input into all 5 languages. Do not improve or change the meaning.
-- MULTIMODAL ANALYSIS:
-    1. VOICE/TEXT: This is your primary source for specific values (price, size, year).
-    2. IMAGES: Use photos to detect visual features NOT mentioned in the voice. Look for:
-       - Interior: Kitchen type (open/closed), balcony presence, master bathroom, built-in wardrobes, ceiling spotlights, parquet floors.
-       - Exterior: Pool (indoor/outdoor), security cameras, garden, playground, parking (open/covered), building facade type.
-       - View: Sea view, city skyline, forest, pool view.
-- MISSING DATA: If any technical spec is missing, add the key to 'missingFields'.
-- LANGUAGE: Return all feature names in {{{preferredLanguage}}}.
 
 INPUT:
 Description: {{{description}}}

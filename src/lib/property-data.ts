@@ -59,9 +59,10 @@ export type Property = {
   ceilingHeight?: string;
   frontageWidth?: string;
 
-  interiorFeatures?: string[];
-  exteriorFeatures?: string[];
-  viewFeatures?: string[];
+  // Features are now multilingual objects
+  interiorFeatures?: LocalizedString[];
+  exteriorFeatures?: LocalizedString[];
+  viewFeatures?: LocalizedString[];
 
   price: number; // Sale price
   rentPrice?: number; // Rent price per month

@@ -9,7 +9,7 @@ import { useLanguage } from '@/context/language-context';
 import { doc, collection, updateDoc, increment, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
 import Image from 'next/image';
 import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark, CalendarClock, Calendar, Home, Waves, Trees, MapPin, Info, BadgeCheck } from 'lucide-react';
-import { Property } from '@/lib/property-data';
+import { Property, LocalizedString } from '@/lib/property-data';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Badge } from '@/components/ui/badge';
@@ -49,7 +49,7 @@ function PropertyChat({ property }: { property: Property }) {
                     description: property.description?.[language] || property.description?.fa || '',
                     price: property.price,
                     currency: t(`currencies.${property.currency || 'toman'}`),
-                    features: property.features?.[language] || property.features?.fa || [],
+                    features: property.interiorFeatures?.map(f => f[language as keyof LocalizedString] || f.fa) || [],
                     aiAnalysis: property.aiAnalysis,
                     aiSummary: property.aiSummary?.[language] || property.aiSummary?.fa,
                 },
@@ -239,11 +239,9 @@ export default function PropertyDetailPage() {
     ? `${new Intl.NumberFormat(locale).format(property.rentPrice || 0)} ${t(`currencies.${property.currency}`)} / ${t('property_card.monthly')}`
     : `${new Intl.NumberFormat(locale).format(property.price || 0)} ${t(`currencies.${property.currency}`)}`;
 
-  const locationText = property.location?.address 
-    ? property.location.address 
-    : property.location 
-      ? t('property_detail.location_detected') 
-      : t('property_detail.location_not_found');
+  const locationText = property.location?.address === MANUAL_LOCATION_TOKEN 
+    ? t('add_property_form.manual_location') 
+    : (property.location?.address || (property.location ? t('property_detail.location_detected') : t('property_detail.location_not_found')));
 
   return (
     <div className="container mx-auto max-w-5xl py-8 px-4 space-y-8">
@@ -319,7 +317,11 @@ export default function PropertyDetailPage() {
                                     <div className="space-y-3">
                                         <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Home className="h-4 w-4" /> {t('add_property_form.feature_sections.interior')}</h4>
                                         <div className="flex flex-wrap gap-2">
-                                            {property.interiorFeatures.map((f, i) => <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">{f}</Badge>)}
+                                            {property.interiorFeatures.map((f, i) => (
+                                                <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">
+                                                    {f[language as keyof LocalizedString] || f.fa}
+                                                </Badge>
+                                            ))}
                                         </div>
                                     </div>
                                 )}
@@ -327,7 +329,11 @@ export default function PropertyDetailPage() {
                                     <div className="space-y-3">
                                         <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Waves className="h-4 w-4" /> {t('add_property_form.feature_sections.view')}</h4>
                                         <div className="flex flex-wrap gap-2">
-                                            {property.viewFeatures.map((f, i) => <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">{f}</Badge>)}
+                                            {property.viewFeatures.map((f, i) => (
+                                                <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">
+                                                    {f[language as keyof LocalizedString] || f.fa}
+                                                </Badge>
+                                            ))}
                                         </div>
                                     </div>
                                 )}
@@ -335,7 +341,11 @@ export default function PropertyDetailPage() {
                                     <div className="space-y-3 md:col-span-2">
                                         <h4 className="font-bold text-sm text-primary uppercase flex items-center gap-2"><Trees className="h-4 w-4" /> {t('add_property_form.feature_sections.exterior')}</h4>
                                         <div className="flex flex-wrap gap-2">
-                                            {property.exteriorFeatures.map((f, i) => <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">{f}</Badge>)}
+                                            {property.exteriorFeatures.map((f, i) => (
+                                                <Badge key={i} variant="secondary" className="bg-white border-muted shadow-sm">
+                                                    {f[language as keyof LocalizedString] || f.fa}
+                                                </Badge>
+                                            ))}
                                         </div>
                                     </div>
                                 )}
