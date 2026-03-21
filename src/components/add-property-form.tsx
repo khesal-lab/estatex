@@ -27,7 +27,7 @@ import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import type { Property } from '@/lib/property-data';
+import type { Property, LocalizedString } from '@/lib/property-data';
 
 type ImageFile = {
   file: File;
@@ -274,12 +274,12 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
     });
   };
 
-  const toggleFeature = (feature: string) => {
+  const toggleFeature = (featureFa: string) => {
     const newSet = new Set(excludedFeatures);
-    if (newSet.has(feature)) {
-      newSet.delete(feature);
+    if (newSet.has(featureFa)) {
+      newSet.delete(featureFa);
     } else {
-      newSet.add(feature);
+      newSet.add(featureFa);
     }
     setExcludedFeatures(newSet);
   };
@@ -299,9 +299,10 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       const embedText = `${reviewData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress}`;
       const embedding = await generateEmbedding(embedText);
 
-      const finalInterior = reviewData.features.interior.filter((f: string) => !excludedFeatures.has(f));
-      const finalExterior = reviewData.features.exterior.filter((f: string) => !excludedFeatures.has(f));
-      const finalView = reviewData.features.view.filter((f: string) => !excludedFeatures.has(f));
+      // Filter localized feature objects by their Farsi name as key
+      const finalInterior = reviewData.features.interior.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
+      const finalExterior = reviewData.features.exterior.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
+      const finalView = reviewData.features.view.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
 
       const propertyData = {
         userId: user.uid,
@@ -635,8 +636,9 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                       <Label className="text-xs font-black text-primary uppercase tracking-widest">{t(`add_property_form.feature_sections.${type}`)}</Label>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {reviewData.features[type].map((f: string, i: number) => {
-                        const isExcluded = excludedFeatures.has(f);
+                      {reviewData.features[type].map((f: LocalizedString, i: number) => {
+                        const isExcluded = excludedFeatures.has(f.fa);
+                        const label = f[language as keyof LocalizedString] || f.fa;
                         return (
                           <Badge 
                             key={i} 
@@ -645,9 +647,9 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                               "px-4 py-1.5 cursor-pointer transition-all gap-2 text-sm",
                               isExcluded ? "opacity-50 line-through grayscale" : "bg-background border shadow-sm"
                             )}
-                            onClick={() => toggleFeature(f)}
+                            onClick={() => toggleFeature(f.fa)}
                           >
-                            {f}
+                            {label}
                             {isExcluded ? <PlusCircle className="h-3 w-3" /> : <X className="h-3 w-3" />}
                           </Badge>
                         );
