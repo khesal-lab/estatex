@@ -189,6 +189,14 @@
     "location_detected": "موقعیت شناسایی شده",
     "location_not_found": "موقعیت مشخص نشده"
   },
+  "property_chat": {
+    "title": "دستیار هوشمند املاک",
+    "description": "سوالات خود را در مورد این ملک بپرسید",
+    "no_questions": "هنوز سوالی نپرسیده‌اید.",
+    "placeholder": "سوال خود را بپرسید...",
+    "thinking": "در حال بررسی...",
+    "error": "خطا در ارتباط با هوش مصنوعی."
+  },
   "add_property_form": {
     "modern_title": "آگهی جدید",
     "modern_subtitle": "فقط در مورد ملک خود بگویید. هوش مصنوعی بقیه کارها را انجام می‌دهد.",
@@ -201,10 +209,10 @@
     "story_label": "داستان ملک",
     "voice_input_start": "ثبت صوتی مشخصات",
     "voice_input_stop": "توقف ضبط",
-    "voice_input_recorded": "صدا ضبط شد",
+    "voice_input_recorded": "صدا ثبت شد",
     "voice_ready": "فایل صوتی آماده است",
     "voice_ready_desc": "هوش مصنوعی صدای شما را تحلیل خواهد کرد.",
-    "voice_listening": "در حال شنیدن صدای شما...",
+    "voice_listening": "ارسال یک پیام صوتی برای ثبت تمام جزئیات ملک کافی است",
     "analyze_button": "تحلیل و بررسی هوشمند",
     "ai_reading": "در حال پردازش هوشمند...",
     "review_title": "بازبینی و تایید",
@@ -222,6 +230,7 @@
     "loan_suitable_label": "قابلیت دریافت وام",
     "trade_in_label": "قابلیت معاوضه",
     "button_write_instead": "می‌خواهم بنویسم",
+    "manual_location": "موقعیت انتخاب شده توسط کاربر",
     "feature_sections": {
       "interior": "ویژگی‌های داخلی",
       "exterior": "ویژگی‌های خارجی و مشاعات",

@@ -189,6 +189,14 @@
     "location_detected": "Location Detected",
     "location_not_found": "Location not specified"
   },
+  "property_chat": {
+    "title": "AI Real Estate Assistant",
+    "description": "Ask questions about this specific property",
+    "no_questions": "No questions asked yet.",
+    "placeholder": "Ask your question...",
+    "thinking": "Analyzing...",
+    "error": "AI chat error."
+  },
   "add_property_form": {
     "modern_title": "New Listing",
     "modern_subtitle": "Just tell us about your property. AI handles the rest.",
@@ -202,7 +210,7 @@
     "voice_input_start": "Describe by Voice",
     "voice_input_stop": "Stop",
     "voice_input_recorded": "Voice recorded",
-    "voice_listening": "Listening to your story...",
+    "voice_listening": "Just record a voice message to describe all details",
     "voice_ready": "Audio file ready",
     "voice_ready_desc": "AI will analyze your description.",
     "analyze_button": "Smart Analysis & Review",
@@ -222,6 +230,7 @@
     "loan_suitable_label": "Suitable for Loan",
     "trade_in_label": "Trade-in available",
     "button_write_instead": "I want to write",
+    "manual_location": "Manually selected location",
     "feature_sections": {
       "interior": "Interior Features",
       "exterior": "Exterior & Shared Facilities",

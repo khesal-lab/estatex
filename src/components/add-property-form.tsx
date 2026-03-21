@@ -268,7 +268,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         ...reviewData.location,
         lat: e.lngLat.lat,
         lng: e.lngLat.lng,
-        address: "Manually selected location"
+        address: t('add_property_form.manual_location')
       }
     });
   };

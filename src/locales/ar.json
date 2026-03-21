@@ -189,8 +189,16 @@
     "location_detected": "تم اكتشاف الموقع",
     "location_not_found": "الموقع غير محدد"
   },
+  "property_chat": {
+    "title": "مساعد العقارات الذكي",
+    "description": "اسأل أي سؤال حول هذا العقار",
+    "no_questions": "لم يتم طرح أي أسئلة بعد.",
+    "placeholder": "اطرح سؤالك هنا...",
+    "thinking": "جاري التحليل...",
+    "error": "خطأ في الدردشة الذكية."
+  },
   "add_property_form": {
-    "modern_title": "إعلان جديد",
+    "modern_title": "إعلان جدید",
     "modern_subtitle": "فقط أخبرنا عن عقارك. سيتولى الذكاء الاصطناعي الباقي.",
     "unauthorized_card_title": "يرجى تسجيل الدخول لإضافة عقار جديد",
     "placeholder_description": "وصف العقار (مثلاً: شقة من 3 غرف نوم مع إضاءة طبيعية رائعة وموقف سيارات خاص)",
@@ -202,7 +210,7 @@
     "voice_input_start": "وصف صوتی",
     "voice_input_stop": "توقف",
     "voice_input_recorded": "تم تسجيل الصوت",
-    "voice_listening": "جاري الاستماع لقصتك...",
+    "voice_listening": "ارسال یک پیام صوتی برای ثبت تمام جزئیات ملک کافی است",
     "voice_ready": "الملف الصوتي جاهز",
     "voice_ready_desc": "سيحلل الذكاء الاصطناعي وصفك.",
     "analyze_button": "التحليل والمراجعة الذكية",
@@ -222,6 +230,7 @@
     "loan_suitable_label": "مناسب للقرض",
     "trade_in_label": "متاح للمقايضة",
     "button_write_instead": "أريد أن أكتب",
+    "manual_location": "الموقع المختار يدوياً",
     "feature_sections": {
       "interior": "المميزات الداخلية",
       "exterior": "المميزات الخارجية والمرافق",

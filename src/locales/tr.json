@@ -189,6 +189,14 @@
     "location_detected": "Konum Algılandı",
     "location_not_found": "Konum belirtilmedi"
   },
+  "property_chat": {
+    "title": "Yapay Zeka Emlak Asistanı",
+    "description": "Bu mülk hakkında soru sorun",
+    "no_questions": "Henüz soru sorulmadı.",
+    "placeholder": "Sorunuzu yazın...",
+    "thinking": "Analiz ediliyor...",
+    "error": "Yapay zeka hatası."
+  },
   "add_property_form": {
     "modern_title": "Yeni İlan",
     "modern_subtitle": "Sadece mülkünüzü anlatın. Yapay zeka gerisini halleder.",
@@ -202,7 +210,7 @@
     "voice_input_start": "Sesli Anlatım",
     "voice_input_stop": "Durdur",
     "voice_input_recorded": "Ses kaydedildi",
-    "voice_listening": "Hikayenizi dinliyorum...",
+    "voice_listening": "İlanın tüm ayrıntılarını kaydetmek için sesli mesaj göndermeniz yeterlidir",
     "voice_ready": "Ses dosyası hazır",
     "voice_ready_desc": "AI açıklamanızı analiz edecek.",
     "analyze_button": "Akıllı Analiz ve İnceleme",
@@ -222,6 +230,7 @@
     "loan_suitable_label": "Krediye Uygun",
     "trade_in_label": "Takaslı",
     "button_write_instead": "Yazmak istiyorum",
+    "manual_location": "Manuel olarak seçilen konum",
     "feature_sections": {
       "interior": "İç Özellikler",
       "exterior": "Dış Özellikler & Ortak Alanlar",

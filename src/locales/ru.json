@@ -189,6 +189,14 @@
     "location_detected": "Местоположение определено",
     "location_not_found": "Местоположение не указано"
   },
+  "property_chat": {
+    "title": "ИИ Помощник по недвижимости",
+    "description": "Задайте вопрос об этом объекте",
+    "no_questions": "Вопросов пока нет.",
+    "placeholder": "Введите ваш вопрос...",
+    "thinking": "Анализирую...",
+    "error": "Ошибка ИИ-чата."
+  },
   "add_property_form": {
     "modern_title": "Новое объявление",
     "modern_subtitle": "Просто расскажите о своем объекте. ИИ сделает остальное.",
@@ -202,7 +210,7 @@
     "voice_input_start": "Описать голосом",
     "voice_input_stop": "Стоп",
     "voice_input_recorded": "Голос записан",
-    "voice_listening": "Слушаю вашу историю...",
+    "voice_listening": "Просто запишите голосовое сообщение, чтобы сохранить все детали объявления",
     "voice_ready": "Аудиофайл готов",
     "voice_ready_desc": "ИИ проанализирует ваше описание.",
     "analyze_button": "Умный анализ и проверка",
@@ -222,6 +230,7 @@
     "loan_suitable_label": "Подходит для кредита",
     "trade_in_label": "Доступен обмен",
     "button_write_instead": "Я хочу написать",
+    "manual_location": "Местоположение выбрано вручную",
     "feature_sections": {
       "interior": "Внутренние особенности",
       "exterior": "Внешние и общие удобства",
