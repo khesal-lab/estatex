@@ -226,6 +226,9 @@
     "section_title_basic": "Basic Info",
     "section_title_details": "Technical Details",
     "section_title_pricing": "Pricing & Terms",
+    "spec_labels": {
+      "size": "Total Size"
+    },
     "photos_label": "Photos",
     "photos_upload_prompt": "Click or drag to upload photos",
     "photos_limit_hint": "Up to 15 high-quality images",

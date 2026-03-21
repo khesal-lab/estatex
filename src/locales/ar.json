@@ -226,6 +226,9 @@
     "section_title_basic": "المعلومات الأساسية",
     "section_title_details": "التفاصيل الفنية",
     "section_title_pricing": "الأسعار والشروط",
+    "spec_labels": {
+      "size": "المساحة الإجمالية"
+    },
     "photos_label": "صور العقار",
     "photos_upload_prompt": "انقر أو اسحب لرفع الصور",
     "photos_limit_hint": "حتى ١٥ صورة بجودة عالية",
@@ -244,12 +247,12 @@
     "review_publish_button": "نشر الإعلان",
     "review_uploading_hint": "جاري رفع الصور...",
     "missing_info_alert_title": "تحسين تفاصيل الإعلان",
-    "missing_info_alert_desc": "لم يكتشف الذكاء الاصطناعي بعض التفاصيل. يرجى ملء الحقول المحددة.",
+    "missing_info_alert_desc": "لم يكتشف الذكاء الاصطناعي برخی از التفاصيل. يرجى ملء الحقول المحددة.",
     "select_placeholder": "اختر...",
     "address_detected_label": "العنوان المكتشف",
     "no_features_found": "لم يتم العثور على ميزات محددة",
     "loan_suitable_label": "مناسب للقرض",
-    "trade_in_label": "متاح للمقايضة",
+    "trade_in_label": "متاح للمقایضة",
     "button_write_instead": "أريد أن أكتب",
     "button_change_images": "تغيير الصور ({count})",
     "manual_location": "الموقع المختار يدوياً",
@@ -285,7 +288,7 @@
       "yerden_isitma": "تدفئة تحت الأرضية",
       "klima": "تكييف هواء",
       "dogalgaz_sobasi": "موقد غاز",
-      "gunes_enerجisi": "طاقة شمسية",
+      "gunes_enerجیسی": "طاقة شمسية",
       "isi_pompasi": "مضخة حرارية"
     },
     "occupancy_options": {

@@ -225,6 +225,9 @@
     "section_title_basic": "Основная информация",
     "section_title_details": "Технические детали",
     "section_title_pricing": "Цена и условия",
+    "spec_labels": {
+      "size": "Общая площадь"
+    },
     "photos_label": "Фотографии",
     "photos_upload_prompt": "Нажмите или перетащите для загрузки",
     "photos_limit_hint": "До 15 качественных изображений",
@@ -284,7 +287,7 @@
       "yerden_isitma": "Теплый пол",
       "klima": "Кондиционер",
       "dogalgaz_sobasi": "Газовая печь",
-      "gunes_enerjisi": "Солнечная",
+      "gunes_enerجیسی": "Солнечная",
       "isi_pompasi": "Тепловой насос"
     },
     "occupancy_options": {

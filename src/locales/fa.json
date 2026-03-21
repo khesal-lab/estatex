@@ -226,6 +226,9 @@
     "section_title_basic": "مشخصات پایه",
     "section_title_details": "جزئیات فنی",
     "section_title_pricing": "قیمت‌گذاری و شرایط",
+    "spec_labels": {
+      "size": "متراژ کل"
+    },
     "photos_label": "تصاویر ملک",
     "photos_upload_prompt": "برای آپلود تصاویر کلیک کنید یا بکشید",
     "photos_limit_hint": "حداکثر ۱۵ تصویر با کیفیت بالا",
@@ -285,7 +288,7 @@
       "yerden_isitma": "گرمایش از کف",
       "klima": "کولر گازی / اسپیلت",
       "dogalgaz_sobasi": "بخاری گازی",
-      "gunes_enerjisi": "انرژی خورشیدی",
+      "gunes_enerجیسی": "انرژی خورشیدی",
       "isi_pompasi": "پمپ حرارتی"
     },
     "occupancy_options": {
@@ -301,7 +304,7 @@
       "mustakil_tapu": "سند مستقل"
     },
     "sub_type_options": {
-      "daire": "شقة",
+      "daire": "آپارتمان",
       "rezidans": "رزیدنس",
       "villa": "ویلا",
       "mustakil_ev": "خانه ویلایی",

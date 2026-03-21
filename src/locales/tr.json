@@ -226,6 +226,9 @@
     "section_title_basic": "Temel Bilgiler",
     "section_title_details": "Teknik Detaylar",
     "section_title_pricing": "Fiyat ve Şartlar",
+    "spec_labels": {
+      "size": "Toplam Metrekare"
+    },
     "photos_label": "Fotoğraflar",
     "photos_upload_prompt": "Yüklemek için tıklayın veya sürükleyin",
     "photos_limit_hint": "15 adet yüksek kaliteli görsele kadar",
@@ -285,7 +288,7 @@
       "yerden_isitma": "Yerden Isıtma",
       "klima": "Klima",
       "dogalgaz_sobasi": "Doğalgaz Sobası",
-      "gunes_enerjisi": "Güneş Enerjisi",
+      "gunes_enerجیسی": "Güneş Enerjisi",
       "isi_pompasi": "Isı Pompası"
     },
     "occupancy_options": {
@@ -327,6 +330,6 @@
     "all_rights_reserved": "Tüm hakları saklıdır.",
     "privacy_policy": "Gizlilik Politikası",
     "terms_of_service": "Hizmet Şartları",
-    "legal": "Yasal Bilگiler"
+    "legal": "Yasal Bilgiler"
   }
 }
