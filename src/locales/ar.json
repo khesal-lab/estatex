@@ -48,6 +48,20 @@
     "rejected": "مرفوض",
     "status_label": "الحالة"
   },
+  "visits": {
+    "status_pending": "قيد الانتظار",
+    "status_confirmed": "تم التأكيد",
+    "status_rejected": "مرفوض",
+    "status_cancelled": "ملغي",
+    "request_success_title": "تم تقديم طلب الزيارة بنجاح.",
+    "request_error_title": "خطأ في تقديم طلب الزيارة.",
+    "update_success_title": "تم تحديث حالة الزيارة.",
+    "update_error_title": "خطأ في تحديث حالة الزيارة.",
+    "cancel_success_title": "تم إلغاء طلب الزيارة.",
+    "cancel_error_title": "خطأ في إلغاء الطلب.",
+    "cancel_dialog_title": "إلغاء طلب الزيارة",
+    "cancel_dialog_desc": "هل أنت متأكد أنك تريد إلغاء طلب الزيارة هذا؟"
+  },
   "header": {
     "open_menu": "فتح القائمة",
     "menu": {
@@ -117,7 +131,7 @@
     "delete_success_title": "تم حذف القائمة بنجاح.",
     "delete_error_title": "خطأ في حذف القائمة",
     "delete_error_description": "حدثت مشكلة. يرجى المحاولة مرة أخرى.",
-    "avatar_change": "تغيير",
+    "avatar_change": "تغییر",
     "avatar_success_title": "تم تحديث صورة الملف الشخصي بنجاح!",
     "avatar_error_title": "خطأ في تحديث الصورة",
     "avatar_error_type": "يُسمح بملفات الصور فقط.",
@@ -198,8 +212,8 @@
     "error": "خطأ في الدردشة الذكية."
   },
   "add_property_form": {
-    "modern_title": "إعلان جديد",
-    "modern_subtitle": "فقط أخبرنا عن عقارك. سيتولى الذكاء الاصطناعي الباقي.",
+    "modern_title": "إعلان جدید",
+    "modern_subtitle": "فقط أخبرنا عن عقارك. سیتولى الذکاء الاصطناعي الباقي.",
     "unauthorized_card_title": "يرجى تسجيل الدخول لإضافة عقار جديد",
     "placeholder_description": "وصف العقار (مثلاً: شقة من 3 غرف نوم)",
     "label_description": "الوصف",

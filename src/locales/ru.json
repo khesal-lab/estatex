@@ -48,6 +48,20 @@
     "rejected": "Отклонено",
     "status_label": "Статус"
   },
+  "visits": {
+    "status_pending": "В ожидании",
+    "status_confirmed": "Подтверждено",
+    "status_rejected": "Отклонено",
+    "status_cancelled": "Отменено",
+    "request_success_title": "Запрос на просмотр успешно отправлен.",
+    "request_error_title": "Ошибка при отправке запроса.",
+    "update_success_title": "Статус просмотра обновлен.",
+    "update_error_title": "Ошибка при обновлении статуса.",
+    "cancel_success_title": "Запрос на просмотр отменен.",
+    "cancel_error_title": "Ошибка при отмене запроса.",
+    "cancel_dialog_title": "Отмена запроса",
+    "cancel_dialog_desc": "Вы уверены, что хотите отменить этот запрос на просмотр?"
+  },
   "header": {
     "open_menu": "Открыть меню",
     "menu": {

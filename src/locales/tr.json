@@ -48,6 +48,20 @@
     "rejected": "Reddedildi",
     "status_label": "Durum"
   },
+  "visits": {
+    "status_pending": "Beklemede",
+    "status_confirmed": "Onaylandı",
+    "status_rejected": "Reddedildi",
+    "status_cancelled": "İptal Edildi",
+    "request_success_title": "Ziyaret talebi başarıyla oluşturuldu.",
+    "request_error_title": "Ziyaret talebi oluşturulurken hata.",
+    "update_success_title": "Ziyaret durumu güncellendi.",
+    "update_error_title": "Ziyaret durumu güncellenirken hata.",
+    "cancel_success_title": "Ziyaret talebi iptal edildi.",
+    "cancel_error_title": "Talep iptal edilirken hata.",
+    "cancel_dialog_title": "Ziyaret Talebini İptal Et",
+    "cancel_dialog_desc": "Bu ziyaret talebini iptal etmek istediğinizden emin misiniz?"
+  },
   "header": {
     "open_menu": "Menüyü aç",
     "menu": {

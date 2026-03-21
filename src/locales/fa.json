@@ -48,6 +48,20 @@
     "rejected": "رد شده",
     "status_label": "وضعیت"
   },
+  "visits": {
+    "status_pending": "در انتظار",
+    "status_confirmed": "تایید شده",
+    "status_rejected": "رد شده",
+    "status_cancelled": "لغو شده",
+    "request_success_title": "درخواست بازدید با موفقیت ثبت شد.",
+    "request_error_title": "خطا در ثبت درخواست بازدید.",
+    "update_success_title": "وضعیت بازدید به‌روزرسانی شد.",
+    "update_error_title": "خطا در به‌روزرسانی وضعیت.",
+    "cancel_success_title": "درخواست بازدید لغو شد.",
+    "cancel_error_title": "خطا در لغو درخواست.",
+    "cancel_dialog_title": "لغو درخواست بازدید",
+    "cancel_dialog_desc": "آیا از لغو این درخواست بازدید اطمینان دارید؟"
+  },
   "header": {
     "open_menu": "باز کردن منو",
     "menu": {

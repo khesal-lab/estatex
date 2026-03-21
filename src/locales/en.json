@@ -48,6 +48,20 @@
     "rejected": "Rejected",
     "status_label": "Status"
   },
+  "visits": {
+    "status_pending": "Pending",
+    "status_confirmed": "Confirmed",
+    "status_rejected": "Rejected",
+    "status_cancelled": "Cancelled",
+    "request_success_title": "Visit request submitted successfully.",
+    "request_error_title": "Error submitting visit request.",
+    "update_success_title": "Visit status updated.",
+    "update_error_title": "Error updating visit status.",
+    "cancel_success_title": "Visit request cancelled.",
+    "cancel_error_title": "Error cancelling request.",
+    "cancel_dialog_title": "Cancel Visit Request",
+    "cancel_dialog_desc": "Are you sure you want to cancel this visit request?"
+  },
   "header": {
     "open_menu": "Open menu",
     "menu": {
