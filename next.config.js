@@ -33,6 +33,12 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'media.makanx.com',
+        port: '',
+        pathname: '/**',
+      },
       // Add your R2 public URL hostname here
       {
         protocol: 'https',
