@@ -270,6 +270,7 @@
     "button_write_instead": "I want to type",
     "button_change_images": "Change images ({count})",
     "manual_location": "Manually selected location",
+    "cover_image": "Cover Image",
     "success_card_title": "Listing Created!",
     "success_card_desc": "Your listing will be visible after final approval.",
     "success_card_add_new": "Add Another",

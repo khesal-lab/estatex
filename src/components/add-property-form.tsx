@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
@@ -558,10 +559,10 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                   </div>
                   <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('deedStatus') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                     <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_deed_status')}</Label>
-                    <Select value={reviewData.occupancyStatus || ''} onValueChange={v => setReviewData({...reviewData, occupancyStatus: v})}>
+                    <Select value={reviewData.deedStatus || ''} onValueChange={v => setReviewData({...reviewData, deedStatus: v})}>
                       <SelectTrigger><SelectValue placeholder={t('add_property_form.select_placeholder')} /></SelectTrigger>
                       <SelectContent>
-                        {OCCUPANCY_STATUSES.map(o => <SelectItem key={o} value={o}>{t(`add_property_form.occupancy_options.${o}`)}</SelectItem>)}
+                        {DEED_STATUSES.map(d => <SelectItem key={d} value={d}>{t(`add_property_form.deed_options.${d}`)}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -602,24 +603,37 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
               {(newImages.length > 0 || (isEdit && propertyToEdit?.imageUrls?.length > 0)) && (
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 mt-4">
                   {isEdit && propertyToEdit?.imageUrls?.map((url, i) => (
-                    <div key={`existing-${i}`} className="relative aspect-square rounded-xl overflow-hidden border shadow-sm opacity-70">
+                    <div key={`existing-${i}`} className="relative aspect-square rounded-xl overflow-hidden border shadow-sm group">
                       <Image src={url} alt="existing" fill className="object-cover" />
+                      {i === 0 && (
+                        <Badge className="absolute top-1 start-1 bg-primary text-white shadow-lg border-primary/20 scale-75 origin-top-left">
+                          {t('add_property_form.cover_image')}
+                        </Badge>
+                      )}
                       <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
                         <CheckCircle2 className="text-white h-6 w-6" />
                       </div>
                     </div>
                   ))}
-                  {newImages.map((img, i) => (
-                    <div key={`new-${i}`} className="relative aspect-square rounded-xl overflow-hidden group border shadow-sm">
-                      <Image src={img.preview} alt="preview" fill className="object-cover" />
-                      <button 
-                        onClick={(e) => { e.stopPropagation(); handleRemoveImage(i); }}
-                        className="absolute top-1 right-1 bg-destructive text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    </div>
-                  ))}
+                  {newImages.map((img, i) => {
+                    const isCover = !isEdit ? (i === 0) : (propertyToEdit?.imageUrls?.length === 0 && i === 0);
+                    return (
+                      <div key={`new-${i}`} className="relative aspect-square rounded-xl overflow-hidden group border shadow-sm">
+                        <Image src={img.preview} alt="preview" fill className="object-cover" />
+                        {isCover && (
+                          <Badge className="absolute top-1 start-1 bg-primary text-white shadow-lg border-primary/20 scale-75 origin-top-left">
+                            {t('add_property_form.cover_image')}
+                          </Badge>
+                        )}
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); handleRemoveImage(i); }}
+                          className="absolute top-1 right-1 bg-destructive text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -864,6 +878,11 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                     {newImages.map((img, i) => (
                       <div key={i} className="relative aspect-square rounded-xl overflow-hidden group border shadow-sm">
                         <Image src={img.preview} alt="preview" fill className="object-cover" />
+                        {i === 0 && (
+                          <Badge className="absolute top-1 start-1 bg-primary text-white shadow-lg border-primary/20 scale-75 origin-top-left">
+                            {t('add_property_form.cover_image')}
+                          </Badge>
+                        )}
                         <button 
                           onClick={(e) => { e.stopPropagation(); handleRemoveImage(i); }}
                           className="absolute top-1 right-1 bg-destructive text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"

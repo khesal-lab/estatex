@@ -269,6 +269,7 @@
     "button_write_instead": "Я хочу напечатать",
     "button_change_images": "Изменить фото ({count})",
     "manual_location": "Выбрано вручную",
+    "cover_image": "Главное фото",
     "success_card_title": "Создано!",
     "success_card_desc": "Объявление появится после проверки.",
     "success_card_add_new": "Добавить еще",
@@ -300,7 +301,7 @@
       "merkezi": "Центральное",
       "yerden_isitma": "Теплый пол",
       "klima": "Кондиционер",
-      "dogalgaz_sobasi": "Газовая печь",
+      "dogalgاز_sobasi": "Газовая печь",
       "gunes_enerجیسی": "Солнечная",
       "isi_pompasi": "Тепловой насос"
     },

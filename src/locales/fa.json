@@ -270,6 +270,7 @@
     "button_write_instead": "می‌خواهم تایپ کنم",
     "button_change_images": "تغییر تصاویر ({count} عدد)",
     "manual_location": "موقعیت انتخاب شده دستی",
+    "cover_image": "تصویر اصلی",
     "success_card_title": "آگهی با موفقیت ثبت شد!",
     "success_card_desc": "آگهی شما پس از تایید نهایی در سایت نمایش داده خواهد شد.",
     "success_card_add_new": "ثبت آگهی دیگر",
@@ -301,7 +302,7 @@
       "merkezi": "مرکزی",
       "yerden_isitma": "گرمایش از کف",
       "klima": "کولر گازی / اسپیلت",
-      "dogalgaz_sobasi": "بخاری گازی",
+      "dogalgاز_sobasi": "بخاری گازی",
       "gunes_enerجیسی": "انرژی خورشیدی",
       "isi_pompasi": "پمپ حرارتی"
     },

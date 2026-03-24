@@ -270,6 +270,7 @@
     "button_write_instead": "Yazmak istiyorum",
     "button_change_images": "Görselleri değiştir ({count})",
     "manual_location": "Manuel seçilen konum",
+    "cover_image": "Kapak Fotoğrafı",
     "success_card_title": "İlan Oluşturuldu!",
     "success_card_desc": "İlanınız onaydan sonra yayına alınacaktır.",
     "success_card_add_new": "Yeni Ekle",
