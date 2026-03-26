@@ -132,7 +132,7 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
 
 function parseEmbedding(emb: any): number[] {
   if (!emb) return [];
-  if (typeof mb === 'string') return emb.split(',').map(Number);
+  if (typeof emb === 'string') return emb.split(',').map(Number);
   if (Array.isArray(emb)) return emb;
   return [];
 }
@@ -237,9 +237,11 @@ export default function PropertyDetailPage() {
     { icon: Check, label: t('property_detail.furnished'), value: property.isFurnished ? t('yes') : t('no') },
   ];
 
+  // Price generation with fallback to avoidcurrencies.null
+  const currencyKey = property.currency && property.currency !== 'null' ? property.currency : 'toman';
   const priceStr = property.transactionType === 'rent' 
-    ? `${new Intl.NumberFormat(locale).format(property.rentPrice || 0)} ${t(`currencies.${property.currency}`)} / ${t('property_card.monthly')}`
-    : `${new Intl.NumberFormat(locale).format(property.price || 0)} ${t(`currencies.${property.currency}`)}`;
+    ? `${new Intl.NumberFormat(locale).format(property.rentPrice || 0)} ${t(`currencies.${currencyKey}`)} / ${t('property_card.monthly')}`
+    : `${new Intl.NumberFormat(locale).format(property.price || 0)} ${t(`currencies.${currencyKey}`)}`;
 
   const locationText = property.location?.address === MANUAL_LOCATION_TOKEN 
     ? t('add_property_form.manual_location') 

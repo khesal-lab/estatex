@@ -109,16 +109,20 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
     ? property.imageUrls[0] 
     : 'https://placehold.co/600x400?text=No+Image';
 
+  // Enhanced price formatting logic to avoid "0 currencies.null"
   let formattedPrice: string;
+  const currencyKey = property.currency && property.currency !== 'null' ? property.currency : 'toman';
+  const currencySymbol = t(`currencies.${currencyKey}`);
+
   if (property.transactionType === 'rent') {
     const rentPrice = property.rentPrice || 0;
     formattedPrice = rentPrice > 0 
-      ? `${new Intl.NumberFormat(locale).format(rentPrice)} ${t(`currencies.${property.currency || 'toman'}`)} / ${t('property_card.monthly')}`
+      ? `${new Intl.NumberFormat(locale).format(rentPrice)} ${currencySymbol} / ${t('property_card.monthly')}`
       : t('property_card.negotiable');
   } else { 
     const salePrice = property.price || 0;
     formattedPrice = salePrice > 0
-      ? `${new Intl.NumberFormat(locale).format(salePrice)} ${t(`currencies.${property.currency || 'toman'}`)}`
+      ? `${new Intl.NumberFormat(locale).format(salePrice)} ${currencySymbol}`
       : t('property_card.negotiable');
   }
   

@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "خانه",
@@ -237,6 +236,8 @@
     "label_deed_status": "وضعیت سند",
     "label_is_furnished": "مبله است",
     "label_map_location": "موقعیت روی نقشه",
+    "label_mandatory_warning": "پر کردن فیلدهای ستاره‌دار اجباری است.",
+    "mandatory_label": "اجباری",
     "section_title_basic": "مشخصات پایه",
     "section_title_details": "جزئیات فنی",
     "section_title_pricing": "قیمت‌گذاری و شرایط",
@@ -262,6 +263,7 @@
     "review_uploading_hint": "در حال آپلود تصاویر...",
     "missing_info_alert_title": "بهینه‌سازی جزئیات آگهی",
     "missing_info_alert_desc": "هوش مصنوعی برخی از مشخصات فنی را در توضیحات شما نیافت. برای جلب اعتماد بیشتر مشتریان، لطفاً موارد هایلایت شده را تکمیل کنید.",
+    "error_price_mandatory": "وارد کردن قیمت اجباری است. لطفاً مبلغ را در کادر مربوطه وارد کنید.",
     "select_placeholder": "انتخاب کنید...",
     "address_detected_label": "آدرس شناسایی شده",
     "no_features_found": "ویژگی خاصی یافت نشد",
@@ -313,7 +315,7 @@
     },
     "deed_options": {
       "kat_mulkiyeti": "سند قطعی (Kat Mülkiyeti)",
-      "kat_irtifaki": "سند در دست ساخت (Kat İrtifakı)",
+      "kat_irtifaki": "سند در دست ساخت (Kat İrtifakى)",
       "arsa_tapulu": "سند زمین",
       "hisseli_tapu": "سند سهمی",
       "mustakil_tapu": "سند مستقل"

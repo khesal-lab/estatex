@@ -35,7 +35,7 @@ type ImageFile = {
 }
 
 const ROOM_LAYOUTS = ['1+0', '1+1', '2+1', '2+2', '3+1', '3+2', '4+1', '4+2', '5+1', '5+2', '6+1', '6+2', '7+1', '7+2'];
-const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgaz_sobasi', 'gunes_enerjisi', 'isi_pompasi'];
+const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgaz_sobasi', 'gunes_enerجیسی', 'isi_pompasi'];
 const OCCUPANCY_STATUSES = ['bos', 'kiracili', 'mulk_sahibi'];
 const DEED_STATUSES = ['kat_mulkiyeti', 'kat_irtifaki', 'arsa_tapulu', 'hisseli_tapu', 'mustakil_tapu'];
 const CURRENCIES = ['toman', 'lira', 'usd', 'eur', 'aed', 'rub'];
@@ -87,7 +87,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         price: propertyToEdit.price,
         rentPrice: propertyToEdit.rentPrice,
         deposit: propertyToEdit.deposit,
-        currency: propertyToEdit.currency,
+        currency: propertyToEdit.currency || 'toman',
         size: propertyToEdit.size,
         netSize: propertyToEdit.netSize,
         bedrooms: propertyToEdit.bedrooms,
@@ -158,7 +158,8 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         title: analysisResult.title,
         description: analysisResult.description,
         summary: analysisResult.summary,
-        analysis: analysisResult.analysis
+        analysis: analysisResult.analysis,
+        currency: analysisResult.specs.currency || 'toman'
       });
       setExcludedFeatures(new Set());
     }
@@ -293,6 +294,18 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
 
   const handlePublish = async () => {
     if (!reviewData || !user) return;
+    
+    // Validate price - it's mandatory
+    const priceVal = Number(reviewData.price);
+    if (!priceVal || isNaN(priceVal) || priceVal <= 0) {
+      toast({ 
+        variant: "destructive", 
+        title: t('add_property_form.error_validation_title'), 
+        description: t('add_property_form.error_price_mandatory') || "Please enter a valid price."
+      });
+      return;
+    }
+
     setIsPublishing(true);
     try {
       const uploadPromises = newImages.map(img => uploadFile(img.file));
@@ -327,10 +340,10 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         embedding: embedding.join(','),
         transactionType: reviewData.transactionType,
         propertyType: reviewData.category.sub,
-        price: Number(reviewData.price) || 0,
-        rentPrice: reviewData.transactionType === 'rent' ? Number(reviewData.price) : 0,
+        price: priceVal,
+        rentPrice: reviewData.transactionType === 'rent' ? priceVal : 0,
         deposit: Number(reviewData.deposit) || 0,
-        currency: reviewData.currency,
+        currency: reviewData.currency || 'toman',
         size: Number(reviewData.size) || 0,
         netSize: Number(reviewData.netSize) || null,
         bedrooms: bedroomsFromLayout !== null && !isNaN(bedroomsFromLayout) ? bedroomsFromLayout : (Number(reviewData.bedrooms) || 0),
@@ -408,6 +421,8 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
 
   if (analysisResult && reviewData) {
     const isMissingCritical = analysisResult.missingFields.length > 0;
+    const isPriceMissing = !reviewData.price || isNaN(Number(reviewData.price)) || Number(reviewData.price) <= 0;
+    
     const subTypes = PROPERTY_SUB_TYPES[reviewData.category.main] || [];
     const mapInitialViewState = (reviewData.location && reviewData.location.lat !== 0) 
       ? { longitude: reviewData.location.lng, latitude: reviewData.location.lat, zoom: 13 }
@@ -419,12 +434,12 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
 
     return (
       <div className="space-y-6 max-w-5xl mx-auto pb-40">
-        {isMissingCritical && (
+        {(isMissingCritical || isPriceMissing) && (
           <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 sticky top-20 z-30 backdrop-blur-md">
             <AlertTriangle className="h-5 w-5" />
             <AlertTitle className="font-bold">{t('add_property_form.missing_info_alert_title')}</AlertTitle>
             <AlertDescription className="text-xs">
-              {t('add_property_form.missing_info_alert_desc')}
+              {isPriceMissing ? (t('add_property_form.error_price_mandatory') || "Price is mandatory. Please fill it below.") : t('add_property_form.missing_info_alert_desc')}
             </AlertDescription>
           </Alert>
         )}
@@ -538,18 +553,30 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
               </CardContent>
             </Card>
 
-            <Card className="shadow-xl border-primary/10">
-              <CardHeader className="bg-primary/5 py-4">
-                <CardTitle className="text-lg flex items-center gap-2"><Coins className="h-5 w-5 text-primary" /> {t('add_property_form.section_title_pricing')}</CardTitle>
+            <Card className={cn("shadow-xl border-primary/10 transition-all", isPriceMissing && "ring-2 ring-destructive/50 border-destructive/50 bg-destructive/5")}>
+              <CardHeader className={cn("bg-primary/5 py-4", isPriceMissing && "bg-destructive/10")}>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Coins className={cn("h-5 w-5 text-primary", isPriceMissing && "text-destructive")} /> 
+                  {t('add_property_form.section_title_pricing')}
+                  {isPriceMissing && <Badge variant="destructive" className="animate-pulse">{t('add_property_form.mandatory_label') || "Mandatory"}</Badge>}
+                </CardTitle>
               </CardHeader>
               <CardContent className="p-6 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold text-muted-foreground uppercase">{reviewData.transactionType === 'rent' ? t('add_property_form.label_price_rent') : t('add_property_form.label_price_sale')}</Label>
+                    <Label className={cn("text-xs font-bold text-muted-foreground uppercase", isPriceMissing && "text-destructive")}>
+                      {reviewData.transactionType === 'rent' ? t('add_property_form.label_price_rent') : t('add_property_form.label_price_sale')} *
+                    </Label>
                     <div className="flex gap-2">
-                      <Input type="number" value={reviewData.price || ''} onChange={e => setReviewData({...reviewData, price: e.target.value})} className="font-black text-primary flex-1" />
-                      <Select value={reviewData.currency || 'usd'} onValueChange={v => setReviewData({...reviewData, currency: v})}>
-                        <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
+                      <Input 
+                        type="number" 
+                        value={reviewData.price || ''} 
+                        onChange={e => setReviewData({...reviewData, price: e.target.value})} 
+                        className={cn("font-black text-primary flex-1", isPriceMissing && "border-destructive focus-visible:ring-destructive")}
+                        placeholder="0"
+                      />
+                      <Select value={reviewData.currency || 'toman'} onValueChange={v => setReviewData({...reviewData, currency: v})}>
+                        <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {CURRENCIES.map(c => <SelectItem key={c} value={c}>{t(`currencies.${c}`)}</SelectItem>)}
                         </SelectContent>
@@ -576,7 +603,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                   </div>
                   <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('deedStatus') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                     <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_deed_status')}</Label>
-                    <Select value={reviewData.occupancyStatus || ''} onValueChange={v => setReviewData({...reviewData, deedStatus: v})}>
+                    <Select value={reviewData.deedStatus || ''} onValueChange={v => setReviewData({...reviewData, deedStatus: v})}>
                       <SelectTrigger><SelectValue placeholder={t('add_property_form.select_placeholder')} /></SelectTrigger>
                       <SelectContent>
                         {DEED_STATUSES.map(d => <SelectItem key={d} value={d}>{t(`add_property_form.deed_options.${d}`)}</SelectItem>)}
@@ -707,7 +734,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                     size="lg" 
                     className="w-full h-auto py-5 text-lg md:text-xl font-black shadow-2xl shadow-primary/40 rounded-3xl group" 
                     onClick={handlePublish} 
-                    disabled={isPublishing}
+                    disabled={isPublishing || isPriceMissing}
                   >
                     {isPublishing ? <Loader2 className="animate-spin me-2 h-6 w-6 md:h-8 md:w-8" /> : (isEdit ? <Save className="me-2 h-6 w-6 md:h-8 md:w-8" /> : <Globe className="me-2 h-6 w-6 md:h-8 md:w-8 group-hover:scale-110 transition-transform" />)}
                     {isEdit ? t('profile.save_changes') : t('add_property_form.review_publish_button')}

@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Home",
@@ -237,6 +236,7 @@
     "label_deed_status": "Deed Status",
     "label_is_furnished": "Furnished",
     "label_map_location": "Map Location",
+    "mandatory_label": "Mandatory",
     "section_title_basic": "Basic Info",
     "section_title_details": "Technical Details",
     "section_title_pricing": "Pricing & Terms",
@@ -262,6 +262,7 @@
     "review_uploading_hint": "Uploading photos...",
     "missing_info_alert_title": "Enhance Your Listing",
     "missing_info_alert_desc": "A few technical details weren't detected. Please fill in the highlighted fields.",
+    "error_price_mandatory": "Price is mandatory. Please enter an amount.",
     "select_placeholder": "Select...",
     "address_detected_label": "Address Detected",
     "no_features_found": "No specific features found",
@@ -312,6 +313,7 @@
       "mulk_sahibi": "Owner Occupied (Mülk Sahibi)"
     },
     "deed_options": {
+      "description": "Deed Status",
       "kat_mulkiyeti": "Full Title (Kat Mülkiyeti)",
       "kat_irtifaki": "Servitude (Kat İrtifakı)",
       "arsa_tapulu": "Land Share",
