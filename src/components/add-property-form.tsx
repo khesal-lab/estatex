@@ -58,7 +58,6 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   const { t, language } = useLanguage();
   const { uploadFile, progress: uploadProgress } = useR2Upload();
 
-  // Fetch full user profile to check credits proactively
   const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<any>(userDocRef);
 
@@ -300,7 +299,6 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   const handlePublish = async () => {
     if (!reviewData || !user) return;
     
-    // Check credits again at publish time for double security
     if (!isEdit && (userProfile?.listingCredits ?? 0) <= 0) {
       toast({ 
         variant: "destructive", 
@@ -310,7 +308,6 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       return;
     }
 
-    // Validate price - it's mandatory
     const priceVal = Number(reviewData.price);
     if (!priceVal || isNaN(priceVal) || priceVal <= 0) {
       toast({ 
@@ -331,7 +328,9 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         ? t('add_property_form.manual_location') 
         : (reviewData.location?.address || '');
 
-      const embedText = `${reviewData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress}`;
+      // Generate embedding based on the current visible language or fall back to Persian
+      const currentTitle = reviewData.title[language] || reviewData.title.fa || Object.values(reviewData.title).find(v => !!v) || '';
+      const embedText = `${currentTitle} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress}`;
       const embedding = await generateEmbedding(embedText);
 
       const finalInterior = reviewData.features.interior.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
@@ -416,7 +415,6 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   if (isUserLoading || isProfileLoading) return <div className="flex justify-center p-12"><Loader2 className="animate-spin h-8 w-8" /></div>;
   if (!user) return <Card className="text-center p-12"><CardTitle>{t('add_property_form.unauthorized_card_title')}</CardTitle><Link href="/profile"><Button className="mt-4">{t('header.profile.login')}</Button></Link></Card>;
 
-  // Block users with no credits proactively (only for new listings)
   if (!isEdit && userProfile && (userProfile.listingCredits ?? 0) <= 0) {
     return (
       <Card className="max-w-xl mx-auto text-center p-12 shadow-2xl border-destructive/20 bg-destructive/5">
