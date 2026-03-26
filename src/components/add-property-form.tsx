@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle, Save, Undo2, Headphones, Ticket } from 'lucide-react';
+import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle, Save, Undo2, Headphones, Ticket, RefreshCw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useAnalytics } from '@/firebase/provider';
 import { useDoc } from '@/firebase/firestore/use-doc';
@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { collection, doc, serverTimestamp, writeBatch, increment } from 'firebase/firestore';
 import { expertPropertyAnalysis, type ExpertAnalysisOutput } from '@/ai/flows/expert-property-analysis';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
+import { syncPropertyTranslations } from '@/ai/flows/sync-property-translations';
 import Image from 'next/image';
 import Map, { Marker } from 'react-map-gl';
 import { useR2Upload } from '@/hooks/use-r2-upload';
@@ -79,6 +80,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   const [showTextDescription, setShowTextDescription] = useState(false);
   
   const [isPublishing, setIsPublishing] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
 
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -320,6 +322,33 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
 
     setIsPublishing(true);
     try {
+      // 1. Sync translations for consistency across all languages
+      setSyncStatus('syncing');
+      
+      const interiorToSync = reviewData.features.interior
+        .filter((f: LocalizedString) => !excludedFeatures.has(f.fa))
+        .map((f: LocalizedString) => f[language as keyof LocalizedString] || f.fa);
+      
+      const exteriorToSync = reviewData.features.exterior
+        .filter((f: LocalizedString) => !excludedFeatures.has(f.fa))
+        .map((f: LocalizedString) => f[language as keyof LocalizedString] || f.fa);
+      
+      const viewToSync = reviewData.features.view
+        .filter((f: LocalizedString) => !excludedFeatures.has(f.fa))
+        .map((f: LocalizedString) => f[language as keyof LocalizedString] || f.fa);
+
+      const syncedData = await syncPropertyTranslations({
+        title: reviewData.title[language] || reviewData.title.fa || '',
+        description: reviewData.description[language] || reviewData.description.fa || '',
+        summary: reviewData.summary[language] || reviewData.summary.fa || '',
+        interiorFeatures: interiorToSync,
+        exteriorFeatures: exteriorToSync,
+        viewFeatures: viewToSync,
+        sourceLanguage: language,
+      });
+
+      // 2. Upload images
+      setSyncStatus('uploading');
       const uploadPromises = newImages.map(img => uploadFile(img.file));
       const uploadedUrls = await Promise.all(uploadPromises);
       const imageUrls = isEdit ? [...(propertyToEdit.imageUrls || []), ...uploadedUrls] : uploadedUrls;
@@ -328,14 +357,9 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         ? t('add_property_form.manual_location') 
         : (reviewData.location?.address || '');
 
-      // Generate embedding based on the current visible language or fall back to Persian
-      const currentTitle = reviewData.title[language] || reviewData.title.fa || Object.values(reviewData.title).find(v => !!v) || '';
-      const embedText = `${currentTitle} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress}`;
+      // 3. Generate embedding based on synced content
+      const embedText = `${syncedData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress}`;
       const embedding = await generateEmbedding(embedText);
-
-      const finalInterior = reviewData.features.interior.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
-      const finalExterior = reviewData.features.exterior.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
-      const finalView = reviewData.features.view.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
 
       const bedroomsFromLayout = reviewData.roomLayout && typeof reviewData.roomLayout === 'string' && reviewData.roomLayout.includes('+')
         ? parseInt(reviewData.roomLayout.split('+')[0])
@@ -346,9 +370,9 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         createdAt: isEdit ? propertyToEdit.createdAt : serverTimestamp(),
         status: (isEdit ? propertyToEdit.status : (analysisResult?.moderation.isApproved ? 'published' : 'pending')),
         imageUrls,
-        title: reviewData.title,
-        description: reviewData.description,
-        aiSummary: reviewData.summary,
+        title: syncedData.title,
+        description: syncedData.description,
+        aiSummary: syncedData.summary,
         embedding: embedding.join(','),
         transactionType: reviewData.transactionType,
         propertyType: reviewData.category.sub,
@@ -380,9 +404,9 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         } : null,
         region: reviewData.location?.region || 'other',
         aiAnalysis: reviewData.analysis,
-        interiorFeatures: finalInterior,
-        exteriorFeatures: finalExterior,
-        viewFeatures: finalView,
+        interiorFeatures: syncedData.interiorFeatures,
+        exteriorFeatures: syncedData.exteriorFeatures,
+        viewFeatures: syncedData.viewFeatures,
       };
 
       const batch = writeBatch(firestore);
@@ -409,6 +433,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       toast({ variant: "destructive", title: t('add_property_form.error_submission_title'), description: error.message });
     } finally {
       setIsPublishing(false);
+      setSyncStatus(null);
     }
   };
 
@@ -770,14 +795,23 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                     onClick={handlePublish} 
                     disabled={isPublishing || isPriceMissing}
                   >
-                    {isPublishing ? <Loader2 className="animate-spin me-2 h-6 w-6 md:h-8 md:w-8" /> : (isEdit ? <Save className="me-2 h-6 w-6 md:h-8 md:w-8" /> : <Globe className="me-2 h-6 w-6 md:h-8 md:w-8 group-hover:scale-110 transition-transform" />)}
-                    {isEdit ? t('profile.save_changes') : t('add_property_form.review_publish_button')}
+                    {isPublishing ? (
+                      <>
+                        <Loader2 className="animate-spin me-2 h-6 w-6 md:h-8 md:w-8" />
+                        {syncStatus === 'syncing' ? t('add_property_form.ai_reading') : (syncStatus === 'uploading' ? t('add_property_form.review_uploading_hint') : t('add_property_form.ai_reading'))}
+                      </>
+                    ) : (
+                      <>
+                        {isEdit ? <Save className="me-2 h-6 w-6 md:h-8 md:w-8" /> : <Globe className="me-2 h-6 w-6 md:h-8 md:w-8 group-hover:scale-110 transition-transform" />}
+                        {isEdit ? t('profile.save_changes') : t('add_property_form.review_publish_button')}
+                      </>
+                    )}
                   </Button>
                   
-                  {isPublishing && uploadProgress !== null && (
+                  {isPublishing && uploadProgress !== null && syncStatus === 'uploading' && (
                     <div className="space-y-2">
                       <Progress value={uploadProgress} className="h-3 rounded-full" />
-                      <p className="text-center text-xs font-bold text-primary animate-pulse">{t('add_property_form.review_uploading_hint')}</p>
+                      <p className="text-center text-[10px] font-bold text-primary animate-pulse">{t('add_property_form.review_uploading_hint')}</p>
                     </div>
                   )}
                   
