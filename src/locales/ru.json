@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Главная",
@@ -236,6 +235,7 @@
     "label_deed_status": "Документы",
     "label_is_furnished": "С мебелью",
     "label_map_location": "Место на карте",
+    "mandatory_label": "Обязательно",
     "section_title_basic": "Основная информация",
     "section_title_details": "Технические детали",
     "section_title_pricing": "Цена и условия",
@@ -261,6 +261,7 @@
     "review_uploading_hint": "Загрузка фото...",
     "missing_info_alert_title": "Улучшите объявление",
     "missing_info_alert_desc": "Заполните выделенные поля для качества.",
+    "error_price_mandatory": "Поле цены обязательно для заполнения.",
     "select_placeholder": "Выбрать...",
     "address_detected_label": "Адрес определен",
     "no_features_found": "Особенности не найдены",
@@ -286,6 +287,9 @@
     "error_max_images_title": "Лимит фото",
     "error_speech_unsupported_title": "Ошибка микрофона",
     "error_submission_title": "Ошибка отправки",
+    "no_credits_title": "Недостаточно кредитов",
+    "no_credits_desc": "Вам нужны кредиты для публикации нового объявления. Вы можете пополнить баланс, активировав ваучер в профиле.",
+    "no_credits_action": "Пополнить",
     "regions": {
       "konut": "Жилая",
       "is_yeri": "Коммерческая",

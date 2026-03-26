@@ -1,14 +1,15 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle, Save, Undo2, Headphones } from 'lucide-react';
+import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle, Save, Undo2, Headphones, Ticket } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useAnalytics } from '@/firebase/provider';
+import { useDoc } from '@/firebase/firestore/use-doc';
 import { useLanguage } from '@/context/language-context';
 import { logCustomEvent } from '@/firebase/analytics';
 import Link from 'next/link';
@@ -56,6 +57,10 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   const { toast } = useToast();
   const { t, language } = useLanguage();
   const { uploadFile, progress: uploadProgress } = useR2Upload();
+
+  // Fetch full user profile to check credits proactively
+  const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<any>(userDocRef);
 
   const [description, setDescription] = useState(propertyToEdit?.description?.[language as keyof typeof propertyToEdit.description] || propertyToEdit?.description?.fa || '');
   const [newImages, setNewImages] = useState<ImageFile[]>([]);
@@ -295,6 +300,16 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   const handlePublish = async () => {
     if (!reviewData || !user) return;
     
+    // Check credits again at publish time for double security
+    if (!isEdit && (userProfile?.listingCredits ?? 0) <= 0) {
+      toast({ 
+        variant: "destructive", 
+        title: t('profile.renew_no_credits_title'), 
+        description: t('profile.renew_no_credits_desc') 
+      });
+      return;
+    }
+
     // Validate price - it's mandatory
     const priceVal = Number(reviewData.price);
     if (!priceVal || isNaN(priceVal) || priceVal <= 0) {
@@ -319,12 +334,10 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       const embedText = `${reviewData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress}`;
       const embedding = await generateEmbedding(embedText);
 
-      // Filter localized feature objects by their Farsi name
       const finalInterior = reviewData.features.interior.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
       const finalExterior = reviewData.features.exterior.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
       const finalView = reviewData.features.view.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
 
-      // Auto-derive bedroom count from roomLayout (e.g., "2+1" -> 2)
       const bedroomsFromLayout = reviewData.roomLayout && typeof reviewData.roomLayout === 'string' && reviewData.roomLayout.includes('+')
         ? parseInt(reviewData.roomLayout.split('+')[0])
         : null;
@@ -400,8 +413,31 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
     }
   };
 
-  if (isUserLoading) return <div className="flex justify-center p-12"><Loader2 className="animate-spin h-8 w-8" /></div>;
+  if (isUserLoading || isProfileLoading) return <div className="flex justify-center p-12"><Loader2 className="animate-spin h-8 w-8" /></div>;
   if (!user) return <Card className="text-center p-12"><CardTitle>{t('add_property_form.unauthorized_card_title')}</CardTitle><Link href="/profile"><Button className="mt-4">{t('header.profile.login')}</Button></Link></Card>;
+
+  // Block users with no credits proactively (only for new listings)
+  if (!isEdit && userProfile && (userProfile.listingCredits ?? 0) <= 0) {
+    return (
+      <Card className="max-w-xl mx-auto text-center p-12 shadow-2xl border-destructive/20 bg-destructive/5">
+        <div className="bg-destructive/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+          <Ticket className="h-12 w-12 text-destructive" />
+        </div>
+        <CardTitle className="text-3xl mb-4 font-black">{t('add_property_form.no_credits_title')}</CardTitle>
+        <CardDescription className="text-lg mb-8 leading-relaxed">
+          {t('add_property_form.no_credits_desc')}
+        </CardDescription>
+        <div className="flex flex-col sm:flex-row gap-4">
+          <Button size="lg" className="flex-1 rounded-2xl font-bold" asChild>
+            <Link href="/profile">{t('add_property_form.no_credits_action')}</Link>
+          </Button>
+          <Button size="lg" variant="outline" className="flex-1 rounded-2xl" asChild>
+            <Link href="/">{t('add_property_form.success_card_back_home')}</Link>
+          </Button>
+        </div>
+      </Card>
+    );
+  }
 
   if (isSuccess) {
     return (

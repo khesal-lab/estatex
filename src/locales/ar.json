@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "الرئيسية",
@@ -237,6 +236,7 @@
     "label_deed_status": "حالة السند",
     "label_is_furnished": "مفروش",
     "label_map_location": "الموقع على الخريطة",
+    "mandatory_label": "إلزامي",
     "section_title_basic": "المعلومات الأساسية",
     "section_title_details": "التفاصيل الفنية",
     "section_title_pricing": "الأسعار والشروط",
@@ -262,6 +262,7 @@
     "review_uploading_hint": "جاري رفع الصور...",
     "missing_info_alert_title": "تحسين تفاصيل الإعلان",
     "missing_info_alert_desc": "لم يكتشف الذكاء الاصطناعي برخی از التفاصيل. يرجى ملء الحقول المحددة.",
+    "error_price_mandatory": "إدخال السعر إلزامي. يرجى إدخال المبلغ.",
     "select_placeholder": "اختر...",
     "address_detected_label": "العنوان المكتشف",
     "no_features_found": "لم يتم العثور على ميزات محددة",
@@ -287,6 +288,9 @@
     "error_max_images_title": "حد الصور",
     "error_speech_unsupported_title": "خطأ في الميكروفون",
     "error_submission_title": "خطأ في الإرسال",
+    "no_credits_title": "رصيدك نفد",
+    "no_credits_desc": "أنت بحاجة إلى رصيد لإضافة عقار جديد. يمكنك زيادة رصيدك عن طريق تفعيل رمز القسيمة في ملفك الشخصي.",
+    "no_credits_action": "الحصول على الرصيد",
     "regions": {
       "konut": "سكني",
       "is_yeri": "تجاري",

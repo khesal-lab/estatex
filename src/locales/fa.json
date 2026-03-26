@@ -236,7 +236,6 @@
     "label_deed_status": "وضعیت سند",
     "label_is_furnished": "مبله است",
     "label_map_location": "موقعیت روی نقشه",
-    "label_mandatory_warning": "پر کردن فیلدهای ستاره‌دار اجباری است.",
     "mandatory_label": "اجباری",
     "section_title_basic": "مشخصات پایه",
     "section_title_details": "جزئیات فنی",
@@ -289,6 +288,9 @@
     "error_max_images_title": "محدودیت تعداد عکس",
     "error_speech_unsupported_title": "خطا در ضبط صدا",
     "error_submission_title": "خطا در ثبت",
+    "no_credits_title": "اعتبار شما به پایان رسیده است",
+    "no_credits_desc": "برای ثبت آگهی جدید نیاز به اعتبار دارید. می‌توانید با فعال‌سازی کد ووچر در بخش پروفایل، اعتبار خود را افزایش دهید.",
+    "no_credits_action": "دریافت اعتبار",
     "regions": {
       "konut": "مسکونی",
       "is_yeri": "تجاری / اداری",

@@ -288,6 +288,9 @@
     "error_max_images_title": "Image Limit",
     "error_speech_unsupported_title": "Microphone Error",
     "error_submission_title": "Submission Error",
+    "no_credits_title": "Out of Credits",
+    "no_credits_desc": "You need listing credits to post a new property. You can increase your balance by redeeming a voucher in your profile.",
+    "no_credits_action": "Get Credits",
     "regions": {
       "konut": "Residential",
       "is_yeri": "Commercial",
@@ -313,7 +316,6 @@
       "mulk_sahibi": "Owner Occupied (Mülk Sahibi)"
     },
     "deed_options": {
-      "description": "Deed Status",
       "kat_mulkiyeti": "Full Title (Kat Mülkiyeti)",
       "kat_irtifaki": "Servitude (Kat İrtifakı)",
       "arsa_tapulu": "Land Share",

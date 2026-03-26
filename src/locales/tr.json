@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Anasayfa",
@@ -237,6 +236,7 @@
     "label_deed_status": "Tapu Durumu",
     "label_is_furnished": "Eşyalı",
     "label_map_location": "Haritadaki Konum",
+    "mandatory_label": "Zorunlu",
     "section_title_basic": "Temel Bilgiler",
     "section_title_details": "Teknik Detaylar",
     "section_title_pricing": "Fiyat ve Şartlar",
@@ -262,6 +262,7 @@
     "review_uploading_hint": "Görseller yükleniyor...",
     "missing_info_alert_title": "İlan Detaylarını İyileştirin",
     "missing_info_alert_desc": "Bazı teknik detaylar tespit edilemedi. Lütfen işaretli alanları tamamlayın.",
+    "error_price_mandatory": "Fiyat girmek zorunludur. Lütfen tutarı girin.",
     "select_placeholder": "Seçiniz...",
     "address_detected_label": "Tespit Edilen Adres",
     "no_features_found": "Belirli bir özellik bulunamadı",
@@ -287,6 +288,9 @@
     "error_max_images_title": "Görsel Sınırı",
     "error_speech_unsupported_title": "Mikrofon Hatası",
     "error_submission_title": "Gönderim Hatası",
+    "no_credits_title": "Krediniz Bitti",
+    "no_credits_desc": "Yeni ilan eklemek için krediye ihtiyacınız var. Profilinizdeki kupon kodu bölümünden kredinizi artırabilirsiniz.",
+    "no_credits_action": "Kredi Al",
     "regions": {
       "konut": "Konut",
       "is_yeri": "İş Yeri",
