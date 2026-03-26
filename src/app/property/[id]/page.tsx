@@ -4,9 +4,10 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { useCollection } from '@/firebase/firestore/use-collection';
-import { useFirestore, useUser } from '@/firebase/provider';
+import { useFirestore, useUser, useAnalytics } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import { doc, collection, updateDoc, increment, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
+import { logCustomEvent } from '@/firebase/analytics';
 import Image from 'next/image';
 import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark, CalendarClock, Calendar, Home, Waves, Trees, MapPin, Info, BadgeCheck } from 'lucide-react';
 import { Property, LocalizedString } from '@/lib/property-data';
@@ -141,6 +142,7 @@ export default function PropertyDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const firestore = useFirestore();
+  const analytics = useAnalytics();
   const { language, t, locale } = useLanguage();
   const { user } = useUser();
   const { toast } = useToast();
@@ -195,14 +197,27 @@ export default function PropertyDetailPage() {
       return;
     }
     if (!property) return;
+
+    logCustomEvent(analytics, 'click_request_visit', { 
+      property_id: property.id, 
+      user_id: user.uid 
+    });
+
     setIsRequestingVisit(true);
     try {
       const q = query(collection(firestore, 'visitRequests'), where('requesterId', '==', user.uid), where('status', 'in', ['pending', 'confirmed']));
       const snap = await getDocs(q);
+      
       if (snap.size >= 5) {
+        logCustomEvent(analytics, 'error_request_visit', { 
+          reason: 'limit_reached',
+          user_id: user.uid 
+        });
         toast({ variant: 'destructive', title: t('profile.visits_limit_reached_title') });
+        setIsRequestingVisit(false);
         return;
       }
+
       await addDoc(collection(firestore, 'visitRequests'), {
         propertyId: property.id,
         propertyTitle: property.title[language] || property.title.fa,
@@ -214,9 +229,20 @@ export default function PropertyDetailPage() {
         requestedAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
+
+      logCustomEvent(analytics, 'success_request_visit', { 
+        property_id: property.id, 
+        user_id: user.uid 
+      });
+
       toast({ title: t('visits.request_success_title') });
       setVisitRequestSent(true);
-    } catch (error) {
+    } catch (error: any) {
+      logCustomEvent(analytics, 'error_request_visit', { 
+        reason: 'system_error',
+        message: error.message,
+        user_id: user.uid 
+      });
       toast({ variant: 'destructive', title: t('visits.request_error_title') });
     } finally {
       setIsRequestingVisit(false);
@@ -237,7 +263,6 @@ export default function PropertyDetailPage() {
     { icon: Check, label: t('property_detail.furnished'), value: property.isFurnished ? t('yes') : t('no') },
   ];
 
-  // No default currency fallback here
   const currencyKey = property.currency && property.currency !== 'null' ? property.currency : null;
   const currencySymbol = currencyKey ? t(`currencies.${currencyKey}`) : '';
 
