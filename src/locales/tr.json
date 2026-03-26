@@ -6,6 +6,12 @@
     "profile": "Profil",
     "filter": "Filtrele"
   },
+  "filter": {
+    "description": "Daha doğru sonuçlar bulmak için arama filtrelerini ayarlayın.",
+    "all": "Tümü",
+    "more_filters_soon": "Daha fazla filtre (Metrekare, Oda vb.) yakında eklenecektir.",
+    "apply_filters": "Filtreleri Uygula"
+  },
   "yes": "Evet",
   "no": "Hayır",
   "close": "Kapat",

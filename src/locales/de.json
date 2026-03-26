@@ -6,6 +6,12 @@
     "profile": "Profil",
     "filter": "Filter"
   },
+  "filter": {
+    "description": "Passen Sie die Suchfilter an, um genauere Ergebnisse zu finden.",
+    "all": "Alle",
+    "more_filters_soon": "Weitere Filter (Fläche, Zimmer usw.) werden bald hinzugefügt.",
+    "apply_filters": "Filter anwenden"
+  },
   "yes": "Ja",
   "no": "Nein",
   "close": "Schließen",

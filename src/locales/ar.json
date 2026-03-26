@@ -6,6 +6,12 @@
     "profile": "الملف الشخصي",
     "filter": "تصفية"
   },
+  "filter": {
+    "description": "اضبط فلاتر البحث للعثور على نتائج أكثر دقة.",
+    "all": "الكل",
+    "more_filters_soon": "سيتم إضافة المزيد من الفلاتر (المساحة، الغرف، إلخ) قريباً.",
+    "apply_filters": "تطبيق الفلاتر"
+  },
   "yes": "نعم",
   "no": "لا",
   "close": "إغلاق",
@@ -284,7 +290,7 @@
     "info_geocoding_not_found_desc": "يرجى تحديد الموقع على الخريطة يدوياً.",
     "success_geocoding_title": "تم التحليل بنجاح",
     "error_validation_title": "بيانات ناقصة",
-    "error_validation_desc": "يرجى تقديم وصف أو صوت أو صور.",
+    "error_validation_desc": "يرجى تقديم وصف أو صوت یا صور.",
     "error_max_images_title": "حد الصور",
     "error_speech_unsupported_title": "خطأ في الميكروفون",
     "error_submission_title": "خطأ في الإرسال",
@@ -311,7 +317,7 @@
       "isi_pompasi": "مضخة حرارية"
     },
     "occupancy_options": {
-      "bottom": "شاغر (Boş)",
+      "bos": "شاغر (Boş)",
       "kiracili": "مؤجر (Kiracılı)",
       "mulk_sahibi": "يسكنه المالك (Mülk Sahibi)"
     },
@@ -364,12 +370,12 @@
       "title": "داشبورد مدیریت",
       "welcome": "أهلاً بك مجدداً",
       "description": "مرحبًا بك في لوحة تحكم MakanX.",
-      "instruction": "استخدم القائمة الجانبية للتنقل بين أقسام الإدارة.",
+      "instruction": "استخدم القائمة الجانبية للتنقل بین أقسام الإدارة.",
       "go_to_site": "الذهاب للموقع"
     },
     "content": {
       "title": "إدارة المحتوى",
-      "description": "تحرير محتوى الصفحات الثابتة في الموقع.",
+      "description": "تحریر محتوى الصفحات الثابتة فی الموقع.",
       "pages": {
         "about": "معلومات عنا",
         "co-construction": "مشاركة في البناء",
@@ -377,15 +383,15 @@
         "special-projects": "مشاريع خاصة",
         "offers": "أفرها"
       },
-      "edit_page_title": "تحرير صفحة: {slug}",
-      "edit_page_desc": "تحرير المحتوى المترجم لهذه الصفحة.",
+      "edit_page_title": "تحریر صفحة: {slug}",
+      "edit_page_desc": "تحریر المحتوى المترجم لهذه الصفحة.",
       "save_changes": "حفظ التغييرات",
       "update_success": "تم تحديث الصفحة {slug} بنجاح.",
       "update_error": "خطأ في تحديث الصفحة"
     },
     "properties": {
       "title": "إدارة العقارات",
-      "description": "الموافقة على الإعلانات أو تحريرها أو حذفها.",
+      "description": "الموافقة على الإعلانات أو تحریرها أو حذفها.",
       "table_title": "العنوان",
       "table_price": "السعر",
       "table_actions": "الإجراءات",
@@ -407,7 +413,7 @@
       "limit_column": "الرصيد",
       "update_success": "تم تحديث رصيد المستخدم بنجاح.",
       "update_error": "خطا في تحديث الرصيد.",
-      "edit_limit_dialog_title": "تحرير الرصيد لـ {email}",
+      "edit_limit_dialog_title": "تحریر الرصيد لـ {email}",
       "edit_limit_dialog_desc": "تغيير عدد الإعلانات المسموح بها لهذا المستخدم.",
       "edit_limit_new_limit": "الرصيد الجديد",
       "save_button": "حفظ"

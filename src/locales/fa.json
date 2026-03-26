@@ -6,6 +6,12 @@
     "profile": "پروفایل",
     "filter": "فیلتر"
   },
+  "filter": {
+    "description": "فیلترهای جستجو را برای یافتن نتایج دقیق‌تر تنظیم کنید.",
+    "all": "همه",
+    "more_filters_soon": "فیلترهای بیشتر (متراژ، اتاق و ...) به زودی اضافه خواهند شد.",
+    "apply_filters": "اعمال فیلترها"
+  },
   "yes": "بله",
   "no": "خیر",
   "close": "بستن",
@@ -317,7 +323,7 @@
     },
     "deed_options": {
       "kat_mulkiyeti": "سند قطعی (Kat Mülkiyeti)",
-      "kat_irtifaki": "سند در دست ساخت (Kat İrtifاکى)",
+      "kat_irtifaki": "سند در دست ساخت (Kat İrtifakı)",
       "arsa_tapulu": "سند زمین",
       "hisseli_tapu": "سند سهمی",
       "mustakil_tapu": "سند مستقل"
