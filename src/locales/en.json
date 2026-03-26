@@ -86,7 +86,7 @@
   },
   "property_card": {
     "negotiable": "Negotiable Price",
-    "monthly": "mo",
+    "monthly": "monthly",
     "bedrooms": "Beds",
     "bathrooms": "Baths",
     "view_details": "View Details",
@@ -307,7 +307,7 @@
       "yerden_isitma": "Underfloor Heating",
       "klima": "Air Conditioning",
       "dogalgaz_sobasi": "Gas Stove",
-      "gunes_enerجیسی": "Solar Energy",
+      "gunes_enerjisi": "Solar Energy",
       "isi_pompasi": "Heat Pump"
     },
     "occupancy_options": {

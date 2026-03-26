@@ -306,8 +306,8 @@
       "merkezi": "Центральне",
       "yerden_isitma": "Тепла підлога",
       "klima": "Кондиціонер",
-      "dogalgاز_sobasi": "Газова піч",
-      "gunes_enerجیسی": "Сонячна енергія",
+      "dogalgaz_sobasi": "Газова піч",
+      "gunes_enerjisi": "Сонячна енергія",
       "isi_pompasi": "Тепловий насос"
     },
     "occupancy_options": {

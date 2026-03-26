@@ -86,7 +86,7 @@
   },
   "property_card": {
     "negotiable": "Цена договорная",
-    "monthly": "в мес.",
+    "monthly": "мес.",
     "bedrooms": "Спальни",
     "bathrooms": "Ванные",
     "view_details": "Посмотреть детали",
@@ -251,7 +251,7 @@
     "voice_listening": "Слушаем описание...",
     "recording_status": "Запись голоса",
     "voice_ready": "Аудио готово",
-    "voice_ready_desc": "ИИ извлечет данные из голоса.",
+    "voice_ready_desc": "ИИ проанализирует ваш опис.",
     "analyze_button": "Умный анализ",
     "ai_reading": "Извлечение данных...",
     "review_title": "Проверка объявления",
@@ -305,8 +305,8 @@
       "merkezi": "Центральное",
       "yerden_isitma": "Теплый пол",
       "klima": "Кондиционер",
-      "dogalgاز_sobasi": "Газовая печь",
-      "gunes_enerجیسی": "Солнечная",
+      "dogalgaz_sobasi": "Газовая печь",
+      "gunes_enerjisi": "Солнечная",
       "isi_pompasi": "Тепловой насос"
     },
     "occupancy_options": {

@@ -306,8 +306,8 @@
       "merkezi": "مرکزی",
       "yerden_isitma": "گرمایش از کف",
       "klima": "کولر گازی / اسپیلت",
-      "dogalgاز_sobasi": "بخاری گازی",
-      "gunes_enerجیسی": "انرژی خورشیدی",
+      "dogalgaz_sobasi": "بخاری گازی",
+      "gunes_enerjisi": "انرژی خورشیدی",
       "isi_pompasi": "پمپ حرارتی"
     },
     "occupancy_options": {
@@ -317,7 +317,7 @@
     },
     "deed_options": {
       "kat_mulkiyeti": "سند قطعی (Kat Mülkiyeti)",
-      "kat_irtifaki": "سند در دست ساخت (Kat İrtifakى)",
+      "kat_irtifaki": "سند در دست ساخت (Kat İrtifاکى)",
       "arsa_tapulu": "سند زمین",
       "hisseli_tapu": "سند سهمی",
       "mustakil_tapu": "سند مستقل"
