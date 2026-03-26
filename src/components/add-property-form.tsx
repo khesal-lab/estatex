@@ -69,7 +69,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   const [isRecording, setIsRecording] = useState(false);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -366,7 +366,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         : null;
 
       const propertyData = {
-        userId: user.uid,
+        userId: isEdit ? propertyToEdit.userId : user.uid, // PRESERVE OWNERSHIP ON EDIT
         createdAt: isEdit ? propertyToEdit.createdAt : serverTimestamp(),
         status: (isEdit ? propertyToEdit.status : (analysisResult?.moderation.isApproved ? 'published' : 'pending')),
         imageUrls,
