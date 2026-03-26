@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
@@ -9,8 +8,9 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle, Save, Undo2, Headphones } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore } from '@/firebase/provider';
+import { useUser, useFirestore, useAnalytics } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
+import { logCustomEvent } from '@/firebase/analytics';
 import Link from 'next/link';
 import { collection, doc, serverTimestamp, writeBatch, increment } from 'firebase/firestore';
 import { expertPropertyAnalysis, type ExpertAnalysisOutput } from '@/ai/flows/expert-property-analysis';
@@ -52,6 +52,7 @@ const MANUAL_LOCATION_TOKEN = '@@MANUAL_LOCATION@@';
 export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const analytics = useAnalytics();
   const { toast } = useToast();
   const { t, language } = useLanguage();
   const { uploadFile, progress: uploadProgress } = useR2Upload();
@@ -255,6 +256,12 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       toast({ title: t('add_property_form.success_geocoding_title') });
     } catch (error: any) {
       console.error(error);
+      logCustomEvent(analytics, 'error_property_analysis', {
+        message: error.message,
+        user_id: user?.uid,
+        has_audio: !!audioBlob,
+        image_count: newImages.length
+      });
       toast({ variant: "destructive", title: t('add_property_form.error_submission_title'), description: error.message });
     } finally {
       setIsAnalyzing(false);
@@ -364,6 +371,11 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       toast({ title: isEdit ? t('add_property_form.success_update_title') : t('add_property_form.success_create_title') });
     } catch (error: any) {
       console.error(error);
+      logCustomEvent(analytics, 'error_property_publish', {
+        message: error.message,
+        user_id: user?.uid,
+        is_edit: isEdit
+      });
       toast({ variant: "destructive", title: t('add_property_form.error_submission_title'), description: error.message });
     } finally {
       setIsPublishing(false);
@@ -559,7 +571,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                   </div>
                   <div className={cn("space-y-2", !isEdit && analysisResult.missingFields.includes('deedStatus') && "p-2 rounded-lg border border-destructive/30 bg-destructive/5")}>
                     <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_deed_status')}</Label>
-                    <Select value={reviewData.deedStatus || ''} onValueChange={v => setReviewData({...reviewData, deedStatus: v})}>
+                    <Select value={reviewData.occupancyStatus || ''} onValueChange={v => setReviewData({...reviewData, deedStatus: v})}>
                       <SelectTrigger><SelectValue placeholder={t('add_property_form.select_placeholder')} /></SelectTrigger>
                       <SelectContent>
                         {DEED_STATUSES.map(d => <SelectItem key={d} value={d}>{t(`add_property_form.deed_options.${d}`)}</SelectItem>)}

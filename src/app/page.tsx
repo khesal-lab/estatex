@@ -7,12 +7,13 @@ import PropertyCard from '@/components/property-card';
 import { useMemo, useEffect, useState, useActionState, Suspense, useRef, startTransition } from 'react';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
-import { useFirestore } from '@/firebase/provider';
+import { useFirestore, useAnalytics } from '@/firebase/provider';
 import { useLanguage } from '@/context/language-context';
 import { useToast } from '@/hooks/use-toast';
 import { useFormStatus } from 'react-dom';
 import { searchAction, type SearchState } from './search-action';
 import { useSearchParams } from 'next/navigation';
+import { logCustomEvent } from '@/firebase/analytics';
 import { cn } from '@/lib/utils';
 
 
@@ -76,6 +77,7 @@ type PropertyWithSimilarity = Property & { similarity?: number };
 
 function HomeContent() {
   const firestore = useFirestore();
+  const analytics = useAnalytics();
   const { t, language } = useLanguage();
   const { toast } = useToast();
   
@@ -197,13 +199,20 @@ function HomeContent() {
 
   useEffect(() => {
     if (state.message) {
+      // Log search error to Analytics
+      logCustomEvent(analytics, 'error_search', {
+        message: state.message,
+        query: state.query,
+        has_embedding: !!state.embedding
+      });
+
       toast({
         variant: "destructive",
         title: t('home.search_error'),
         description: state.message,
       });
     }
-  }, [state.message, toast, t]);
+  }, [state.message, state.query, state.embedding, toast, t, analytics]);
 
 
   useEffect(() => {
@@ -283,7 +292,7 @@ function HomeContent() {
             onChange={(e) => setCurrentQuery(e.target.value)}
             placeholder={isRecording ? t('add_property_form.voice_listening') : t('home.search_placeholder')}
             className={cn(
-              "w-full h-16 rounded-full bg-card ps-6 pe-20 text-base shadow-lg border-none outline-none focus:outline-none focus:ring-0 transition-all",
+              "w-full h-16 rounded-full bg-card ps-6 pe-20 text-base shadow-lg border-none focus:outline-none transition-all",
               isRecording && "ring-2 ring-destructive/20 bg-destructive/5"
             )}
           />

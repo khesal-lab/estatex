@@ -3,11 +3,14 @@ import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { optimizeImage } from '@/lib/image-optimizer';
 import { uploadImageToR2 } from '@/app/r2/actions';
+import { useAnalytics } from '@/firebase/provider';
+import { logCustomEvent } from '@/firebase/analytics';
 
 export function useR2Upload() {
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const analytics = useAnalytics();
 
   const uploadFile = async (file: File): Promise<string> => {
     setIsUploading(true);
@@ -43,6 +46,15 @@ export function useR2Upload() {
     } catch (err: any) {
       console.error('Upload failed:', err);
       const errorMessage = err.message || 'An unknown error occurred during upload.';
+      
+      // Log error to Analytics
+      logCustomEvent(analytics, 'error_image_upload', {
+        message: errorMessage,
+        file_name: file.name,
+        file_size: file.size,
+        file_type: file.type
+      });
+
       setError(errorMessage);
       setIsUploading(false);
       throw err; // Re-throw the error to be caught by the caller

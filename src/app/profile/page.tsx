@@ -1,6 +1,6 @@
 'use client';
 
-import { useUser, useAuth, useFirestore } from '@/firebase/provider';
+import { useUser, useAuth, useFirestore, useAnalytics } from '@/firebase/provider';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -26,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MyStoriesDialog from '@/components/my-stories-dialog';
 import { deleteImageFromR2 } from '@/app/r2/actions';
+import { logCustomEvent } from '@/firebase/analytics';
 import Link from 'next/link';
 
 type LocalizedContent = {
@@ -53,6 +54,7 @@ const languages: { value: Language; label: string }[] = [
 
 function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: () => void }) {
     const firestore = useFirestore();
+    const analytics = useAnalytics();
     const { t } = useLanguage();
     const { toast } = useToast();
     const [code, setCode] = useState('');
@@ -73,6 +75,11 @@ function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: ()
             const voucherSnap = await getDoc(voucherRef);
 
             if (!voucherSnap.exists()) {
+                logCustomEvent(analytics, 'error_voucher_redeem', {
+                  reason: 'invalid_code',
+                  code: normalizedCode,
+                  user_id: user.uid
+                });
                 toast({ variant: 'destructive', title: t('profile.voucher_invalid_title') });
                 setIsRedeeming(false);
                 return;
@@ -81,6 +88,11 @@ function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: ()
             const voucherData = voucherSnap.data() as VoucherCode;
 
             if (voucherData.isUsed) {
+                logCustomEvent(analytics, 'error_voucher_redeem', {
+                  reason: 'already_used',
+                  code: normalizedCode,
+                  user_id: user.uid
+                });
                 toast({ variant: 'destructive', title: t('profile.voucher_used_title') });
                 setIsRedeeming(false);
                 return;
@@ -107,6 +119,12 @@ function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: ()
             setCode('');
 
         } catch (error: any) {
+            logCustomEvent(analytics, 'error_voucher_redeem', {
+              reason: 'system_error',
+              message: error.message,
+              code: normalizedCode,
+              user_id: user.uid
+            });
             toast({ variant: 'destructive', title: t('profile.voucher_error_title') });
             console.error("Voucher redemption failed:", error);
         } finally {
