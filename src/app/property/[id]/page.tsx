@@ -9,7 +9,7 @@ import { useLanguage } from '@/context/language-context';
 import { doc, collection, updateDoc, increment, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
 import { logCustomEvent } from '@/firebase/analytics';
 import Image from 'next/image';
-import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark, CalendarClock, Calendar, Home, Waves, Trees, MapPin, Info, BadgeCheck } from 'lucide-react';
+import { Loader2, MessageSquare, Send, Sparkles, BedDouble, Bath, Ruler, Check, ShieldCheck, Building, FileText, Landmark, CalendarClock, Calendar, Home, Waves, Trees, MapPin, Info, BadgeCheck, RefreshCw } from 'lucide-react';
 import { Property, LocalizedString } from '@/lib/property-data';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
@@ -143,7 +143,7 @@ export default function PropertyDetailPage() {
   const id = params.id as string;
   const firestore = useFirestore();
   const analytics = useAnalytics();
-  const { language, t, locale } = useLanguage();
+  const { language, t, locale, formatPrice, preferredCurrency } = useLanguage();
   const { user } = useUser();
   const { toast } = useToast();
 
@@ -263,12 +263,15 @@ export default function PropertyDetailPage() {
     { icon: Check, label: t('property_detail.furnished'), value: property.isFurnished ? t('yes') : t('no') },
   ];
 
-  const currencyKey = property.currency && property.currency !== 'null' ? property.currency : null;
-  const currencySymbol = currencyKey ? t(`currencies.${currencyKey}`) : '';
+  // Price conversion logic for detail page
+  const originalPrice = property.transactionType === 'rent' ? property.rentPrice : property.price;
+  const originalCurrency = property.currency || 'usd';
+  const formattedPriceValue = formatPrice(originalPrice || 0, originalCurrency);
+  const isConverted = preferredCurrency !== 'original' && originalCurrency !== preferredCurrency;
 
   const priceStr = property.transactionType === 'rent' 
-    ? `${new Intl.NumberFormat(locale).format(property.rentPrice || 0)} ${currencySymbol}`.trim() + (currencySymbol ? ` / ${t('property_card.monthly')}` : '')
-    : `${new Intl.NumberFormat(locale).format(property.price || 0)} ${currencySymbol}`.trim();
+    ? `${formattedPriceValue} / ${t('property_card.monthly')}`
+    : formattedPriceValue;
 
   const locationText = property.location?.address === MANUAL_LOCATION_TOKEN 
     ? t('add_property_form.manual_location') 
@@ -313,7 +316,15 @@ export default function PropertyDetailPage() {
                     <p className="text-muted-foreground flex items-center gap-1"><MapPin className="h-4 w-4 text-primary" /> {locationText}</p>
                 </div>
                 <div className="text-start md:text-end space-y-4">
-                    <p className="text-4xl font-black text-primary">{priceStr}</p>
+                    <div className="flex flex-col gap-1 md:items-end">
+                      <p className="text-4xl font-black text-primary">{priceStr}</p>
+                      {isConverted && (
+                        <p className="text-xs text-muted-foreground italic flex items-center gap-1">
+                          <RefreshCw className="h-3 w-3" />
+                          {t('filter.converted_notice')}
+                        </p>
+                      )}
+                    </div>
                     {user?.uid !== property.userId && (
                         <Button onClick={handleRequestVisit} disabled={isRequestingVisit || visitRequestSent} size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20">
                             {isRequestingVisit ? <Loader2 className="animate-spin" /> : <CalendarClock className="me-2 h-5 w-5" />}

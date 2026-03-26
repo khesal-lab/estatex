@@ -4,13 +4,17 @@
     "map": "الخريطة",
     "add": "إضافة",
     "profile": "الملف الشخصي",
-    "filter": "تصفية"
+    "filter": "الإعدادات والتصفية"
   },
   "filter": {
-    "description": "اضبط فلاتر البحث للعثور على نتائج أكثر دقة.",
+    "description": "إدارة العملة المفضلة وفلاتر البحث.",
     "all": "الكل",
     "more_filters_soon": "سيتم إضافة المزيد من الفلاتر (المساحة، الغرف، إلخ) قريباً.",
-    "apply_filters": "تطبيق الفلاتر"
+    "apply_filters": "تطبيق التغييرات",
+    "currency_setting_label": "عملة عرض السعر",
+    "currency_setting_desc": "سيتم تحويل جميع أسعار العقارات تلقائياً إلى العملة المختارة.",
+    "currency_original": "عملة الإعلان الأصلية",
+    "converted_notice": "السعر محول"
   },
   "yes": "نعم",
   "no": "لا",
@@ -312,7 +316,7 @@
       "merkezi": "تدفئة مركزية",
       "yerden_isitma": "تدفئة تحت الأرضية",
       "klima": "تكييف هواء",
-      "dogalgaz_sobasi": "موقد غاز",
+      "dogalgاز_sobasi": "موقد غاز",
       "gunes_enerjisi": "طاقة شمسية",
       "isi_pompasi": "مضخة حرارية"
     },
@@ -330,7 +334,7 @@
     },
     "sub_type_options": {
       "daire": "شقة",
-      "rezidans": "سكن فندقي",
+      "rezidans": "سكن فندقی",
       "villa": "فيلا",
       "mustakil_ev": "منزل مستقل",
       "yali": "قصر ساحلي",

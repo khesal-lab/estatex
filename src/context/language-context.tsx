@@ -10,6 +10,17 @@ import de from '@/locales/de.json';
 import uk from '@/locales/uk.json';
 
 export type Language = 'fa' | 'en' | 'ar' | 'tr' | 'ru' | 'de' | 'uk';
+export type Currency = 'toman' | 'lira' | 'usd' | 'eur' | 'aed' | 'rub';
+
+// Exchange rates relative to 1 USD (Approximate official/market rates)
+const EXCHANGE_RATES: Record<string, number> = {
+  usd: 1,
+  eur: 0.92,
+  lira: 34.5,
+  aed: 3.67,
+  rub: 98.0,
+  toman: 70000,
+};
 
 type Translation = any;
 
@@ -26,23 +37,29 @@ const localeMap: Record<Language, string> = {
 };
 
 const SUPPORTED_LANGUAGES: Language[] = ['fa', 'en', 'ar', 'tr', 'ru', 'de', 'uk'];
-const STORAGE_KEY = 'makanx-preferred-language';
+const LANG_STORAGE_KEY = 'makanx-preferred-language';
+const CURRENCY_STORAGE_KEY = 'makanx-preferred-currency';
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
+  preferredCurrency: Currency | 'original';
+  setPreferredCurrency: (currency: Currency | 'original') => void;
   t: (key: string) => string;
   locale: string;
+  formatPrice: (price: number, originalCurrency: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>('fa');
+  const [preferredCurrency, setPreferredCurrencyState] = useState<Currency | 'original'>('original');
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
-    const savedLanguage = localStorage.getItem(STORAGE_KEY) as Language;
+    const savedLanguage = localStorage.getItem(LANG_STORAGE_KEY) as Language;
+    const savedCurrency = localStorage.getItem(CURRENCY_STORAGE_KEY) as Currency | 'original';
     
     if (savedLanguage && SUPPORTED_LANGUAGES.includes(savedLanguage)) {
       setLanguageState(savedLanguage);
@@ -54,12 +71,22 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         setLanguageState('fa');
       }
     }
+
+    if (savedCurrency) {
+      setPreferredCurrencyState(savedCurrency);
+    }
+
     setIsInitialized(true);
   }, []);
 
   const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem(STORAGE_KEY, lang);
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  }, []);
+
+  const setPreferredCurrency = useCallback((currency: Currency | 'original') => {
+    setPreferredCurrencyState(currency);
+    localStorage.setItem(CURRENCY_STORAGE_KEY, currency);
   }, []);
 
   const locale = localeMap[language];
@@ -81,12 +108,41 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   }, [language]);
 
+  const formatPrice = useCallback((price: number, originalCurrency: string) => {
+    if (!price) return t('property_card.negotiable');
+    
+    const currencyToUse = (preferredCurrency === 'original' || !preferredCurrency) 
+      ? originalCurrency 
+      : preferredCurrency;
+
+    let finalPrice = price;
+    
+    // If conversion is needed
+    if (preferredCurrency !== 'original' && originalCurrency !== preferredCurrency && EXCHANGE_RATES[originalCurrency] && EXCHANGE_RATES[preferredCurrency]) {
+      const priceInUSD = price / EXCHANGE_RATES[originalCurrency];
+      finalPrice = priceInUSD * EXCHANGE_RATES[preferredCurrency];
+    }
+
+    const formattedNumber = new Intl.NumberFormat(locale).format(Math.round(finalPrice));
+    const currencyLabel = t(`currencies.${currencyToUse}`);
+    
+    return `${formattedNumber} ${currencyLabel}`.trim();
+  }, [preferredCurrency, locale, t]);
+
   if (!isInitialized) {
     return <div className="min-h-screen bg-background" />;
   }
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t, locale }}>
+    <LanguageContext.Provider value={{ 
+      language, 
+      setLanguage, 
+      preferredCurrency, 
+      setPreferredCurrency, 
+      t, 
+      locale,
+      formatPrice 
+    }}>
       {children}
     </LanguageContext.Provider>
   );

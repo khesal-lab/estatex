@@ -102,7 +102,7 @@ function PropertyRadarChart({ analysis, t }: { analysis: AIAnalysis; t: (key: st
 
 
 export default function PropertyCard({ property, onEdit, onDelete, isExpired, onRenew, showStatus }: PropertyCardProps) {
-  const { language, t, locale } = useLanguage();
+  const { language, t, locale, formatPrice, preferredCurrency } = useLanguage();
   const { firestore, user } = useFirebase();
   const { toast } = useToast();
   const title = property.title[language] || property.title.fa;
@@ -111,21 +111,18 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
     ? property.imageUrls[0] 
     : 'https://placehold.co/600x400?text=No+Image';
 
-  const currencyKey = property.currency && property.currency !== 'null' ? property.currency : null;
-  const currencySymbol = currencyKey ? t(`currencies.${currencyKey}`) : '';
-
-  let formattedPrice: string;
-  if (property.transactionType === 'rent') {
-    const rentPrice = property.rentPrice || 0;
-    formattedPrice = rentPrice > 0 
-      ? `${new Intl.NumberFormat(locale).format(rentPrice)} ${currencySymbol}`.trim() + (currencySymbol ? ` / ${t('property_card.monthly')}` : '')
-      : t('property_card.negotiable');
-  } else { 
-    const salePrice = property.price || 0;
-    formattedPrice = salePrice > 0
-      ? `${new Intl.NumberFormat(locale).format(salePrice)} ${currencySymbol}`.trim()
-      : t('property_card.negotiable');
-  }
+  // Format price with potential global currency conversion
+  const originalPrice = property.transactionType === 'rent' ? property.rentPrice : property.price;
+  const originalCurrency = property.currency || 'usd';
+  
+  let formattedPriceValue = formatPrice(originalPrice || 0, originalCurrency);
+  
+  // If user selected a specific currency and it's NOT the original, show a conversion indicator
+  const isConverted = preferredCurrency !== 'original' && originalCurrency !== preferredCurrency;
+  
+  const displayPrice = property.transactionType === 'rent'
+    ? `${formattedPriceValue} / ${t('property_card.monthly')}`
+    : formattedPriceValue;
   
   const similarityPercentage = property.similarity != null && !isNaN(property.similarity) ? Math.round(property.similarity * 100) : null;
   
@@ -238,7 +235,15 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
           <h3 className="font-bold text-lg leading-tight truncate">
             <Link href={`/property/${property.id}`} className="hover:underline">{title}</Link>
           </h3>
-          <p className="text-primary font-semibold mt-1">{formattedPrice}</p>
+          <div className="mt-1 flex flex-col gap-0.5">
+            <p className="text-primary font-black text-lg">{displayPrice}</p>
+            {isConverted && (
+              <p className="text-[10px] text-muted-foreground italic flex items-center gap-1">
+                <RefreshCw className="h-2 w-2" />
+                {t('filter.converted_notice')}
+              </p>
+            )}
+          </div>
           
           <div className="mt-4 flex-grow grid grid-cols-2 gap-x-4">
             <div className="flex flex-col items-center justify-center">
@@ -261,7 +266,7 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
                 {features.length > 0 && (
                     <div className="flex flex-wrap gap-1">
                         {features.map((feature, index) => (
-                            <Badge key={index} variant="secondary" className="text-xs">{feature}</Badge>
+                            <Badge key={index} variant="secondary" className="text-[10px] px-1.5 py-0">{feature}</Badge>
                         ))}
                     </div>
                 )}

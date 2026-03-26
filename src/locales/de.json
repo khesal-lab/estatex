@@ -4,13 +4,17 @@
     "map": "Karte",
     "add": "Hinzufügen",
     "profile": "Profil",
-    "filter": "Filter"
+    "filter": "Einstellungen & Filter"
   },
   "filter": {
-    "description": "Passen Sie die Suchfilter an, um genauere Ergebnisse zu finden.",
+    "description": "Verwalten Sie Ihre bevorzugte Währung und Suchfilter.",
     "all": "Alle",
     "more_filters_soon": "Weitere Filter (Fläche, Zimmer usw.) werden bald hinzugefügt.",
-    "apply_filters": "Filter anwenden"
+    "apply_filters": "Änderungen übernehmen",
+    "currency_setting_label": "Währungsanzeige",
+    "currency_setting_desc": "Alle Immobilienpreise werden automatisch in die von Ihnen gewählte Währung umgerechnet.",
+    "currency_original": "Originalwährung des Inserats",
+    "converted_notice": "Preis wurde umgerechnet"
   },
   "yes": "Ja",
   "no": "Nein",
@@ -342,7 +346,7 @@
       "komple_bina": "Ganzes Gebäude",
       "fabrika": "Fabrik",
       "depo": "Lager",
-      "akaryakit_istasyonu": "Tankstelle",
+      "akaryakit_istasyonu": "Akaryakıt İstasyonu",
       "turistik_tesis": "Hotel/Resort",
       "konut_imarli": "Wohnbauland",
       "ticari_imarli": "Gewerbebauland",

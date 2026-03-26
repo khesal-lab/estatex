@@ -4,13 +4,17 @@
     "map": "Harita",
     "add": "Ekle",
     "profile": "Profil",
-    "filter": "Filtrele"
+    "filter": "Ayarlar ve Filtre"
   },
   "filter": {
-    "description": "Daha doğru sonuçlar bulmak için arama filtrelerini ayarlayın.",
+    "description": "Tercih ettiğiniz para birimini ve arama filtrelerini yönetin.",
     "all": "Tümü",
     "more_filters_soon": "Daha fazla filtre (Metrekare, Oda vb.) yakında eklenecektir.",
-    "apply_filters": "Filtreleri Uygula"
+    "apply_filters": "Değişiklikleri Uygula",
+    "currency_setting_label": "Fiyat Görüntüleme Birimi",
+    "currency_setting_desc": "Tüm ilan fiyatları otomatik olarak seçtiğiniz para birimine dönüştürülecektir.",
+    "currency_original": "İlanın Orijinal Birimi",
+    "converted_notice": "Fiyat dönüştürülmüştür"
   },
   "yes": "Evet",
   "no": "Hayır",
@@ -275,7 +279,7 @@
     "loan_suitable_label": "Krediye Uygun",
     "trade_in_label": "Takaslı",
     "button_write_instead": "Yazmak istiyorum",
-    "button_change_images": "Görselleri değiştir ({count})",
+    "button_change_images": "Görselleri değiştir ({count} adet)",
     "manual_location": "Manuel seçilen konum",
     "cover_image": "Kapak Fotoğrafı",
     "success_card_title": "İlan Oluşturuldu!",
@@ -379,7 +383,7 @@
       "pages": {
         "about": "Hakkımızda",
         "co-construction": "Kat Karşılığı",
-        "pre-sale": "Ön Satış",
+        "pre-sale": "Öن Satış",
         "special-projects": "Özel Projeler",
         "offers": "Teklifler"
       },

@@ -4,13 +4,17 @@
     "map": "Map",
     "add": "Add",
     "profile": "Profile",
-    "filter": "Filter"
+    "filter": "Settings & Filter"
   },
   "filter": {
-    "description": "Adjust search filters to find more accurate results.",
+    "description": "Manage your preferred currency and search filters.",
     "all": "All",
     "more_filters_soon": "More filters (Size, Rooms, etc.) will be added soon.",
-    "apply_filters": "Apply Filters"
+    "apply_filters": "Apply Changes",
+    "currency_setting_label": "Display Currency",
+    "currency_setting_desc": "All listing prices will be automatically converted to your selected currency.",
+    "currency_original": "Original Listing Currency",
+    "converted_notice": "Price is converted"
   },
   "yes": "Yes",
   "no": "No",
