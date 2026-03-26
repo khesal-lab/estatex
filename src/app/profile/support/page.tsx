@@ -16,7 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Loader2, PlusCircle, ChevronRight, MessageSquare, Ticket } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
-import { enUS, ar, tr, ru } from 'date-fns/locale';
+import { enUS, ar, tr, ru, de, uk } from 'date-fns/locale';
 import { faIR } from 'date-fns/locale/fa-IR';
 import type { Locale } from 'date-fns';
 
@@ -33,6 +33,8 @@ const dateLocales: Record<string, Locale> = {
   ar: ar,
   tr: tr,
   ru: ru,
+  de: de,
+  uk: uk,
 };
 
 function NewTicketDialog({ onTicketCreated }: { onTicketCreated: () => void }) {

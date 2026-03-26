@@ -11,10 +11,12 @@ import { Globe } from 'lucide-react';
 
 const languages: { value: Language, label: string }[] = [
     { value: 'ar', label: 'العربية' },
+    { value: 'de', label: 'Deutsch' },
     { value: 'en', label: 'English' },
     { value: 'fa', label: 'فارسی' },
     { value: 'ru', label: 'Русский' },
     { value: 'tr', label: 'Türkçe' },
+    { value: 'uk', label: 'Українська' },
 ];
 
 export function LanguageSwitcher() {

@@ -18,7 +18,7 @@ import { PolarGrid, PolarAngleAxis, Radar, RadarChart } from "recharts"
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { AIAnalysis } from '@/lib/property-data';
 import { formatDistanceToNow } from 'date-fns';
-import { enUS, ar, tr, ru } from 'date-fns/locale';
+import { enUS, ar, tr, ru, de, uk } from 'date-fns/locale';
 import { faIR } from 'date-fns/locale/fa-IR';
 import type { Locale } from 'date-fns';
 import { useFirebase } from '@/firebase/provider';
@@ -32,6 +32,8 @@ const dateLocales: Record<string, Locale> = {
   ar: ar,
   tr: tr,
   ru: ru,
+  de: de,
+  uk: uk,
 };
 
 type PropertyCardProps = {
@@ -109,7 +111,6 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
     ? property.imageUrls[0] 
     : 'https://placehold.co/600x400?text=No+Image';
 
-  // No default currency fallback here as requested
   const currencyKey = property.currency && property.currency !== 'null' ? property.currency : null;
   const currencySymbol = currencyKey ? t(`currencies.${currencyKey}`) : '';
 
@@ -128,13 +129,11 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
   
   const similarityPercentage = property.similarity != null && !isNaN(property.similarity) ? Math.round(property.similarity * 100) : null;
   
-  // Extract features in current language for preview with legacy string support
   const features = property.interiorFeatures
     ?.map(f => typeof f === 'string' ? f : (f[language as keyof LocalizedString] || f.fa))
     .filter(Boolean)
     .slice(0, 3) ?? [];
 
-  // Safe Date conversion for Timestamps
   const safeDate = property.createdAt && typeof property.createdAt.toDate === 'function' 
     ? property.createdAt.toDate() 
     : (property.createdAt as any)?.seconds 
@@ -193,7 +192,6 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
     }
   }
 
-  // Preference order: roomLayout (e.g. 2+1) > explicit bedrooms number > default 0
   const bedroomDisplay = property.roomLayout || property.bedrooms || 0;
 
   return (

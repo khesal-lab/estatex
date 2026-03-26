@@ -25,6 +25,8 @@ const LocalizedStringSchema = z.object({
     ar: z.string(),
     tr: z.string(),
     ru: z.string(),
+    de: z.string(),
+    uk: z.string(),
 });
 
 const ExpertAnalysisOutputSchema = z.object({
@@ -71,9 +73,9 @@ const ExpertAnalysisOutputSchema = z.object({
   }),
 
   features: z.object({
-    interior: z.array(LocalizedStringSchema).describe("List of interior features translated into all 5 languages."),
-    exterior: z.array(LocalizedStringSchema).describe("List of exterior/site features translated into all 5 languages."),
-    view: z.array(LocalizedStringSchema).describe("List of view features translated into all 5 languages."),
+    interior: z.array(LocalizedStringSchema).describe("List of interior features translated into all 7 languages."),
+    exterior: z.array(LocalizedStringSchema).describe("List of exterior/site features translated into all 7 languages."),
+    view: z.array(LocalizedStringSchema).describe("List of view features translated into all 7 languages."),
   }),
 
   location: z.object({
@@ -111,14 +113,16 @@ const prompt = ai.definePrompt({
 Extract structured data from the provided text, photos, and/or voice.
 
 ### MULTILINGUAL FEATURES:
-For every identified feature (interior, exterior, view), you MUST provide its translation in all 5 supported languages: 
+For every identified feature (interior, exterior, view), you MUST provide its translation in all 7 supported languages: 
 - fa (Persian)
 - en (English)
 - ar (Arabic)
 - tr (Turkish)
 - ru (Russian)
+- de (German)
+- uk (Ukrainian)
 
-Example: { "fa": "استخر", "en": "Swimming Pool", "tr": "Havuz", "ar": "مسبح", "ru": "Бассейн" }
+Example: { "fa": "استخر", "en": "Swimming Pool", "tr": "Havuz", "ar": "مسبح", "ru": "Бассейн", "de": "Schwimmbad", "uk": "Басейн" }
 
 ### CRITICAL INSTRUCTION ON MISSING DATA:
 If any field in 'specs' or 'location' is not mentioned or cannot be identified from the media, you MUST return 'null' for that field. 

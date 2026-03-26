@@ -31,6 +31,8 @@ const languages: { value: Language, label: string }[] = [
     { value: 'ar', label: 'العربية' },
     { value: 'tr', label: 'Türkçe' },
     { value: 'ru', label: 'Русский' },
+    { value: 'de', label: 'Deutsch' },
+    { value: 'uk', label: 'Українська' },
 ];
 
 
@@ -101,7 +103,7 @@ export default function EditContentPage() {
             </div>
             
             <Tabs defaultValue={language} className="w-full">
-                <TabsList className="grid w-full grid-cols-5">
+                <TabsList className="grid w-full grid-cols-7">
                     {languages.map(lang => (
                         <TabsTrigger key={lang.value} value={lang.value}>{lang.label}</TabsTrigger>
                     ))}

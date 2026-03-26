@@ -44,6 +44,8 @@ const PriceEstimationOutputSchema = z.object({
     ar: z.string(),
     tr: z.string(),
     ru: z.string(),
+    de: z.string(),
+    uk: z.string(),
   }).optional().describe('The reasoning behind this estimation in multiple languages.'),
 });
 export type PriceEstimationOutput = z.infer<typeof PriceEstimationOutputSchema>;
@@ -90,7 +92,7 @@ Reference Data (Similar Listings in Database):
 Tasks:
 1. If you can provide an estimate, set "canEstimate" to true. Provide total price for 'sale' and monthly rent for 'rent'.
 2. Provide a brief reasoning (2 sentences) explaining factors like neighborhood average or comparison to reference data.
-3. Translate reasoning into Persian (fa), English (en), Arabic (ar), Turkish (tr), and Russian (ru).
+3. Translate reasoning into Persian (fa), English (en), Arabic (ar), Turkish (tr), Russian (ru), German (de), and Ukrainian (uk).
 
 Return JSON matching the schema.`,
     });

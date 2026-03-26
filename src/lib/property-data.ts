@@ -16,6 +16,8 @@ export type LocalizedString = {
   ar: string;
   tr: string;
   ru: string;
+  de: string;
+  uk: string;
 };
 
 export type LocalizedStringArray = {
@@ -24,6 +26,8 @@ export type LocalizedStringArray = {
   ar: string[];
   tr: string[];
   ru: string[];
+  de: string[];
+  uk: string[];
 };
 
 export type Property = {

@@ -46,10 +46,12 @@ export type UserProfile = {
 
 const languages: { value: Language; label: string }[] = [
     { value: 'ar', label: 'العربية' },
+    { value: 'de', label: 'Deutsch' },
     { value: 'en', label: 'English' },
     { value: 'fa', label: 'فارسی' },
     { value: 'ru', label: 'Русский' },
     { value: 'tr', label: 'Türkçe' },
+    { value: 'uk', label: 'Українська' },
 ];
 
 function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: () => void }) {
@@ -175,11 +177,11 @@ function LoginPrompt() {
             if (!docSnap.exists()) {
                 const userData: UserProfile = {
                     uid: user.uid,
-                    displayName: { fa: user.displayName || '', en: '', ar: '', tr: '', ru: '' },
+                    displayName: { fa: user.displayName || '', en: '', ar: '', tr: '', ru: '', de: '', uk: '' },
                     email: user.email!,
                     photoURL: user.photoURL!,
                     createdAt: serverTimestamp(),
-                    bio: { fa: '', en: '', ar: '', tr: '', ru: '' },
+                    bio: { fa: '', en: '', ar: '', tr: '', ru: '', de: '', uk: '' },
                     listingCredits: 3, 
                 };
                 await setDoc(userDocRef, userData);
@@ -291,9 +293,9 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                             <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
                         </div>
                         <Tabs defaultValue={language} className="w-full">
-                             <TabsList className="grid w-full grid-cols-5">
+                             <TabsList className="grid w-full grid-cols-7">
                                 {languages.map(lang => (
-                                    <TabsTrigger key={lang.value} value={lang.value}>{lang.label}</TabsTrigger>
+                                    <TabsTrigger key={lang.value} value={lang.value} className="text-[10px] sm:text-xs">{lang.value.toUpperCase()}</TabsTrigger>
                                 ))}
                             </TabsList>
                             {languages.map(lang => (
