@@ -311,6 +311,11 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       const finalExterior = reviewData.features.exterior.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
       const finalView = reviewData.features.view.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
 
+      // Auto-derive bedroom count from roomLayout (e.g., "2+1" -> 2)
+      const bedroomsFromLayout = reviewData.roomLayout && typeof reviewData.roomLayout === 'string' && reviewData.roomLayout.includes('+')
+        ? parseInt(reviewData.roomLayout.split('+')[0])
+        : null;
+
       const propertyData = {
         userId: user.uid,
         createdAt: isEdit ? propertyToEdit.createdAt : serverTimestamp(),
@@ -328,7 +333,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         currency: reviewData.currency,
         size: Number(reviewData.size) || 0,
         netSize: Number(reviewData.netSize) || null,
-        bedrooms: Number(reviewData.bedrooms) || 0,
+        bedrooms: bedroomsFromLayout !== null && !isNaN(bedroomsFromLayout) ? bedroomsFromLayout : (Number(reviewData.bedrooms) || 0),
         bathrooms: Number(reviewData.bathrooms) || 0,
         yearBuilt: Number(reviewData.yearBuilt) || null,
         roomLayout: reviewData.roomLayout || null,

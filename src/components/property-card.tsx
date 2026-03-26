@@ -189,6 +189,8 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
     }
   }
 
+  // Preference order: roomLayout (e.g. 2+1) > explicit bedrooms number > default 0
+  const bedroomDisplay = property.roomLayout || property.bedrooms || 0;
 
   return (
     <Card className="overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col h-full group relative hover:-translate-y-1">
@@ -250,7 +252,7 @@ export default function PropertyCard({ property, onEdit, onDelete, isExpired, on
 
             <div className="flex flex-col justify-center gap-4 border-s ps-4">
                 <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-2"><BedDouble className="w-4 h-4 text-primary/80" /><span>{property.bedrooms || 0} {t('property_card.bedrooms')}</span></div>
+                  <div className="flex items-center gap-2"><BedDouble className="w-4 h-4 text-primary/80" /><span>{bedroomDisplay} {t('property_card.bedrooms')}</span></div>
                   <div className="flex items-center gap-2"><Bath className="w-4 h-4 text-primary/80" /><span>{property.bathrooms || 0} {t('property_card.bathrooms')}</span></div>
                   <div className="flex items-center gap-2"><Ruler className="w-4 h-4 text-primary/80" /><span>{property.size || 0} m²</span></div>
                 </div>
