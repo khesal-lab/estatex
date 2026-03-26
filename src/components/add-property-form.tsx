@@ -87,7 +87,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         price: propertyToEdit.price,
         rentPrice: propertyToEdit.rentPrice,
         deposit: propertyToEdit.deposit,
-        currency: propertyToEdit.currency || 'toman',
+        currency: propertyToEdit.currency || '',
         size: propertyToEdit.size,
         netSize: propertyToEdit.netSize,
         bedrooms: propertyToEdit.bedrooms,
@@ -159,7 +159,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         description: analysisResult.description,
         summary: analysisResult.summary,
         analysis: analysisResult.analysis,
-        currency: analysisResult.specs.currency || 'toman'
+        currency: analysisResult.specs.currency || ''
       });
       setExcludedFeatures(new Set());
     }
@@ -343,7 +343,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         price: priceVal,
         rentPrice: reviewData.transactionType === 'rent' ? priceVal : 0,
         deposit: Number(reviewData.deposit) || 0,
-        currency: reviewData.currency || 'toman',
+        currency: reviewData.currency || '',
         size: Number(reviewData.size) || 0,
         netSize: Number(reviewData.netSize) || null,
         bedrooms: bedroomsFromLayout !== null && !isNaN(bedroomsFromLayout) ? bedroomsFromLayout : (Number(reviewData.bedrooms) || 0),
@@ -575,8 +575,8 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                         className={cn("font-black text-primary flex-1", isPriceMissing && "border-destructive focus-visible:ring-destructive")}
                         placeholder="0"
                       />
-                      <Select value={reviewData.currency || 'toman'} onValueChange={v => setReviewData({...reviewData, currency: v})}>
-                        <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+                      <Select value={reviewData.currency || ''} onValueChange={v => setReviewData({...reviewData, currency: v})}>
+                        <SelectTrigger className="w-32"><SelectValue placeholder={t('add_property_form.select_placeholder')} /></SelectTrigger>
                         <SelectContent>
                           {CURRENCIES.map(c => <SelectItem key={c} value={c}>{t(`currencies.${c}`)}</SelectItem>)}
                         </SelectContent>

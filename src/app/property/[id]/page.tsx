@@ -50,7 +50,7 @@ function PropertyChat({ property }: { property: Property }) {
                     title: property.title[language] || property.title.fa,
                     description: property.description?.[language] || property.description?.fa || '',
                     price: property.price,
-                    currency: t(`currencies.${property.currency || 'toman'}`),
+                    currency: property.currency && property.currency !== 'null' ? t(`currencies.${property.currency}`) : '',
                     features: property.interiorFeatures?.map(f => typeof f === 'string' ? f : (f[language as keyof LocalizedString] || f.fa)) || [],
                     aiAnalysis: property.aiAnalysis,
                     aiSummary: property.aiSummary?.[language] || property.aiSummary?.fa,
@@ -237,11 +237,13 @@ export default function PropertyDetailPage() {
     { icon: Check, label: t('property_detail.furnished'), value: property.isFurnished ? t('yes') : t('no') },
   ];
 
-  // Price generation with fallback to avoidcurrencies.null
-  const currencyKey = property.currency && property.currency !== 'null' ? property.currency : 'toman';
+  // No default currency fallback here
+  const currencyKey = property.currency && property.currency !== 'null' ? property.currency : null;
+  const currencySymbol = currencyKey ? t(`currencies.${currencyKey}`) : '';
+
   const priceStr = property.transactionType === 'rent' 
-    ? `${new Intl.NumberFormat(locale).format(property.rentPrice || 0)} ${t(`currencies.${currencyKey}`)} / ${t('property_card.monthly')}`
-    : `${new Intl.NumberFormat(locale).format(property.price || 0)} ${t(`currencies.${currencyKey}`)}`;
+    ? `${new Intl.NumberFormat(locale).format(property.rentPrice || 0)} ${currencySymbol}`.trim() + (currencySymbol ? ` / ${t('property_card.monthly')}` : '')
+    : `${new Intl.NumberFormat(locale).format(property.price || 0)} ${currencySymbol}`.trim();
 
   const locationText = property.location?.address === MANUAL_LOCATION_TOKEN 
     ? t('add_property_form.manual_location') 
