@@ -1,10 +1,11 @@
+
 {
   "nav": {
     "home": "Home",
     "map": "Map",
     "add": "Add",
     "profile": "Profile",
-    "filter": "Settings & Filter"
+    "filter": "Settings"
   },
   "filter": {
     "description": "Manage your preferred currency and search filters.",

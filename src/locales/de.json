@@ -1,10 +1,11 @@
+
 {
   "nav": {
     "home": "Startseite",
     "map": "Karte",
     "add": "Hinzufügen",
     "profile": "Profil",
-    "filter": "Einstellungen & Filter"
+    "filter": "Einstellungen"
   },
   "filter": {
     "description": "Verwalten Sie Ihre bevorzugte Währung und Suchfilter.",
@@ -448,7 +449,7 @@
       "status_column": "Status",
       "last_updated_column": "Aktualisiert",
       "actions_column": "Aktionen",
-      "view_ticket_button": "Chat öffnen",
+      "view_ticket_button": "Sohbet öffnen",
       "no_tickets": "Keine Tickets gefunden.",
       "status_update_success": "Ticketstatus aktualisiert.",
       "status_update_error": "Fehler beim Aktualisieren.",

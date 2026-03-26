@@ -1,10 +1,11 @@
+
 {
   "nav": {
     "home": "Anasayfa",
     "map": "Harita",
     "add": "Ekle",
     "profile": "Profil",
-    "filter": "Ayarlar ve Filtre"
+    "filter": "Ayarlar"
   },
   "filter": {
     "description": "Tercih ettiğiniz para birimini ve arama filtrelerini yönetin.",
@@ -299,7 +300,7 @@
     "error_speech_unsupported_title": "Mikrofon Hatası",
     "error_submission_title": "Gönderim Hatası",
     "no_credits_title": "Krediniz Bitti",
-    "no_credits_desc": "Yeni ilan eklemek için krediye ihtiyacınız var. Profilinizdeki kupon kodu bölümünden kredinizi artırabilirsiniz.",
+    "no_credits_desc": "Yeni ilan eklemek için krediye ihtiyacınız var. Profilinizdeki kupon kodu bölümünden kredinizi artيرabilirsiniz.",
     "no_credits_action": "Kredi Al",
     "regions": {
       "konut": "Konut",

@@ -1,10 +1,11 @@
+
 {
   "nav": {
     "home": "الرئيسية",
     "map": "الخريطة",
     "add": "إضافة",
     "profile": "الملف الشخصي",
-    "filter": "الإعدادات والتصفية"
+    "filter": "الإعدادات"
   },
   "filter": {
     "description": "إدارة العملة المفضلة وفلاتر البحث.",
@@ -162,9 +163,9 @@
     "update_error_title": "خطأ في التحديث",
     "update_error_desc": "حدثت مشكلة أثناء حفظ معلوماتك.",
     "stories_coming_soon": "هذه الميزة قيد التطوير حالياً وستتم إضافتها قريباً.",
-    "renew_success_title": "تم تجديد الإعلان بنجاح!",
+    "renew_success_title": "تم تجدید الإعلان بنجاح!",
     "renew_success_desc": "تم خصم رصيد واحد من حسابك.",
-    "renew_error_title": "خطأ في تجديد الإعلان",
+    "renew_error_title": "خطأ في تجدید الإعلان",
     "renew_no_credits_title": "لا يوجد رصيد كاف",
     "renew_no_credits_desc": "ليس لديك رصيد كاف لتجديد هذا الإعلان.",
     "expired_properties_title": "الإعلانات منتهية الصلاحية",
@@ -261,7 +262,7 @@
     "voice_input_recorded": "تم تسجيل الصوت",
     "voice_listening": "جاري الاستماع لتفاصيل عقارك...",
     "recording_status": "جاري تسجيل الصوت",
-    "voice_ready": "الملف الصوتي جاهز",
+    "voice_ready": "الملف الصوتی جاهز",
     "voice_ready_desc": "سيحلل الذكاء الاصطناعي وصفك.",
     "analyze_button": "التحليل والمراجعة الذكية",
     "ai_reading": "جاري استخراج البيانات...",
@@ -302,8 +303,8 @@
     "no_credits_desc": "أنت بحاجة إلى رصيد لإضافة عقار جديد. يمكنك زيادة رصيدك عن طريق تفعيل رمز القسيمة في ملفك الشخصي.",
     "no_credits_action": "الحصول على الرصيد",
     "regions": {
-      "konut": "سكني",
-      "is_yeri": "تجاري",
+      "konut": "سكنی",
+      "is_yeri": "تجاری",
       "arsa": "أرض"
     },
     "feature_sections": {
