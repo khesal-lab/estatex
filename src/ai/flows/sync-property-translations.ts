@@ -2,6 +2,7 @@
 
 /**
  * @fileOverview AI flow to synchronize and translate all property fields across 7 languages.
+ * Version 2026 - Supports Voice assets and SEO metadata.
  */
 
 import { ai } from '@/ai/genkit';
@@ -21,6 +22,7 @@ const SyncTranslationsInputSchema = z.object({
   title: z.string(),
   description: z.string(),
   summary: z.string(),
+  voice_primer: z.string(),
   interiorFeatures: z.array(z.string()),
   exteriorFeatures: z.array(z.string()),
   viewFeatures: z.array(z.string()),
@@ -32,9 +34,11 @@ const SyncTranslationsOutputSchema = z.object({
   title: LocalizedStringSchema,
   description: LocalizedStringSchema,
   summary: LocalizedStringSchema,
+  voice_primer: LocalizedStringSchema,
   interiorFeatures: z.array(LocalizedStringSchema),
   exteriorFeatures: z.array(LocalizedStringSchema),
   viewFeatures: z.array(LocalizedStringSchema),
+  seo_keywords: LocalizedStringSchema,
 });
 export type SyncTranslationsOutput = z.infer<typeof SyncTranslationsOutputSchema>;
 
@@ -55,22 +59,25 @@ const syncPropertyTranslationsFlow = ai.defineFlow(
       name: 'syncPropertyTranslationsPrompt',
       input: { schema: SyncTranslationsInputSchema },
       output: { schema: SyncTranslationsOutputSchema },
-      prompt: `You are a professional real estate translator.
+      prompt: `You are a professional real estate translator for MakanX.
       
-      Translate and synchronize the following property details from {{{sourceLanguage}}} into all 7 supported languages:
-      fa (Persian), en (English), ar (Arabic), tr (Turkish), ru (Russian), de (German), uk (Ukrainian).
+      Translate and synchronize the following property details from {{{sourceLanguage}}} into:
+      fa, en, ar, tr, ru, de, uk.
       
-      Maintain the professional tone and ensure technical real estate terms are accurate in each target language.
+      Maintain a professional, persuasive tone suitable for international investors.
       
       INPUT:
       Title: {{{title}}}
       Description: {{{description}}}
       Summary: {{{summary}}}
+      Voice Primer: {{{voice_primer}}}
       Interior Features: {{#each interiorFeatures}}- {{{this}}}\n{{/each}}
       Exterior Features: {{#each exteriorFeatures}}- {{{this}}}\n{{/each}}
       View Features: {{#each viewFeatures}}- {{{this}}}\n{{/each}}
       
-      Return the result as JSON matching the schema.`,
+      Also generate high-intent SEO Keywords for each language.
+      
+      Return JSON matching the schema.`,
     });
 
     const { output } = await prompt(input);

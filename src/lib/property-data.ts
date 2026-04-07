@@ -2,10 +2,10 @@ import { Timestamp } from 'firebase/firestore';
 import { z } from 'zod';
 
 export const AIAnalysisSchema = z.object({
-  studentSuitability: z.number().describe('Score (1-10) for suitability for students.'),
-  familySuitability: z.number().describe('Score (1-10) for suitability for families.'),
-  investmentPotential: z.number().describe('Score (1-10) for investment potential.'),
-  luxuryLevel: z.number().describe('Score (1-10) for luxury level.'),
+  studentSuitability: z.number().min(1).max(10).describe('Score (1-10) for suitability for students.'),
+  familySuitability: z.number().min(1).max(10).describe('Score (1-10) for suitability for families.'),
+  investmentPotential: z.number().min(1).max(10).describe('Score (1-10) for investment potential.'),
+  luxuryLevel: z.number().min(1).max(10).describe('Score (1-10) for luxury level.'),
 });
 
 export type AIAnalysis = z.infer<typeof AIAnalysisSchema>;
@@ -20,75 +20,66 @@ export type LocalizedString = {
   uk: string;
 };
 
-export type LocalizedStringArray = {
-  fa: string[];
-  en: string[];
-  ar: string[];
-  tr: string[];
-  ru: string[];
-  de: string[];
-  uk: string[];
-};
-
 export type Property = {
   id: string;
   title: LocalizedString;
+  description: LocalizedString;
+  aiSummary: LocalizedString;
+  
+  // Voice AI Integration
+  voice_primer: LocalizedString; // 3-second opening line for Voice Agent
+  sales_hooks: LocalizedString[]; // Persuasive hooks for the AI agent
+  
+  // SEO & Discoverability
+  search_string: string; // Source string for embedding [Title + Type + Layout + Address + Keywords]
+  seo_keywords: LocalizedString;
+  
   transactionType: 'sale' | 'rent';
   propertyType: string;
   bedrooms: number;
   bathrooms: number;
-  size: number; // Gross size
-  netSize?: number; // Net size
-  roomLayout?: string; // e.g. "2+1"
+  size: number; 
+  netSize?: number;
+  roomLayout?: string; 
   floorLevel?: string;
   totalFloors?: number;
   heatingSystem?: string;
   heatingFuel?: string;
-  monthlyFee?: number; // Aidat
+  monthlyFee?: number; 
   occupancyStatus?: string;
   isFurnished: boolean;
   yearBuilt?: number;
-  deedStatus?: string;
+  
+  // Turkey Specific Legal
+  deedStatus: 'kat_mulkiyeti' | 'kat_irtifaki' | 'arsa_tapulu' | 'hisseli_tapu' | 'mustakil_tapu' | 'null';
+  
   loanSuitable?: boolean;
   tradeInAvailable?: boolean;
   siteInside?: boolean;
   balconyCount?: number;
   hasMasterBathroom?: boolean;
-  
-  // Specific for Land
-  landConstructionPermitRatio?: string; // Kaks/Taks
-  landInfrastructureStatus?: string; // Water, Electric, etc.
-  
-  // Specific for Commercial
-  ceilingHeight?: string;
-  frontageWidth?: string;
+  suitableForCitizenship?: boolean;
 
-  // Features are now multilingual objects
-  interiorFeatures?: LocalizedString[];
-  exteriorFeatures?: LocalizedString[];
-  viewFeatures?: LocalizedString[];
+  price: number; 
+  rentPrice?: number; 
+  deposit?: number; 
+  currency: 'lira' | 'toman' | 'usd' | 'eur' | 'aed' | 'rub' | '';
 
-  price: number; // Sale price
-  rentPrice?: number; // Rent price per month
-  deposit?: number; // Security deposit
-
-  currency: string;
-  imageUrls?: string[];
-  description?: LocalizedString;
-  location?: {
+  imageUrls: string[];
+  location: {
     lat: number;
     lng: number;
-    address?: string;
-  };
-  region?: 'iran' | 'turkey' | 'uae' | 'other';
+    address: string;
+  } | null;
+  region: 'turkey' | 'uae' | 'iran' | 'other';
+  
   userId: string;
   createdAt: Timestamp;
-  aiAnalysis?: AIAnalysis;
-  aiSummary?: LocalizedString;
-  embedding?: string;
-  viewCount?: number;
-  likeCount?: number;
+  aiAnalysis: AIAnalysis;
+  embedding: any; // Stored as VectorValue in Firestore
   
+  viewCount: number;
+  likeCount: number;
   status: 'published' | 'pending' | 'rejected';
   moderationReason?: string;
 };
@@ -104,9 +95,11 @@ export type Story = {
 
 export type User = {
   uid: string;
-  displayName: string;
+  displayName: LocalizedString;
   email: string;
   photoURL: string;
+  listingCredits: number;
+  createdAt: Timestamp;
 };
 
 export type VoucherCode = {

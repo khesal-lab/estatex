@@ -1,23 +1,13 @@
 'use server';
 
 /**
- * @fileOverview An AI expert that extracts property details from descriptions, photos, and audio.
- * 
- * This flow performs multimodal extraction to identify technical specifications,
- * location, and generate professional titles and summaries in the user's preferred language.
+ * @fileOverview MakanX Expert AI Analysis Flow (v2026).
+ * Performs multimodal extraction for 7 languages and Voice AI preparation.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { AIAnalysisSchema } from '@/lib/property-data';
-
-const ExpertAnalysisInputSchema = z.object({
-  description: z.string().optional().describe('The user provided description of the property.'),
-  photoDataUris: z.array(z.string()).optional().describe('Photos of the property for visual analysis.'),
-  audioDataUri: z.string().optional().describe("A voice recording of the agent describing the property, as a data URI."),
-  preferredLanguage: z.string().describe("The language in which the extracted features and labels should be returned (e.g., 'fa', 'tr', 'en')."),
-});
-export type ExpertAnalysisInput = z.infer<typeof ExpertAnalysisInputSchema>;
 
 const LocalizedStringSchema = z.object({
     fa: z.string(),
@@ -29,67 +19,70 @@ const LocalizedStringSchema = z.object({
     uk: z.string(),
 });
 
+const ExpertAnalysisInputSchema = z.object({
+  description: z.string().optional().describe('Text description provided by the agent.'),
+  photoDataUris: z.array(z.string()).optional().describe('Photos for visual validation.'),
+  audioDataUri: z.string().optional().describe("Voice recording from the real estate agent."),
+  preferredLanguage: z.string().describe("Source language code (e.g., 'fa')."),
+});
+export type ExpertAnalysisInput = z.infer<typeof ExpertAnalysisInputSchema>;
+
 const ExpertAnalysisOutputSchema = z.object({
-  title: LocalizedStringSchema.describe("A direct translation of the user's title. DO NOT rewrite for marketing, just translate accurately."),
-  description: LocalizedStringSchema.describe("A professional translation of the user's input."),
+  title: LocalizedStringSchema,
+  description: LocalizedStringSchema,
+  summary: LocalizedStringSchema,
   
+  // Voice Agent Assets
+  voice_primer: LocalizedStringSchema.describe("A catchy 3-second opening line for a voice AI call."),
+  sales_hooks: z.array(LocalizedStringSchema).describe("Persuasive bullet points for the AI agent to mention."),
+  
+  // SEO & Hybrid Search
+  search_string: z.string().describe("Title + Type + Layout + Address + Key Amenities for high-quality embedding."),
+  seo_keywords: LocalizedStringSchema,
+
   category: z.object({
     main: z.enum(['konut', 'is_yeri', 'arsa']),
-    sub: z.string().describe("Specific type key: e.g. daire, rezidans, villa, ofis, dukkan, tarla, etc."),
+    sub: z.string(),
   }),
 
   specs: z.object({
     transactionType: z.enum(['sale', 'rent']),
     price: z.number().nullable(),
     deposit: z.number().nullable(),
-    currency: z.string().describe("Detected currency: toman, lira, usd, eur, aed, rub."),
-    size: z.number().nullable().describe("Gross area in m2 (Brüt)."),
-    netSize: z.number().nullable().describe("Net area in m2."),
-    roomLayout: z.string().nullable().describe("Room configuration key: e.g. 1+0, 2+1, 3+1."),
+    currency: z.enum(['lira', 'toman', 'usd', 'eur', 'aed', 'rub', '']).default(''),
+    size: z.number().nullable(),
+    netSize: z.number().nullable(),
+    roomLayout: z.string().nullable().describe("e.g. 1+1, 2+1"),
     bedrooms: z.number().nullable(),
     bathrooms: z.number().nullable(),
-    yearBuilt: z.number().nullable().describe("Full calendar year (e.g., 2020). DO NOT use building age."),
+    yearBuilt: z.number().nullable(),
     floorLevel: z.string().nullable(),
     totalFloors: z.number().nullable(),
-    heatingSystem: z.string().nullable().describe("Key: kombi, merkezi, yerden_isitma, klima, dogalgaz_sobasi, gunes_enerjisi, isi_pompasi."),
-    heatingFuel: z.string().nullable().describe("e.g. gas, electric."),
+    heatingSystem: z.string().nullable(),
     isFurnished: z.boolean().nullable(),
-    occupancyStatus: z.string().nullable().describe("Key: bos, kiracili, mulk_sahibi."),
-    deedStatus: z.string().nullable().describe("Key: kat_mulkiyeti, kat_irtifaki, arsa_tapulu, hisseli_tapu, mustakil_tapu."),
-    monthlyFee: z.number().nullable().describe("Aidat in local currency."),
+    occupancyStatus: z.string().nullable(),
+    deedStatus: z.enum(['kat_mulkiyeti', 'kat_irtifaki', 'arsa_tapulu', 'hisseli_tapu', 'mustakil_tapu', 'null']),
+    monthlyFee: z.number().nullable(),
     loanSuitable: z.boolean().nullable(),
     tradeInAvailable: z.boolean().nullable(),
     siteInside: z.boolean().nullable(),
-    balconyCount: z.number().nullable(),
-    hasMasterBathroom: z.boolean().nullable(),
-    
-    // Land Specifics
-    landConstructionPermitRatio: z.string().nullable().describe("Kaks / Taks."),
-    landInfrastructureStatus: z.string().nullable().describe("Electricity, water, road access."),
-    
-    // Commercial Specifics
-    ceilingHeight: z.string().nullable(),
-    frontageWidth: z.string().nullable(),
+    suitableForCitizenship: z.boolean().nullable(),
   }),
 
   features: z.object({
-    interior: z.array(LocalizedStringSchema).describe("List of interior features translated into all 7 languages."),
-    exterior: z.array(LocalizedStringSchema).describe("List of exterior/site features translated into all 7 languages."),
-    view: z.array(LocalizedStringSchema).describe("List of view features translated into all 7 languages."),
+    interior: z.array(LocalizedStringSchema),
+    exterior: z.array(LocalizedStringSchema),
+    view: z.array(LocalizedStringSchema),
   }),
 
   location: z.object({
     region: z.enum(['iran', 'turkey', 'uae', 'other']),
     lat: z.number(),
     lng: z.number(),
-    address: z.string().describe("Human readable address."),
+    address: z.string(),
   }).nullable(),
 
   analysis: AIAnalysisSchema,
-  summary: LocalizedStringSchema,
-  
-  missingFields: z.array(z.string()).describe("List of technical keys from 'specs' NOT found in media."),
-  
   moderation: z.object({
     isApproved: z.boolean(),
     reason: z.string().optional(),
@@ -97,48 +90,40 @@ const ExpertAnalysisOutputSchema = z.object({
 });
 export type ExpertAnalysisOutput = z.infer<typeof ExpertAnalysisOutputSchema>;
 
-export async function expertPropertyAnalysis(
-  input: ExpertAnalysisInput
-): Promise<ExpertAnalysisOutput> {
+export async function expertPropertyAnalysis(input: ExpertAnalysisInput): Promise<ExpertAnalysisOutput> {
   return expertPropertyAnalysisFlow(input);
 }
 
 const prompt = ai.definePrompt({
-  name: 'expertPropertyAnalysisPrompt',
+  name: 'expertPropertyAnalysisPromptV2026',
   input: {schema: ExpertAnalysisInputSchema},
   output: {schema: ExpertAnalysisOutputSchema},
-  prompt: `You are a world-class real estate data extractor specialized in Turkey and UAE markets.
+  prompt: `You are the Lead Real Estate Analyst for MakanX (Turkey/UAE Market).
+  
+### YOUR MISSION:
+Extract structured data from the provided media (text, voice, photos) and prepare it for a 7-language hybrid search engine and a Voice AI Agent.
 
-### TASK:
-Extract structured data from the provided text, photos, and/or voice.
+### MULTILINGUAL RULES:
+For every field of type 'LocalizedString', provide accurate professional translations for: fa, en, tr, ru, ar, de, uk.
 
-### MULTILINGUAL FEATURES:
-For every identified feature (interior, exterior, view), you MUST provide its translation in all 7 supported languages: 
-- fa (Persian)
-- en (English)
-- ar (Arabic)
-- tr (Turkish)
-- ru (Russian)
-- de (German)
-- uk (Ukrainian)
+### VOICE AI PREPARATION:
+- 'voice_primer': Create a compelling 3-second opening hook (e.g., "Looking for a luxury villa with sea view in Alanya?").
+- 'sales_hooks': 3 persuasive points the AI agent can use to close the lead.
 
-Example: { "fa": "استخر", "en": "Swimming Pool", "tr": "Havuz", "ar": "مسبح", "ru": "Бассейн", "de": "Schwimmbad", "uk": "Басейн" }
+### SEARCH OPTIMIZATION:
+- 'search_string': Construct a high-intent string: [Title] in [Location] with [RoomLayout] [PropertyType]. Include 3 top amenities.
+- 'seo_keywords': Comma separated real-estate SEO keywords for each language.
 
-### CRITICAL INSTRUCTION ON MISSING DATA:
-If any field in 'specs' or 'location' is not mentioned or cannot be identified from the media, you MUST return 'null' for that field. 
-
-### CATEGORY TREE (Use these keys for 'sub'):
-1. konut: daire, rezidans, villa, mustakil_ev, yali, ciftlik_evi, prefabrik_ev, koy_evi.
-2. is_yeri: ofis, dukkan, komple_bina, fabrika, depo, akaryakit_istasyonu, turistik_tesis.
-3. arsa: konut_imarli, ticari_imarli, tarla, bahce, sanayi_imarli.
+### LEGAL & REGIONAL:
+- 'deedStatus': Map strictly to: kat_mulkiyeti (Ready/Iskan), kat_irtifaki (Under construction), arsa_tapulu (Land share), hisseli_tapu (Shared), mustakil_tapu (Detached).
+- 'region': Must be one of [turkey, uae, iran, other].
 
 INPUT:
 Description: {{{description}}}
-{{#if audioDataUri}}Voice: {{media url=audioDataUri}}{{/if}}
-{{#if photoDataUris}}{{#each photoDataUris}}Photo: {{media url=this}}
-{{/each}}{{/if}}
+{{#if audioDataUri}}Voice Note Provided.{{/if}}
+{{#if photoDataUris}}Photos Provided.{{/if}}
 
-Return JSON.`,
+Return strictly JSON.`,
 });
 
 const expertPropertyAnalysisFlow = ai.defineFlow(
@@ -148,10 +133,8 @@ const expertPropertyAnalysisFlow = ai.defineFlow(
     outputSchema: ExpertAnalysisOutputSchema,
   },
   async input => {
-    const result = await prompt(input);
-    if (!result || !result.output) {
-      throw new Error('AI extraction failed.');
-    }
-    return result.output;
+    const {output} = await prompt(input);
+    if (!output) throw new Error('AI extraction failed.');
+    return output;
   }
 );
