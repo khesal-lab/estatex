@@ -13,7 +13,7 @@ import { useDoc } from '@/firebase/firestore/use-doc';
 import { useLanguage } from '@/context/language-context';
 import { logCustomEvent } from '@/firebase/analytics';
 import Link from 'next/link';
-import { collection, doc, serverTimestamp, writeBatch, increment } from 'firebase/firestore';
+import { collection, doc, serverTimestamp, writeBatch, increment, vector } from 'firebase/firestore';
 import { expertPropertyAnalysis, type ExpertAnalysisOutput } from '@/ai/flows/expert-property-analysis';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import { syncPropertyTranslations } from '@/ai/flows/sync-property-translations';
@@ -37,7 +37,7 @@ type ImageFile = {
 }
 
 const ROOM_LAYOUTS = ['1+0', '1+1', '2+1', '2+2', '3+1', '3+2', '4+1', '4+2', '5+1', '5+2', '6+1', '6+2', '7+1', '7+2'];
-const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgaz_sobasi', 'gunes_enerjisi', 'isi_pompasi'];
+const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgاز_sobasi', 'gunes_enerjisi', 'isi_pompasi'];
 const OCCUPANCY_STATUSES = ['bos', 'kiracili', 'mulk_sahibi'];
 const DEED_STATUSES = ['kat_mulkiyeti', 'kat_irtifaki', 'arsa_tapulu', 'hisseli_tapu', 'mustakil_tapu'];
 const CURRENCIES = ['lira', 'toman', 'usd', 'eur', 'aed', 'rub'];
@@ -124,7 +124,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         title: propertyToEdit.title,
         description: propertyToEdit.description,
         summary: propertyToEdit.aiSummary || propertyToEdit.title,
-        voice_primer: propertyToEdit.voice_primer,
+        voice_primer: propertyToEdit.voice_primer || { fa: '', en: '', tr: '', ru: '', ar: '', de: '', uk: '' },
         sales_hooks: propertyToEdit.sales_hooks || [],
         analysis: propertyToEdit.aiAnalysis || { studentSuitability: 5, familySuitability: 5, investmentPotential: 5, luxuryLevel: 5 }
       };
@@ -141,10 +141,10 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         title: propertyToEdit.title,
         description: propertyToEdit.description || propertyToEdit.title,
         summary: propertyToEdit.aiSummary as any,
-        voice_primer: propertyToEdit.voice_primer as any,
-        sales_hooks: propertyToEdit.sales_hooks as any,
+        voice_primer: (propertyToEdit.voice_primer || initialReviewData.voice_primer) as any,
+        sales_hooks: (propertyToEdit.sales_hooks || []) as any,
         search_string: propertyToEdit.search_string || '',
-        seo_keywords: propertyToEdit.seo_keywords as any,
+        seo_keywords: (propertyToEdit.seo_keywords || { fa: '', en: '', tr: '', ru: '', ar: '', de: '', uk: '' }) as any,
         category: initialReviewData.category as any,
         specs: initialReviewData as any,
         features: initialReviewData.features as any,
@@ -337,7 +337,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         title: reviewData.title[language] || reviewData.title.fa || '',
         description: reviewData.description[language] || reviewData.description.fa || '',
         summary: reviewData.summary[language] || reviewData.summary.fa || '',
-        voice_primer: reviewData.voice_primer[language] || reviewData.voice_primer.fa || '',
+        voice_primer: reviewData.voice_primer?.[language] || reviewData.voice_primer?.fa || '',
         interiorFeatures: interiorToSync,
         exteriorFeatures: exteriorToSync,
         viewFeatures: viewToSync,
@@ -353,7 +353,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         ? t('add_property_form.manual_location') 
         : (reviewData.location?.address || '');
 
-      // v2026: Hybrid Search String Construction
+      // Build enriched search string for 2026 Hybrid Search
       const search_string = `${syncedData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress} - ${syncedData.seo_keywords.fa}`;
       const embeddingValues = await generateEmbedding(search_string);
 
@@ -369,7 +369,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         sales_hooks: analysisResult?.sales_hooks || [],
         seo_keywords: syncedData.seo_keywords,
         search_string,
-        embedding: embeddingValues, // This will be stored as VectorValue via Firestore SDK
+        embedding: vector(embeddingValues), // Store as native Firestore VectorValue
         transactionType: reviewData.transactionType,
         propertyType: reviewData.category.sub,
         price: priceVal,
@@ -638,6 +638,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                   {isPublishing ? <Loader2 className="animate-spin h-6 w-6" /> : (isEdit ? <Save className="h-6 w-6 me-2" /> : <Globe className="h-6 w-6 me-2" />)}
                   {isEdit ? t('profile.save_changes') : t('add_property_form.review_publish_button')}
                 </Button>
+                {isPublishing && syncStatus === 'syncing' && <p className="text-center text-xs mt-2 animate-pulse">{t('add_property_form.ai_reading')}</p>}
                 {isPublishing && syncStatus === 'uploading' && <Progress value={uploadProgress} className="mt-4" />}
               </CardContent>
             </Card>

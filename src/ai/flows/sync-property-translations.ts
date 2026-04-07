@@ -22,7 +22,7 @@ const SyncTranslationsInputSchema = z.object({
   title: z.string(),
   description: z.string(),
   summary: z.string(),
-  voice_primer: z.string(),
+  voice_primer: z.string().optional(),
   interiorFeatures: z.array(z.string()),
   exteriorFeatures: z.array(z.string()),
   viewFeatures: z.array(z.string()),
@@ -70,12 +70,14 @@ const syncPropertyTranslationsFlow = ai.defineFlow(
       Title: {{{title}}}
       Description: {{{description}}}
       Summary: {{{summary}}}
-      Voice Primer: {{{voice_primer}}}
+      Voice Primer (Existing): {{{voice_primer}}}
       Interior Features: {{#each interiorFeatures}}- {{{this}}}\n{{/each}}
       Exterior Features: {{#each exteriorFeatures}}- {{{this}}}\n{{/each}}
       View Features: {{#each viewFeatures}}- {{{this}}}\n{{/each}}
       
-      Also generate high-intent SEO Keywords for each language.
+      CRITICAL INSTRUCTIONS FOR VERSION 2026:
+      1. If "Voice Primer" is missing, too short, or irrelevant, GENERATE a new compelling 3-second opening hook for each language based on the property's strongest selling points.
+      2. Generate high-intent SEO Keywords for each language based on common real estate search trends in Turkey and UAE.
       
       Return JSON matching the schema.`,
     });
