@@ -120,7 +120,7 @@ function PropertyChat({ property }: { property: Property }) {
 }
 
 function cosineSimilarity(vecA: number[], vecB: number[]): number {
-    if (!vecA || !vecB || vecA.length !== vecB.length) return 0;
+    if (!vecA || !vecB || vecA.length === 0 || vecA.length !== vecB.length) return 0;
     let dotProduct = 0, normA = 0, normB = 0;
     for (let i = 0; i < vecA.length; i++) {
         dotProduct += vecA[i] * vecB[i];
@@ -133,8 +133,19 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
 
 function parseEmbedding(emb: any): number[] {
   if (!emb) return [];
-  if (typeof emb === 'string') return emb.split(',').map(Number);
-  if (Array.isArray(emb)) return emb;
+  // Handle comma-separated string (Legacy)
+  if (typeof emb === 'string') {
+    return emb.split(',').map(v => Number(v.trim())).filter(v => !isNaN(v));
+  }
+  // Handle plain array (Standard)
+  if (Array.isArray(emb)) {
+    return emb.map(v => Number(v));
+  }
+  // Handle Firestore VectorValue object
+  if (emb && typeof emb === 'object') {
+    if (Array.isArray(emb.values)) return emb.values.map((v: any) => Number(v));
+    if (typeof emb.toArray === 'function') return emb.toArray().map((v: any) => Number(v));
+  }
   return [];
 }
 
@@ -406,7 +417,7 @@ export default function PropertyDetailPage() {
                                 style={{ width: '100%', height: '100%' }}
                                 interactive={false}
                             >
-                                <Marker longitude={property.location.lng} latitude={property.location.lat} anchor="bottom" >
+                                <Marker longitude: property.location.lng latitude: property.location.lat anchor="bottom" >
                                     <MapPin className="w-8 h-8 text-primary fill-current" />
                                 </Marker>
                             </Map>

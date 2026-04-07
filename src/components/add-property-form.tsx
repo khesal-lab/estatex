@@ -13,7 +13,7 @@ import { useDoc } from '@/firebase/firestore/use-doc';
 import { useLanguage } from '@/context/language-context';
 import { logCustomEvent } from '@/firebase/analytics';
 import Link from 'next/link';
-import { collection, doc, serverTimestamp, writeBatch, increment, vector } from 'firebase/firestore';
+import { collection, doc, serverTimestamp, writeBatch, increment } from 'firebase/firestore';
 import { expertPropertyAnalysis, type ExpertAnalysisOutput } from '@/ai/flows/expert-property-analysis';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import { syncPropertyTranslations } from '@/ai/flows/sync-property-translations';
@@ -353,12 +353,10 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         ? t('add_property_form.manual_location') 
         : (reviewData.location?.address || '');
 
-      // Build enriched search string for 2026 Hybrid Search
       const search_string = `${syncedData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress} - ${syncedData.seo_keywords.fa}`;
       const embeddingValues = await generateEmbedding(search_string);
 
       const propertyData: any = {
-        // CRITICAL: Preserve existing userId if editing, otherwise use current user
         userId: isEdit ? propertyToEdit.userId : user.uid,
         createdAt: isEdit ? propertyToEdit.createdAt : serverTimestamp(),
         status: (isEdit ? propertyToEdit.status : (analysisResult?.moderation.isApproved ? 'published' : 'pending')),
@@ -370,7 +368,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         sales_hooks: analysisResult?.sales_hooks || [],
         seo_keywords: syncedData.seo_keywords,
         search_string,
-        embedding: vector(embeddingValues), 
+        embedding: embeddingValues, // Store as plain array for dimension limit fix and index compatibility
         transactionType: reviewData.transactionType,
         propertyType: reviewData.category.sub,
         price: priceVal,
@@ -415,7 +413,6 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         batch.update(propRef, propertyData);
       } else {
         batch.set(propRef, propertyData);
-        // Only deduct credits for NEW listings
         batch.update(doc(firestore, 'users', user.uid), { listingCredits: increment(-1) });
       }
       

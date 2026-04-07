@@ -65,7 +65,9 @@ export async function generateEmbedding(
       );
     }
 
-    return data.embedding.values as GenerateEmbeddingOutput;
+    // Ensure we return a flat array of numbers (exactly 768 dimensions for this model)
+    const values = data.embedding.values.map((v: any) => Number(v));
+    return values as GenerateEmbeddingOutput;
   } catch (error: any) {
     if (error.message && error.message.includes('Embedding generation failed')) {
       throw error;
