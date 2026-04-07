@@ -37,7 +37,7 @@ type ImageFile = {
 }
 
 const ROOM_LAYOUTS = ['1+0', '1+1', '2+1', '2+2', '3+1', '3+2', '4+1', '4+2', '5+1', '5+2', '6+1', '6+2', '7+1', '7+2'];
-const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgاز_sobasi', 'gunes_enerjisi', 'isi_pompasi'];
+const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgaz_sobasi', 'gunes_enerjisi', 'isi_pompasi'];
 const OCCUPANCY_STATUSES = ['bos', 'kiracili', 'mulk_sahibi'];
 const DEED_STATUSES = ['kat_mulkiyeti', 'kat_irtifaki', 'arsa_tapulu', 'hisseli_tapu', 'mustakil_tapu'];
 const CURRENCIES = ['lira', 'toman', 'usd', 'eur', 'aed', 'rub'];
@@ -358,6 +358,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       const embeddingValues = await generateEmbedding(search_string);
 
       const propertyData: any = {
+        // CRITICAL: Preserve existing userId if editing, otherwise use current user
         userId: isEdit ? propertyToEdit.userId : user.uid,
         createdAt: isEdit ? propertyToEdit.createdAt : serverTimestamp(),
         status: (isEdit ? propertyToEdit.status : (analysisResult?.moderation.isApproved ? 'published' : 'pending')),
@@ -369,7 +370,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         sales_hooks: analysisResult?.sales_hooks || [],
         seo_keywords: syncedData.seo_keywords,
         search_string,
-        embedding: vector(embeddingValues), // Store as native Firestore VectorValue
+        embedding: vector(embeddingValues), 
         transactionType: reviewData.transactionType,
         propertyType: reviewData.category.sub,
         price: priceVal,
@@ -414,6 +415,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         batch.update(propRef, propertyData);
       } else {
         batch.set(propRef, propertyData);
+        // Only deduct credits for NEW listings
         batch.update(doc(firestore, 'users', user.uid), { listingCredits: increment(-1) });
       }
       

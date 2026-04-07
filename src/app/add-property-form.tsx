@@ -305,7 +305,8 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       const finalView = reviewData.features.view.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
 
       const propertyData = {
-        userId: user.uid,
+        // CRITICAL: Preserve existing userId if editing
+        userId: isEdit ? propertyToEdit.userId : user.uid,
         createdAt: isEdit ? propertyToEdit.createdAt : serverTimestamp(),
         status: (isEdit ? propertyToEdit.status : (analysisResult?.moderation.isApproved ? 'published' : 'pending')),
         imageUrls,
