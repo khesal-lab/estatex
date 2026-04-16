@@ -13,7 +13,7 @@ import { useDoc } from '@/firebase/firestore/use-doc';
 import { useLanguage } from '@/context/language-context';
 import { logCustomEvent } from '@/firebase/analytics';
 import Link from 'next/link';
-import { collection, doc, serverTimestamp, writeBatch, increment } from 'firebase/firestore';
+import { collection, doc, serverTimestamp, writeBatch, increment, vector } from 'firebase/firestore';
 import { expertPropertyAnalysis, type ExpertAnalysisOutput } from '@/ai/flows/expert-property-analysis';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import { syncPropertyTranslations } from '@/ai/flows/sync-property-translations';
@@ -368,7 +368,8 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         sales_hooks: analysisResult?.sales_hooks || [],
         seo_keywords: syncedData.seo_keywords,
         search_string,
-        embedding: embeddingValues, // Store as plain array for dimension limit fix and index compatibility
+        // CRITICAL: Use vector() to store for native Firestore Vector Search
+        embedding: vector(embeddingValues), 
         transactionType: reviewData.transactionType,
         propertyType: reviewData.category.sub,
         price: priceVal,

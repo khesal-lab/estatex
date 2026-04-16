@@ -64,18 +64,18 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
 
 function parseEmbedding(emb: any): number[] {
   if (!emb) return [];
-  // Handle comma-separated string (Legacy)
-  if (typeof emb === 'string') {
-    return emb.split(',').map(v => Number(v.trim())).filter(v => !isNaN(v));
+  // 1. Handle native Firestore VectorValue object (Fastest/Recommended)
+  if (emb && typeof emb === 'object') {
+    if (typeof emb.toArray === 'function') return emb.toArray();
+    if (Array.isArray(emb.values)) return emb.values.map((v: any) => Number(v));
   }
-  // Handle plain array (Standard)
+  // 2. Handle plain array (Standard)
   if (Array.isArray(emb)) {
     return emb.map(v => Number(v));
   }
-  // Handle Firestore VectorValue object
-  if (emb && typeof emb === 'object') {
-    if (Array.isArray(emb.values)) return emb.values.map((v: any) => Number(v));
-    if (typeof emb.toArray === 'function') return emb.toArray().map((v: any) => Number(v));
+  // 3. Handle comma-separated string (Legacy Support)
+  if (typeof emb === 'string') {
+    return emb.split(',').map(v => Number(v.trim())).filter(v => !isNaN(v));
   }
   return [];
 }
