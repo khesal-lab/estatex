@@ -46,11 +46,11 @@
   "currency_label": "Валюта",
   "currencies": {
     "toman": "Томан",
-    "lira": "Турецька ліра",
-    "usd": "Долар США",
-    "eur": "Євро",
-    "aed": "Дирхам ОАЕ",
-    "rub": "Російський рубль"
+    "lira": "₺",
+    "usd": "$",
+    "eur": "€",
+    "aed": "د.إ",
+    "rub": "₽"
   },
   "property_status": {
     "published": "Опубліковано",
@@ -281,7 +281,7 @@
     "trade_in_label": "Можливий обмін",
     "button_write_instead": "Я хочу написати",
     "button_change_images": "Змінити фото ({count})",
-    "manual_location": "Обрано вручну",
+    "manual_location": "Обрано вручную",
     "cover_image": "Головне фото",
     "success_card_title": "Створено!",
     "success_card_desc": "Оголошення з'явиться після перевірки.",
@@ -292,7 +292,7 @@
     "success_create_title": "Створено",
     "success_pending_desc": "Очікує підтвердження.",
     "info_geocoding_not_found_title": "Місце не знайдено",
-    "info_geocoding_not_found_desc": "Позначте об'єкт на карті вручну.",
+    "info_geocoding_not_found_desc": "Позначте об'єкт на карті вручную.",
     "success_geocoding_title": "Аналіз завершено",
     "error_validation_title": "Недостатньо даних",
     "error_validation_desc": "Введіть опис, голос або фото.",

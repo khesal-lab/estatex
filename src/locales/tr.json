@@ -45,12 +45,12 @@
   },
   "currency_label": "Para Birimi",
   "currencies": {
-    "toman": "Tümen",
-    "lira": "Türk Lirası",
-    "usd": "ABD Doları",
-    "eur": "Euro",
-    "aed": "BAE Dirhemi",
-    "rub": "Rus Rublesi"
+    "toman": "Toman",
+    "lira": "₺",
+    "usd": "$",
+    "eur": "€",
+    "aed": "د.إ",
+    "rub": "₽"
   },
   "property_status": {
     "published": "Yayınlandı",

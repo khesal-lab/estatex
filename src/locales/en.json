@@ -46,11 +46,11 @@
   "currency_label": "Currency",
   "currencies": {
     "toman": "Toman",
-    "lira": "Turkish Lira",
-    "usd": "US Dollar",
-    "eur": "Euro",
-    "aed": "UAE Dirham",
-    "rub": "Russian Ruble"
+    "lira": "₺",
+    "usd": "$",
+    "eur": "€",
+    "aed": "د.إ",
+    "rub": "₽"
   },
   "property_status": {
     "published": "Published",
@@ -317,7 +317,7 @@
       "merkezi": "Central Heating",
       "yerden_isitma": "Underfloor Heating",
       "klima": "Air Conditioning",
-      "dogalgaz_sobasi": "Gas Stove",
+      "dogalgاز_sobasi": "Gas Stove",
       "gunes_enerjisi": "Solar Energy",
       "isi_pompasi": "Heat Pump"
     },

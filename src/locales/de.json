@@ -46,11 +46,11 @@
   "currency_label": "Währung",
   "currencies": {
     "toman": "Toman",
-    "lira": "Türkische Lira",
-    "usd": "US-Dollar",
-    "eur": "Euro",
-    "aed": "VAE-Dirham",
-    "rub": "Russischer Rubel"
+    "lira": "₺",
+    "usd": "$",
+    "eur": "€",
+    "aed": "د.إ",
+    "rub": "₽"
   },
   "property_status": {
     "published": "Veröffentlicht",
