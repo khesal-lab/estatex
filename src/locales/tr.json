@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Anasayfa",
@@ -10,7 +9,6 @@
   "filter": {
     "description": "Tercih ettiğiniz para birimini ve arama filtrelerini yönetin.",
     "all": "Tümü",
-    "more_filters_soon": "Daha fazla filtre (Metrekare, Oda vb.) yakında eklenecektir.",
     "apply_filters": "Değişiklikleri Uygula",
     "currency_setting_label": "Fiyat Görüntüleme Birimi",
     "currency_setting_desc": "Tüm ilan fiyatları otomatik olarak seçtiğiniz para birimine dönüştürülecektir.",

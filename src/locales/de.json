@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Startseite",
@@ -10,7 +9,6 @@
   "filter": {
     "description": "Verwalten Sie Ihre bevorzugte Währung und Suchfilter.",
     "all": "Alle",
-    "more_filters_soon": "Weitere Filter (Fläche, Zimmer usw.) werden bald hinzugefügt.",
     "apply_filters": "Änderungen übernehmen",
     "currency_setting_label": "Währungsanzeige",
     "currency_setting_desc": "Alle Immobilienpreise werden automatisch in die von Ihnen gewählte Währung umgerechnet.",
@@ -373,7 +371,7 @@
       "dashboard": "Dashboard",
       "properties": "Inserate verwalten",
       "users": "Benutzer verwalten",
-      "pages": "CMS-Seiten",
+      "pages": "CMS Seiten",
       "vouchers": "Gutscheincodes",
       "panel_title": "Admin-Bereich"
     },

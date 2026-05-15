@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Home",
@@ -10,7 +9,6 @@
   "filter": {
     "description": "Manage your preferred currency and search filters.",
     "all": "All",
-    "more_filters_soon": "More filters (Size, Rooms, etc.) will be added soon.",
     "apply_filters": "Apply Changes",
     "currency_setting_label": "Display Currency",
     "currency_setting_desc": "All listing prices will be automatically converted to your selected currency.",

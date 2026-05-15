@@ -112,12 +112,6 @@ export function FilterSheet({ open, onOpenChange }: { open: boolean, onOpenChang
                   </SelectContent>
                 </Select>
             </div>
-
-            <Separator />
-            
-             <div className="text-center text-muted-foreground p-4 bg-muted/20 rounded-2xl italic border border-dashed">
-                <p className="text-xs">{t('filter.more_filters_soon')}</p>
-            </div>
         </div>
 
         <SheetFooter className="mt-8">
