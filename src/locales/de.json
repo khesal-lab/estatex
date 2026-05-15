@@ -17,6 +17,12 @@
     "currency_original": "Originalwährung des Inserats",
     "converted_notice": "Preis wurde umgerechnet"
   },
+  "about": {
+    "page_title": "Über uns",
+    "company_title": "Über MakanX Studio",
+    "company_description": "MakanX ist eine intelligente und moderne Plattform für die Immobiliensuche in der Türkei, den VAE und im Iran. Unsere Mission ist es, den Kauf-, Verkaufs- und Vermietungsprozess durch fortschrittliche KI-Technologien und semantische Suche zu vereinfachen. Mit einem engagierten Team von Experten bieten wir Ihnen die besten Investitions- und Wohnmöglichkeiten auf dem Markt.",
+    "partners_title": "Unsere Partner und Top-Agenturen"
+  },
   "yes": "Ja",
   "no": "Nein",
   "close": "Schließen",

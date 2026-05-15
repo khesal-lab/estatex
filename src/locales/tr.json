@@ -17,6 +17,12 @@
     "currency_original": "İlanın Orijinal Birimi",
     "converted_notice": "Fiyat dönüştürülmüştür"
   },
+  "about": {
+    "page_title": "Hakkımızda",
+    "company_title": "MakanX Studio Hakkında",
+    "company_description": "MakanX; Türkiye, BAE ve İran'daki emlak aramaları için akıllı ve modern bir platformdur. Misyonumuz, gelişmiş yapay zeka teknolojileri ve anlamsal arama yoluyla alım, satım ve kiralama sürecini basitleştirmektir. Uzman ekibimizle, piyasadaki en iyi yatırım ve konut fırsatlarını size sunuyoruz.",
+    "partners_title": "Ortaklarımız ve En İyi Ajanslar"
+  },
   "yes": "Evet",
   "no": "Hayır",
   "close": "Kapat",
@@ -242,6 +248,7 @@
     "label_monthly_fee": "Aidat",
     "label_price_sale": "Satış Fiyatı",
     "label_price_rent": "Kira Bedeli",
+    "label_price_total": "Satış Fiyatı",
     "label_deposit": "Depozito",
     "label_occupancy_status": "Kullanım Durumu",
     "label_deed_status": "Tapu Durumu",

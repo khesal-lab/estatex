@@ -17,6 +17,12 @@
     "currency_original": "Original Listing Currency",
     "converted_notice": "Price is converted"
   },
+  "about": {
+    "page_title": "About Us",
+    "company_title": "About MakanX Studio",
+    "company_description": "MakanX is a smart and modern platform for property search in Turkey, UAE, and Iran. Our mission is to simplify the buying, selling, and renting process through advanced AI technologies and semantic search. With a dedicated team of experts, we provide you with the best investment and residential opportunities available in the market.",
+    "partners_title": "Our Partners & Top Agencies"
+  },
   "yes": "Yes",
   "no": "No",
   "close": "Close",
@@ -317,7 +323,7 @@
       "merkezi": "Central Heating",
       "yerden_isitma": "Underfloor Heating",
       "klima": "Air Conditioning",
-      "dogalgاز_sobasi": "Gas Stove",
+      "dogalgaz_sobasi": "Gas Stove",
       "gunes_enerjisi": "Solar Energy",
       "isi_pompasi": "Heat Pump"
     },
