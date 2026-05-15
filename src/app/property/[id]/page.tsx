@@ -133,16 +133,13 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
 
 function parseEmbedding(emb: any): number[] {
   if (!emb) return [];
-  // 1. Handle native Firestore VectorValue object
   if (emb && typeof emb === 'object') {
     if (typeof emb.toArray === 'function') return emb.toArray();
     if (Array.isArray(emb.values)) return emb.values.map((v: any) => Number(v));
   }
-  // 2. Handle plain array
   if (Array.isArray(emb)) {
     return emb.map(v => Number(v));
   }
-  // 3. Handle legacy string
   if (typeof emb === 'string') {
     return emb.split(',').map(v => Number(v.trim())).filter(v => !isNaN(v));
   }
@@ -161,7 +158,7 @@ export default function PropertyDetailPage() {
   const propertyRef = useMemo(() => id ? doc(firestore, 'properties', id) : null, [firestore, id]);
   const { data: property, isLoading, error } = useDoc<Property>(propertyRef);
   
-  const propertiesRef = useMemo(() => collection(firestore, 'properties'), [firestore]);
+  const propertiesRef = useMemo(() => query(collection(firestore, 'properties'), where('status', '==', 'published')), [firestore]);
   const { data: allProperties } = useCollection<Property>(propertiesRef);
 
   const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
@@ -182,8 +179,23 @@ export default function PropertyDetailPage() {
   useEffect(() => {
     const currentEmbedding = parseEmbedding(property?.embedding);
     if (property && currentEmbedding.length > 0 && allProperties) {
+        const now = new Date();
+        const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
+
         const similar = allProperties
-            .filter(p => p.id !== property.id)
+            .filter(p => {
+              if (p.id === property.id) return false;
+              
+              // Exclude expired listings from similar recommendations
+              const safeDate = p.createdAt && typeof p.createdAt.toDate === 'function' 
+                ? p.createdAt.toDate() 
+                : (p.createdAt as any)?.seconds 
+                  ? new Date((p.createdAt as any).seconds * 1000) 
+                  : null;
+
+              if (!safeDate) return true;
+              return now.getTime() <= (safeDate.getTime() + thirtyDaysInMs);
+            })
             .map(p => ({ ...p, similarity: cosineSimilarity(currentEmbedding, parseEmbedding(p.embedding)) }))
             .filter(p => p.similarity > 0.7)
             .sort((a, b) => b.similarity - a.similarity)
@@ -274,7 +286,6 @@ export default function PropertyDetailPage() {
     { icon: Check, label: t('property_detail.furnished'), value: property.isFurnished ? t('yes') : t('no') },
   ];
 
-  // Price conversion logic for detail page
   const originalPrice = property.transactionType === 'rent' ? property.rentPrice : property.price;
   const originalCurrency = property.currency || 'usd';
   const formattedPriceValue = formatPrice(originalPrice || 0, originalCurrency);

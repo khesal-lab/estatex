@@ -64,16 +64,13 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
 
 function parseEmbedding(emb: any): number[] {
   if (!emb) return [];
-  // 1. Handle native Firestore VectorValue object (Fastest/Recommended)
   if (emb && typeof emb === 'object') {
     if (typeof emb.toArray === 'function') return emb.toArray();
     if (Array.isArray(emb.values)) return emb.values.map((v: any) => Number(v));
   }
-  // 2. Handle plain array (Standard)
   if (Array.isArray(emb)) {
     return emb.map(v => Number(v));
   }
-  // 3. Handle comma-separated string (Legacy Support)
   if (typeof emb === 'string') {
     return emb.split(',').map(v => Number(v.trim())).filter(v => !isNaN(v));
   }
@@ -90,13 +87,30 @@ function HomeContent() {
   const { toast } = useToast();
   
   const propertiesRef = useMemo(() => query(collection(firestore, 'properties'), where('status', '==', 'published')), [firestore]);
-  const { data: allProperties, isLoading: isLoadingProperties } = useCollection<Property>(propertiesRef);
+  const { data: rawProperties, isLoading: isLoadingProperties } = useCollection<Property>(propertiesRef);
+
+  // Filter out expired properties (older than 30 days)
+  const allProperties = useMemo(() => {
+    if (!rawProperties) return null;
+    const now = new Date();
+    const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
+    
+    return rawProperties.filter(p => {
+      const safeDate = p.createdAt && typeof p.createdAt.toDate === 'function' 
+        ? p.createdAt.toDate() 
+        : (p.createdAt as any)?.seconds 
+          ? new Date((p.createdAt as any).seconds * 1000) 
+          : null;
+
+      if (!safeDate) return true; // Keep if no date available for safety
+      return now.getTime() <= (safeDate.getTime() + thirtyDaysInMs);
+    });
+  }, [rawProperties]);
 
   const [userMap, setUserMap] = useState<Map<string, any>>(new Map());
   const [searchResults, setSearchResults] = useState<PropertyWithSimilarity[] | null>(null);
   const [currentQuery, setCurrentQuery] = useState('');
   
-  // Voice recording state
   const [isRecording, setIsRecording] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -109,7 +123,6 @@ function HomeContent() {
   const searchParams = useSearchParams();
   const transactionTypeFilter = searchParams.get('transactionType');
 
-  // Handle Recording
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -127,7 +140,6 @@ function HomeContent() {
         reader.onloadend = () => {
           if (audioInputRef.current && formRef.current) {
             audioInputRef.current.value = reader.result as string;
-            // Submit form automatically after recording
             const formData = new FormData(formRef.current);
             startTransition(() => {
               formAction(formData);
@@ -207,7 +219,6 @@ function HomeContent() {
 
   useEffect(() => {
     if (state.message) {
-      // Log search error to Analytics
       logCustomEvent(analytics, 'error_search', {
         message: state.message,
         query: state.query,
