@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview Generates a vector embedding for a given text.
- * Standardized for gemini-embedding-001 (768 dimensions).
+ * Upgraded to text-embedding-004 with explicit 768 dimensions for Firestore compatibility.
  */
 
 import { z } from 'zod';
@@ -31,15 +31,16 @@ export async function generateEmbedding(
   }
 
   try {
+    // Using text-embedding-004 which allows explicit output dimensionality
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/text-embedding-004:embedContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: 'models/gemini-embedding-001',
+          model: 'models/text-embedding-004',
           content: {
             parts: [
               {
@@ -47,6 +48,9 @@ export async function generateEmbedding(
               },
             ],
           },
+          // CRITICAL: Firestore indexes support up to 2048 dimensions. 
+          // 768 is the optimized standard for high-performance semantic search.
+          outputDimensionality: 768,
         }),
       }
     );
@@ -65,7 +69,6 @@ export async function generateEmbedding(
     }
 
     // Standardize the output as a flat array of numbers.
-    // Ensure all values are finite numbers and within Firestore limits.
     const values = data.embedding.values
       .map((v: any) => Number(v))
       .filter((v: number) => !isNaN(v) && isFinite(v));
