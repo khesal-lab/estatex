@@ -62,18 +62,29 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
   return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
-function parseEmbedding(emb: any): number[] {
+/**
+ * Standardized embedding parser for version 2026.
+ * Handles Native Vectors, Arrays, and legacy CSV strings.
+ */
+export function parseEmbedding(emb: any): number[] {
   if (!emb) return [];
+  
+  // 1. Handle Firestore Native VectorValue
   if (emb && typeof emb === 'object') {
     if (typeof emb.toArray === 'function') return emb.toArray();
     if (Array.isArray(emb.values)) return emb.values.map((v: any) => Number(v));
   }
+  
+  // 2. Handle plain arrays
   if (Array.isArray(emb)) {
     return emb.map(v => Number(v));
   }
+  
+  // 3. Handle legacy comma-separated strings
   if (typeof emb === 'string') {
     return emb.split(',').map(v => Number(v.trim())).filter(v => !isNaN(v));
   }
+  
   return [];
 }
 
@@ -89,7 +100,7 @@ function HomeContent() {
   const propertiesRef = useMemo(() => query(collection(firestore, 'properties'), where('status', '==', 'published')), [firestore]);
   const { data: rawProperties, isLoading: isLoadingProperties } = useCollection<Property>(propertiesRef);
 
-  // Filter out expired properties (older than 30 days)
+  // Filter out expired properties (older than 30 days) - Standard version 2026
   const allProperties = useMemo(() => {
     if (!rawProperties) return null;
     const now = new Date();

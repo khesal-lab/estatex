@@ -354,7 +354,18 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         : (reviewData.location?.address || '');
 
       const search_string = `${syncedData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress} - ${syncedData.seo_keywords.fa}`;
+      
+      // VECTOR HANDLING:
+      // 1. Generate standard embedding array (768 dimensions)
       const embeddingValues = await generateEmbedding(search_string);
+      
+      // 2. Defensive check for Firestore Vector limits
+      if (!Array.isArray(embeddingValues) || embeddingValues.length > 2048) {
+          throw new Error(`Embedding generation error: Dimension limit exceeded (${embeddingValues?.length})`);
+      }
+
+      // 3. Ensure it's a plain array for the vector constructor (avoids Proxy issues)
+      const cleanEmbeddingArray = Array.from(embeddingValues);
 
       const propertyData: any = {
         userId: isEdit ? propertyToEdit.userId : user.uid,
@@ -368,8 +379,8 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         sales_hooks: analysisResult?.sales_hooks || [],
         seo_keywords: syncedData.seo_keywords,
         search_string,
-        // CRITICAL: Use vector() to store for native Firestore Vector Search
-        embedding: vector(embeddingValues), 
+        // NATIVE VECTOR STORAGE: Use the vector() helper for optimized Firestore search
+        embedding: vector(cleanEmbeddingArray), 
         transactionType: reviewData.transactionType,
         propertyType: reviewData.category.sub,
         price: priceVal,

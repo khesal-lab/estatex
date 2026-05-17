@@ -22,6 +22,7 @@ import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import Map, { Marker } from 'react-map-gl';
+import { parseEmbedding } from '@/app/page';
 
 const MANUAL_LOCATION_TOKEN = '@@MANUAL_LOCATION@@';
 
@@ -131,32 +132,17 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
     return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
-function parseEmbedding(emb: any): number[] {
-  if (!emb) return [];
-  if (emb && typeof emb === 'object') {
-    if (typeof emb.toArray === 'function') return emb.toArray();
-    if (Array.isArray(emb.values)) return emb.values.map((v: any) => Number(v));
-  }
-  if (Array.isArray(emb)) {
-    return emb.map(v => Number(v));
-  }
-  if (typeof emb === 'string') {
-    return emb.split(',').map(v => Number(v.trim())).filter(v => !isNaN(v));
-  }
-  return [];
-}
-
 export default function PropertyDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const firestore = useFirestore();
   const analytics = useAnalytics();
-  const { language, t, locale, formatPrice, preferredCurrency } = useLanguage();
+  const { language, t, formatPrice, preferredCurrency } = useLanguage();
   const { user } = useUser();
   const { toast } = useToast();
 
   const propertyRef = useMemo(() => id ? doc(firestore, 'properties', id) : null, [firestore, id]);
-  const { data: property, isLoading, error } = useDoc<Property>(propertyRef);
+  const { data: property, isLoading } = useDoc<Property>(propertyRef);
   
   const propertiesRef = useMemo(() => query(collection(firestore, 'properties'), where('status', '==', 'published')), [firestore]);
   const { data: allProperties } = useCollection<Property>(propertiesRef);
@@ -186,7 +172,7 @@ export default function PropertyDetailPage() {
             .filter(p => {
               if (p.id === property.id) return false;
               
-              // Exclude expired listings from similar recommendations
+              // Standard 2026: Only active properties
               const safeDate = p.createdAt && typeof p.createdAt.toDate === 'function' 
                 ? p.createdAt.toDate() 
                 : (p.createdAt as any)?.seconds 
@@ -266,7 +252,7 @@ export default function PropertyDetailPage() {
         message: error.message,
         user_id: user.uid 
       });
-      toast({ variant: 'destructive', title: t('visits.request_error_title') });
+      toast({ variant: "destructive", title: t('visits.request_error_title') });
     } finally {
       setIsRequestingVisit(false);
     }

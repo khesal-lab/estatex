@@ -117,7 +117,7 @@ For every field of type 'LocalizedString', provide accurate professional transla
 
 ### PRICING & CURRENCY:
 - If price is not mentioned, set to 0.
-- Select currency from [lira, toman, usd, eur, aed, rub] based on the property location (e.g., Turkey -> lira, UAE -> aed).
+- Select currency from [lira, toman, usd, eur, aed, rub] based on the property location (e.g., Turkey -> lira, UAE -> aed, Iran -> toman).
 
 ### LEGAL & REGIONAL:
 - 'deedStatus': Map strictly to: kat_mulkiyeti (Ready/Iskan), kat_irtifaki (Under construction), arsa_tapulu (Land share), hisseli_tapu (Shared), mustakil_tapu (Detached).

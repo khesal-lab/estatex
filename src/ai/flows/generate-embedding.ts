@@ -2,8 +2,7 @@
 
 /**
  * @fileOverview Generates a vector embedding for a given text.
- *
- * - generateEmbedding - A function that creates a vector embedding from a string.
+ * Standardized for gemini-embedding-001 (768 dimensions).
  */
 
 import { z } from 'zod';
@@ -61,12 +60,20 @@ export async function generateEmbedding(
 
     if (!data.embedding || !Array.isArray(data.embedding.values)) {
       throw new Error(
-        `Embedding generation failed: Invalid response format. Expected embedding.values array, got: ${JSON.stringify(data)}`
+        `Embedding generation failed: Invalid response format. Expected embedding.values array.`
       );
     }
 
-    // Ensure we return a flat array of numbers (exactly 768 dimensions for this model)
-    const values = data.embedding.values.map((v: any) => Number(v));
+    // Standardize the output as a flat array of numbers.
+    // Ensure all values are finite numbers and within Firestore limits.
+    const values = data.embedding.values
+      .map((v: any) => Number(v))
+      .filter((v: number) => !isNaN(v) && isFinite(v));
+
+    if (values.length === 0) {
+        throw new Error('Embedding generation failed: Model returned empty or invalid values.');
+    }
+
     return values as GenerateEmbeddingOutput;
   } catch (error: any) {
     if (error.message && error.message.includes('Embedding generation failed')) {
