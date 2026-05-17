@@ -3,7 +3,7 @@
 /**
  * @fileOverview Generates a vector embedding for a given text.
  * Optimized for Firestore compatibility with consistent 768 dimensions.
- * Includes fallback mechanism if the latest model is unavailable.
+ * Uses the latest stable gemini-embedding-001 model and v1 endpoint.
  */
 
 import { z } from 'zod';
@@ -26,7 +26,7 @@ function standardizeDimensions(values: number[]): number[] {
     return values.slice(0, TARGET_DIM);
   }
   
-  // Padding with zeros if smaller (unlikely for Gemini models but safe)
+  // Padding with zeros if smaller
   const padded = [...values];
   while (padded.length < TARGET_DIM) {
     padded.push(0);
@@ -68,52 +68,26 @@ export async function generateEmbedding(
   }
 
   try {
-    // PRIMARY ATTEMPT: Use text-embedding-004 (Latest, supports explicit dimensionality)
+    // Using the stable v1 API and gemini-embedding-001 as requested
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/text-embedding-004:embedContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1/models/gemini-embedding-001:embedContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'models/text-embedding-004',
+          model: 'models/gemini-embedding-001',
           content: { parts: [{ text: trimmedContent }] },
-          outputDimensionality: 768,
         }),
       }
     );
 
-    if (response.ok) {
-      const data = await response.json();
-      return parseResponse(data);
+    if (!response.ok) {
+      const errorData = await response.text();
+      throw new Error(`API responded with status ${response.status}: ${errorData}`);
     }
 
-    // FALLBACK ATTEMPT: If 404 (Not Found) or 400 (Unsupported), try the older but widely available 001 model
-    if (response.status === 404 || response.status === 400) {
-      console.warn(`Model text-embedding-004 failed with status ${response.status}. Falling back to text-embedding-001.`);
-      
-      const fallbackResponse = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/text-embedding-001:embedContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: 'models/text-embedding-001',
-            content: { parts: [{ text: trimmedContent }] },
-          }),
-        }
-      );
-
-      if (!fallbackResponse.ok) {
-        const errorData = await fallbackResponse.text();
-        throw new Error(`Fallback API failed (${fallbackResponse.status}): ${errorData}`);
-      }
-
-      const fallbackData = await fallbackResponse.json();
-      return parseResponse(fallbackData);
-    }
-
-    const errorData = await response.text();
-    throw new Error(`API responded with status ${response.status}: ${errorData}`);
+    const data = await response.json();
+    return parseResponse(data);
 
   } catch (error: any) {
     if (error.message && error.message.includes('Embedding generation failed')) {
