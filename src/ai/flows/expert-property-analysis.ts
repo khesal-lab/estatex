@@ -49,7 +49,7 @@ const ExpertAnalysisOutputSchema = z.object({
     transactionType: z.enum(['sale', 'rent']),
     price: z.number().nullable(),
     deposit: z.number().nullable(),
-    currency: z.enum(['lira', 'toman', 'usd', 'eur', 'aed', 'rub', '']).default(''),
+    currency: z.enum(['lira', 'toman', 'usd', 'eur', 'aed', 'rub']).describe("The currency code."),
     size: z.number().nullable(),
     netSize: z.number().nullable(),
     roomLayout: z.string().nullable().describe("e.g. 1+1, 2+1"),
@@ -83,6 +83,7 @@ const ExpertAnalysisOutputSchema = z.object({
   }).nullable(),
 
   analysis: AIAnalysisSchema,
+  missingFields: z.array(z.string()).describe("List of fields that were not found in the input."),
   moderation: z.object({
     isApproved: z.boolean(),
     reason: z.string().optional(),
@@ -111,8 +112,12 @@ For every field of type 'LocalizedString', provide accurate professional transla
 - 'sales_hooks': 3 persuasive points the AI agent can use to close the lead.
 
 ### SEARCH OPTIMIZATION:
-- 'search_string': Construct a high-intent string: [Title] in [Location] with [RoomLayout] [PropertyType]. Include 3 top amenities.
+- 'search_string': Construct a high-intent string: [Title] in [Location] with [RoomLayout] [PropertyType]. Include 3 top amenities and localized SEO keywords.
 - 'seo_keywords': Comma separated real-estate SEO keywords for each language.
+
+### PRICING & CURRENCY:
+- If price is not mentioned, set to 0.
+- Select currency from [lira, toman, usd, eur, aed, rub] based on the property location (e.g., Turkey -> lira, UAE -> aed).
 
 ### LEGAL & REGIONAL:
 - 'deedStatus': Map strictly to: kat_mulkiyeti (Ready/Iskan), kat_irtifaki (Under construction), arsa_tapulu (Land share), hisseli_tapu (Shared), mustakil_tapu (Detached).
