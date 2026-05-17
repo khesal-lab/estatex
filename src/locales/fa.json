@@ -322,7 +322,7 @@
       "yerden_isitma": "گرمایش از کف",
       "klima": "کولر گازی / اسپیلت",
       "dogalgaz_sobasi": "بخاری گازی",
-      "gunes_enerjisi": "انرژی خورشیدی",
+      "gunes_enerجیسی": "انرژی خورشیدی",
       "isi_pompasi": "پمپ حرارتی"
     },
     "occupancy_options": {
@@ -339,7 +339,9 @@
     },
     "sub_type_options": {
       "daire": "آپارتمان",
+      "apartment": "آپارتمان",
       "rezidans": "رزیدنس",
+      "residence": "رزیدنس",
       "villa": "ویلا",
       "mustakil_ev": "خانه ویلایی",
       "yali": "عمارت ساحلی",
@@ -347,16 +349,22 @@
       "prefabrik_ev": "خانه پیش‌ساخته",
       "koy_evi": "خانه روستایی",
       "ofis": "دفتر کار",
+      "office": "دفتر کار",
       "dukkan": "مغازه",
+      "shop": "مغازه",
       "komple_bina": "ساختمان کامل",
       "fabrika": "کارخانه",
       "depo": "انبار",
+      "warehouse": "انبار / دپو",
       "akaryakit_istasyonu": "پمپ بنزین",
       "turistik_tesis": "مرکز توریستی",
       "konut_imarli": "زمین مسکونی",
       "ticari_imarli": "زمین تجاری",
       "tarla": "زمین کشاورزی",
       "bahce": "باغ",
+      "garden": "باغ",
+      "farm": "مزرعه",
+      "land": "زمین",
       "sanayi_imarli": "زمین صنعتی"
     }
   },

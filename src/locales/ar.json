@@ -277,7 +277,7 @@
     "review_uploading_hint": "جاری رفع الصور...",
     "missing_info_alert_title": "تحسین تفاصیل الإعلان",
     "missing_info_alert_desc": "لم یكتشف الذكاء الاصطناعی برخی از التفاصیل. يرجى ملء الحقول المحددة.",
-    "error_price_mandatory": "إدخال السعر إلزامي. يرجى إدخال المبلغ.",
+    "error_price_mandatory": "إدخال السعر إلزامي. يرجى إدخل المبلغ.",
     "select_placeholder": "اختر...",
     "address_detected_label": "العنوان المكتشف",
     "no_features_found": "لم یتم العثور علی ممیزات محددة",
@@ -331,7 +331,7 @@
       "mulk_sahibi": "يسكنه المالك (Mülk Sahibi)"
     },
     "deed_options": {
-      "kat_mulkiyeti": "سند ملكية كامل (Kat Mülkiyeti)",
+      "kat_mulkiyeti": "سند ملكية کامل (Kat Mülkiyeti)",
       "kat_irtifaki": "سند ارتفاق (Kat İrtifakı)",
       "arsa_tapulu": "حصة فی الأرض",
       "hisseli_tapu": "سند مشاع",
@@ -339,7 +339,9 @@
     },
     "sub_type_options": {
       "daire": "شقة",
+      "apartment": "شقة",
       "rezidans": "سكن فندقی",
+      "residence": "سكن فندقی",
       "villa": "فیلا",
       "mustakil_ev": "منزل مستقل",
       "yali": "قصر ساحلی",
@@ -347,16 +349,22 @@
       "prefabrik_ev": "منزل جاهز",
       "koy_evi": "منزل ريفی",
       "ofis": "مكتب",
+      "office": "مكتب",
       "dukkan": "محل",
+      "shop": "محل",
       "komple_bina": "مبنی کامل",
       "fabrika": "مصنع",
       "depo": "مستودع",
+      "warehouse": "مستودع",
       "akaryakit_istasyonu": "محطة وقود",
       "turistik_tesis": "هندق / منتجع",
       "konut_imarli": "أرض سكنية",
       "ticari_imarli": "أرض تجارية",
       "tarla": "حقل زراعی",
       "bahce": "حديقة",
+      "garden": "حديقة",
+      "farm": "مزرعة",
+      "land": "أرض",
       "sanayi_imarli": "أرض صناعية"
     }
   },
@@ -383,20 +391,20 @@
       "go_to_site": "الذهاب للموقع"
     },
     "content": {
-      "title": "إدارة المحتوي",
-      "description": "تحریر محتوي الصفحات الثابتة فی الموقع.",
+      "title": "مدیریت محتوا",
+      "description": "ویرایش محتوای صفحات استاتیک سایت",
       "pages": {
-        "about": "معلومات عنا",
+        "about": "درباره ما",
         "co-construction": "مشاركة فی البناء",
         "pre-sale": "بيع مسبق",
         "special-projects": "مشاریع خاصة",
         "offers": "أفرها"
       },
-      "edit_page_title": "تحریر صفحة: {slug}",
-      "edit_page_desc": "تحریر المحتوي المترجم لهذه الصفحة.",
-      "save_changes": "حفظ التغییرات",
-      "update_success": "تم تحدیث الصفحة {slug} بنجاح.",
-      "update_error": "خطأ فی تحدیث الصفحة"
+      "edit_page_title": "ویرایش صفحه {slug}",
+      "edit_page_desc": "محتوای صفحه را به زبان‌های مختلف ویرایش کنید.",
+      "save_changes": "ذخیره تغییرات",
+      "update_success": "صفحه {slug} با موفقیت به‌روزرسانی شد.",
+      "update_error": "خطا در به‌روزرسانی صفحه"
     },
     "properties": {
       "title": "إدارة العقارات",

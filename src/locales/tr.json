@@ -246,7 +246,6 @@
     "label_monthly_fee": "Aidat",
     "label_price_sale": "Satış Fiyatı",
     "label_price_rent": "Kira Bedeli",
-    "label_price_total": "Satış Fiyatı",
     "label_deposit": "Depozito",
     "label_occupancy_status": "Kullanım Durumu",
     "label_deed_status": "Tapu Durumu",
@@ -305,7 +304,7 @@
     "error_speech_unsupported_title": "Mikrofon Hatası",
     "error_submission_title": "Gönderim Hatası",
     "no_credits_title": "Krediniz Bitti",
-    "no_credits_desc": "Yeni ilan eklemek için krediye ihtiyacınız var. Profilinizdeki kupon kodu bölümünden kredinizi artيرabilirsiniz.",
+    "no_credits_desc": "Yeni ilan eklemek için krediye ihtiyacınız var. Profilinizdeki kupon kodu bölümünden kredinizi artırabilirsiniz.",
     "no_credits_action": "Kredi Al",
     "regions": {
       "konut": "Konut",
@@ -329,7 +328,7 @@
     "occupancy_options": {
       "bos": "Boş (Boş)",
       "kiracili": "Kiracılı (Kiracılı)",
-      "mulk_sahibi": "Mülk Sahibi (Mülk Sahibi)"
+      "mulk_sahibi": "Mülk Sahibi"
     },
     "deed_options": {
       "kat_mulkiyeti": "Kat Mülkiyeti",
@@ -340,7 +339,9 @@
     },
     "sub_type_options": {
       "daire": "Daire",
+      "apartment": "Daire",
       "rezidans": "Rezidans",
+      "residence": "Rezidans",
       "villa": "Villa",
       "mustakil_ev": "Müstakil Ev",
       "yali": "Yalı / Yalı Dairesi",
@@ -348,16 +349,22 @@
       "prefabrik_ev": "Prefabrik Ev",
       "koy_evi": "Köy Evi",
       "ofis": "Ofis / Büro",
+      "office": "Ofis / Büro",
       "dukkan": "Dükkan / Mağaza",
+      "shop": "Dükkan / Mağaza",
       "komple_bina": "Komple Bina",
       "fabrika": "Fabrika",
       "depo": "Depo",
+      "warehouse": "Depo",
       "akaryakit_istasyonu": "Akaryakıt İstasyonu",
       "turistik_tesis": "Turistik Tesis",
       "konut_imarli": "Konut İmarlı",
       "ticari_imarli": "Ticari İmarlı",
       "tarla": "Tarla",
       "bahce": "Bağ / Bahçe",
+      "garden": "Bağ / Bahçe",
+      "farm": "Çiftlik",
+      "land": "Arsa",
       "sanayi_imarli": "Sanayi İmarlı"
     }
   },
@@ -389,7 +396,7 @@
       "pages": {
         "about": "Hakkımızda",
         "co-construction": "Kat Karşılığı",
-        "pre-sale": "Öن Satış",
+        "pre-sale": "Ön Satış",
         "special-projects": "Özel Projeler",
         "offers": "Teklifler"
       },

@@ -38,7 +38,7 @@ type ImageFile = {
 
 const ROOM_LAYOUTS = ['1+0', '1+1', '2+1', '2+2', '3+1', '3+2', '4+1', '4+2', '5+1', '5+2', '6+1', '6+2', '7+1', '7+2'];
 const HEATING_SYSTEMS = ['kombi', 'merkezi', 'yerden_isitma', 'klima', 'dogalgaz_sobasi', 'gunes_enerjisi', 'isi_pompasi'];
-const OCCUPANCY_STATUSES = ['bos', 'kiracili', 'mulک_sahibi'];
+const OCCUPANCY_STATUSES = ['bos', 'kiracili', 'mulk_sahibi'];
 const DEED_STATUSES = ['kat_mulkiyeti', 'kat_irtifaki', 'arsa_tapulu', 'hisseli_tapu', 'mustakil_tapu'];
 const CURRENCIES = ['lira', 'toman', 'usd', 'eur', 'aed', 'rub'];
 
@@ -62,7 +62,7 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<any>(userDocRef);
 
-  const [description, setDescription] = useState(propertyToEdit?.description?.[language as keyof LocalizedString] || propertyToEdit?.description?.fa || '');
+  const [description, setDescription] = useState(propertyToEdit?.description?.[language as keyof typeof propertyToEdit.description] || propertyToEdit?.description?.fa || '');
   const [newImages, setNewImages] = useState<ImageFile[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -355,20 +355,12 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
 
       const search_string = `${syncedData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress} - ${syncedData.seo_keywords.fa}`;
       
-      // VECTOR HANDLING:
-      // 1. Generate standard embedding array
       const embeddingValues = await generateEmbedding(search_string);
       
-      // 2. Defensive check for Firestore Vector limits (max 2048)
       if (!Array.isArray(embeddingValues) || embeddingValues.length > 2048) {
-          // If for some reason we still get > 2048, we truncate as a last resort to prevent crash
-          // but our updated generateEmbedding should prevent this.
           const safeArray = Array.isArray(embeddingValues) ? embeddingValues.slice(0, 2048) : [];
-          console.warn(`Vector dimension exceeded Firestore limit. Truncated from ${embeddingValues?.length} to 2048.`);
-          
           var finalVector = vector(Array.from(safeArray));
       } else {
-          // 3. Ensure it's a plain array for the vector constructor (avoids Proxy issues)
           var finalVector = vector(Array.from(embeddingValues));
       }
 
@@ -384,7 +376,6 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         sales_hooks: analysisResult?.sales_hooks || [],
         seo_keywords: syncedData.seo_keywords,
         search_string,
-        // NATIVE VECTOR STORAGE
         embedding: finalVector, 
         transactionType: reviewData.transactionType,
         propertyType: reviewData.category.sub,
@@ -608,6 +599,26 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
                         </SelectContent>
                       </Select>
                     </div>
+                  </div>
+                </div>
+                
+                <Separator />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold text-muted-foreground uppercase">{t('add_property_form.label_occupancy_status')}</Label>
+                    <Select value={reviewData.occupancyStatus || ''} onValueChange={v => setReviewData({...reviewData, occupancyStatus: v})}>
+                      <SelectTrigger><SelectValue placeholder={t('add_property_form.select_placeholder')} /></SelectTrigger>
+                      <SelectContent>
+                        {OCCUPANCY_STATUSES.map(o => <SelectItem key={o} value={o}>{t(`add_property_form.occupancy_options.${o}`)}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="flex items-center justify-between p-3 bg-muted/20 rounded-xl border">
+                    <Label className="text-sm font-bold">{t('add_property_form.label_is_furnished')}</Label>
+                    <Switch checked={reviewData.isFurnished} onCheckedChange={v => setReviewData({...reviewData, isFurnished: v})} />
                   </div>
                 </div>
               </CardContent>
