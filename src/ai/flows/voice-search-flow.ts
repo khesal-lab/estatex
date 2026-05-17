@@ -30,9 +30,9 @@ const voiceSearchFlow = ai.defineFlow(
     outputSchema: VoiceSearchOutputSchema,
   },
   async (input) => {
-    // 1. Transcribe the audio using the latest Gemini 2.0 Flash
+    // 1. Transcribe the audio using the stable Gemini 1.5 Flash
     const result = await ai.generate({
-      model: 'googleai/gemini-2.0-flash',
+      model: 'googleai/gemini-1.5-flash',
       prompt: [
         { media: { url: input.audioDataUri } },
         { text: "Transcribe this real estate search query accurately. Only return the transcribed text in its original language. Be concise." }

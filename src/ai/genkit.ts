@@ -13,5 +13,5 @@ if (!process.env.GEMINI_API_KEY) {
 
 export const ai = genkit({
   plugins: [googleAI()], // The googleAI plugin will use the environment variable when it makes a call
-  model: 'googleai/gemini-2.0-flash', // Upgraded to latest Gemini 2.0 generation
+  model: 'googleai/gemini-1.5-flash', // Reverted to stable 1.5-flash for maximum compatibility
 });
