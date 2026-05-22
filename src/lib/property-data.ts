@@ -100,6 +100,8 @@ export type User = {
   photoURL: string;
   listingCredits: number;
   createdAt: Timestamp;
+  whatsappNumber?: string;
+  whatsappVerified?: boolean;
 };
 
 export type VoucherCode = {

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck } from 'lucide-react';
+import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch, increment } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
@@ -27,6 +27,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MyStoriesDialog from '@/components/my-stories-dialog';
 import { deleteImageFromR2 } from '@/app/r2/actions';
 import { logCustomEvent } from '@/firebase/analytics';
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 
 type LocalizedContent = {
@@ -39,6 +41,8 @@ export type UserProfile = {
     email: string;
     photoURL: string;
     phoneNumber?: string;
+    whatsappNumber?: string;
+    whatsappVerified?: boolean;
     bio?: LocalizedContent;
     createdAt: any;
     listingCredits?: number;
@@ -246,24 +250,67 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
     const [displayNames, setDisplayNames] = useState<LocalizedContent>(userProfile.displayName || {});
     const [bios, setBios] = useState<LocalizedContent>(userProfile.bio || {});
     const [phoneNumber, setPhoneNumber] = useState(userProfile.phoneNumber || '');
+    const [whatsappNumber, setWhatsappNumber] = useState(userProfile.whatsappNumber || '');
     
+    // WhatsApp Verification State (Simulated)
+    const [verificationStep, setVerificationStep] = useState<'idle' | 'otp' | 'verified'>(userProfile.whatsappVerified ? 'verified' : 'idle');
+    const [otp, setOtp] = useState('');
+    const [isVerifying, setIsVerifying] = useState(false);
+
     useEffect(() => {
         if(isOpen) {
             setDisplayNames(userProfile.displayName || {});
             setBios(userProfile.bio || {});
             setPhoneNumber(userProfile.phoneNumber || '');
+            setWhatsappNumber(userProfile.whatsappNumber || '');
+            setVerificationStep(userProfile.whatsappVerified ? 'verified' : 'idle');
         }
     }, [isOpen, userProfile]);
+
+    const handleVerifyStart = () => {
+        if (!whatsappNumber.trim()) return;
+        setIsVerifying(true);
+        // Simulate sending OTP
+        setTimeout(() => {
+            setVerificationStep('otp');
+            setIsVerifying(false);
+            toast({ title: t('profile.whatsapp_verify_button'), description: "Code 123456 sent (Simulation)" });
+        }, 1500);
+    };
+
+    const handleVerifyOtp = async () => {
+        if (otp === '123456') {
+            setIsVerifying(true);
+            const userDocRef = doc(firestore, "users", userProfile.uid);
+            try {
+                await updateDoc(userDocRef, { whatsappVerified: true, whatsappNumber: whatsappNumber });
+                setVerificationStep('verified');
+                toast({ title: t('profile.whatsapp_otp_success') });
+                onProfileUpdate();
+            } catch (e) {
+                toast({ variant: 'destructive', title: t('profile.update_error_title') });
+            } finally {
+                setIsVerifying(false);
+            }
+        } else {
+            toast({ variant: 'destructive', title: t('profile.whatsapp_otp_error') });
+        }
+    };
 
     const handleSave = async (e: FormEvent) => {
         e.preventDefault();
         setIsSaving(true);
         const userDocRef = doc(firestore, "users", userProfile.uid);
         try {
+            // Reset verification if number changed
+            const isNumberChanged = whatsappNumber !== userProfile.whatsappNumber;
+            
             await updateDoc(userDocRef, {
                 displayName: displayNames,
                 bio: bios,
                 phoneNumber,
+                whatsappNumber,
+                ...(isNumberChanged ? { whatsappVerified: false } : {})
             });
             toast({ title: t('profile.update_success_title'), description: t('profile.update_success_desc') });
             onProfileUpdate(); 
@@ -282,16 +329,54 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                     <Pencil className="h-4 w-4" />
                 </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-lg">
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>{t('profile.edit_profile')}</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={handleSave}>
                      <div className="space-y-4 py-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="phoneNumber">{t('profile.phone_number')}</Label>
-                            <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="phoneNumber">{t('profile.phone_number')}</Label>
+                                <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="whatsappNumber">{t('profile.whatsapp_number')}</Label>
+                                <div className="flex gap-2">
+                                    <Input id="whatsappNumber" value={whatsappNumber} onChange={(e) => {
+                                        setWhatsappNumber(e.target.value);
+                                        if (e.target.value !== userProfile.whatsappNumber) setVerificationStep('idle');
+                                    }} />
+                                    {verificationStep === 'idle' && whatsappNumber && (
+                                        <Button type="button" size="sm" onClick={handleVerifyStart} disabled={isVerifying}>
+                                            {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.whatsapp_verify_button')}
+                                        </Button>
+                                    )}
+                                </div>
+                            </div>
                         </div>
+
+                        {verificationStep === 'otp' && (
+                            <div className="bg-primary/5 p-4 rounded-xl border border-primary/20 space-y-3 animate-in fade-in slide-in-from-top-2">
+                                <Label className="text-xs font-bold text-primary uppercase">{t('profile.whatsapp_otp_placeholder')}</Label>
+                                <div className="flex gap-2">
+                                    <Input value={otp} onChange={e => setOtp(e.target.value)} placeholder="123456" maxLength={6} className="text-center font-mono tracking-[0.5em] text-lg" />
+                                    <Button type="button" onClick={handleVerifyOtp} disabled={isVerifying}>
+                                        {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.save_button')}
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
+
+                        {verificationStep === 'verified' && (
+                             <div className="flex items-center gap-2 text-green-600 bg-green-50 p-2 rounded-lg border border-green-100 text-sm">
+                                <CheckCircle2 className="h-4 w-4" />
+                                {t('profile.whatsapp_verified')}
+                             </div>
+                        )}
+
+                        <Separator className="my-4" />
+
                         <Tabs defaultValue={language} className="w-full">
                              <TabsList className="grid w-full grid-cols-7">
                                 {languages.map(lang => (
@@ -578,8 +663,23 @@ export default function ProfilePage() {
                                         </div>
                                     </button>
                                 </div>
-                                <CardTitle>{currentDisplayName}</CardTitle>
+                                <CardTitle className="flex items-center justify-center gap-2">
+                                    {currentDisplayName}
+                                    {userProfile.whatsappVerified && (
+                                        <div title={t('profile.whatsapp_verified')} className="bg-green-100 p-0.5 rounded-full">
+                                            <CheckCircle2 className="h-4 w-4 text-green-600" />
+                                        </div>
+                                    )}
+                                </CardTitle>
                                 <CardDescription>{userProfile.email}</CardDescription>
+                                
+                                {userProfile.whatsappNumber && (
+                                    <div className="flex items-center justify-center gap-1.5 mt-2 text-xs font-medium text-muted-foreground">
+                                        <MessageSquare className="h-3 w-3 text-green-500 fill-green-500" />
+                                        <span dir="ltr">{userProfile.whatsappNumber}</span>
+                                    </div>
+                                )}
+
                                 <CardDescription className="text-xs pt-2">
                                   {t('profile.property_usage_status')
                                     .replace('{credits}', (userProfile.listingCredits ?? 0).toString())
