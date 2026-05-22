@@ -8,8 +8,8 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone } from 'lucide-react';
+import { GoogleAuthProvider, signInWithPopup, signOut, RecaptchaVerifier, linkWithPhoneNumber, ConfirmationResult } from 'firebase/auth';
+import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone, Smartphone } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch, increment } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
@@ -242,6 +242,7 @@ function LoginPrompt() {
 
 function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: UserProfile, onProfileUpdate: () => void }) {
     const firestore = useFirestore();
+    const auth = useAuth();
     const { t, language } = useLanguage();
     const { toast } = useToast();
     const [isOpen, setIsOpen] = useState(false);
@@ -252,10 +253,12 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
     const [phoneNumber, setPhoneNumber] = useState(userProfile.phoneNumber || '');
     const [whatsappNumber, setWhatsappNumber] = useState(userProfile.whatsappNumber || '');
     
-    // WhatsApp Verification State (Simulated)
+    // WhatsApp Verification State
     const [verificationStep, setVerificationStep] = useState<'idle' | 'otp' | 'verified'>(userProfile.whatsappVerified ? 'verified' : 'idle');
     const [otp, setOtp] = useState('');
     const [isVerifying, setIsVerifying] = useState(false);
+    const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+    const recaptchaVerifierRef = useRef<RecaptchaVerifier | null>(null);
 
     useEffect(() => {
         if(isOpen) {
@@ -265,35 +268,73 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             setWhatsappNumber(userProfile.whatsappNumber || '');
             setVerificationStep(userProfile.whatsappVerified ? 'verified' : 'idle');
         }
+        return () => {
+          if (recaptchaVerifierRef.current) {
+            recaptchaVerifierRef.current.clear();
+            recaptchaVerifierRef.current = null;
+          }
+        };
     }, [isOpen, userProfile]);
 
-    const handleVerifyStart = () => {
-        if (!whatsappNumber.trim()) return;
+    const initRecaptcha = () => {
+      if (!recaptchaVerifierRef.current && typeof window !== 'undefined') {
+        recaptchaVerifierRef.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
+          size: 'invisible',
+          callback: () => {}
+        });
+      }
+    };
+
+    const handleVerifyStart = async () => {
+        if (!whatsappNumber.trim() || !auth.currentUser) return;
+        
+        // Basic format check for international numbers
+        if (!whatsappNumber.startsWith('+')) {
+            toast({ variant: 'destructive', title: t('profile.update_error_title'), description: "Please enter number with country code (e.g., +90...)" });
+            return;
+        }
+
         setIsVerifying(true);
-        // Simulate sending OTP
-        setTimeout(() => {
+        try {
+            initRecaptcha();
+            const result = await linkWithPhoneNumber(auth.currentUser, whatsappNumber, recaptchaVerifierRef.current!);
+            setConfirmationResult(result);
             setVerificationStep('otp');
+            toast({ title: t('profile.whatsapp_verify_button'), description: "SMS code sent to " + whatsappNumber });
+        } catch (error: any) {
+            console.error("SMS Error:", error);
+            toast({ variant: 'destructive', title: t('profile.update_error_title'), description: error.message });
+            if (recaptchaVerifierRef.current) {
+                recaptchaVerifierRef.current.clear();
+                recaptchaVerifierRef.current = null;
+            }
+        } finally {
             setIsVerifying(false);
-            toast({ title: t('profile.whatsapp_verify_button'), description: "Code 123456 sent (Simulation)" });
-        }, 1500);
+        }
     };
 
     const handleVerifyOtp = async () => {
-        if (otp === '123456') {
-            setIsVerifying(true);
+        if (!confirmationResult || !otp.trim()) return;
+        setIsVerifying(true);
+        try {
+            await confirmationResult.confirm(otp);
+            
+            // Successfully verified and linked
             const userDocRef = doc(firestore, "users", userProfile.uid);
-            try {
-                await updateDoc(userDocRef, { whatsappVerified: true, whatsappNumber: whatsappNumber });
-                setVerificationStep('verified');
-                toast({ title: t('profile.whatsapp_otp_success') });
-                onProfileUpdate();
-            } catch (e) {
-                toast({ variant: 'destructive', title: t('profile.update_error_title') });
-            } finally {
-                setIsVerifying(false);
-            }
-        } else {
-            toast({ variant: 'destructive', title: t('profile.whatsapp_otp_error') });
+            await updateDoc(userDocRef, { 
+                whatsappVerified: true, 
+                whatsappNumber: whatsappNumber,
+                phoneNumber: whatsappNumber // Also update standard phone field
+            });
+            
+            setVerificationStep('verified');
+            toast({ title: t('profile.whatsapp_otp_success') });
+            onProfileUpdate();
+        } catch (error: any) {
+            console.error("OTP Error:", error);
+            toast({ variant: 'destructive', title: t('profile.whatsapp_otp_error'), description: error.message });
+        } finally {
+            setIsVerifying(false);
         }
     };
 
@@ -302,7 +343,6 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
         setIsSaving(true);
         const userDocRef = doc(firestore, "users", userProfile.uid);
         try {
-            // Reset verification if number changed
             const isNumberChanged = whatsappNumber !== userProfile.whatsappNumber;
             
             await updateDoc(userDocRef, {
@@ -338,7 +378,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="phoneNumber">{t('profile.phone_number')}</Label>
-                                <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                                <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+98..." />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="whatsappNumber">{t('profile.whatsapp_number')}</Label>
@@ -346,7 +386,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                                     <Input id="whatsappNumber" value={whatsappNumber} onChange={(e) => {
                                         setWhatsappNumber(e.target.value);
                                         if (e.target.value !== userProfile.whatsappNumber) setVerificationStep('idle');
-                                    }} />
+                                    }} placeholder="+90..." />
                                     {verificationStep === 'idle' && whatsappNumber && (
                                         <Button type="button" size="sm" onClick={handleVerifyStart} disabled={isVerifying}>
                                             {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.whatsapp_verify_button')}
@@ -356,15 +396,18 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                             </div>
                         </div>
 
+                        <div id="recaptcha-container"></div>
+
                         {verificationStep === 'otp' && (
                             <div className="bg-primary/5 p-4 rounded-xl border border-primary/20 space-y-3 animate-in fade-in slide-in-from-top-2">
                                 <Label className="text-xs font-bold text-primary uppercase">{t('profile.whatsapp_otp_placeholder')}</Label>
                                 <div className="flex gap-2">
-                                    <Input value={otp} onChange={e => setOtp(e.target.value)} placeholder="123456" maxLength={6} className="text-center font-mono tracking-[0.5em] text-lg" />
+                                    <Input value={otp} onChange={e => setOtp(e.target.value)} placeholder="000000" maxLength={6} className="text-center font-mono tracking-[0.5em] text-lg" />
                                     <Button type="button" onClick={handleVerifyOtp} disabled={isVerifying}>
                                         {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.save_button')}
                                     </Button>
                                 </div>
+                                <p className="text-[10px] text-muted-foreground text-center">Enter the code sent via SMS to verify ownership.</p>
                             </div>
                         )}
 
