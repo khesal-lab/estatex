@@ -253,7 +253,6 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
     const [phoneNumber, setPhoneNumber] = useState(userProfile.phoneNumber || '');
     const [whatsappNumber, setWhatsappNumber] = useState(userProfile.whatsappNumber || '');
     
-    // WhatsApp Verification State
     const [verificationStep, setVerificationStep] = useState<'idle' | 'otp' | 'verified'>(userProfile.whatsappVerified ? 'verified' : 'idle');
     const [otp, setOtp] = useState('');
     const [isVerifying, setIsVerifying] = useState(false);
@@ -268,7 +267,6 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             setWhatsappNumber(userProfile.whatsappNumber || '');
             setVerificationStep(userProfile.whatsappVerified ? 'verified' : 'idle');
             
-            // Clean up and reset Recaptcha when opening/closing
             if (recaptchaVerifierRef.current) {
                 recaptchaVerifierRef.current.clear();
                 recaptchaVerifierRef.current = null;
@@ -311,8 +309,10 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             let message = error.message;
             if (error.code === 'auth/invalid-phone-number') message = "شماره تلفن نامعتبر است.";
             if (error.code === 'auth/quota-exceeded') message = "سهمیه ارسال پیامک تمام شده است.";
+            if (error.code === 'auth/operation-not-allowed') message = "تایید هویت تلفنی در کنسول فایربیس فعال نشده است. لطفا به بخش Authentication > Sign-in method بروید و Phone را فعال کنید.";
             
             toast({ variant: 'destructive', title: t('profile.update_error_title'), description: message });
+            
             if (recaptchaVerifierRef.current) {
                 recaptchaVerifierRef.current.clear();
                 recaptchaVerifierRef.current = null;
@@ -781,7 +781,7 @@ export default function ProfilePage() {
                 </div>
             </div>
         </div>
-        <MyStoriesDialog open={isStoriesDialogOpen} onOpenChange={setIsStoriesDialogOpen} />
+        < MyStoriesDialog open={isStoriesDialogOpen} onOpenChange={setIsStoriesDialogOpen} />
         </>
     );
 }
