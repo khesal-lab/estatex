@@ -326,7 +326,9 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
         if (!confirmationResult || !otp.trim()) return;
         setIsVerifying(true);
         try {
-            await confirmationResult.confirm(otp);
+            // Standardizing OTP code format (removing spaces, etc.)
+            const cleanOtp = otp.trim().replace(/\s/g, '');
+            await confirmationResult.confirm(cleanOtp);
             
             const userDocRef = doc(firestore, "users", userProfile.uid);
             await updateDoc(userDocRef, { 
@@ -339,8 +341,22 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             toast({ title: t('profile.whatsapp_otp_success') });
             onProfileUpdate();
         } catch (error: any) {
-            console.error("OTP Error:", error);
-            toast({ variant: 'destructive', title: t('profile.whatsapp_otp_error'), description: "کد وارد شده اشتباه است یا منقضی شده." });
+            console.error("OTP Verification Error:", error);
+            let message = "کد وارد شده اشتباه است یا منقضی شده.";
+            
+            if (error.code === 'auth/invalid-verification-code') {
+                message = "کد وارد شده اشتباه است. لطفاً دوباره بررسی کنید.";
+            } else if (error.code === 'auth/code-expired') {
+                message = "کد منقضی شده است. لطفاً دوباره تلاش کنید.";
+            } else if (error.code === 'auth/too-many-requests') {
+                message = "تعداد دفعات تلاش بیش از حد مجاز است. کمی صبر کنید.";
+            }
+            
+            toast({ 
+                variant: 'destructive', 
+                title: t('profile.whatsapp_otp_error'), 
+                description: message 
+            });
         } finally {
             setIsVerifying(false);
         }
@@ -410,7 +426,19 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                             <div className="bg-primary/5 p-4 rounded-xl border border-primary/20 space-y-3 animate-in fade-in slide-in-from-top-2">
                                 <Label className="text-xs font-bold text-primary uppercase">{t('profile.whatsapp_otp_placeholder')}</Label>
                                 <div className="flex gap-2">
-                                    <Input value={otp} onChange={e => setOtp(e.target.value)} placeholder="000000" maxLength={6} className="text-center font-mono tracking-[0.5em] text-lg" />
+                                    <Input 
+                                        value={otp} 
+                                        onChange={e => setOtp(e.target.value)} 
+                                        placeholder="000000" 
+                                        maxLength={6} 
+                                        className="text-center font-mono tracking-[0.5em] text-lg"
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                handleVerifyOtp();
+                                            }
+                                        }}
+                                    />
                                     <Button type="button" onClick={handleVerifyOtp} disabled={isVerifying}>
                                         {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.save_button')}
                                     </Button>
@@ -461,7 +489,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                     </div>
                     <DialogFooter>
                         <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>{t('profile.cancel')}</Button>
-                        <Button type="submit" disabled={isSaving}>
+                        <Button type="submit" disabled={isSaving || verificationStep === 'otp'}>
                             {isSaving && <Loader2 className="ms-2 h-4 w-4 animate-spin" />}
                             {t('profile.save_changes')}
                         </Button>
