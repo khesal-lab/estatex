@@ -297,7 +297,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
         if (!whatsappNumber.startsWith('+')) {
             toast({ 
                 variant: 'destructive', 
-                title: t('profile.update_error_title'), 
+                title: "قالب شماره نامعتبر", 
                 description: "لطفاً شماره تماس را با کد کشور (مثلاً +98) وارد نمایید." 
             });
             return;
@@ -320,20 +320,19 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                         phoneNumber: whatsappNumber 
                     });
                     setVerificationStep('verified');
-                    toast({ title: t('profile.whatsapp_verified') });
+                    toast({ title: "تایید خودکار", description: "شماره شما پیش از این تایید شده است." });
                     onProfileUpdate();
                     setIsVerifying(false);
                     return;
                 }
                 
                 // CRITICAL: Unlink existing phone number to allow verification of a new one
-                // This enables the "Change Number" functionality seamlessly
                 await unlink(user, 'phone');
             }
 
             initRecaptcha();
             if (!recaptchaVerifierRef.current) {
-                throw new Error("Recaptcha initialization failed.");
+                throw new Error("سرویس امنیتی گوگل (Recaptcha) بارگذاری نشد.");
             }
             
             const result = await linkWithPhoneNumber(user, whatsappNumber, recaptchaVerifierRef.current!);
@@ -341,23 +340,23 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             setVerificationStep('otp');
             toast({ 
                 title: "ارسال کد تایید", 
-                description: `کد تایید ۶ رقمی به شماره ${whatsappNumber} ارسال گردید.` 
+                description: `یک کد تایید ۶ رقمی به شماره ${whatsappNumber} پیامک گردید.` 
             });
         } catch (error: any) {
             console.error("Verification Error:", error);
             let message = "خطایی در فرآیند ارسال پیامک رخ داد. لطفاً لحظاتی دیگر تلاش کنید.";
             
             if (error.code === 'auth/operation-not-allowed') {
-                message = "سرویس پیامک در کنسول فایربیس فعال نیست. لطفاً با پشتیبانی تماس بگیرید.";
+                message = "سرویس تایید تلفنی فعال نیست. لطفاً با پشتیبانی تماس بگیرید.";
             } else if (error.code === 'auth/invalid-phone-number') {
-                message = "شماره تلفن وارد شده معتبر نیست.";
+                message = "شماره تلفن وارد شده معتبر نمی‌باشد.";
             } else if (error.code === 'auth/quota-exceeded') {
-                message = "سهمیه ارسال پیامک برای امروز تمام شده است.";
+                message = "سهمیه ارسال پیامک روزانه به پایان رسیده است.";
             } else if (error.code === 'auth/too-many-requests') {
-                message = "تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی منتظر بمانید.";
+                message = "تعداد درخواست‌های شما بیش از حد مجاز است. لطفاً کمی صبر کنید.";
             }
             
-            toast({ variant: 'destructive', title: "خطا در تایید شماره", description: message });
+            toast({ variant: 'destructive', title: "خطا در برقراری ارتباط", description: message });
             
             if (recaptchaVerifierRef.current) {
                 try { recaptchaVerifierRef.current.clear(); } catch (e) {}
@@ -372,9 +371,13 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
         if (!confirmationResult || !otp.trim()) return;
         setIsVerifying(true);
         try {
+            // Clean the input to avoid accidental spaces
             const cleanOtp = otp.trim().replace(/\s/g, '');
+            
+            // This is where the auth/invalid-verification-code error usually happens
             await confirmationResult.confirm(cleanOtp);
             
+            // If confirmation is successful, proceed with database update
             const userDocRef = doc(firestore, "users", userProfile.uid);
             await updateDoc(userDocRef, { 
                 whatsappVerified: true, 
@@ -383,20 +386,24 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             });
             
             setVerificationStep('verified');
-            toast({ title: t('profile.whatsapp_otp_success') });
+            toast({ title: "شماره تایید شد", description: "شماره واتس‌اپ شما با موفقیت وریفای گردید." });
             onProfileUpdate();
         } catch (error: any) {
-            console.error("OTP Error:", error);
-            let message = "کد وارد شده صحیح نمی‌باشد یا منقضی شده است.";
+            // GRACEFULLY handle the error to prevent NextJS crash screen
+            console.warn("OTP Verification Error:", error.code, error.message);
+            
+            let errorMessage = "خطایی در هنگام تایید کد رخ داد. مجدداً تلاش کنید.";
             
             if (error.code === 'auth/invalid-verification-code') {
-                message = "کد تایید اشتباه است. لطفاً دوباره بررسی کنید.";
+                errorMessage = "کد وارد شده صحیح نمی‌باشد. لطفاً مجدداً بررسی کنید.";
+            } else if (error.code === 'auth/code-expired') {
+                errorMessage = "کد تایید منقضی شده است. لطفاً مجدداً درخواست کد دهید.";
             }
             
             toast({ 
                 variant: 'destructive', 
-                title: "خطای تایید", 
-                description: message 
+                title: "خطای تایید هویت", 
+                description: errorMessage 
             });
         } finally {
             setIsVerifying(false);
