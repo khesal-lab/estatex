@@ -168,7 +168,7 @@ function LoginPrompt() {
 
     const handleSignIn = async () => {
         const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({
+        provider.setParameters({
             prompt: 'select_account'
         });
 
@@ -267,30 +267,35 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             setPhoneNumber(userProfile.phoneNumber || '');
             setWhatsappNumber(userProfile.whatsappNumber || '');
             setVerificationStep(userProfile.whatsappVerified ? 'verified' : 'idle');
+            
+            // Clean up and reset Recaptcha when opening/closing
+            if (recaptchaVerifierRef.current) {
+                recaptchaVerifierRef.current.clear();
+                recaptchaVerifierRef.current = null;
+            }
         }
-        return () => {
-          if (recaptchaVerifierRef.current) {
-            recaptchaVerifierRef.current.clear();
-            recaptchaVerifierRef.current = null;
-          }
-        };
     }, [isOpen, userProfile]);
 
     const initRecaptcha = () => {
       if (!recaptchaVerifierRef.current && typeof window !== 'undefined') {
-        recaptchaVerifierRef.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
-          size: 'invisible',
-          callback: () => {}
-        });
+        try {
+            recaptchaVerifierRef.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
+              size: 'invisible',
+              callback: () => {
+                  console.log("Recaptcha resolved");
+              }
+            });
+        } catch (e) {
+            console.error("Recaptcha initialization error", e);
+        }
       }
     };
 
     const handleVerifyStart = async () => {
         if (!whatsappNumber.trim() || !auth.currentUser) return;
         
-        // Basic format check for international numbers
         if (!whatsappNumber.startsWith('+')) {
-            toast({ variant: 'destructive', title: t('profile.update_error_title'), description: "Please enter number with country code (e.g., +90...)" });
+            toast({ variant: 'destructive', title: t('profile.update_error_title'), description: "لطفاً شماره را با کد کشور وارد کنید (مثلاً +98...)" });
             return;
         }
 
@@ -300,10 +305,14 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             const result = await linkWithPhoneNumber(auth.currentUser, whatsappNumber, recaptchaVerifierRef.current!);
             setConfirmationResult(result);
             setVerificationStep('otp');
-            toast({ title: t('profile.whatsapp_verify_button'), description: "SMS code sent to " + whatsappNumber });
+            toast({ title: t('profile.whatsapp_verify_button'), description: "کد تایید به " + whatsappNumber + " ارسال شد." });
         } catch (error: any) {
             console.error("SMS Error:", error);
-            toast({ variant: 'destructive', title: t('profile.update_error_title'), description: error.message });
+            let message = error.message;
+            if (error.code === 'auth/invalid-phone-number') message = "شماره تلفن نامعتبر است.";
+            if (error.code === 'auth/quota-exceeded') message = "سهمیه ارسال پیامک تمام شده است.";
+            
+            toast({ variant: 'destructive', title: t('profile.update_error_title'), description: message });
             if (recaptchaVerifierRef.current) {
                 recaptchaVerifierRef.current.clear();
                 recaptchaVerifierRef.current = null;
@@ -319,12 +328,11 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
         try {
             await confirmationResult.confirm(otp);
             
-            // Successfully verified and linked
             const userDocRef = doc(firestore, "users", userProfile.uid);
             await updateDoc(userDocRef, { 
                 whatsappVerified: true, 
                 whatsappNumber: whatsappNumber,
-                phoneNumber: whatsappNumber // Also update standard phone field
+                phoneNumber: whatsappNumber 
             });
             
             setVerificationStep('verified');
@@ -332,7 +340,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             onProfileUpdate();
         } catch (error: any) {
             console.error("OTP Error:", error);
-            toast({ variant: 'destructive', title: t('profile.whatsapp_otp_error'), description: error.message });
+            toast({ variant: 'destructive', title: t('profile.whatsapp_otp_error'), description: "کد وارد شده اشتباه است یا منقضی شده." });
         } finally {
             setIsVerifying(false);
         }
@@ -356,7 +364,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             onProfileUpdate(); 
             setIsOpen(false);
         } catch (error: any) {
-            toast({ variant: 'destructive', title: t('update_error_title'), description: t('update_error_desc') });
+            toast({ variant: 'destructive', title: t('profile.update_error_title'), description: t('profile.update_error_desc') });
         } finally {
             setIsSaving(false);
         }
@@ -407,7 +415,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                                         {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.save_button')}
                                     </Button>
                                 </div>
-                                <p className="text-[10px] text-muted-foreground text-center">Enter the code sent via SMS to verify ownership.</p>
+                                <p className="text-[10px] text-muted-foreground text-center">اگر از شماره تست استفاده می‌کنید، کد تعریف شده در کنسول را وارد کنید.</p>
                             </div>
                         )}
 
