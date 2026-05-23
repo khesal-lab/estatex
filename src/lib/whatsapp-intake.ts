@@ -17,7 +17,7 @@ type WhatsAppMessage = {
   voice?: { id?: string; mime_type?: string };
 };
 
-const GRAPH_BASE_URL = process.env.WHATSAPP_GRAPH_BASE_URL || 'https://graph.facebook.com';
+const GRAPH_BASE_URL = 'https://graph.facebook.com';
 const GRAPH_API_VERSION = process.env.WHATSAPP_GRAPH_API_VERSION || 'v21.0';
 const WHATSAPP_ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
 const WHATSAPP_PHONE_NUMBER_ID = process.env.WHATSAPP_PHONE_NUMBER_ID;
@@ -68,11 +68,18 @@ function fileExtFromMime(mimeType: string) {
   return 'bin';
 }
 
+function assertGraphResourceId(id: string, name: string) {
+  if (!/^[0-9]+$/.test(id)) {
+    throw new Error(`Invalid ${name} format.`);
+  }
+}
+
 async function sendWhatsAppTextMessage(to: string, body: string) {
   if (!WHATSAPP_ACCESS_TOKEN || !WHATSAPP_PHONE_NUMBER_ID) {
     console.warn('[whatsapp] Missing WHATSAPP_ACCESS_TOKEN or WHATSAPP_PHONE_NUMBER_ID.');
     return;
   }
+  assertGraphResourceId(WHATSAPP_PHONE_NUMBER_ID, 'phone number id');
 
   await fetch(`${GRAPH_BASE_URL}/${GRAPH_API_VERSION}/${WHATSAPP_PHONE_NUMBER_ID}/messages`, {
     method: 'POST',
@@ -90,6 +97,7 @@ async function sendWhatsAppTextMessage(to: string, body: string) {
 
 async function getMediaDownloadInfo(mediaId: string) {
   if (!WHATSAPP_ACCESS_TOKEN) throw new Error('WHATSAPP_ACCESS_TOKEN is missing.');
+  assertGraphResourceId(mediaId, 'media id');
 
   const response = await fetch(`${GRAPH_BASE_URL}/${GRAPH_API_VERSION}/${mediaId}`, {
     headers: { Authorization: `Bearer ${WHATSAPP_ACCESS_TOKEN}` },
