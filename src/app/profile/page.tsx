@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut, RecaptchaVerifier, linkWithPhoneNumber, ConfirmationResult } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone, Smartphone } from 'lucide-react';
+import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone, Smartphone, Play, Trash2, X } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch, increment } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
@@ -268,7 +268,9 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             setVerificationStep(userProfile.whatsappVerified ? 'verified' : 'idle');
             
             if (recaptchaVerifierRef.current) {
-                recaptchaVerifierRef.current.clear();
+                try {
+                    recaptchaVerifierRef.current.clear();
+                } catch (e) {}
                 recaptchaVerifierRef.current = null;
             }
         }
@@ -277,6 +279,8 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
     const initRecaptcha = () => {
       if (!recaptchaVerifierRef.current && typeof window !== 'undefined') {
         try {
+            const container = document.getElementById('recaptcha-container');
+            if (!container) return;
             recaptchaVerifierRef.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
               size: 'invisible',
               callback: () => {
@@ -311,31 +315,47 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
           return;
         }
 
+        // Check if account is already linked to ANOTHER number (Firebase limitation)
+        const isAlreadyLinked = auth.currentUser.providerData.some(p => p.providerId === 'phone');
+        if (isAlreadyLinked && auth.currentUser.phoneNumber !== whatsappNumber) {
+            toast({ 
+                variant: 'destructive', 
+                title: t('profile.update_error_title'), 
+                description: "این حساب قبلاً به شماره دیگری متصل شده است. محدودیت امنیتی فایربیس اجازه اتصال هم‌زمان به دو شماره را نمی‌دهد. لطفاً از شماره قبلی استفاده کنید یا با پشتیبانی تماس بگیرید." 
+            });
+            return;
+        }
+
         setIsVerifying(true);
         try {
             initRecaptcha();
+            if (!recaptchaVerifierRef.current) {
+                throw new Error("Recaptcha initialzation failed.");
+            }
             const result = await linkWithPhoneNumber(auth.currentUser, whatsappNumber, recaptchaVerifierRef.current!);
             setConfirmationResult(result);
             setVerificationStep('otp');
             toast({ title: t('profile.whatsapp_verify_button'), description: "کد تایید به " + whatsappNumber + " ارسال شد." });
         } catch (error: any) {
-            console.error("SMS Error:", error);
-            let message = error.message;
+            console.error("SMS Error caught:", error);
+            let message = "خطای غیرمنتظره در ارسال پیامک.";
             
             if (error.code === 'auth/operation-not-allowed') {
                 message = "تایید هویت تلفنی در کنسول فایربیس فعال نشده است. لطفا به بخش Authentication > Sign-in method بروید و Phone را فعال کنید.";
             } else if (error.code === 'auth/provider-already-linked') {
-                message = "این حساب کاربری قبلاً به یک شماره تلفن متصل شده است. برای تغییر شماره، ابتدا باید شماره قبلی را جدا کنید یا از بخش مدیریت فایربیس بررسی کنید.";
+                message = "این حساب کاربری قبلاً به یک شماره تلفن متصل شده است. متاسفانه طبق قوانین امنیتی، امکان تغییر شماره تایید شده بدون جداسازی (Unlink) شماره قبلی وجود ندارد.";
             } else if (error.code === 'auth/invalid-phone-number') {
                 message = "شماره تلفن نامعتبر است.";
             } else if (error.code === 'auth/quota-exceeded') {
-                message = "سهمیه ارسال پیامک تمام شده است.";
+                message = "سهمیه ارسال پیامک برای امروز تمام شده است.";
+            } else if (error.code === 'auth/too-many-requests') {
+                message = "تعداد دفعات درخواست بیش از حد است. لطفاً دقایقی دیگر تلاش کنید.";
             }
             
             toast({ variant: 'destructive', title: t('profile.update_error_title'), description: message });
             
             if (recaptchaVerifierRef.current) {
-                recaptchaVerifierRef.current.clear();
+                try { recaptchaVerifierRef.current.clear(); } catch (e) {}
                 recaptchaVerifierRef.current = null;
             }
         } finally {
@@ -361,15 +381,13 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             toast({ title: t('profile.whatsapp_otp_success') });
             onProfileUpdate();
         } catch (error: any) {
-            console.error("OTP Verification Error:", error);
+            console.error("OTP Verification Error caught:", error);
             let message = "کد وارد شده اشتباه است یا منقضی شده.";
             
             if (error.code === 'auth/invalid-verification-code') {
                 message = "کد وارد شده اشتباه است. لطفاً دوباره بررسی کنید.";
             } else if (error.code === 'auth/code-expired') {
-                message = "کد منقضی شده است. لطفاً دوباره تلاش کنید.";
-            } else if (error.code === 'auth/too-many-requests') {
-                message = "تعداد دفعات تلاش بیش از حد مجاز است. کمی صبر کنید.";
+                message = "کد منقضی شده است. لطفاً دوباره درخواست دهید.";
             }
             
             toast({ 
