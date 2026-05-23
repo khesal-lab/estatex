@@ -297,6 +297,20 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             return;
         }
 
+        // Check if user already has a phone credential with this exact number
+        if (auth.currentUser.phoneNumber === whatsappNumber) {
+          const userDocRef = doc(firestore, "users", userProfile.uid);
+          await updateDoc(userDocRef, { 
+              whatsappVerified: true, 
+              whatsappNumber: whatsappNumber,
+              phoneNumber: whatsappNumber 
+          });
+          setVerificationStep('verified');
+          toast({ title: t('profile.whatsapp_verified'), description: "این شماره قبلاً تایید شده است." });
+          onProfileUpdate();
+          return;
+        }
+
         setIsVerifying(true);
         try {
             initRecaptcha();
@@ -307,9 +321,16 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
         } catch (error: any) {
             console.error("SMS Error:", error);
             let message = error.message;
-            if (error.code === 'auth/invalid-phone-number') message = "شماره تلفن نامعتبر است.";
-            if (error.code === 'auth/quota-exceeded') message = "سهمیه ارسال پیامک تمام شده است.";
-            if (error.code === 'auth/operation-not-allowed') message = "تایید هویت تلفنی در کنسول فایربیس فعال نشده است. لطفا به بخش Authentication > Sign-in method بروید و Phone را فعال کنید.";
+            
+            if (error.code === 'auth/operation-not-allowed') {
+                message = "تایید هویت تلفنی در کنسول فایربیس فعال نشده است. لطفا به بخش Authentication > Sign-in method بروید و Phone را فعال کنید.";
+            } else if (error.code === 'auth/provider-already-linked') {
+                message = "این حساب کاربری قبلاً به یک شماره تلفن متصل شده است. برای تغییر شماره، ابتدا باید شماره قبلی را جدا کنید یا از بخش مدیریت فایربیس بررسی کنید.";
+            } else if (error.code === 'auth/invalid-phone-number') {
+                message = "شماره تلفن نامعتبر است.";
+            } else if (error.code === 'auth/quota-exceeded') {
+                message = "سهمیه ارسال پیامک تمام شده است.";
+            }
             
             toast({ variant: 'destructive', title: t('profile.update_error_title'), description: message });
             
@@ -326,7 +347,6 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
         if (!confirmationResult || !otp.trim()) return;
         setIsVerifying(true);
         try {
-            // Standardizing OTP code format (removing spaces, etc.)
             const cleanOtp = otp.trim().replace(/\s/g, '');
             await confirmationResult.confirm(cleanOtp);
             
