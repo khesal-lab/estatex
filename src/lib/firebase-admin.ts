@@ -12,7 +12,7 @@ function parseServiceAccount() {
     }
     return parsed;
   } catch (error) {
-    console.error('[whatsapp] Invalid FIREBASE_SERVICE_ACCOUNT_KEY JSON.', error);
+    console.error('[firebase-admin] Invalid FIREBASE_SERVICE_ACCOUNT_KEY JSON.', error);
     return null;
   }
 }
@@ -29,4 +29,3 @@ export function getAdminFirestore() {
 
   return getFirestore();
 }
-

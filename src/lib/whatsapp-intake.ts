@@ -17,7 +17,6 @@ type WhatsAppMessage = {
   voice?: { id?: string; mime_type?: string };
 };
 
-const ADMIN_EMAIL = 'sedmohammad@gmail.com';
 const GRAPH_BASE_URL = process.env.WHATSAPP_GRAPH_BASE_URL || 'https://graph.facebook.com';
 const GRAPH_API_VERSION = process.env.WHATSAPP_GRAPH_API_VERSION || 'v21.0';
 const WHATSAPP_ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
@@ -100,8 +99,22 @@ async function getMediaDownloadInfo(mediaId: string) {
   return response.json() as Promise<{ url: string; mime_type?: string }>;
 }
 
+function assertAllowedWhatsAppMediaUrl(inputUrl: string) {
+  const url = new URL(inputUrl);
+  const host = url.hostname.toLowerCase();
+  const isAllowedHost =
+    host.endsWith('.facebook.com') ||
+    host.endsWith('.fbcdn.net') ||
+    host === 'lookaside.fbsbx.com';
+
+  if (url.protocol !== 'https:' || !isAllowedHost) {
+    throw new Error('Untrusted WhatsApp media URL.');
+  }
+}
+
 async function downloadWhatsAppMedia(mediaId: string, fallbackMimeType = 'application/octet-stream') {
   const media = await getMediaDownloadInfo(mediaId);
+  assertAllowedWhatsAppMediaUrl(media.url);
   if (!WHATSAPP_ACCESS_TOKEN) throw new Error('WHATSAPP_ACCESS_TOKEN is missing.');
 
   const fileRes = await fetch(media.url, {
@@ -444,7 +457,6 @@ export async function handleWhatsAppWebhook(payload: any) {
           processedAt: Timestamp.now(),
           from: normalizePhone(message.from),
           type: message.type,
-          processedBy: ADMIN_EMAIL,
         });
 
         await processSingleMessage(message, metadataPhone);
@@ -452,4 +464,3 @@ export async function handleWhatsAppWebhook(payload: any) {
     }
   }
 }
-
