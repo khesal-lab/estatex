@@ -8,8 +8,8 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { GoogleAuthProvider, signInWithPopup, signOut, RecaptchaVerifier, linkWithPhoneNumber, ConfirmationResult } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone, Smartphone, Play, Trash2, X } from 'lucide-react';
+import { GoogleAuthProvider, signInWithPopup, signOut, RecaptchaVerifier, linkWithPhoneNumber, ConfirmationResult, unlink } from 'firebase/auth';
+import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone, Smartphone, Play, Trash2, X, Headphones } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch, increment } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
@@ -283,9 +283,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             if (!container) return;
             recaptchaVerifierRef.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
               size: 'invisible',
-              callback: () => {
-                  console.log("Recaptcha resolved");
-              }
+              callback: () => {}
             });
         } catch (e) {
             console.error("Recaptcha initialization error", e);
@@ -297,62 +295,69 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
         if (!whatsappNumber.trim() || !auth.currentUser) return;
         
         if (!whatsappNumber.startsWith('+')) {
-            toast({ variant: 'destructive', title: t('profile.update_error_title'), description: "لطفاً شماره را با کد کشور وارد کنید (مثلاً +98...)" });
-            return;
-        }
-
-        // Check if user already has a phone credential with this exact number
-        if (auth.currentUser.phoneNumber === whatsappNumber) {
-          const userDocRef = doc(firestore, "users", userProfile.uid);
-          await updateDoc(userDocRef, { 
-              whatsappVerified: true, 
-              whatsappNumber: whatsappNumber,
-              phoneNumber: whatsappNumber 
-          });
-          setVerificationStep('verified');
-          toast({ title: t('profile.whatsapp_verified'), description: "این شماره قبلاً تایید شده است." });
-          onProfileUpdate();
-          return;
-        }
-
-        // Check if account is already linked to ANOTHER number (Firebase limitation)
-        const isAlreadyLinked = auth.currentUser.providerData.some(p => p.providerId === 'phone');
-        if (isAlreadyLinked && auth.currentUser.phoneNumber !== whatsappNumber) {
             toast({ 
                 variant: 'destructive', 
                 title: t('profile.update_error_title'), 
-                description: "این حساب قبلاً به شماره دیگری متصل شده است. محدودیت امنیتی فایربیس اجازه اتصال هم‌زمان به دو شماره را نمی‌دهد. لطفاً از شماره قبلی استفاده کنید یا با پشتیبانی تماس بگیرید." 
+                description: "لطفاً شماره تماس را با کد کشور (مثلاً +98) وارد نمایید." 
             });
             return;
         }
 
         setIsVerifying(true);
         try {
+            const user = auth.currentUser;
+            
+            // Check if account already has a phone provider linked
+            const phoneProvider = user.providerData.find(p => p.providerId === 'phone');
+            
+            if (phoneProvider) {
+                // If the number is exactly the same, we skip verification
+                if (user.phoneNumber === whatsappNumber) {
+                    const userDocRef = doc(firestore, "users", userProfile.uid);
+                    await updateDoc(userDocRef, { 
+                        whatsappVerified: true, 
+                        whatsappNumber: whatsappNumber,
+                        phoneNumber: whatsappNumber 
+                    });
+                    setVerificationStep('verified');
+                    toast({ title: t('profile.whatsapp_verified') });
+                    onProfileUpdate();
+                    setIsVerifying(false);
+                    return;
+                }
+                
+                // CRITICAL: Unlink existing phone number to allow verification of a new one
+                // This enables the "Change Number" functionality seamlessly
+                await unlink(user, 'phone');
+            }
+
             initRecaptcha();
             if (!recaptchaVerifierRef.current) {
-                throw new Error("Recaptcha initialzation failed.");
+                throw new Error("Recaptcha initialization failed.");
             }
-            const result = await linkWithPhoneNumber(auth.currentUser, whatsappNumber, recaptchaVerifierRef.current!);
+            
+            const result = await linkWithPhoneNumber(user, whatsappNumber, recaptchaVerifierRef.current!);
             setConfirmationResult(result);
             setVerificationStep('otp');
-            toast({ title: t('profile.whatsapp_verify_button'), description: "کد تایید به " + whatsappNumber + " ارسال شد." });
+            toast({ 
+                title: "ارسال کد تایید", 
+                description: `کد تایید ۶ رقمی به شماره ${whatsappNumber} ارسال گردید.` 
+            });
         } catch (error: any) {
-            console.error("SMS Error caught:", error);
-            let message = "خطای غیرمنتظره در ارسال پیامک.";
+            console.error("Verification Error:", error);
+            let message = "خطایی در فرآیند ارسال پیامک رخ داد. لطفاً لحظاتی دیگر تلاش کنید.";
             
             if (error.code === 'auth/operation-not-allowed') {
-                message = "تایید هویت تلفنی در کنسول فایربیس فعال نشده است. لطفا به بخش Authentication > Sign-in method بروید و Phone را فعال کنید.";
-            } else if (error.code === 'auth/provider-already-linked') {
-                message = "این حساب کاربری قبلاً به یک شماره تلفن متصل شده است. متاسفانه طبق قوانین امنیتی، امکان تغییر شماره تایید شده بدون جداسازی (Unlink) شماره قبلی وجود ندارد.";
+                message = "سرویس پیامک در کنسول فایربیس فعال نیست. لطفاً با پشتیبانی تماس بگیرید.";
             } else if (error.code === 'auth/invalid-phone-number') {
-                message = "شماره تلفن نامعتبر است.";
+                message = "شماره تلفن وارد شده معتبر نیست.";
             } else if (error.code === 'auth/quota-exceeded') {
                 message = "سهمیه ارسال پیامک برای امروز تمام شده است.";
             } else if (error.code === 'auth/too-many-requests') {
-                message = "تعداد دفعات درخواست بیش از حد است. لطفاً دقایقی دیگر تلاش کنید.";
+                message = "تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی منتظر بمانید.";
             }
             
-            toast({ variant: 'destructive', title: t('profile.update_error_title'), description: message });
+            toast({ variant: 'destructive', title: "خطا در تایید شماره", description: message });
             
             if (recaptchaVerifierRef.current) {
                 try { recaptchaVerifierRef.current.clear(); } catch (e) {}
@@ -381,18 +386,16 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             toast({ title: t('profile.whatsapp_otp_success') });
             onProfileUpdate();
         } catch (error: any) {
-            console.error("OTP Verification Error caught:", error);
-            let message = "کد وارد شده اشتباه است یا منقضی شده.";
+            console.error("OTP Error:", error);
+            let message = "کد وارد شده صحیح نمی‌باشد یا منقضی شده است.";
             
             if (error.code === 'auth/invalid-verification-code') {
-                message = "کد وارد شده اشتباه است. لطفاً دوباره بررسی کنید.";
-            } else if (error.code === 'auth/code-expired') {
-                message = "کد منقضی شده است. لطفاً دوباره درخواست دهید.";
+                message = "کد تایید اشتباه است. لطفاً دوباره بررسی کنید.";
             }
             
             toast({ 
                 variant: 'destructive', 
-                title: t('profile.whatsapp_otp_error'), 
+                title: "خطای تایید", 
                 description: message 
             });
         } finally {
@@ -478,10 +481,10 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                                         }}
                                     />
                                     <Button type="button" onClick={handleVerifyOtp} disabled={isVerifying}>
-                                        {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.save_button')}
+                                        {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : "تأیید"}
                                     </Button>
                                 </div>
-                                <p className="text-[10px] text-muted-foreground text-center">اگر از شماره تست استفاده می‌کنید، کد تعریف شده در کنسول را وارد کنید.</p>
+                                <p className="text-[10px] text-muted-foreground text-center">کد تایید ارسال شده را در کادر بالا وارد نمایید.</p>
                             </div>
                         )}
 
