@@ -168,7 +168,7 @@ function LoginPrompt() {
 
     const handleSignIn = async () => {
         const provider = new GoogleAuthProvider();
-        provider.setParameters({
+        provider.setCustomParameters({
             prompt: 'select_account'
         });
 
@@ -582,7 +582,7 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
                 try {
                     const fileName = new URL(url).pathname.substring(1);
                     return deleteImageFromR2({ fileName });
-                } catch (e) {
+                } catch(e) {
                     return Promise.resolve({ success: true });
                 }
             });
