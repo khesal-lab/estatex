@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Users, LayoutDashboard, Newspaper, ShieldAlert, Inbox, Ticket, CalendarClock } from 'lucide-react';
+import { Home, Users, LayoutDashboard, Newspaper, ShieldAlert, Inbox, Ticket, CalendarClock, MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/context/language-context';
 
@@ -16,6 +16,7 @@ export default function AdminSidebar() {
     { href: '/admin/users', icon: Users, label: t('admin.sidebar.users') },
     { href: '/admin/content', icon: Newspaper, label: t('admin.sidebar.pages') },
     { href: '/admin/vouchers', icon: Ticket, label: t('admin.sidebar.vouchers') },
+    { href: '/admin/whatsapp', icon: MessageSquare, label: t('admin.sidebar.whatsapp') },
     { href: '/admin/support', icon: Inbox, label: t('admin.support.page_title') },
     { href: '/admin/visits', icon: CalendarClock, label: t('admin.visits.page_title') },
   ];
