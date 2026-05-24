@@ -104,6 +104,20 @@ service cloud.firestore {
     }
 
     /* ================================
+       SYSTEM SETTINGS
+    ================================= */
+    match /systemSettings/{settingId} {
+      allow read, write: if isAdmin();
+    }
+
+    /* ================================
+       WHATSAPP INTAKE SESSIONS
+    ================================= */
+    match /whatsappIntakeSessions/{sessionId} {
+      allow read, write: if isAdmin();
+    }
+
+    /* ================================
        VISIT REQUESTS
     ================================= */
     match /visitRequests/{requestId} {

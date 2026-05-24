@@ -3,7 +3,7 @@
 import { useAdmin } from '@/hooks/use-admin';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Loader2, ShieldAlert, Menu, Home, Users, LayoutDashboard, Newspaper, Inbox, Ticket, CalendarClock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Loader2, ShieldAlert, Menu, Home, Users, LayoutDashboard, Newspaper, Inbox, Ticket, CalendarClock, ChevronLeft, ChevronRight, MessageSquare } from 'lucide-react';
 import AdminSidebar from '@/components/admin/admin-sidebar';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -28,6 +28,7 @@ export default function AdminLayout({
     { href: '/admin/users', icon: Users, label: t('admin.sidebar.users') },
     { href: '/admin/content', icon: Newspaper, label: t('admin.sidebar.pages') },
     { href: '/admin/vouchers', icon: Ticket, label: t('admin.sidebar.vouchers') },
+    { href: '/admin/whatsapp', icon: MessageSquare, label: t('admin.sidebar.whatsapp') },
     { href: '/admin/support', icon: Inbox, label: t('admin.support.page_title') },
     { href: '/admin/visits', icon: CalendarClock, label: t('admin.visits.page_title') },
   ];
