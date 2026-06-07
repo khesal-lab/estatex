@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut, RecaptchaVerifier, linkWithPhoneNumber, ConfirmationResult, unlink } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone, Smartphone, Play, Trash2, X, Headphones, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone, Smartphone, Play, Trash2, X, Headphones, ShieldCheck, AlertCircle, BadgeCheck } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch, increment } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
@@ -852,7 +852,7 @@ export default function ProfilePage() {
                                     {currentDisplayName}
                                     {userProfile.whatsappVerified && (
                                         <div title={t('profile.whatsapp_verified')} className="bg-green-100 p-0.5 rounded-full ring-4 ring-green-50">
-                                            <CheckCircle2 className="h-5 w-5 text-green-600" />
+                                            <BadgeCheck className="h-5 w-5 text-green-600" />
                                         </div>
                                     )}
                                 </CardTitle>
