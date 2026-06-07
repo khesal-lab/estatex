@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut, RecaptchaVerifier, linkWithPhoneNumber, ConfirmationResult, unlink } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone, Smartphone, Play, Trash2, X, Headphones } from 'lucide-react';
+import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone, Smartphone, Play, Trash2, X, Headphones, ShieldCheck, AlertCircle } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch, increment } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
@@ -30,6 +30,7 @@ import { logCustomEvent } from '@/firebase/analytics';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 type LocalizedContent = {
     [key in Language]?: string;
@@ -139,20 +140,19 @@ function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: ()
     }
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Ticket className="h-5 w-5"/>
+        <Card className="border-none shadow-lg">
+            <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-black flex items-center gap-2 uppercase tracking-tighter">
+                    <Ticket className="h-5 w-5 text-primary"/>
                     {t('profile.voucher_card_title')}
                 </CardTitle>
-                <CardDescription>{t('profile.voucher_card_desc')}</CardDescription>
+                <CardDescription className="text-xs">{t('profile.voucher_card_desc')}</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className='flex gap-2'>
-                    <Input placeholder={t('profile.voucher_placeholder')} value={code} onChange={e => setCode(e.target.value)} />
-                    <Button onClick={handleRedeem} disabled={isRedeeming}>
-                        {isRedeeming && <Loader2 className="ms-2 h-4 w-4 animate-spin" />}
-                        {t('profile.voucher_redeem_button')}
+                    <Input placeholder={t('profile.voucher_placeholder')} value={code} onChange={e => setCode(e.target.value)} className="h-10 bg-muted/30 border-none shadow-inner" />
+                    <Button onClick={handleRedeem} disabled={isRedeeming} className="h-10 rounded-xl">
+                        {isRedeeming ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.voucher_redeem_button')}
                     </Button>
                 </div>
             </CardContent>
@@ -223,15 +223,17 @@ function LoginPrompt() {
     };
     return (
         <div className="container mx-auto max-md py-8 px-4 flex flex-col items-center">
-            <Card className="w-full text-center">
-                <CardHeader>
-                    <LogIn className="mx-auto h-12 w-12 text-primary/80" />
-                    <CardTitle>{t('profile.login_card_title')}</CardTitle>
+            <Card className="w-full text-center border-none shadow-2xl">
+                <CardHeader className="pt-12">
+                    <div className="bg-primary/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <LogIn className="h-10 w-10 text-primary" />
+                    </div>
+                    <CardTitle className="text-2xl font-black">{t('profile.login_card_title')}</CardTitle>
                     <CardDescription>{t('profile.login_card_description')}</CardDescription>
                 </CardHeader>
-                <CardContent>
-                    <Button onClick={handleSignIn} className="w-full">
-                        <LogIn className="ms-2 h-5 w-5" />
+                <CardContent className="pb-12">
+                    <Button onClick={handleSignIn} className="w-full max-w-xs h-14 rounded-2xl text-lg font-bold shadow-xl shadow-primary/20">
+                        <LogIn className="ms-2 h-6 w-6" />
                         {t('profile.login_with_google')}
                     </Button>
                 </CardContent>
@@ -240,7 +242,15 @@ function LoginPrompt() {
     );
 }
 
-function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: UserProfile, onProfileUpdate: () => void }) {
+function EditProfileDialog({ 
+    userProfile, 
+    onProfileUpdate, 
+    trigger 
+}: { 
+    userProfile: UserProfile, 
+    onProfileUpdate: () => void,
+    trigger?: React.ReactNode
+}) {
     const firestore = useFirestore();
     const auth = useAuth();
     const { t, language } = useLanguage();
@@ -306,12 +316,9 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
         setIsVerifying(true);
         try {
             const user = auth.currentUser;
-            
-            // Check if account already has a phone provider linked
             const phoneProvider = user.providerData.find(p => p.providerId === 'phone');
             
             if (phoneProvider) {
-                // If the number is exactly the same, we skip verification
                 if (user.phoneNumber === whatsappNumber) {
                     const userDocRef = doc(firestore, "users", userProfile.uid);
                     await updateDoc(userDocRef, { 
@@ -325,8 +332,6 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                     setIsVerifying(false);
                     return;
                 }
-                
-                // CRITICAL: Unlink existing phone number to allow verification of a new one
                 await unlink(user, 'phone');
             }
 
@@ -371,13 +376,9 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
         if (!confirmationResult || !otp.trim()) return;
         setIsVerifying(true);
         try {
-            // Clean the input to avoid accidental spaces
             const cleanOtp = otp.trim().replace(/\s/g, '');
-            
-            // This is where the auth/invalid-verification-code error usually happens
             await confirmationResult.confirm(cleanOtp);
             
-            // If confirmation is successful, proceed with database update
             const userDocRef = doc(firestore, "users", userProfile.uid);
             await updateDoc(userDocRef, { 
                 whatsappVerified: true, 
@@ -389,22 +390,14 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
             toast({ title: "شماره تایید شد", description: "شماره واتس‌اپ شما با موفقیت وریفای گردید." });
             onProfileUpdate();
         } catch (error: any) {
-            // GRACEFULLY handle the error to prevent NextJS crash screen
             console.warn("OTP Verification Error:", error.code, error.message);
-            
             let errorMessage = "خطایی در هنگام تایید کد رخ داد. مجدداً تلاش کنید.";
-            
             if (error.code === 'auth/invalid-verification-code') {
                 errorMessage = "کد وارد شده صحیح نمی‌باشد. لطفاً مجدداً بررسی کنید.";
             } else if (error.code === 'auth/code-expired') {
                 errorMessage = "کد تایید منقضی شده است. لطفاً مجدداً درخواست کد دهید.";
             }
-            
-            toast({ 
-                variant: 'destructive', 
-                title: "خطای تایید هویت", 
-                description: errorMessage 
-            });
+            toast({ variant: 'destructive', title: "خطای تایید هویت", description: errorMessage });
         } finally {
             setIsVerifying(false);
         }
@@ -416,7 +409,6 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
         const userDocRef = doc(firestore, "users", userProfile.uid);
         try {
             const isNumberChanged = whatsappNumber !== userProfile.whatsappNumber;
-            
             await updateDoc(userDocRef, {
                 displayName: displayNames,
                 bio: bios,
@@ -437,20 +429,22 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="absolute top-4 end-4 h-8 w-8 text-muted-foreground">
-                    <Pencil className="h-4 w-4" />
-                </Button>
+                {trigger || (
+                    <Button variant="ghost" size="icon" className="absolute top-4 end-4 h-8 w-8 text-muted-foreground hover:bg-primary/10 hover:text-primary rounded-full transition-colors">
+                        <Pencil className="h-4 w-4" />
+                    </Button>
+                )}
             </DialogTrigger>
-            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto rounded-[2rem]">
                 <DialogHeader>
-                    <DialogTitle>{t('profile.edit_profile')}</DialogTitle>
+                    <DialogTitle className="text-xl font-black">{t('profile.edit_profile')}</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={handleSave}>
                      <div className="space-y-4 py-4">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="phoneNumber">{t('profile.phone_number')}</Label>
-                                <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+98..." />
+                                <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+98..." className="rounded-xl bg-muted/30 border-none h-11" />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="whatsappNumber">{t('profile.whatsapp_number')}</Label>
@@ -458,9 +452,9 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                                     <Input id="whatsappNumber" value={whatsappNumber} onChange={(e) => {
                                         setWhatsappNumber(e.target.value);
                                         if (e.target.value !== userProfile.whatsappNumber) setVerificationStep('idle');
-                                    }} placeholder="+90..." />
+                                    }} placeholder="+90..." className="rounded-xl bg-muted/30 border-none h-11 flex-1" />
                                     {verificationStep === 'idle' && whatsappNumber && (
-                                        <Button type="button" size="sm" onClick={handleVerifyStart} disabled={isVerifying}>
+                                        <Button type="button" size="sm" onClick={handleVerifyStart} disabled={isVerifying} className="rounded-xl">
                                             {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.whatsapp_verify_button')}
                                         </Button>
                                     )}
@@ -471,15 +465,15 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                         <div id="recaptcha-container"></div>
 
                         {verificationStep === 'otp' && (
-                            <div className="bg-primary/5 p-4 rounded-xl border border-primary/20 space-y-3 animate-in fade-in slide-in-from-top-2">
-                                <Label className="text-xs font-bold text-primary uppercase">{t('profile.whatsapp_otp_placeholder')}</Label>
+                            <div className="bg-primary/5 p-4 rounded-2xl border border-primary/20 space-y-3 animate-in fade-in slide-in-from-top-2 duration-500">
+                                <Label className="text-xs font-bold text-primary uppercase tracking-widest">{t('profile.whatsapp_otp_placeholder')}</Label>
                                 <div className="flex gap-2">
                                     <Input 
                                         value={otp} 
                                         onChange={e => setOtp(e.target.value)} 
                                         placeholder="000000" 
                                         maxLength={6} 
-                                        className="text-center font-mono tracking-[0.5em] text-lg"
+                                        className="text-center font-mono tracking-[0.5em] text-lg h-12 rounded-xl bg-background shadow-inner"
                                         onKeyDown={(e) => {
                                             if (e.key === 'Enter') {
                                                 e.preventDefault();
@@ -487,31 +481,31 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                                             }
                                         }}
                                     />
-                                    <Button type="button" onClick={handleVerifyOtp} disabled={isVerifying}>
+                                    <Button type="button" onClick={handleVerifyOtp} disabled={isVerifying} className="h-12 px-6 rounded-xl">
                                         {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : "تأیید"}
                                     </Button>
                                 </div>
-                                <p className="text-[10px] text-muted-foreground text-center">کد تایید ارسال شده را در کادر بالا وارد نمایید.</p>
+                                <p className="text-[10px] text-muted-foreground text-center italic">کد تایید ارسال شده را در کادر بالا وارد نمایید.</p>
                             </div>
                         )}
 
                         {verificationStep === 'verified' && (
-                             <div className="flex items-center gap-2 text-green-600 bg-green-50 p-2 rounded-lg border border-green-100 text-sm">
-                                <CheckCircle2 className="h-4 w-4" />
+                             <div className="flex items-center gap-2 text-green-700 bg-green-500/10 p-3 rounded-xl border border-green-500/20 text-sm font-bold">
+                                <BadgeCheck className="h-5 w-5 text-green-600" />
                                 {t('profile.whatsapp_verified')}
                              </div>
                         )}
 
-                        <Separator className="my-4" />
+                        <Separator className="my-4 opacity-50" />
 
                         <Tabs defaultValue={language} className="w-full">
-                             <TabsList className="grid w-full grid-cols-7">
+                             <TabsList className="grid w-full grid-cols-7 bg-muted/50 rounded-xl p-1 h-auto">
                                 {languages.map(lang => (
-                                    <TabsTrigger key={lang.value} value={lang.value} className="text-[10px] sm:text-xs">{lang.value.toUpperCase()}</TabsTrigger>
+                                    <TabsTrigger key={lang.value} value={lang.value} className="text-[10px] sm:text-xs py-2 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">{lang.value.toUpperCase()}</TabsTrigger>
                                 ))}
                             </TabsList>
                             {languages.map(lang => (
-                                <TabsContent key={lang.value} value={lang.value} className="mt-4">
+                                <TabsContent key={lang.value} value={lang.value} className="mt-4 animate-in fade-in duration-300">
                                      <div className="space-y-4">
                                         <div className="space-y-2">
                                             <Label htmlFor={`displayName-${lang.value}`}>{t('profile.display_name')} ({lang.label})</Label>
@@ -519,6 +513,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                                                 id={`displayName-${lang.value}`}
                                                 value={displayNames[lang.value] || ''}
                                                 onChange={e => setDisplayNames(prev => ({...prev, [lang.value]: e.target.value}))}
+                                                className="rounded-xl bg-muted/30 border-none h-11"
                                             />
                                         </div>
                                         <div className="space-y-2">
@@ -528,6 +523,7 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                                                 value={bios[lang.value] || ''}
                                                 onChange={e => setBios(prev => ({...prev, [lang.value]: e.target.value}))}
                                                 rows={3}
+                                                className="rounded-xl bg-muted/30 border-none"
                                             />
                                         </div>
                                     </div>
@@ -535,9 +531,9 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                             ))}
                         </Tabs>
                     </div>
-                    <DialogFooter>
-                        <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>{t('profile.cancel')}</Button>
-                        <Button type="submit" disabled={isSaving || verificationStep === 'otp'}>
+                    <DialogFooter className="gap-2">
+                        <Button type="button" variant="ghost" onClick={() => setIsOpen(false)} className="rounded-xl">{t('profile.cancel')}</Button>
+                        <Button type="submit" disabled={isSaving || verificationStep === 'otp'} className="rounded-xl px-8 font-bold">
                             {isSaving && <Loader2 className="ms-2 h-4 w-4 animate-spin" />}
                             {t('profile.save_changes')}
                         </Button>
@@ -545,6 +541,60 @@ function EditProfileDialog({ userProfile, onProfileUpdate }: { userProfile: User
                 </form>
             </DialogContent>
         </Dialog>
+    );
+}
+
+function WhatsAppIntakeCard({ userProfile, onUpdate }: { userProfile: UserProfile, onUpdate: () => void }) {
+    const { t } = useLanguage();
+    const isVerified = userProfile.whatsappVerified;
+
+    return (
+        <Card className={cn(
+            "border-none shadow-lg overflow-hidden transition-all duration-300",
+            isVerified ? "bg-green-500/5 ring-1 ring-green-500/20" : "bg-primary/5 ring-1 ring-primary/20"
+        )}>
+            <CardHeader className="pb-3 flex flex-row items-center justify-between">
+                <div className="space-y-1">
+                    <CardTitle className="text-sm font-black flex items-center gap-2 uppercase tracking-tighter">
+                        <MessageSquare className={cn("h-5 w-5", isVerified ? "text-green-600" : "text-primary")} />
+                        ثبت آگهی از واتس‌اپ
+                    </CardTitle>
+                    <CardDescription className="text-[10px]">شماره اختصاصی برای ارسال آگهی</CardDescription>
+                </div>
+                {isVerified && <Badge className="bg-green-600 text-white rounded-lg px-2 py-0.5 text-[10px]"><CheckCircle2 className="h-3 w-3 me-1" /> فعال</Badge>}
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="flex items-center justify-between p-3 bg-white/50 rounded-2xl border border-white">
+                    <div className="space-y-1">
+                        <p className="text-[10px] font-black text-muted-foreground uppercase opacity-70">شماره ثبت شده</p>
+                        <p className="text-sm font-mono font-bold tracking-wider" dir="ltr">{userProfile.whatsappNumber || "---"}</p>
+                    </div>
+                    {!isVerified && (
+                        <div className="bg-amber-100 p-2 rounded-full text-amber-600 animate-pulse">
+                            <AlertCircle className="h-5 w-5" />
+                        </div>
+                    )}
+                </div>
+
+                {isVerified ? (
+                    <div className="flex items-start gap-2 text-xs text-muted-foreground bg-white/40 p-3 rounded-2xl">
+                        <ShieldCheck className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
+                        <p>شما می‌توانید از همین شماره، تصاویر و مشخصات ملک خود را به واتس‌اپ ما بفرستید تا به طور خودکار ثبت شود.</p>
+                    </div>
+                ) : (
+                    <EditProfileDialog 
+                        userProfile={userProfile} 
+                        onProfileUpdate={onUpdate} 
+                        trigger={
+                            <Button className="w-full h-11 rounded-xl font-bold bg-primary shadow-lg shadow-primary/20 gap-2">
+                                <Smartphone className="h-4 w-4" />
+                                تایید و فعال‌سازی
+                            </Button>
+                        }
+                    />
+                )}
+            </CardContent>
+        </Card>
     );
 }
 
@@ -625,14 +675,16 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
     };
 
 
-    if (isLoading) return <div className="text-center py-8"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>;
+    if (isLoading) return <div className="text-center py-8"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></div>;
     if (!properties || properties.length === 0) {
         return (
-            <Card className="text-center text-muted-foreground mt-8 col-span-1 md:col-span-3">
-                <CardContent className="p-8 flex flex-col items-center">
-                    <Home className="mx-auto h-12 w-12 mb-4" />
-                    <p>{t('profile.no_properties')}</p>
-                    <Button asChild variant="link" className="mt-2"><a href="/add">{t('profile.add_first_property')}</a></Button>
+            <Card className="text-center text-muted-foreground mt-8 col-span-1 md:col-span-3 border-none shadow-xl bg-muted/20">
+                <CardContent className="p-12 flex flex-col items-center">
+                    <div className="bg-card p-6 rounded-full shadow-inner mb-6">
+                        <Home className="h-16 w-16 opacity-20" />
+                    </div>
+                    <p className="text-lg font-bold">{t('profile.no_properties')}</p>
+                    <Button asChild variant="link" className="mt-4 text-primary font-bold text-lg"><a href="/add">{t('profile.add_first_property')}</a></Button>
                 </CardContent>
             </Card>
         )
@@ -665,7 +717,10 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
     return (
         <>
             <div className="col-span-1 md:col-span-3 mt-8 md:mt-0">
-                <h2 className="text-2xl font-bold mb-4 text-center md:text-start">{t('profile.my_properties')}</h2>
+                <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-2xl font-black tracking-tight">{t('profile.my_properties')}</h2>
+                    <Badge variant="outline" className="rounded-lg">{activeProperties.length} مورد</Badge>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {activeProperties.map(p => (
                         <PropertyCard key={p.id} property={p} onEdit={() => router.push(`/edit/${p.id}`)} onDelete={() => handleDeleteRequest(p.id)} showStatus={true} />
@@ -674,8 +729,11 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
 
                 {expiredProperties.length > 0 && (
                     <>
-                        <h3 className="text-xl font-bold mt-12 mb-4 text-center md:text-start text-destructive">{t('profile.expired_properties_title')}</h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <h3 className="text-xl font-bold mt-12 mb-4 text-center md:text-start text-destructive flex items-center gap-2">
+                            <AlertCircle className="h-5 w-5" />
+                            {t('profile.expired_properties_title')}
+                        </h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 opacity-80">
                             {expiredProperties.map(p => (
                                 <PropertyCard key={p.id} property={p} onRenew={handleRenew} isExpired={true} showStatus={true} />
                             ))}
@@ -685,14 +743,14 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
 
             </div>
             <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-                <AlertDialogContent>
+                <AlertDialogContent className="rounded-[2rem]">
                     <AlertDialogHeader>
                         <AlertDialogTitle>{t('profile.delete_dialog_title')}</AlertDialogTitle>
                         <AlertDialogDescription>{t('profile.delete_dialog_description')}</AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>{t('profile.delete_dialog_cancel')}</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive hover:bg-destructive/90">{t('profile.delete_dialog_confirm')}</AlertDialogAction>
+                    <AlertDialogFooter className="gap-2">
+                        <AlertDialogCancel className="rounded-xl">{t('profile.delete_dialog_cancel')}</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive hover:bg-destructive/90 rounded-xl">{t('profile.delete_dialog_confirm')}</AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
@@ -753,7 +811,7 @@ export default function ProfilePage() {
     };
     
     if (isLoading) {
-        return <div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+        return <div className="flex justify-center items-center h-screen"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>;
     }
 
     if (!user) {
@@ -773,50 +831,49 @@ export default function ProfilePage() {
     return (
         <>
         <div className="container mx-auto max-w-5xl py-8 px-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="md:col-span-1 space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+                <div className="md:col-span-1 space-y-6 lg:sticky lg:top-24">
                     {userProfile && (
-                        <Card className="text-center relative">
-                            <CardHeader>
+                        <Card className="text-center relative border-none shadow-xl bg-gradient-to-b from-card to-muted/10 overflow-hidden rounded-[2rem]">
+                            <CardHeader className="pt-10">
                                 <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
-                                <div className="relative mx-auto mb-4 group w-28 h-28">
-                                    <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="rounded-full focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 w-full h-full">
-                                        <Avatar className="w-full h-full text-4xl">
+                                <div className="relative mx-auto mb-6 group w-32 h-32">
+                                    <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="rounded-full focus:outline-none focus:ring-4 focus:ring-primary/10 w-full h-full relative p-1 bg-white shadow-lg">
+                                        <Avatar className="w-full h-full text-4xl border-none">
                                             <AvatarImage src={userProfile.photoURL || undefined} alt={currentDisplayName || 'User'} />
-                                            <AvatarFallback>{currentDisplayName?.[0]}</AvatarFallback>
+                                            <AvatarFallback className="bg-primary/5 text-primary">{currentDisplayName?.[0]}</AvatarFallback>
                                         </Avatar>
-                                        <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                            {isUploading ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Pencil className="h-8 w-8 text-white" />}
+                                        <div className="absolute inset-1 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                            {isUploading ? <Loader2 className="h-10 w-10 animate-spin text-white" /> : <Pencil className="h-10 w-10 text-white" />}
                                         </div>
                                     </button>
                                 </div>
-                                <CardTitle className="flex items-center justify-center gap-2">
+                                <CardTitle className="flex items-center justify-center gap-2 text-2xl font-black">
                                     {currentDisplayName}
                                     {userProfile.whatsappVerified && (
-                                        <div title={t('profile.whatsapp_verified')} className="bg-green-100 p-0.5 rounded-full">
-                                            <CheckCircle2 className="h-4 w-4 text-green-600" />
+                                        <div title={t('profile.whatsapp_verified')} className="bg-green-100 p-0.5 rounded-full ring-4 ring-green-50">
+                                            <CheckCircle2 className="h-5 w-5 text-green-600" />
                                         </div>
                                     )}
                                 </CardTitle>
-                                <CardDescription>{userProfile.email}</CardDescription>
+                                <CardDescription className="font-medium opacity-70">{userProfile.email}</CardDescription>
                                 
-                                {userProfile.whatsappNumber && (
-                                    <div className="flex items-center justify-center gap-1.5 mt-2 text-xs font-medium text-muted-foreground">
-                                        <MessageSquare className="h-3 w-3 text-green-500 fill-green-500" />
-                                        <span dir="ltr">{userProfile.whatsappNumber}</span>
+                                <div className="flex items-center justify-center gap-4 mt-6">
+                                    <div className="text-center px-4 border-e last:border-none">
+                                        <p className="text-xl font-black text-primary">{userProfile.listingCredits ?? 0}</p>
+                                        <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('profile.property_usage_status').split(':')[0]}</p>
                                     </div>
-                                )}
+                                    <div className="text-center px-4 border-e last:border-none">
+                                        <p className="text-xl font-black text-primary">{properties?.length || 0}</p>
+                                        <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('profile.my_properties')}</p>
+                                    </div>
+                                </div>
 
-                                <CardDescription className="text-xs pt-2">
-                                  {t('profile.property_usage_status')
-                                    .replace('{credits}', (userProfile.listingCredits ?? 0).toString())
-                                  }
-                                </CardDescription>
-                                {currentBio && <p className="text-sm text-muted-foreground pt-2">{currentBio}</p>}
+                                {currentBio && <p className="text-sm text-muted-foreground pt-6 italic leading-relaxed">"{currentBio}"</p>}
                                 <EditProfileDialog userProfile={userProfile} onProfileUpdate={refetchProfile} />
                             </CardHeader>
-                            <CardFooter>
-                                <Button onClick={handleSignOut} variant="outline" className="w-full">
+                            <CardFooter className="pb-8">
+                                <Button onClick={handleSignOut} variant="outline" className="w-full rounded-xl border-none bg-muted/40 hover:bg-destructive hover:text-white transition-all font-bold">
                                     <LogOut className="ms-2 h-4 w-4" />
                                     {t('profile.logout')}
                                 </Button>
@@ -824,26 +881,30 @@ export default function ProfilePage() {
                         </Card>
                     )}
 
+                    {userProfile && <WhatsAppIntakeCard userProfile={userProfile} onUpdate={refetchProfile} />}
+
                     {userProfile && <RedeemVoucherCard user={userProfile} onUpdate={refetchProfile} />}
 
-                    <Card>
-                        <CardContent className="p-4 space-y-2">
+                    <Card className="border-none shadow-lg rounded-[2rem] overflow-hidden">
+                        <CardContent className="p-2 space-y-1">
                             {actionItems.map((item) => {
                                 const content = (
-                                    <>
-                                        <item.icon className="ms-2 h-5 w-5 text-muted-foreground" />
-                                        <span>{item.title}</span>
-                                    </>
+                                    <div className="flex items-center gap-4 w-full p-2">
+                                        <div className="bg-muted/50 p-2 rounded-xl group-hover:bg-primary group-hover:text-white transition-colors">
+                                            <item.icon className="h-5 w-5" />
+                                        </div>
+                                        <span className="font-bold text-sm">{item.title}</span>
+                                    </div>
                                 );
                                 if (item.href) {
                                     return (
-                                        <Button key={item.href} variant="ghost" className="w-full justify-start text-base" asChild>
+                                        <Button key={item.href} variant="ghost" className="w-full justify-start h-auto rounded-xl hover:bg-muted/30 group" asChild>
                                             <Link href={item.href}>{content}</Link>
                                         </Button>
                                     );
                                 }
                                 return (
-                                    <Button key={item.title} variant="ghost" className="w-full justify-start text-base" onClick={item.action}>
+                                    <Button key={item.title} variant="ghost" className="w-full justify-start h-auto rounded-xl hover:bg-muted/30 group" onClick={item.action}>
                                         {content}
                                     </Button>
                                 );
