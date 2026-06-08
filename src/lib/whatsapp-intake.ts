@@ -351,8 +351,14 @@ async function processSingleMessage(message: WhatsAppMessage, targetBusinessNumb
         descriptionParts: [],
       };
 
+  let welcomeSent = false;
   if (!sessionSnap.exists) {
-    await sendWhatsAppTextMessage(normalizedFrom, FIRST_MESSAGE_WELCOME_FA);
+    try {
+      await sendWhatsAppTextMessage(normalizedFrom, FIRST_MESSAGE_WELCOME_FA);
+      welcomeSent = true;
+    } catch (error) {
+      console.error('[whatsapp] failed to send first welcome message:', error);
+    }
   }
 
   const newTextParts: string[] = [];
@@ -402,7 +408,7 @@ async function processSingleMessage(message: WhatsAppMessage, targetBusinessNumb
   };
 
   if (!sessionSnap.exists) updatePayload.createdAt = Timestamp.now();
-  if (!sessionSnap.exists) updatePayload.welcomeSentAt = Timestamp.now();
+  if (!sessionSnap.exists && welcomeSent) updatePayload.welcomeSentAt = Timestamp.now();
 
   if (missingFields.length > 0) {
     updatePayload.status = 'awaiting_missing';
