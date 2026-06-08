@@ -408,7 +408,7 @@ async function processSingleMessage(message: WhatsAppMessage, targetBusinessNumb
   };
 
   if (!sessionSnap.exists) updatePayload.createdAt = Timestamp.now();
-  if (!sessionSnap.exists && welcomeSent) updatePayload.welcomeSentAt = Timestamp.now();
+  if (welcomeSent) updatePayload.welcomeSentAt = Timestamp.now();
 
   if (missingFields.length > 0) {
     updatePayload.status = 'awaiting_missing';
