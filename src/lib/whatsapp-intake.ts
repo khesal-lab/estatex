@@ -73,10 +73,8 @@ function sanitizeIncomingText(input?: string | null) {
   if (!input) return '';
   let safe = input
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
-    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<\/?[^>]+>/g, ' ')
-    .replace(/javascript:/gi, ' ')
-    .replace(/on\w+\s*=/gi, ' ')
+    .replace(/[<>]/g, ' ')
+    .replace(/javascript:|vbscript:|data:text\/html|onerror=|onload=/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -547,12 +545,18 @@ async function processSingleMessage(message: WhatsAppMessage, targetBusinessNumb
 async function finalizeExpiredSessions() {
   const db = getAdminFirestore();
   const cutoff = Timestamp.fromDate(new Date(Date.now() - SESSION_TIMEOUT_MS));
-  const expiredSnap = await db
-    .collection('whatsappIntakeSessions')
-    .where('status', 'in', ['collecting', 'awaiting_missing'])
-    .where('firstInboundAt', '<=', cutoff)
-    .limit(25)
-    .get();
+  let expiredSnap;
+  try {
+    expiredSnap = await db
+      .collection('whatsappIntakeSessions')
+      .where('status', 'in', ['collecting', 'awaiting_missing'])
+      .where('firstInboundAt', '<=', cutoff)
+      .limit(25)
+      .get();
+  } catch (error) {
+    console.error('[whatsapp] finalize expired sessions query failed:', error);
+    return;
+  }
 
   for (const docSnap of expiredSnap.docs) {
     const sessionData = docSnap.data() as any;
