@@ -307,8 +307,8 @@ function EditProfileDialog({
         if (!whatsappNumber.startsWith('+')) {
             toast({ 
                 variant: 'destructive', 
-                title: "قالب شماره نامعتبر", 
-                description: "لطفاً شماره تماس را با کد کشور (مثلاً +98) وارد نمایید." 
+                title: t('profile.whatsapp_otp_error'), 
+                description: "Format mismatch (+xx...)" 
             });
             return;
         }
@@ -327,7 +327,7 @@ function EditProfileDialog({
                         phoneNumber: whatsappNumber 
                     });
                     setVerificationStep('verified');
-                    toast({ title: "تایید خودکار", description: "شماره شما پیش از این تایید شده است." });
+                    toast({ title: t('profile.whatsapp_verified'), description: "" });
                     onProfileUpdate();
                     setIsVerifying(false);
                     return;
@@ -337,31 +337,19 @@ function EditProfileDialog({
 
             initRecaptcha();
             if (!recaptchaVerifierRef.current) {
-                throw new Error("سرویس امنیتی گوگل (Recaptcha) بارگذاری نشد.");
+                throw new Error("Recaptcha Security Service failed to load.");
             }
             
             const result = await linkWithPhoneNumber(user, whatsappNumber, recaptchaVerifierRef.current!);
             setConfirmationResult(result);
             setVerificationStep('otp');
             toast({ 
-                title: "ارسال کد تایید", 
-                description: `یک کد تایید ۶ رقمی به شماره ${whatsappNumber} پیامک گردید.` 
+                title: t('profile.whatsapp_verify_button'), 
+                description: `${whatsappNumber}` 
             });
         } catch (error: any) {
             console.error("Verification Error:", error);
-            let message = "خطایی در فرآیند ارسال پیامک رخ داد. لطفاً لحظاتی دیگر تلاش کنید.";
-            
-            if (error.code === 'auth/operation-not-allowed') {
-                message = "سرویس تایید تلفنی فعال نیست. لطفاً با پشتیبانی تماس بگیرید.";
-            } else if (error.code === 'auth/invalid-phone-number') {
-                message = "شماره تلفن وارد شده معتبر نمی‌باشد.";
-            } else if (error.code === 'auth/quota-exceeded') {
-                message = "سهمیه ارسال پیامک روزانه به پایان رسیده است.";
-            } else if (error.code === 'auth/too-many-requests') {
-                message = "تعداد درخواست‌های شما بیش از حد مجاز است. لطفاً کمی صبر کنید.";
-            }
-            
-            toast({ variant: 'destructive', title: "خطا در برقراری ارتباط", description: message });
+            toast({ variant: 'destructive', title: "Connection Error", description: error.message });
             
             if (recaptchaVerifierRef.current) {
                 try { recaptchaVerifierRef.current.clear(); } catch (e) {}
@@ -387,17 +375,11 @@ function EditProfileDialog({
             });
             
             setVerificationStep('verified');
-            toast({ title: "شماره تایید شد", description: "شماره واتس‌اپ شما با موفقیت وریفای گردید." });
+            toast({ title: t('profile.whatsapp_otp_success'), description: "" });
             onProfileUpdate();
         } catch (error: any) {
-            console.warn("OTP Verification Error:", error.code, error.message);
-            let errorMessage = "خطایی در هنگام تایید کد رخ داد. مجدداً تلاش کنید.";
-            if (error.code === 'auth/invalid-verification-code') {
-                errorMessage = "کد وارد شده صحیح نمی‌باشد. لطفاً مجدداً بررسی کنید.";
-            } else if (error.code === 'auth/code-expired') {
-                errorMessage = "کد تایید منقضی شده است. لطفاً مجدداً درخواست کد دهید.";
-            }
-            toast({ variant: 'destructive', title: "خطای تایید هویت", description: errorMessage });
+            let errorMessage = t('profile.whatsapp_otp_error');
+            toast({ variant: 'destructive', title: "Auth Error", description: errorMessage });
         } finally {
             setIsVerifying(false);
         }
@@ -444,7 +426,7 @@ function EditProfileDialog({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="phoneNumber">{t('profile.phone_number')}</Label>
-                                <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+98..." className="rounded-xl bg-muted/30 border-none h-11" />
+                                <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+xx..." className="rounded-xl bg-muted/30 border-none h-11" />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="whatsappNumber">{t('profile.whatsapp_number')}</Label>
@@ -452,7 +434,7 @@ function EditProfileDialog({
                                     <Input id="whatsappNumber" value={whatsappNumber} onChange={(e) => {
                                         setWhatsappNumber(e.target.value);
                                         if (e.target.value !== userProfile.whatsappNumber) setVerificationStep('idle');
-                                    }} placeholder="+90..." className="rounded-xl bg-muted/30 border-none h-11 flex-1" />
+                                    }} placeholder="+xx..." className="rounded-xl bg-muted/30 border-none h-11 flex-1" />
                                     {verificationStep === 'idle' && whatsappNumber && (
                                         <Button type="button" size="sm" onClick={handleVerifyStart} disabled={isVerifying} className="rounded-xl">
                                             {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.whatsapp_verify_button')}
@@ -482,10 +464,10 @@ function EditProfileDialog({
                                         }}
                                     />
                                     <Button type="button" onClick={handleVerifyOtp} disabled={isVerifying} className="h-12 px-6 rounded-xl">
-                                        {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : "تأیید"}
+                                        {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.whatsapp_otp_verify_button')}
                                     </Button>
                                 </div>
-                                <p className="text-[10px] text-muted-foreground text-center italic">کد تایید ارسال شده را در کادر بالا وارد نمایید.</p>
+                                <p className="text-[10px] text-muted-foreground text-center italic">{t('profile.whatsapp_otp_hint')}</p>
                             </div>
                         )}
 
@@ -557,16 +539,16 @@ function WhatsAppIntakeCard({ userProfile, onUpdate }: { userProfile: UserProfil
                 <div className="space-y-1">
                     <CardTitle className="text-sm font-black flex items-center gap-2 uppercase tracking-tighter">
                         <MessageSquare className={cn("h-5 w-5", isVerified ? "text-green-600" : "text-primary")} />
-                        ثبت آگهی از واتس‌اپ
+                        {t('profile.whatsapp_card_title')}
                     </CardTitle>
-                    <CardDescription className="text-[10px]">شماره اختصاصی برای ارسال آگهی</CardDescription>
+                    <CardDescription className="text-[10px]">{t('profile.whatsapp_card_desc')}</CardDescription>
                 </div>
-                {isVerified && <Badge className="bg-green-600 text-white rounded-lg px-2 py-0.5 text-[10px]"><CheckCircle2 className="h-3 w-3 me-1" /> فعال</Badge>}
+                {isVerified && <Badge className="bg-green-600 text-white rounded-lg px-2 py-0.5 text-[10px]"><CheckCircle2 className="h-3 w-3 me-1" /> {t('profile.whatsapp_status_active')}</Badge>}
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="flex items-center justify-between p-3 bg-white/50 rounded-2xl border border-white">
                     <div className="space-y-1">
-                        <p className="text-[10px] font-black text-muted-foreground uppercase opacity-70">شماره ثبت شده</p>
+                        <p className="text-[10px] font-black text-muted-foreground uppercase opacity-70">{t('profile.whatsapp_registered_number')}</p>
                         <p className="text-sm font-mono font-bold tracking-wider" dir="ltr">{userProfile.whatsappNumber || "---"}</p>
                     </div>
                     {!isVerified && (
@@ -579,7 +561,7 @@ function WhatsAppIntakeCard({ userProfile, onUpdate }: { userProfile: UserProfil
                 {isVerified ? (
                     <div className="flex items-start gap-2 text-xs text-muted-foreground bg-white/40 p-3 rounded-2xl">
                         <ShieldCheck className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
-                        <p>شما می‌توانید از همین شماره، تصاویر و مشخصات ملک خود را به واتس‌اپ ما بفرستید تا به طور خودکار ثبت شود.</p>
+                        <p>{t('profile.whatsapp_guide_text')}</p>
                     </div>
                 ) : (
                     <EditProfileDialog 
@@ -588,7 +570,7 @@ function WhatsAppIntakeCard({ userProfile, onUpdate }: { userProfile: UserProfil
                         trigger={
                             <Button className="w-full h-11 rounded-xl font-bold bg-primary shadow-lg shadow-primary/20 gap-2">
                                 <Smartphone className="h-4 w-4" />
-                                تایید و فعال‌سازی
+                                {t('profile.whatsapp_activate_button')}
                             </Button>
                         }
                     />
@@ -719,7 +701,7 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
             <div className="col-span-1 md:col-span-3 mt-8 md:mt-0">
                 <div className="flex items-center justify-between mb-6">
                     <h2 className="text-2xl font-black tracking-tight">{t('profile.my_properties')}</h2>
-                    <Badge variant="outline" className="rounded-lg">{activeProperties.length} مورد</Badge>
+                    <Badge variant="outline" className="rounded-lg">{activeProperties.length} items</Badge>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {activeProperties.map(p => (

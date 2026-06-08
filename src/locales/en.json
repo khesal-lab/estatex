@@ -166,6 +166,14 @@
     "whatsapp_otp_placeholder": "6-digit code...",
     "whatsapp_otp_error": "Invalid code.",
     "whatsapp_otp_success": "WhatsApp number verified.",
+    "whatsapp_card_title": "WhatsApp Listing Intake",
+    "whatsapp_card_desc": "Dedicated number for sending listings",
+    "whatsapp_status_active": "Active",
+    "whatsapp_registered_number": "Registered Number",
+    "whatsapp_guide_text": "You can send your property images and details to our WhatsApp from this number for automatic registration.",
+    "whatsapp_activate_button": "Verify & Activate",
+    "whatsapp_otp_verify_button": "Verify",
+    "whatsapp_otp_hint": "Enter the verification code sent to the number above.",
     "bio": "Bio",
     "save_changes": "Save Changes",
     "cancel": "Cancel",
@@ -388,7 +396,6 @@
       "users": "Manage Users",
       "pages": "CMS Pages",
       "vouchers": "Voucher Codes",
-      "whatsapp": "WhatsApp",
       "panel_title": "Admin Panel"
     },
     "dashboard": {
@@ -487,18 +494,6 @@
       "status_column": "Status",
       "actions_column": "Actions",
       "no_visits": "No visit requests found."
-    },
-    "whatsapp": {
-      "title": "WhatsApp Listing Intake Settings",
-      "description": "Configure the dedicated WhatsApp number used for listing intake. Only users with verified registered WhatsApp numbers can submit listings.",
-      "manager_phone_label": "Intake WhatsApp Number",
-      "manager_phone_hint": "Enter with country code (e.g. +90...).",
-      "enabled_label": "Enable WhatsApp Listing Intake",
-      "enabled_hint": "When disabled, incoming messages are ignored.",
-      "webhook_path_label": "Webhook Path",
-      "save_button": "Save Settings",
-      "saved_title": "WhatsApp settings saved.",
-      "error_title": "Failed to save WhatsApp settings"
     }
   }
 }
