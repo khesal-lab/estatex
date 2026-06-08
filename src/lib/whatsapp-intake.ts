@@ -47,9 +47,15 @@ const FIRST_MESSAGE_WELCOME_FA = `به سرویس ثبت آگهی Estatex خوش
 برای ثبت آگهی:
 1) اطلاعات ملک را به‌صورت متن یا ویس ارسال کنید.
 2) عکس‌های ملک را ارسال کنید.
-3) اگر اطلاعاتی ناقص باشد، همان‌جا از شما درخواست می‌شود.
+3) برای پایان ارسال اطلاعات، فقط کاراکتر # را ارسال کنید.
+4) اگر اطلاعاتی ناقص باشد، همان‌جا از شما درخواست می‌شود.
 
 پس از تکمیل اطلاعات، آگهی شما ثبت و کد آگهی برایتان ارسال می‌شود.`;
+
+const SESSION_TIMEOUT_MS = 60 * 60 * 1000;
+const MAX_TEXT_PARTS = 120;
+const MAX_TEXT_PART_LENGTH = 2000;
+const ALLOWED_MESSAGE_TYPES = new Set(['text', 'image', 'audio', 'voice']);
 
 function normalizePhone(value?: string | null) {
   if (!value) return '';
@@ -61,6 +67,42 @@ function normalizePhone(value?: string | null) {
 
 function digitsOnly(value?: string | null) {
   return (value || '').replace(/\D/g, '');
+}
+
+function sanitizeIncomingText(input?: string | null) {
+  if (!input) return '';
+  let safe = input
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<\/?[^>]+>/g, ' ')
+    .replace(/javascript:/gi, ' ')
+    .replace(/on\w+\s*=/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (safe.length > MAX_TEXT_PART_LENGTH) {
+    safe = safe.slice(0, MAX_TEXT_PART_LENGTH);
+  }
+
+  return safe;
+}
+
+function toDateMaybe(value: any): Date | null {
+  if (!value) return null;
+  if (value instanceof Date) return value;
+  if (value instanceof Timestamp) return value.toDate();
+  if (typeof value?.toDate === 'function') return value.toDate();
+  return null;
+}
+
+function isSessionTimedOut(sessionData: any, now: Date) {
+  const firstInboundAt = toDateMaybe(sessionData?.firstInboundAt) || toDateMaybe(sessionData?.createdAt);
+  if (!firstInboundAt) return false;
+  return now.getTime() - firstInboundAt.getTime() >= SESSION_TIMEOUT_MS;
+}
+
+function isTerminalSessionStatus(status?: string) {
+  return status === 'completed' || status === 'error';
 }
 
 function toDataUri(buffer: Buffer, mimeType: string) {
@@ -190,15 +232,15 @@ async function getManagerConfig() {
   };
 }
 
-async function buildAnalysisFromSession(sessionData: any, incoming: { textParts: string[]; newAudioDataUri?: string }) {
-  const descriptionParts = [...(sessionData.descriptionParts || []), ...incoming.textParts];
+async function buildAnalysisFromSession(sessionData: any) {
+  const descriptionParts = [...(sessionData.descriptionParts || [])];
   const description = descriptionParts.join('\n').trim();
   const photoDataUris = (sessionData.imageUrls || []).slice(0, 6);
 
   const analysis = await expertPropertyAnalysis({
     description: description || undefined,
     photoDataUris: photoDataUris.length ? photoDataUris : undefined,
-    audioDataUri: incoming.newAudioDataUri,
+    audioDataUri: sessionData.latestAudioDataUri || undefined,
     preferredLanguage: 'fa',
   });
 
@@ -326,105 +368,43 @@ async function createPropertyFromWhatsApp(params: {
   return propertyRef.id;
 }
 
-async function processSingleMessage(message: WhatsAppMessage, targetBusinessNumber?: string) {
-  const db = getAdminFirestore();
-  const normalizedFrom = normalizePhone(message.from);
-
-  const userSnap = await resolveIntakeUserByPhone(normalizedFrom);
-  if (!userSnap) {
-    await sendWhatsAppTextMessage(
-      normalizedFrom,
-      'این شماره در سامانه تایید نشده است. لطفاً ابتدا در پروفایل خود شماره واتس‌اپ را تایید کنید.'
-    );
-    return;
-  }
-
-  const userData = userSnap.data() as any;
-  const sessionId = digitsOnly(normalizedFrom);
-  const sessionRef = db.collection('whatsappIntakeSessions').doc(sessionId);
-  const sessionSnap = await sessionRef.get();
-  const sessionData = sessionSnap.exists
-    ? (sessionSnap.data() as any)
-    : {
-        createdAt: Timestamp.now(),
-        imageUrls: [],
-        descriptionParts: [],
-      };
-
-  let welcomeSent = false;
-  if (!sessionSnap.exists) {
-    try {
-      await sendWhatsAppTextMessage(normalizedFrom, FIRST_MESSAGE_WELCOME_FA);
-      welcomeSent = true;
-    } catch (error) {
-      console.error('[whatsapp] failed to send first welcome message:', error);
-    }
-  }
-
-  const newTextParts: string[] = [];
-  let newAudioDataUri: string | undefined;
-  const newImageUrls: string[] = [];
-
-  if (message.type === 'text' && message.text?.body) {
-    newTextParts.push(message.text.body.trim());
-  }
-
-  const imageMediaId = message.image?.id;
-  const audioMediaId = message.audio?.id || message.voice?.id;
-
-  if (imageMediaId) {
-    const media = await downloadWhatsAppMedia(imageMediaId, message.image?.mime_type || 'image/jpeg');
-    const uploadedUrl = await uploadImageToR2(media.buffer, media.contentType);
-    newImageUrls.push(uploadedUrl);
-  }
-
-  if (audioMediaId) {
-    const media = await downloadWhatsAppMedia(audioMediaId, message.audio?.mime_type || message.voice?.mime_type || 'audio/ogg');
-    newAudioDataUri = toDataUri(media.buffer, media.contentType);
-  }
-
-  const mergedSession = {
-    ...sessionData,
-    imageUrls: [...(sessionData.imageUrls || []), ...newImageUrls].slice(0, 15),
-  };
-
-  const { analysis, descriptionParts } = await buildAnalysisFromSession(mergedSession, {
-    textParts: newTextParts,
-    newAudioDataUri,
-  });
-
+async function finalizeIntakeSession(params: {
+  sessionRef: any;
+  sessionData: any;
+  userDocId: string;
+  userData: any;
+  normalizedFrom: string;
+  finalizeReason: 'hash' | 'timeout';
+}) {
+  const { sessionRef, sessionData, userDocId, userData, normalizedFrom, finalizeReason } = params;
+  const nowTs = Timestamp.now();
+  const { analysis, descriptionParts } = await buildAnalysisFromSession(sessionData);
   const missingFields = analysis.missingFields || [];
-  const updatePayload: any = {
-    phoneNumber: normalizedFrom,
-    userId: userSnap.id,
-    userDisplayName: userData.displayName?.fa || userData.email || 'User',
-    managerPhoneNumber: targetBusinessNumber || null,
-    updatedAt: Timestamp.now(),
-    lastInboundAt: Timestamp.now(),
-    descriptionParts,
-    imageUrls: mergedSession.imageUrls,
-    missingFields,
-    lastMessageType: message.type,
-  };
 
-  if (!sessionSnap.exists) updatePayload.createdAt = Timestamp.now();
-  if (welcomeSent) updatePayload.welcomeSentAt = Timestamp.now();
+  const updatePayload: any = {
+    updatedAt: nowTs,
+    finalizedAt: nowTs,
+    finalizedBy: finalizeReason,
+    descriptionParts,
+    imageUrls: (sessionData.imageUrls || []).slice(0, 15),
+    missingFields,
+  };
 
   if (missingFields.length > 0) {
     updatePayload.status = 'awaiting_missing';
     await sessionRef.set(updatePayload, { merge: true });
     await sendWhatsAppTextMessage(
       normalizedFrom,
-      `برای تکمیل آگهی، لطفاً این موارد را ارسال کنید: ${missingFieldsToText(missingFields)}.\nمی‌توانید پاسخ را به‌صورت متن یا ویس بفرستید.`
+      `برای تکمیل آگهی، لطفاً این موارد را ارسال کنید: ${missingFieldsToText(missingFields)}.\nپس از تکمیل، دوباره # را ارسال کنید.`
     );
     return;
   }
 
   try {
     const propertyId = await createPropertyFromWhatsApp({
-      userDocId: userSnap.id,
+      userDocId,
       userData,
-      sessionData: mergedSession,
+      sessionData,
       analysis,
     });
 
@@ -456,10 +436,150 @@ async function processSingleMessage(message: WhatsAppMessage, targetBusinessNumb
   }
 }
 
+async function processSingleMessage(message: WhatsAppMessage, targetBusinessNumber?: string) {
+  const db = getAdminFirestore();
+  const normalizedFrom = normalizePhone(message.from);
+
+  const userSnap = await resolveIntakeUserByPhone(normalizedFrom);
+  if (!userSnap) {
+    await sendWhatsAppTextMessage(
+      normalizedFrom,
+      'این شماره در سامانه تایید نشده است. لطفاً ابتدا در پروفایل خود شماره واتس‌اپ را تایید کنید.'
+    );
+    return;
+  }
+
+  const messageType = (message.type || '').toLowerCase();
+  if (!ALLOWED_MESSAGE_TYPES.has(messageType)) {
+    await sendWhatsAppTextMessage(
+      normalizedFrom,
+      'برای امنیت سیستم، فقط متن، عکس و ویس پذیرفته می‌شود.'
+    );
+    return;
+  }
+
+  const userData = userSnap.data() as any;
+  const sessionId = digitsOnly(normalizedFrom);
+  const sessionRef = db.collection('whatsappIntakeSessions').doc(sessionId);
+  const sessionSnap = await sessionRef.get();
+  const now = new Date();
+  const nowTs = Timestamp.fromDate(now);
+
+  let isNewSession = !sessionSnap.exists;
+  let sessionData = sessionSnap.exists ? (sessionSnap.data() as any) : {};
+  if (sessionSnap.exists && isTerminalSessionStatus(sessionData?.status)) {
+    isNewSession = true;
+    sessionData = {};
+  }
+
+  if (isNewSession) {
+    try {
+      await sendWhatsAppTextMessage(normalizedFrom, FIRST_MESSAGE_WELCOME_FA);
+    } catch (error) {
+      console.error('[whatsapp] failed to send first welcome message:', error);
+    }
+  }
+
+  const rawText = messageType === 'text' ? (message.text?.body || '') : '';
+  const hasManualEndMarker = rawText.includes('#');
+  const textWithoutEndMarker = rawText.replace(/#/g, ' ');
+  const sanitizedText = sanitizeIncomingText(textWithoutEndMarker);
+
+  const newTextParts: string[] = sanitizedText ? [sanitizedText] : [];
+  const newImageUrls: string[] = [];
+  let latestAudioDataUri = sessionData.latestAudioDataUri as string | undefined;
+
+  const imageMediaId = message.image?.id;
+  const audioMediaId = message.audio?.id || message.voice?.id;
+
+  if (imageMediaId) {
+    const media = await downloadWhatsAppMedia(imageMediaId, message.image?.mime_type || 'image/jpeg');
+    const uploadedUrl = await uploadImageToR2(media.buffer, media.contentType);
+    newImageUrls.push(uploadedUrl);
+  }
+
+  if (audioMediaId) {
+    const media = await downloadWhatsAppMedia(audioMediaId, message.audio?.mime_type || message.voice?.mime_type || 'audio/ogg');
+    latestAudioDataUri = toDataUri(media.buffer, media.contentType);
+  }
+
+  const mergedDescriptionParts = [...(sessionData.descriptionParts || []), ...newTextParts].slice(-MAX_TEXT_PARTS);
+  const mergedImageUrls = [...(sessionData.imageUrls || []), ...newImageUrls].slice(0, 15);
+  const firstInboundAt = isNewSession ? nowTs : (sessionData.firstInboundAt || sessionData.createdAt || nowTs);
+
+  const updatePayload: any = {
+    phoneNumber: normalizedFrom,
+    userId: userSnap.id,
+    userDisplayName: userData.displayName?.fa || userData.email || 'User',
+    managerPhoneNumber: targetBusinessNumber || sessionData.managerPhoneNumber || null,
+    status: 'collecting',
+    updatedAt: nowTs,
+    lastInboundAt: nowTs,
+    firstInboundAt,
+    descriptionParts: mergedDescriptionParts,
+    imageUrls: mergedImageUrls,
+    latestAudioDataUri: latestAudioDataUri || null,
+    missingFields: [],
+    lastMessageType: message.type,
+    lastError: null,
+  };
+  if (isNewSession) updatePayload.createdAt = nowTs;
+
+  await sessionRef.set(updatePayload, { merge: true });
+
+  const shouldFinalizeByTimeout = isSessionTimedOut({ firstInboundAt }, now);
+  if (hasManualEndMarker || shouldFinalizeByTimeout) {
+    await finalizeIntakeSession({
+      sessionRef,
+      sessionData: {
+        ...sessionData,
+        ...updatePayload,
+      },
+      userDocId: userSnap.id,
+      userData,
+      normalizedFrom,
+      finalizeReason: hasManualEndMarker ? 'hash' : 'timeout',
+    });
+    return;
+  }
+}
+
+async function finalizeExpiredSessions() {
+  const db = getAdminFirestore();
+  const cutoff = Timestamp.fromDate(new Date(Date.now() - SESSION_TIMEOUT_MS));
+  const expiredSnap = await db
+    .collection('whatsappIntakeSessions')
+    .where('status', 'in', ['collecting', 'awaiting_missing'])
+    .where('firstInboundAt', '<=', cutoff)
+    .limit(25)
+    .get();
+
+  for (const docSnap of expiredSnap.docs) {
+    const sessionData = docSnap.data() as any;
+    const normalizedFrom = normalizePhone(sessionData.phoneNumber);
+    if (!normalizedFrom) continue;
+
+    const userDocId = typeof sessionData.userId === 'string' ? sessionData.userId : '';
+    if (!userDocId) continue;
+    const userSnap = await db.collection('users').doc(userDocId).get();
+    if (!userSnap.exists) continue;
+
+    await finalizeIntakeSession({
+      sessionRef: docSnap.ref,
+      sessionData,
+      userDocId,
+      userData: userSnap.data() || {},
+      normalizedFrom,
+      finalizeReason: 'timeout',
+    });
+  }
+}
+
 export async function handleWhatsAppWebhook(payload: any) {
   const db = getAdminFirestore();
   const managerConfig = await getManagerConfig();
   if (managerConfig.enabled === false) return;
+  await finalizeExpiredSessions();
 
   const entries = Array.isArray(payload?.entry) ? payload.entry : [];
 
