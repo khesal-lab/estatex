@@ -74,7 +74,7 @@ function sanitizeIncomingText(input?: string | null) {
   let safe = input
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
     .replace(/[<>]/g, ' ')
-    .replace(/javascript:|vbscript:|data:text\/html|onerror=|onload=/gi, ' ')
+    .replace(/(?:javascript|vbscript|data)\s*:|onerror=|onload=/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
