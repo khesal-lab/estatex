@@ -41,6 +41,16 @@ const MISSING_FIELD_LABELS_FA: Record<string, string> = {
   location: 'لوکیشن/آدرس',
 };
 
+const FIRST_MESSAGE_WELCOME_FA = `به سرویس ثبت آگهی Estatex خوش آمدید 👋
+این شماره فقط برای ثبت آگهی ملک در واتس‌اپ است.
+
+برای ثبت آگهی:
+1) اطلاعات ملک را به‌صورت متن یا ویس ارسال کنید.
+2) عکس‌های ملک را ارسال کنید.
+3) اگر اطلاعاتی ناقص باشد، همان‌جا از شما درخواست می‌شود.
+
+پس از تکمیل اطلاعات، آگهی شما ثبت و کد آگهی برایتان ارسال می‌شود.`;
+
 function normalizePhone(value?: string | null) {
   if (!value) return '';
   let cleaned = value.trim().replace(/[^\d+]/g, '');
@@ -341,6 +351,10 @@ async function processSingleMessage(message: WhatsAppMessage, targetBusinessNumb
         descriptionParts: [],
       };
 
+  if (!sessionSnap.exists) {
+    await sendWhatsAppTextMessage(normalizedFrom, FIRST_MESSAGE_WELCOME_FA);
+  }
+
   const newTextParts: string[] = [];
   let newAudioDataUri: string | undefined;
   const newImageUrls: string[] = [];
@@ -388,6 +402,7 @@ async function processSingleMessage(message: WhatsAppMessage, targetBusinessNumb
   };
 
   if (!sessionSnap.exists) updatePayload.createdAt = Timestamp.now();
+  if (!sessionSnap.exists) updatePayload.welcomeSentAt = Timestamp.now();
 
   if (missingFields.length > 0) {
     updatePayload.status = 'awaiting_missing';
