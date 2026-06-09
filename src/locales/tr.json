@@ -149,7 +149,7 @@
     "avatar_success_title": "Profil resmi başarıyla güncellendi!",
     "avatar_error_title": "Resim güncellenirken hata oluştu",
     "avatar_error_type": "Yalnızca resim dosyalarına izin verilir.",
-    "avatar_error_size": "Dosya boyutu 2MB'den کوچک olmalıdır.",
+    "avatar_error_size": "Dosya boyutu 2MB'den küçük olmalıdır.",
     "avatar_error_generic": "Profil resmi güncellenemedi.",
     "my_stories": "Hikayelerim",
     "favorites": "Favoriler",
@@ -495,5 +495,37 @@
       "actions_column": "İşlemler",
       "no_visits": "Ziyaret talebi bulunamadı."
     }
+  },
+  "privacy": {
+    "page_title": "Gizlilik Politikası",
+    "last_updated": "Son Güncelleme: 9 Haziran 2026",
+    "intro_title": "Giriş",
+    "intro_text": "MakanX olarak gizliliğinize saygı duyuyoruz. Bu politika, bilgilerinizi nasıl topladığımızı, kullandığımızı ve koruduğumuzu açıklar.",
+    "collection_title": "Bilgi Toplama",
+    "collection_text": "Ad, e-posta, telefon numarası ve mülk detayları gibi doğrudan sağladığınız bilgileri topluyoruz.",
+    "usage_title": "Nasıl Kullanıyoruz",
+    "usage_text": "Bilgileriniz arama hizmetleri sağlamak, mülkleri listelemek, ziyaretleri koordine etmek ve kullanıcı deneyimini iyileştirmek için kullanılır.",
+    "sharing_title": "Veri Paylaşımı",
+    "sharing_text": "Kişisel verilerinizi satmıyoruz. Mülk bilgileri potansiyel başvuru sahipleriyle paylaşılır.",
+    "rights_title": "Haklarınız",
+    "rights_text": "Kişisel verilerinize erişme, düzenleme veya silme ve hesabınızı kapatma hakkına sahipsiniz.",
+    "contact_title": "Bize Ulaşın",
+    "contact_text": "Gizlilikle ilgili her türlü sorunuz için lütfen destek ekibimizle iletişime geçin."
+  },
+  "terms": {
+    "page_title": "Hizmet Şartları",
+    "last_updated": "Son Güncelleme: 9 Haziran 2026",
+    "intro_title": "Şartların Kabulü",
+    "intro_text": "MakanX web sitesini kullanarak bu şart ve koşulları kabul etmiş olursunuz. Lütfen bunları dikkatlice okuyun.",
+    "user_title": "Kullanıcı Yükümlülükleri",
+    "user_text": "Doğru bilgi vermeyi ve hesabınızı yasa dışı faaliyetler için kullanmamayı kabul edersiniz.",
+    "listings_title": "Mülk İlanları",
+    "listings_text": "İlan bilgilerinin doğruluğu ilanı verenin sorumluluğundadır. MakanX geçersiz ilanları kaldırma hakkını saklı tutar.",
+    "ip_title": "Fikri Mülkiyet",
+    "ip_text": "MakanX'in tüm içeriği, logoları ve teknolojileri bu platforma aittir ve kopyalanamaz.",
+    "liability_title": "Sorumluluk Reddi",
+    "liability_text": "MakanX, alıcılar ve satıcılar arasındaki nihai anlaşmalardan veya reklam verenlerin iddialarının doğruluğundan sorumlu değildir.",
+    "changes_title": "Şartlardaki Değişiklikler",
+    "changes_text": "Bu şartları istediğimiz zaman değiştirebiliriz. Kullanıma devam etmeniz yeni şartları kabul ettiğiniz anlamına gelir."
   }
 }

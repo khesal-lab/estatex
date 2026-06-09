@@ -495,5 +495,37 @@
       "actions_column": "Aktionen",
       "no_visits": "Keine Anfragen gefunden."
     }
+  },
+  "privacy": {
+    "page_title": "Datenschutzerklärung",
+    "last_updated": "Zuletzt aktualisiert: 9. Juni 2026",
+    "intro_title": "Einführung",
+    "intro_text": "Bei MakanX respektieren wir Ihre Privatsphäre. Diese Richtlinie erklärt, wie wir Ihre Informationen sammeln, verwenden und schützen.",
+    "collection_title": "Datenerhebung",
+    "collection_text": "Wir sammeln Informationen, die Sie direkt angeben, wie Name, E-Mail-Adresse, Telefonnummer und Immobiliendetails.",
+    "usage_title": "Wie wir sie verwenden",
+    "usage_text": "Ihre Informationen werden verwendet, um Suchdienste bereitzustellen, Immobilien aufzulisten, Besichtigungen zu koordinieren und die Benutzererfahrung zu verbessern.",
+    "sharing_title": "Datenweitergabe",
+    "sharing_text": "Wir verkaufen Ihre persönlichen Daten nicht. Immobilieninformationen werden mit potenziellen Interessenten geteilt.",
+    "rights_title": "Ihre Rechte",
+    "rights_text": "Sie haben das Recht, auf Ihre persönlichen Daten zuzugreifen, sie zu bearbeiten oder die Löschung Ihrer Daten und Ihres Kontos zu beantragen.",
+    "contact_title": "Kontaktieren Sie uns",
+    "contact_text": "Bei Fragen zum Datenschutz wenden Sie sich bitte an unser Support-Team."
+  },
+  "terms": {
+    "page_title": "Nutzungsbedingungen",
+    "last_updated": "Zuletzt aktualisiert: 9. Juni 2026",
+    "intro_title": "Annahme der Bedingungen",
+    "intro_text": "Durch die Nutzung der MakanX-Website stimmen Sie diesen Allgemeinen Geschäftsbedingungen zu. Bitte lesen Sie diese sorgfältig durch.",
+    "user_title": "Pflichten des Benutzers",
+    "user_text": "Sie erklären sich damit einverstanden, genaue Informationen bereitzustellen und Ihr Konto nicht für illegale Aktivitäten zu nutzen.",
+    "listings_title": "Immobilienangebote",
+    "listings_text": "Für die Richtigkeit der Angebotsangaben ist der Ersteller verantwortlich. MakanX behält sich das Recht vor, ungültige Angebote zu entfernen.",
+    "ip_title": "Geistiges Eigentum",
+    "ip_text": "Alle Inhalte, Logos und Technologien von MakanX gehören dieser Plattform und dürfen nicht kopiert werden.",
+    "liability_title": "Haftungsausschluss",
+    "liability_text": "MakanX haftet nicht für endgültige Vereinbarungen zwischen Käufern und Verkäufern oder für die Richtigkeit von Werbeaussagen.",
+    "changes_title": "Änderungen der Bedingungen",
+    "changes_text": "Wir können diese Bedingungen jederzeit ändern. Die fortgesetzte Nutzung gilt als Annahme der neuen Bedingungen."
   }
 }
