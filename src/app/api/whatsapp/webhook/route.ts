@@ -20,11 +20,20 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    await handleWhatsAppWebhook(body);
+    
+    // لاگ ورودی دقیقاً همین‌جا می‌ماند
+    console.log(' [WHATSAPP-ENTRY] PING FROM META! Body:', JSON.stringify(body));
+
+    // پردازش در پس‌زمینه (بدون await)
+    handleWhatsAppWebhook(body).catch((error) => {
+      console.error('[whatsapp-webhook] background processing error:', error);
+    });
+
+    // بازگرداندن فوری پاسخ ۲۰۰ به متا
     return NextResponse.json({ ok: true });
+    
   } catch (error: any) {
-    console.error('[whatsapp-webhook] processing error:', error);
+    console.error('[whatsapp-webhook] intake error:', error);
     return NextResponse.json({ ok: false, error: error?.message || 'Webhook error' }, { status: 500 });
   }
 }
-
