@@ -30,7 +30,14 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (
           isOwner(userId)
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['listingCredits', 'billing'])
+          && (
+            (resource.data.keys().hasAny(['listingCredits']) && request.resource.data.keys().hasAll(['listingCredits']) && request.resource.data.listingCredits == resource.data.listingCredits)
+            || (!resource.data.keys().hasAny(['listingCredits']) && !request.resource.data.keys().hasAny(['listingCredits']))
+          )
+          && (
+            (resource.data.keys().hasAny(['billing']) && request.resource.data.keys().hasAll(['billing']) && request.resource.data.billing == resource.data.billing)
+            || (!resource.data.keys().hasAny(['billing']) && !request.resource.data.keys().hasAny(['billing']))
+          )
         );
       allow delete: if isAdmin();
     }

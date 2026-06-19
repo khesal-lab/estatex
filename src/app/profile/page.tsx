@@ -77,7 +77,7 @@ function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: ()
 
         try {
             const idToken = await auth.currentUser?.getIdToken();
-            if (!idToken) throw new Error('UNAUTHORIZED');
+            if (!idToken) throw new Error('Please sign in again to redeem your voucher.');
             const response = await fetch('/api/billing/redeem-voucher', {
               method: 'POST',
               headers: {
@@ -198,9 +198,8 @@ function LoginPrompt() {
       
             if (String(error.code)?.includes('permission-denied')) {
                 const uid = auth.currentUser?.uid || 'unknown_user';
-                const userDocRef = { path: `users/${uid}` };
                 const permissionError = new FirestorePermissionError({
-                    path: userDocRef.path,
+                    path: `users/${uid}`,
                     operation: 'create',
                     requestResourceData: { uid: uid, email: auth.currentUser?.email },
                 });

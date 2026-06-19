@@ -73,7 +73,7 @@ function addMonths(date: Date, months: number): Date {
   return result;
 }
 
-function toDateMaybe(value: any): Date | null {
+function convertToDateOrNull(value: any): Date | null {
   if (!value) return null;
   if (value instanceof Date) return value;
   if (value instanceof Timestamp) return value.toDate();
@@ -104,6 +104,11 @@ export async function ensureDefaultBillingPlans() {
   await batch.commit();
 }
 
+/**
+ * Bootstraps a user billing state during first authenticated signup.
+ * For new users, it creates the user profile + free-trial credit bucket (3 credits / 30 days).
+ * For existing users, it only backfills missing billing metadata without overwriting prior data.
+ */
 export async function bootstrapUserBilling(params: {
   uid: string;
   displayName: Record<string, string>;
@@ -176,6 +181,13 @@ export async function bootstrapUserBilling(params: {
   });
 }
 
+/**
+ * Atomically deducts one credit with idempotency enforcement.
+ * Replayed requests with the same idempotency key and same fingerprint return prior result.
+ * Throws INSUFFICIENT_CREDITS when no eligible bucket exists, and
+ * IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_PAYLOAD for key misuse.
+ * applyMutation allows billing and domain writes (e.g., listing creation) in the same transaction.
+ */
 export async function checkAndDeductCredit(params: {
   userId: string;
   actionType: CreditActionType;
@@ -230,7 +242,7 @@ export async function checkAndDeductCredit(params: {
     const eligible = bucketsSnap.docs
       .map(doc => ({ id: doc.id, ref: doc.ref, data: doc.data() as CreditBucket }))
       .filter(({ data }) => {
-        const exp = toDateMaybe(data.expiresAt);
+        const exp = convertToDateOrNull(data.expiresAt);
         return !exp || exp.getTime() > now.getTime();
       });
 
@@ -238,8 +250,8 @@ export async function checkAndDeductCredit(params: {
       const aIsIncluded = isIncludedBucket(a.data.type);
       const bIsIncluded = isIncludedBucket(b.data.type);
       if (aIsIncluded !== bIsIncluded) return aIsIncluded ? -1 : 1;
-      const aExp = toDateMaybe(a.data.expiresAt)?.getTime() ?? Number.MAX_SAFE_INTEGER;
-      const bExp = toDateMaybe(b.data.expiresAt)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+      const aExp = convertToDateOrNull(a.data.expiresAt)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+      const bExp = convertToDateOrNull(b.data.expiresAt)?.getTime() ?? Number.MAX_SAFE_INTEGER;
       return aExp - bExp;
     });
 
@@ -254,7 +266,7 @@ export async function checkAndDeductCredit(params: {
         bucketRefPath: bucket.ref.path,
         amount: used,
         bucketType: bucket.data.type,
-        bucketExpiresAt: toDateMaybe(bucket.data.expiresAt),
+        bucketExpiresAt: convertToDateOrNull(bucket.data.expiresAt),
       });
       needed -= used;
     }
@@ -336,6 +348,11 @@ export async function checkAndDeductCredit(params: {
   return result;
 }
 
+/**
+ * Restores previously reserved credit for failed downstream work (e.g., AI processing failure).
+ * Safe to call multiple times; once rolled back, repeated calls no-op.
+ * Throws IDEMPOTENCY_NOT_FOUND when no reservation exists for the supplied idempotency key.
+ */
 export async function rollbackReservedCredit(params: {
   userId: string;
   idempotencyKey: string;
@@ -408,6 +425,11 @@ export async function rollbackReservedCredit(params: {
   });
 }
 
+/**
+ * Scheduled monthly reset worker.
+ * Burns unspent subscription-included credits, grants fresh monthly allowance,
+ * and advances the next reset anchor. Top-up buckets are never burned.
+ */
 export async function refreshMonthlySubscriptionCredits(now = new Date()) {
   const db = getAdminFirestore();
   await ensureDefaultBillingPlans();

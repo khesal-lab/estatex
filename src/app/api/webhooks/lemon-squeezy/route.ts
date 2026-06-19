@@ -31,6 +31,8 @@ function toPlanId(variantId?: string): 'free' | 'starter' | 'pro' {
 }
 
 function resolveUserId(payload: LemonWebhookPayload): string | null {
+  // Lemon Squeezy payload shape varies by event and storefront settings,
+  // so we resolve user id from multiple known locations.
   return (
     payload?.meta?.custom_data?.user_id ||
     payload?.data?.attributes?.custom_data?.user_id ||
@@ -98,7 +100,11 @@ export async function POST(request: NextRequest) {
   const variantId = String(attrs.variant_id || attrs.first_subscription_item?.variant_id || '');
   const subscriptionId = attrs.subscription_id || attrs.id || null;
   const customerId = attrs.customer_id || attrs.customer?.id || null;
-  const anchorDay = Number(attrs.billing_anchor_day || attrs.renews_at ? new Date(attrs.renews_at).getUTCDate() : new Date().getUTCDate());
+  const renewsAtDate = attrs.renews_at ? new Date(attrs.renews_at) : null;
+  const anchorDay = Number(
+    attrs.billing_anchor_day ||
+      (renewsAtDate && !Number.isNaN(renewsAtDate.getTime()) ? renewsAtDate.getUTCDate() : new Date().getUTCDate())
+  );
   const nextResetAt = attrs.renews_at ? new Date(attrs.renews_at) : null;
 
   if (eventName.includes('subscription_created') || eventName.includes('subscription_updated') || eventName.includes('subscription_resumed')) {

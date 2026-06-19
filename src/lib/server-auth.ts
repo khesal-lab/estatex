@@ -1,8 +1,6 @@
 import { NextRequest } from 'next/server';
 import { getAdminAuth } from '@/lib/firebase-admin';
 
-const FALLBACK_ADMIN_EMAIL = 'sedmohammad@gmail.com';
-
 export type AuthenticatedUser = {
   uid: string;
   email?: string;
@@ -27,8 +25,9 @@ export async function requireAuth(request: NextRequest): Promise<AuthenticatedUs
 
 export function isAdminUser(user: AuthenticatedUser): boolean {
   const fromClaim = Boolean(user.token.admin === true || user.token.role === 'admin');
+  const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   const fallbackByEmail = Boolean(
-    user.email && user.email.toLowerCase() === (process.env.ADMIN_EMAIL || FALLBACK_ADMIN_EMAIL).toLowerCase()
+    adminEmail && user.email && user.email.toLowerCase() === adminEmail
   );
   return fromClaim || fallbackByEmail;
 }

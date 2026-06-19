@@ -6,7 +6,7 @@ import { getAdminFirestore } from '@/lib/firebase-admin';
 
 export const runtime = 'nodejs';
 
-function toTimestamp(value: unknown): unknown {
+function normalizeTimestamp(value: unknown): unknown {
   if (value && typeof value === 'object' && 'seconds' in (value as any)) {
     return value;
   }
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
 
     const db = getAdminFirestore();
     const userId = authUser.uid;
-    const createdAt = toTimestamp((propertyData as any).createdAt) ?? Timestamp.now();
+    const createdAt = normalizeTimestamp((propertyData as any).createdAt) ?? Timestamp.now();
     const billingExpiresAt = Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
     const normalizedData = {
       ...propertyData,
