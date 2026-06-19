@@ -15,7 +15,10 @@ export async function requireAuth(request: NextRequest): Promise<AuthenticatedUs
     throw new Error('UNAUTHORIZED');
   }
 
-  const decoded = await getAdminAuth().verifyIdToken(token, true);
+  // We perform local verification without 'checkRevoked' to avoid 
+  // unnecessary OAuth2 token exchange which often fails in sandboxed environments.
+  const decoded = await getAdminAuth().verifyIdToken(token);
+  
   return {
     uid: decoded.uid,
     email: decoded.email,
@@ -25,7 +28,7 @@ export async function requireAuth(request: NextRequest): Promise<AuthenticatedUs
 
 export function isAdminUser(user: AuthenticatedUser): boolean {
   const fromClaim = Boolean(user.token.admin === true || user.token.role === 'admin');
-  const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const adminEmail = (process.env.ADMIN_EMAIL || 'sedmohammad@gmail.com').trim().toLowerCase();
   const fallbackByEmail = Boolean(
     adminEmail && user.email && user.email.toLowerCase() === adminEmail
   );

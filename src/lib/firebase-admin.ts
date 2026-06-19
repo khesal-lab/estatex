@@ -1,4 +1,4 @@
-import { getApps, initializeApp, cert, applicationDefault, deleteApp, getApp } from 'firebase-admin/app';
+import { getApps, initializeApp, cert, applicationDefault } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { firebaseConfig } from '@/firebase/config';
@@ -24,61 +24,33 @@ function parseServiceAccount() {
 }
 
 /**
- * Initializes the Firebase Admin SDK.
- * CRITICAL: In environments like Firebase Studio, a default app might already exist 
- * with a placeholder ID (e.g., "monospace-13"). We must ensure our app uses the 
- * real Project ID from firebaseConfig.
+ * Initializes the Firebase Admin SDK using a named app to avoid conflicts 
+ * with the default app provided by the environment (e.g., Firebase Studio).
  */
-async function initAdmin() {
-  const projectId = firebaseConfig.projectId;
-
-  // Force override environment variables to ensure verifyIdToken uses the correct audience
-  process.env.GCLOUD_PROJECT = projectId;
-  process.env.GOOGLE_CLOUD_PROJECT = projectId;
-
+function getAdminApp() {
+  const APP_NAME = 'makanx-admin';
   const apps = getApps();
-  if (apps.length > 0) {
-    const defaultApp = apps.find(a => a.name === '[DEFAULT]') || apps[0];
-    // If the existing app's project ID doesn't match our config, we must replace it
-    if (defaultApp.options.projectId !== projectId) {
-      console.warn(`[firebase-admin] Project ID mismatch. Expected ${projectId} but found ${defaultApp.options.projectId}. Re-initializing...`);
-      await deleteApp(defaultApp);
-    } else {
-      return;
-    }
+  const existingApp = apps.find(app => app.name === APP_NAME);
+  
+  if (existingApp) {
+    return existingApp;
   }
 
+  const projectId = firebaseConfig.projectId;
   const serviceAccount = parseServiceAccount();
 
-  if (serviceAccount) {
-    initializeApp({
-      credential: cert(serviceAccount),
-      projectId: projectId
-    });
-  } else {
-    // If no service account is provided, use applicationDefault but explicitly force our projectId
-    // This is necessary for verifying tokens in multi-tenant or managed environments like Studio.
-    initializeApp({
-      credential: applicationDefault(),
-      projectId: projectId
-    });
-    
-    console.warn(
-      `\n[MakanX Admin Warning] FIREBASE_SERVICE_ACCOUNT_KEY is missing. 
-      Admin functions might have limited permissions. Please add your Service Account JSON 
-      to the environment variables for full functionality.\n`
-    );
-  }
+  return initializeApp({
+    credential: serviceAccount ? cert(serviceAccount) : applicationDefault(),
+    projectId: projectId
+  }, APP_NAME);
 }
 
 export function getAdminFirestore() {
-  // Note: initializeApp is synchronous if not awaiting deleteApp, 
-  // but we handle the mismatch check before returning the service.
-  initAdmin();
-  return getFirestore();
+  const app = getAdminApp();
+  return getFirestore(app);
 }
 
 export function getAdminAuth() {
-  initAdmin();
-  return getAuth();
+  const app = getAdminApp();
+  return getAuth(app);
 }
