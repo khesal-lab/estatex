@@ -6,10 +6,24 @@ export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest) {
   try {
+    // 1. Verify if the user is an admin
     await requireAdmin(request);
+    
+    // 2. Fetch plans from Firestore
     const plans = await listBillingPlans();
+    
     return NextResponse.json({ ok: true, plans });
   } catch (error: any) {
+    console.error('[API Billing Plans GET Error]:', error);
+    
+    // Check if the error is due to missing credentials
+    if (error?.message?.includes('access token') || error?.message?.includes('metadata')) {
+      return NextResponse.json({ 
+        error: 'SERVER_AUTH_ERROR', 
+        message: 'The server is not properly authenticated with Firebase. Please ensure FIREBASE_SERVICE_ACCOUNT_KEY is set in your environment secrets.' 
+      }, { status: 500 });
+    }
+
     const status = error?.message === 'UNAUTHORIZED' ? 401 : error?.message === 'FORBIDDEN' ? 403 : 500;
     return NextResponse.json({ error: error?.message || 'Cannot list plans.' }, { status });
   }
@@ -36,6 +50,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ok: true });
   } catch (error: any) {
+    console.error('[API Billing Plans POST Error]:', error);
     const status = error?.message === 'UNAUTHORIZED' ? 401 : error?.message === 'FORBIDDEN' ? 403 : 500;
     return NextResponse.json({ error: error?.message || 'Cannot save plan.' }, { status });
   }

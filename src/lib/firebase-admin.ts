@@ -9,7 +9,10 @@ import { firebaseConfig } from '@/firebase/config';
  */
 function parseServiceAccount() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
-  if (!raw) return null;
+  if (!raw) {
+    console.warn('[firebase-admin] FIREBASE_SERVICE_ACCOUNT_KEY is missing. Server-side admin features will fail.');
+    return null;
+  }
 
   try {
     const parsed = JSON.parse(raw);
@@ -18,17 +21,18 @@ function parseServiceAccount() {
     }
     return parsed;
   } catch (error) {
-    console.error('[firebase-admin] Invalid FIREBASE_SERVICE_ACCOUNT_KEY JSON.', error);
+    console.error('[firebase-admin] Invalid FIREBASE_SERVICE_ACCOUNT_KEY JSON format.', error);
     return null;
   }
 }
 
 /**
- * Initializes the Firebase Admin SDK using a named app to avoid conflicts 
- * with the default app provided by the environment (e.g., Firebase Studio).
+ * Initializes the Firebase Admin SDK using a dedicated named app.
+ * Using a named app ('makanx-admin') prevents conflicts with default apps 
+ * provided by the environment that might have incorrect project IDs.
  */
 function getAdminApp() {
-  const APP_NAME = 'makanx-admin';
+  const APP_NAME = 'makanx-admin-v2';
   const apps = getApps();
   const existingApp = apps.find(app => app.name === APP_NAME);
   
@@ -39,18 +43,20 @@ function getAdminApp() {
   const projectId = firebaseConfig.projectId;
   const serviceAccount = parseServiceAccount();
 
+  // If no service account is provided, we fall back to applicationDefault()
+  // but we explicitly log that this might cause issues in non-GCP environments.
+  const credential = serviceAccount ? cert(serviceAccount) : applicationDefault();
+
   return initializeApp({
-    credential: serviceAccount ? cert(serviceAccount) : applicationDefault(),
+    credential,
     projectId: projectId
   }, APP_NAME);
 }
 
 export function getAdminFirestore() {
-  const app = getAdminApp();
-  return getFirestore(app);
+  return getFirestore(getAdminApp());
 }
 
 export function getAdminAuth() {
-  const app = getAdminApp();
-  return getAuth(app);
+  return getAuth(getAdminApp());
 }
