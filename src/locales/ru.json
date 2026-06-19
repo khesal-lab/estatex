@@ -209,7 +209,8 @@
     "back_to_profile": "В профиль",
     "visits_table_actions": "Действия",
     "visits_cancel_button": "Отмена",
-    "back_to_profile_button": "Назад"
+    "back_to_profile_button": "Назад",
+    "stories_coming_soon": "Эта функция сейчас в разработке и скоро появится в приложении."
   },
   "property_detail": {
     "load_error": "Ошибка при загрузке данных.",
@@ -395,7 +396,8 @@
       "users": "Пользователи",
       "pages": "Страницы CMS",
       "vouchers": "Ваучеры",
-      "panel_title": "Панель управления"
+      "panel_title": "Панель управления",
+      "whatsapp": "WhatsApp"
     },
     "dashboard": {
       "title": "Админ-панель",
@@ -493,6 +495,18 @@
       "status_column": "Статус",
       "actions_column": "Действия",
       "no_visits": "Запросы не найдены."
+    },
+    "whatsapp": {
+      "title": "Настройки приема объявлений через WhatsApp",
+      "description": "Настройте специальный номер WhatsApp для приема объявлений, чтобы подтвержденные пользователи могли отправлять объявления со своего зарегистрированного номера.",
+      "manager_phone_label": "Номер WhatsApp для приема объявлений",
+      "manager_phone_hint": "Введите номер с кодом страны (например, +90...).",
+      "enabled_label": "Включить прием объявлений через WhatsApp",
+      "enabled_hint": "Если отключено, входящие сообщения не будут обрабатываться.",
+      "webhook_path_label": "Путь вебхука",
+      "save_button": "Сохранить настройки",
+      "saved_title": "Настройки WhatsApp сохранены.",
+      "error_title": "Ошибка при сохранении настроек WhatsApp"
     }
   }
 }

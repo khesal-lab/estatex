@@ -396,7 +396,8 @@
       "users": "Benutzer verwalten",
       "pages": "CMS Seiten",
       "vouchers": "Gutscheincodes",
-      "panel_title": "Admin-Bereich"
+      "panel_title": "Admin-Bereich",
+      "whatsapp": "WhatsApp"
     },
     "dashboard": {
       "title": "Admin Dashboard",
@@ -494,6 +495,18 @@
       "status_column": "Status",
       "actions_column": "Aktionen",
       "no_visits": "Keine Anfragen gefunden."
+    },
+    "whatsapp": {
+      "title": "WhatsApp-Einstellungen für Inseratsannahme",
+      "description": "Konfigurieren Sie die dedizierte WhatsApp-Nummer für Inserate, damit verifizierte Nutzer Inserate über ihre registrierte Nummer senden können.",
+      "manager_phone_label": "WhatsApp-Nummer für Inserate",
+      "manager_phone_hint": "Geben Sie die Nummer mit Ländervorwahl ein (z. B. +90...).",
+      "enabled_label": "WhatsApp-Inseratsannahme aktivieren",
+      "enabled_hint": "Wenn deaktiviert, werden eingehende Nachrichten nicht verarbeitet.",
+      "webhook_path_label": "Webhook-Pfad",
+      "save_button": "Einstellungen speichern",
+      "saved_title": "WhatsApp-Einstellungen gespeichert.",
+      "error_title": "Fehler beim Speichern der WhatsApp-Einstellungen"
     }
   }
 }

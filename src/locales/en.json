@@ -396,7 +396,8 @@
       "users": "Manage Users",
       "pages": "CMS Pages",
       "vouchers": "Voucher Codes",
-      "panel_title": "Admin Panel"
+      "panel_title": "Admin Panel",
+      "whatsapp": "WhatsApp"
     },
     "dashboard": {
       "title": "Admin Dashboard",
@@ -494,6 +495,18 @@
       "status_column": "Status",
       "actions_column": "Actions",
       "no_visits": "No visit requests found."
+    },
+    "whatsapp": {
+      "title": "WhatsApp Listing Intake Settings",
+      "description": "Configure the dedicated WhatsApp intake number so verified users can submit listings from their registered number.",
+      "manager_phone_label": "WhatsApp Intake Number",
+      "manager_phone_hint": "Enter the number with country code (e.g., +90...).",
+      "enabled_label": "Enable WhatsApp Listing Intake",
+      "enabled_hint": "If disabled, incoming messages will not be processed.",
+      "webhook_path_label": "Webhook Path",
+      "save_button": "Save Settings",
+      "saved_title": "WhatsApp settings saved.",
+      "error_title": "Error saving WhatsApp settings"
     }
   }
 }
