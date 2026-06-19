@@ -1,5 +1,6 @@
 import { getApps, initializeApp, cert, applicationDefault } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getAuth } from 'firebase-admin/auth';
 
 function parseServiceAccount() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
@@ -28,4 +29,17 @@ export function getAdminFirestore() {
   }
 
   return getFirestore();
+}
+
+export function getAdminAuth() {
+  if (!getApps().length) {
+    const serviceAccount = parseServiceAccount();
+    if (serviceAccount) {
+      initializeApp({ credential: cert(serviceAccount) });
+    } else {
+      initializeApp({ credential: applicationDefault() });
+    }
+  }
+
+  return getAuth();
 }

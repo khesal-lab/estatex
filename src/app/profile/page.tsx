@@ -60,7 +60,7 @@ const languages: { value: Language; label: string }[] = [
 ];
 
 function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: () => void }) {
-    const firestore = useFirestore();
+    const auth = useAuth();
     const analytics = useAnalytics();
     const { t } = useLanguage();
     const { toast } = useToast();
@@ -75,51 +75,42 @@ function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: ()
         }
         setIsRedeeming(true);
 
-        const voucherRef = doc(firestore, 'voucherCodes', normalizedCode);
-        const userRef = doc(firestore, 'users', user.uid);
-
         try {
-            const voucherSnap = await getDoc(voucherRef);
-
-            if (!voucherSnap.exists()) {
+            const idToken = await auth.currentUser?.getIdToken();
+            if (!idToken) throw new Error('UNAUTHORIZED');
+            const response = await fetch('/api/billing/redeem-voucher', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: 'Bearer ' + idToken,
+              },
+              body: JSON.stringify({ code: normalizedCode }),
+            });
+            const data = await response.json();
+            if (!response.ok) {
+              if (response.status === 404) {
                 logCustomEvent(analytics, 'error_voucher_redeem', {
                   reason: 'invalid_code',
                   code: normalizedCode,
                   user_id: user.uid
                 });
                 toast({ variant: 'destructive', title: t('profile.voucher_invalid_title') });
-                setIsRedeeming(false);
                 return;
-            }
-
-            const voucherData = voucherSnap.data() as VoucherCode;
-
-            if (voucherData.isUsed) {
+              }
+              if (response.status === 409) {
                 logCustomEvent(analytics, 'error_voucher_redeem', {
                   reason: 'already_used',
                   code: normalizedCode,
                   user_id: user.uid
                 });
                 toast({ variant: 'destructive', title: t('profile.voucher_used_title') });
-                setIsRedeeming(false);
                 return;
+              }
+              throw new Error(data?.error || 'Voucher redeem failed');
             }
 
-            const batch = writeBatch(firestore);
-
-            batch.update(voucherRef, {
-                isUsed: true,
-                usedBy: user.uid,
-            });
-
-            batch.update(userRef, {
-                listingCredits: increment(voucherData.credits)
-            });
-            
-            await batch.commit();
-
             const currentCredits = user.listingCredits || 0;
-            const newTotalCredits = currentCredits + voucherData.credits;
+            const newTotalCredits = currentCredits + Number(data?.credits || 0);
 
             toast({ title: t('profile.voucher_success_title'), description: t('profile.voucher_success_desc').replace('{credits}', newTotalCredits.toString()) });
             onUpdate(); 
@@ -162,7 +153,6 @@ function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: ()
 
 function LoginPrompt() {
     const auth = useAuth();
-    const firestore = useFirestore();
     const { toast } = useToast();
     const { t } = useLanguage();
 
@@ -175,20 +165,23 @@ function LoginPrompt() {
         try {
             const result = await signInWithPopup(auth, provider);
             const user = result.user;
-            const userDocRef = doc(firestore, "users", user.uid);
-            const docSnap = await getDoc(userDocRef);
-
-            if (!docSnap.exists()) {
-                const userData: UserProfile = {
+            const idToken = await user.getIdToken();
+            if (idToken) {
+                await fetch('/api/billing/bootstrap-user', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: 'Bearer ' + idToken,
+                  },
+                  body: JSON.stringify({
                     uid: user.uid,
                     displayName: { fa: user.displayName || '', en: '', ar: '', tr: '', ru: '', de: '', uk: '' },
-                    email: user.email!,
-                    photoURL: user.photoURL!,
-                    createdAt: serverTimestamp(),
+                    email: user.email || '',
+                    photoURL: user.photoURL || '',
                     bio: { fa: '', en: '', ar: '', tr: '', ru: '', de: '', uk: '' },
-                    listingCredits: 3, 
-                };
-                await setDoc(userDocRef, userData);
+                    phoneNumber: user.phoneNumber || '',
+                  }),
+                });
             }
         } catch (error: any) {
              if (error.code === 'auth/popup-closed-by-user') return;
@@ -205,7 +198,7 @@ function LoginPrompt() {
       
             if (String(error.code)?.includes('permission-denied')) {
                 const uid = auth.currentUser?.uid || 'unknown_user';
-                const userDocRef = doc(firestore, 'users', uid);
+                const userDocRef = { path: `users/${uid}` };
                 const permissionError = new FirestorePermissionError({
                     path: userDocRef.path,
                     operation: 'create',
@@ -635,19 +628,24 @@ function UserProperties({ user, userProfile, properties, isLoading, onUpdate }: 
     };
     
     const handleRenew = async (propertyId: string) => {
-        if ((userProfile.listingCredits ?? 0) < 1) {
-            toast({ variant: 'destructive', title: t('profile.renew_no_credits_title'), description: t('profile.renew_no_credits_desc') });
-            return;
-        }
-
-        const propDocRef = doc(firestore, 'properties', propertyId);
-        const userDocRef = doc(firestore, 'users', user.uid);
-        
         try {
-          const batch = writeBatch(firestore);
-          batch.update(propDocRef, { createdAt: serverTimestamp(), status: 'pending' }); 
-          batch.update(userDocRef, { listingCredits: increment(-1) });
-          await batch.commit();
+          const idToken = await user.getIdToken();
+          const idempotencyKey = crypto.randomUUID();
+          const response = await fetch('/api/billing/renew', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + idToken,
+            },
+            body: JSON.stringify({ propertyId, idempotencyKey }),
+          });
+          if (!response.ok) {
+            if (response.status === 402) {
+              toast({ variant: 'destructive', title: t('profile.renew_no_credits_title'), description: t('profile.renew_no_credits_desc') });
+              return;
+            }
+            throw new Error('Renew failed');
+          }
 
           toast({ title: t('profile.renew_success_title'), description: t('add_property_form.success_pending_desc') });
           onUpdate(); 

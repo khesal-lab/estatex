@@ -27,9 +27,11 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if true;
       allow create: if isOwner(userId);
-      allow update: if (isOwner(userId) || isAdmin()) 
-        && (!request.resource.data.diff(resource.data).affectedKeys().has('listingCredits') 
-            || request.resource.data.listingCredits >= 0);
+      allow update: if isAdmin()
+        || (
+          isOwner(userId)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['listingCredits', 'billing'])
+        );
       allow delete: if isAdmin();
     }
     
@@ -39,10 +41,43 @@ service cloud.firestore {
     
     match /voucherCodes/{codeId} {
       allow read, write: if isAdmin();
-      allow update: if isSignedIn()
-        && request.resource.data.isUsed == true
-        && resource.data.isUsed == false
-        && request.resource.data.usedBy == request.auth.uid;
+    }
+
+    /* ================================
+       BILLING (SERVER ONLY)
+    =============================== */
+    match /billingPlans/{planId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+
+      match /planVersions/{versionId} {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    match /creditAccounts/{userId} {
+      allow read: if isAdmin() || isOwner(userId);
+      allow write: if false;
+
+      match /buckets/{bucketId} {
+        allow read: if isAdmin() || isOwner(userId);
+        allow write: if false;
+      }
+    }
+
+    match /creditLedger/{ledgerId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /idempotencyKeys/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /webhookEvents/{eventId} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
 /* ================================
