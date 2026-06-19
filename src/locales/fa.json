@@ -336,9 +336,9 @@
       "merkezi": "مرکزی",
       "yerden_isitma": "گرمایش از کف",
       "klima": "کولر گازی / اسپیلت",
-      "dogalgاز_sobasi": "بخاری گازی",
-      "gunes_enerجیسی": "انرژی خورشیدی",
-      "isi_pompasi": "پمپ حرارتی"
+      "isi_pompasi": "پمپ حرارتی",
+      "dogalgaz_sobasi": "بخاری گازی",
+      "gunes_enerjisi": "انرژی خورشیدی"
     },
     "occupancy_options": {
       "bos": "خالی (Boş)",

@@ -82,6 +82,11 @@ export type Property = {
   likeCount: number;
   status: 'published' | 'pending' | 'rejected';
   moderationReason?: string;
+  billingMeta?: {
+    lastDebitLedgerId?: string;
+    expiresAt?: Timestamp;
+    lastBilledAction?: 'LISTING_CREATE' | 'LISTING_RENEW' | 'AI_EDIT';
+  };
 };
 
 export type Story = {
@@ -102,6 +107,16 @@ export type User = {
   createdAt: Timestamp;
   whatsappNumber?: string;
   whatsappVerified?: boolean;
+  billing?: {
+    planId: 'free' | 'starter' | 'pro';
+    subscriptionStatus: 'none' | 'trialing' | 'active' | 'past_due' | 'canceled' | 'expired';
+    lemonCustomerId?: string;
+    lemonSubscriptionId?: string;
+    billingAnchorDay?: number;
+    nextResetAt?: Timestamp;
+    trialEndsAt?: Timestamp;
+    schemaVersion?: number;
+  };
 };
 
 export type VoucherCode = {

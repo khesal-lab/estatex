@@ -13,7 +13,7 @@ import { useDoc } from '@/firebase/firestore/use-doc';
 import { useLanguage } from '@/context/language-context';
 import { logCustomEvent } from '@/firebase/analytics';
 import Link from 'next/link';
-import { collection, doc, serverTimestamp, writeBatch, increment, vector } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
 import { expertPropertyAnalysis, type ExpertAnalysisOutput } from '@/ai/flows/expert-property-analysis';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import { syncPropertyTranslations } from '@/ai/flows/sync-property-translations';
@@ -357,16 +357,17 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       
       const embeddingValues = await generateEmbedding(search_string);
       
-      if (!Array.isArray(embeddingValues) || embeddingValues.length > 2048) {
-          const safeArray = Array.isArray(embeddingValues) ? embeddingValues.slice(0, 2048) : [];
-          var finalVector = vector(Array.from(safeArray));
-      } else {
-          var finalVector = vector(Array.from(embeddingValues));
+      const rawVector = Array.isArray(embeddingValues) ? embeddingValues.slice(0, 2048) : [];
+      const finalVector = rawVector
+        .map(value => Number(value))
+        .filter(value => Number.isFinite(value));
+      if (finalVector.length < 8) {
+        throw new Error('Embedding generation returned insufficient vector data.');
       }
 
       const propertyData: any = {
         userId: isEdit ? propertyToEdit.userId : user.uid,
-        createdAt: isEdit ? propertyToEdit.createdAt : serverTimestamp(),
+        createdAt: isEdit ? propertyToEdit.createdAt : undefined,
         status: (isEdit ? propertyToEdit.status : (analysisResult?.moderation.isApproved ? 'published' : 'pending')),
         imageUrls,
         title: syncedData.title,
@@ -414,17 +415,29 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
         likeCount: isEdit ? (propertyToEdit.likeCount || 0) : 0,
       };
 
-      const batch = writeBatch(firestore);
-      const propRef = isEdit ? doc(firestore, 'properties', propertyToEdit.id) : doc(collection(firestore, 'properties'));
-      
-      if (isEdit) {
-        batch.update(propRef, propertyData);
-      } else {
-        batch.set(propRef, propertyData);
-        batch.update(doc(firestore, 'users', user.uid), { listingCredits: increment(-1) });
+      const idToken = await user.getIdToken();
+      const idempotencyKey = crypto.randomUUID();
+      const publishResponse = await fetch('/api/billing/publish', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + idToken,
+        },
+        body: JSON.stringify({
+          isEdit,
+          propertyId: isEdit ? propertyToEdit.id : null,
+          idempotencyKey,
+          propertyData,
+        }),
+      });
+      const publishResult = await publishResponse.json();
+      if (!publishResponse.ok) {
+        if (publishResponse.status === 402) {
+          toast({ variant: "destructive", title: t('profile.renew_no_credits_title'), description: t('profile.renew_no_credits_desc') });
+          return;
+        }
+        throw new Error(publishResult?.error || 'Failed to publish property.');
       }
-      
-      await batch.commit();
 
       setIsSuccess(true);
       toast({ title: isEdit ? t('add_property_form.success_update_title') : t('add_property_form.success_create_title') });

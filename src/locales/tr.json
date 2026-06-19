@@ -396,7 +396,8 @@
       "users": "Kullanıcı Yönetimi",
       "pages": "Sayfa Yönetimi",
       "vouchers": "Kupon Kodları",
-      "panel_title": "Yönetim Paneli"
+      "panel_title": "Yönetim Paneli",
+      "whatsapp": "WhatsApp"
     },
     "dashboard": {
       "title": "Yönetici Paneli",
@@ -494,6 +495,18 @@
       "status_column": "Durum",
       "actions_column": "İşlemler",
       "no_visits": "Ziyaret talebi bulunamadı."
+    },
+    "whatsapp": {
+      "title": "WhatsApp İlan Alım Ayarları",
+      "description": "Doğrulanmış kullanıcıların kayıtlı numaralarıyla ilan gönderebilmesi için özel WhatsApp ilan alım numarasını yapılandırın.",
+      "manager_phone_label": "WhatsApp İlan Alım Numarası",
+      "manager_phone_hint": "Numarayı ülke koduyla girin (ör. +90...).",
+      "enabled_label": "WhatsApp İlan Alımını Etkinleştir",
+      "enabled_hint": "Devre dışıysa gelen mesajlar işlenmez.",
+      "webhook_path_label": "Webhook Yolu",
+      "save_button": "Ayarları Kaydet",
+      "saved_title": "WhatsApp ayarları kaydedildi.",
+      "error_title": "WhatsApp ayarları kaydedilirken hata oluştu"
     }
   },
   "privacy": {
