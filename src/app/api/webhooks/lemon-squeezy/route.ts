@@ -31,8 +31,6 @@ function toPlanId(variantId?: string): 'free' | 'starter' | 'pro' {
 }
 
 function resolveUserId(payload: LemonWebhookPayload): string | null {
-  // Lemon Squeezy payload shape varies by event and storefront settings,
-  // so we resolve user id from multiple known locations.
   return (
     payload?.meta?.custom_data?.user_id ||
     payload?.data?.attributes?.custom_data?.user_id ||
@@ -80,6 +78,8 @@ export async function POST(request: NextRequest) {
   const eventName = payload?.meta?.event_name || 'unknown';
   const eventId = String(payload?.data?.id || hashPayload(rawBody));
   const payloadHash = hashPayload(rawBody);
+  
+  // 1. Idempotency Check: Don't process the same webhook event twice
   const firstProcess = await markWebhookProcessed({
     eventId,
     eventName,
@@ -100,22 +100,26 @@ export async function POST(request: NextRequest) {
   const variantId = String(attrs.variant_id || attrs.first_subscription_item?.variant_id || '');
   const subscriptionId = attrs.subscription_id || attrs.id || null;
   const customerId = attrs.customer_id || attrs.customer?.id || null;
-  const renewsAtDate = attrs.renews_at ? new Date(attrs.renews_at) : null;
-  const anchorDay = Number(
-    attrs.billing_anchor_day ||
-      (renewsAtDate && !Number.isNaN(renewsAtDate.getTime()) ? renewsAtDate.getUTCDate() : new Date().getUTCDate())
-  );
-  const nextResetAt = attrs.renews_at ? new Date(attrs.renews_at) : null;
+  
+  // 2. Extract Timing Assets (Billing Anchor & Next Reset)
+  const renewsAtRaw = attrs.renews_at || attrs.ends_at;
+  const nextResetAt = renewsAtRaw ? new Date(renewsAtRaw) : null;
+  const anchorDay = nextResetAt && !isNaN(nextResetAt.getTime()) ? nextResetAt.getUTCDate() : new Date().getUTCDate();
 
-  if (eventName.includes('subscription_created') || eventName.includes('subscription_updated') || eventName.includes('subscription_resumed')) {
+  // 3. Handle Subscription Lifecycle Events
+  const isCreated = eventName.includes('subscription_created');
+  const isUpdated = eventName.includes('subscription_updated') || eventName.includes('subscription_resumed');
+
+  if (isCreated || isUpdated) {
     await setUserSubscriptionState({
       userId,
       planId: toPlanId(variantId),
       subscriptionStatus: 'active',
       lemonCustomerId: customerId ? String(customerId) : undefined,
       lemonSubscriptionId: subscriptionId ? String(subscriptionId) : undefined,
-      billingAnchorDay: Number.isFinite(anchorDay) ? anchorDay : undefined,
-      nextResetAt: nextResetAt && !Number.isNaN(nextResetAt.getTime()) ? nextResetAt : undefined,
+      billingAnchorDay: anchorDay,
+      nextResetAt: nextResetAt && !isNaN(nextResetAt.getTime()) ? nextResetAt : undefined,
+      forceImmediateGrant: isCreated // Grant first month's credits atomically on creation
     });
     return NextResponse.json({ ok: true });
   }
@@ -131,6 +135,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
+  // 4. Handle One-time Top-up Purchases
   if (eventName.includes('order_created')) {
     const topupVariantId = process.env.LEMON_VARIANT_ID_TOPUP || '';
     if (topupVariantId && variantId === topupVariantId) {

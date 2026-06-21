@@ -67,12 +67,6 @@ function nextMonthAnchor(now: Date, anchorDay?: number): Date {
   return target;
 }
 
-function addMonths(date: Date, months: number): Date {
-  const result = new Date(date);
-  result.setUTCMonth(result.getUTCMonth() + months);
-  return result;
-}
-
 function convertToDateOrNull(value: any): Date | null {
   if (!value) return null;
   if (value instanceof Date) return value;
@@ -106,8 +100,6 @@ export async function ensureDefaultBillingPlans() {
 
 /**
  * Bootstraps a user billing state during first authenticated signup.
- * For new users, it creates the user profile + free-trial credit bucket (3 credits / 30 days).
- * For existing users, it only backfills missing billing metadata without overwriting prior data.
  */
 export async function bootstrapUserBilling(params: {
   uid: string;
@@ -183,10 +175,6 @@ export async function bootstrapUserBilling(params: {
 
 /**
  * Atomically deducts one credit with idempotency enforcement.
- * Replayed requests with the same idempotency key and same fingerprint return prior result.
- * Throws INSUFFICIENT_CREDITS when no eligible bucket exists, and
- * IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_PAYLOAD for key misuse.
- * applyMutation allows billing and domain writes (e.g., listing creation) in the same transaction.
  */
 export async function checkAndDeductCredit(params: {
   userId: string;
@@ -349,86 +337,8 @@ export async function checkAndDeductCredit(params: {
 }
 
 /**
- * Restores previously reserved credit for failed downstream work (e.g., AI processing failure).
- * Safe to call multiple times; once rolled back, repeated calls no-op.
- * Throws IDEMPOTENCY_NOT_FOUND when no reservation exists for the supplied idempotency key.
- */
-export async function rollbackReservedCredit(params: {
-  userId: string;
-  idempotencyKey: string;
-  requestPayload: Record<string, unknown>;
-  relatedEntity?: { type: 'property' | 'aiJob' | 'subscription' | 'webhook'; id: string };
-  actor: 'system' | 'user' | 'admin' | 'webhook';
-}) {
-  const db = getAdminFirestore();
-  const idempotencyKeyHash = hash(params.idempotencyKey.trim());
-  const idempotencyRef = db.collection('idempotencyKeys').doc(`${params.userId}_${idempotencyKeyHash}`);
-  const accountRef = db.collection('creditAccounts').doc(params.userId);
-  const userRef = db.collection('users').doc(params.userId);
-  const ledgerCollection = db.collection('creditLedger');
-  const nowTs = Timestamp.now();
-
-  await db.runTransaction(async tx => {
-    const idempotencySnap = await tx.get(idempotencyRef);
-    if (!idempotencySnap.exists) {
-      throw new Error('IDEMPOTENCY_NOT_FOUND');
-    }
-    const data = idempotencySnap.data() || {};
-    if (data.status === 'rolled_back') return;
-    const consumedFrom: string[] = Array.isArray(data.consumedFrom) ? data.consumedFrom : [];
-    if (!consumedFrom.length) return;
-
-    let includedDelta = 0;
-    let topupDelta = 0;
-
-    for (const bucketPath of consumedFrom) {
-      const bucketRef = db.doc(bucketPath);
-      const bucketSnap = await tx.get(bucketRef);
-      if (!bucketSnap.exists) continue;
-      const bucket = bucketSnap.data() as CreditBucket;
-      tx.update(bucketRef, { remaining: FieldValue.increment(1) });
-      if (bucket.type === 'TOPUP') topupDelta += 1;
-      else includedDelta += 1;
-
-      const rollbackRef = ledgerCollection.doc();
-      tx.set(rollbackRef, {
-        userId: params.userId,
-        actionType: 'ROLLBACK',
-        direction: 'CREDIT',
-        amount: 1,
-        bucketId: bucketRef.id,
-        idempotencyKeyHash,
-        requestFingerprint: hash(stableStringify(params.requestPayload)),
-        relatedEntity: params.relatedEntity || null,
-        createdAt: nowTs,
-        actor: params.actor,
-      });
-    }
-
-    tx.set(
-      accountRef,
-      {
-        includedAvailable: FieldValue.increment(includedDelta),
-        topupAvailable: FieldValue.increment(topupDelta),
-        updatedAt: nowTs,
-      },
-      { merge: true }
-    );
-    tx.set(
-      userRef,
-      {
-        listingCredits: FieldValue.increment(1),
-      },
-      { merge: true }
-    );
-    tx.set(idempotencyRef, { status: 'rolled_back', rolledBackAt: nowTs }, { merge: true });
-  });
-}
-
-/**
  * Scheduled monthly reset worker.
- * Burns unspent subscription-included credits, grants fresh monthly allowance,
- * and advances the next reset anchor. Top-up buckets are never burned.
+ * Accurate query: active users with nextResetAt <= now.
  */
 export async function refreshMonthlySubscriptionCredits(now = new Date()) {
   const db = getAdminFirestore();
@@ -444,44 +354,34 @@ export async function refreshMonthlySubscriptionCredits(now = new Date()) {
     const userId = userDoc.id;
     const billing = (userDoc.data().billing || {}) as UserBillingState;
     const planId = (billing.planId || 'free') as BillingPlanId;
-    if (planId === 'free') continue;
+    
+    // Fetch plan details to get correct monthly allowance
     const planSnap = await db.collection('billingPlans').doc(planId).get();
     const plan = (planSnap.data() || DEFAULT_PLANS[planId]) as BillingPlan;
     const grantAmount = Number(plan.monthlyIncludedCredits || 0);
-    if (grantAmount <= 0) continue;
 
     const accountRef = db.collection('creditAccounts').doc(userId);
     const bucketsRef = accountRef.collection('buckets');
+
     await db.runTransaction(async tx => {
+      // 1. Burn ALL existing monthly subscription buckets for this user
       const activeMonthlyBuckets = await tx.get(
         bucketsRef.where('type', '==', 'SUBSCRIPTION_MONTHLY').where('remaining', '>', 0)
       );
       let burnAmount = 0;
       activeMonthlyBuckets.docs.forEach(doc => {
-        const remaining = Number(doc.data().remaining || 0);
-        if (remaining <= 0) return;
-        burnAmount += remaining;
+        burnAmount += Number(doc.data().remaining || 0);
         tx.update(doc.ref, { remaining: 0 });
       });
 
-      if (burnAmount > 0) {
-        const burnLedgerRef = db.collection('creditLedger').doc();
-        tx.set(burnLedgerRef, {
-          userId,
-          actionType: 'MONTHLY_BURN',
-          direction: 'BURN',
-          amount: burnAmount,
-          createdAt: Timestamp.fromDate(now),
-          actor: 'system',
-        });
-      }
-
+      // 2. Create fresh monthly bucket
       const periodStart = Timestamp.fromDate(now);
       const periodEnd = Timestamp.fromDate(nextMonthAnchor(now, billing.billingAnchorDay));
       const bucketRef = bucketsRef.doc(`sub-${periodStart.toMillis()}`);
+      
       tx.set(bucketRef, {
         type: 'SUBSCRIPTION_MONTHLY',
-        sourceRef: `subscription:${billing.lemonSubscriptionId || 'internal'}`,
+        sourceRef: `subscription:${billing.lemonSubscriptionId || 'cron'}`,
         granted: grantAmount,
         remaining: grantAmount,
         expiresAt: periodEnd,
@@ -490,38 +390,29 @@ export async function refreshMonthlySubscriptionCredits(now = new Date()) {
         createdAt: periodStart,
       } as CreditBucket);
 
-      const grantLedgerRef = db.collection('creditLedger').doc();
-      tx.set(grantLedgerRef, {
-        userId,
-        actionType: 'MONTHLY_GRANT',
-        direction: 'CREDIT',
-        amount: grantAmount,
-        bucketId: bucketRef.id,
-        createdAt: periodStart,
-        actor: 'system',
+      // 3. Log ledger entries
+      if (burnAmount > 0) {
+        tx.set(db.collection('creditLedger').doc(), {
+          userId, actionType: 'MONTHLY_BURN', direction: 'BURN', amount: burnAmount, createdAt: periodStart, actor: 'system'
+        });
+      }
+      tx.set(db.collection('creditLedger').doc(), {
+        userId, actionType: 'MONTHLY_GRANT', direction: 'CREDIT', amount: grantAmount, bucketId: bucketRef.id, createdAt: periodStart, actor: 'system'
       });
 
-      tx.set(
-        accountRef,
-        {
-          userId,
-          includedAvailable: grantAmount,
-          updatedAt: periodStart,
-        },
-        { merge: true }
-      );
-      tx.set(
-        userDoc.ref,
-        {
-          billing: {
-            ...billing,
-            nextResetAt: periodEnd,
-            schemaVersion: 1,
-          } as UserBillingState,
-          listingCredits: FieldValue.increment(grantAmount - burnAmount),
-        },
-        { merge: true }
-      );
+      // 4. Update Account & User (Atomic sync)
+      const accountSnap = await tx.get(accountRef);
+      const accData = (accountSnap.data() || { topupAvailable: 0 }) as CreditAccount;
+      
+      tx.set(accountRef, { 
+        includedAvailable: grantAmount, 
+        updatedAt: periodStart 
+      }, { merge: true });
+
+      tx.update(userDoc.ref, {
+        'billing.nextResetAt': periodEnd,
+        'listingCredits': (accData.topupAvailable || 0) + grantAmount
+      });
     });
     processed += 1;
   }
@@ -574,6 +465,9 @@ export async function upsertBillingPlan(params: {
   });
 }
 
+/**
+ * Grants Top-up credits. Unaffected by subscription cycles.
+ */
 export async function grantTopupCredits(params: { userId: string; sourceRef: string; amount: number; actor: string }) {
   const db = getAdminFirestore();
   const accountRef = db.collection('creditAccounts').doc(params.userId);
@@ -627,13 +521,6 @@ export function computeWebhookSignature(rawBody: string, secret: string) {
   return crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
 }
 
-export function secureCompareSignature(expectedHex: string, providedHex: string) {
-  const expected = Buffer.from(expectedHex, 'hex');
-  const provided = Buffer.from(providedHex, 'hex');
-  if (!expected.length || expected.length !== provided.length) return false;
-  return crypto.timingSafeEqual(expected, provided);
-}
-
 export async function markWebhookProcessed(params: {
   eventId: string;
   eventName: string;
@@ -654,6 +541,10 @@ export async function markWebhookProcessed(params: {
   return true;
 }
 
+/**
+ * Enhanced lifecycle sync for User Subscriptions.
+ * Performs atomic activation AND immediate first-month credit grant.
+ */
 export async function setUserSubscriptionState(params: {
   userId: string;
   planId: BillingPlanId;
@@ -662,21 +553,74 @@ export async function setUserSubscriptionState(params: {
   lemonSubscriptionId?: string;
   billingAnchorDay?: number;
   nextResetAt?: Date;
+  forceImmediateGrant?: boolean;
 }) {
   const db = getAdminFirestore();
   const userRef = db.collection('users').doc(params.userId);
-  await userRef.set(
-    {
-      billing: {
-        planId: params.planId,
-        subscriptionStatus: params.subscriptionStatus,
-        lemonCustomerId: params.lemonCustomerId || null,
-        lemonSubscriptionId: params.lemonSubscriptionId || null,
-        billingAnchorDay: params.billingAnchorDay || null,
-        nextResetAt: params.nextResetAt ? Timestamp.fromDate(params.nextResetAt) : null,
-        schemaVersion: 1,
-      },
-    },
-    { merge: true }
-  );
+  const accountRef = db.collection('creditAccounts').doc(params.userId);
+  const bucketsRef = accountRef.collection('buckets');
+  const now = new Date();
+  const nowTs = Timestamp.fromDate(now);
+
+  await db.runTransaction(async tx => {
+    const userSnap = await tx.get(userRef);
+    if (!userSnap.exists) return;
+    const userData = userSnap.data() || {};
+    const oldBilling = (userData.billing || {}) as UserBillingState;
+    
+    // Only perform grant if it's a new sub/plan change or explicitly forced
+    const shouldGrant = params.forceImmediateGrant || 
+                        (params.subscriptionStatus === 'active' && 
+                         (oldBilling.subscriptionStatus !== 'active' || oldBilling.planId !== params.planId));
+
+    if (shouldGrant) {
+      const planSnap = await tx.get(db.collection('billingPlans').doc(params.planId));
+      const plan = (planSnap.data() || DEFAULT_PLANS[params.planId]) as BillingPlan;
+      const grantAmount = Number(plan.monthlyIncludedCredits || 0);
+
+      // 1. Burn previous subscription credits
+      const oldMonthlyBuckets = await tx.get(
+        bucketsRef.where('type', '==', 'SUBSCRIPTION_MONTHLY').where('remaining', '>', 0)
+      );
+      oldMonthlyBuckets.docs.forEach(doc => tx.update(doc.ref, { remaining: 0 }));
+
+      // 2. Grant new monthly bucket
+      const bucketRef = bucketsRef.doc(`sub-init-${now.getTime()}`);
+      const periodEnd = params.nextResetAt ? Timestamp.fromDate(params.nextResetAt) : Timestamp.fromDate(nextMonthAnchor(now, params.billingAnchorDay));
+      
+      tx.set(bucketRef, {
+        type: 'SUBSCRIPTION_MONTHLY',
+        sourceRef: `subscription:${params.lemonSubscriptionId || 'init'}`,
+        granted: grantAmount,
+        remaining: grantAmount,
+        expiresAt: periodEnd,
+        createdAt: nowTs,
+      } as CreditBucket);
+
+      // 3. Update Account state
+      const accountSnap = await tx.get(accountRef);
+      const accData = (accountSnap.data() || { topupAvailable: 0 }) as CreditAccount;
+      
+      tx.set(accountRef, { 
+        includedAvailable: grantAmount, 
+        updatedAt: nowTs 
+      }, { merge: true });
+
+      // 4. Final User doc update (Total Credits = Top-ups + New Grant)
+      tx.update(userRef, {
+        listingCredits: (accData.topupAvailable || 0) + grantAmount
+      });
+    }
+
+    // Always update the billing status metadata
+    tx.update(userRef, {
+      'billing.planId': params.planId,
+      'billing.subscriptionStatus': params.subscriptionStatus,
+      'billing.lemonCustomerId': params.lemonCustomerId || oldBilling.lemonCustomerId || null,
+      'billing.lemonSubscriptionId': params.lemonSubscriptionId || oldBilling.lemonSubscriptionId || null,
+      'billing.billingAnchorDay': params.billingAnchorDay || oldBilling.billingAnchorDay || now.getUTCDate(),
+      'billing.nextResetAt': params.nextResetAt ? Timestamp.fromDate(params.nextResetAt) : (oldBilling.nextResetAt || nowTs),
+      'billing.schemaVersion': 1,
+    });
+  });
 }
