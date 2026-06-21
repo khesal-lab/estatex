@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle, Save, Undo2, Headphones, Ticket, RefreshCw } from 'lucide-react';
+import { Loader2, Mic, Square, Trash2, UploadCloud, MapPin, Sparkles, CheckCircle2, ChevronRight, AlertTriangle, Edit3, Globe, Coins, BadgeCheck, Play, Layers, Tags, X, PlusCircle, Save, Undo2, Headphones, Ticket, RefreshCw, Zap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useAnalytics } from '@/firebase/provider';
 import { useDoc } from '@/firebase/firestore/use-doc';
@@ -17,6 +17,7 @@ import { doc } from 'firebase/firestore';
 import { expertPropertyAnalysis, type ExpertAnalysisOutput } from '@/ai/flows/expert-property-analysis';
 import { generateEmbedding } from '@/ai/flows/generate-embedding';
 import { syncPropertyTranslations } from '@/ai/flows/sync-property-translations';
+import { PricingTable } from '@/components/billing/pricing-table';
 import Image from 'next/image';
 import Map, { Marker } from 'react-map-gl';
 import { useR2Upload } from '@/hooks/use-r2-upload';
@@ -456,17 +457,27 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
 
   if (!isEdit && userProfile && (userProfile.listingCredits ?? 0) <= 0) {
     return (
-      <Card className="max-w-xl mx-auto text-center p-12 shadow-2xl border-destructive/20 bg-destructive/5">
-        <div className="bg-destructive/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
-          <Ticket className="h-12 w-12 text-destructive" />
+      <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-500">
+        <Card className="max-w-3xl mx-auto text-center p-12 shadow-2xl border-destructive/20 bg-destructive/5 rounded-[2rem]">
+          <div className="bg-destructive/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Zap className="h-12 w-12 text-destructive fill-current" />
+          </div>
+          <CardTitle className="text-3xl mb-4 font-black">{t('add_property_form.no_credits_title')}</CardTitle>
+          <CardDescription className="text-lg mb-8 leading-relaxed">{t('add_property_form.no_credits_desc')}</CardDescription>
+        </Card>
+        
+        <div className="space-y-8">
+          <div className="text-center">
+            <h3 className="text-2xl font-black text-primary">{t('pricing.page_title')}</h3>
+            <p className="text-muted-foreground">{t('pricing.page_description')}</p>
+          </div>
+          <PricingTable />
         </div>
-        <CardTitle className="text-3xl mb-4 font-black">{t('add_property_form.no_credits_title')}</CardTitle>
-        <CardDescription className="text-lg mb-8 leading-relaxed">{t('add_property_form.no_credits_desc')}</CardDescription>
-        <div className="flex flex-col sm:flex-row gap-4">
-          <Button size="lg" className="flex-1 rounded-2xl font-bold" asChild><Link href="/profile">{t('add_property_form.no_credits_action')}</Link></Button>
-          <Button size="lg" variant="outline" className="flex-1 rounded-2xl" asChild><Link href="/">{t('add_property_form.success_card_back_home')}</Link></Button>
+
+        <div className="flex justify-center pt-8">
+           <Button variant="ghost" asChild><Link href="/">{t('add_property_form.success_card_back_home')}</Link></Button>
         </div>
-      </Card>
+      </div>
     );
   }
 

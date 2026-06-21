@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -9,7 +8,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { MoreVertical, Star, Info, LogIn, Building2, Handshake, Landmark, ShieldAlert, FileText, ShieldCheck } from 'lucide-react';
+import { MoreVertical, Star, Info, LogIn, Building2, Handshake, Landmark, ShieldAlert, FileText, ShieldCheck, WalletCards } from 'lucide-react';
 import Link from 'next/link';
 import { useUser } from '@/firebase/provider';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -27,6 +26,7 @@ export default function Header() {
   const { isAdmin } = useAdmin();
 
   const menuItems = [
+    { href: '/pricing', icon: WalletCards, labelKey: 'header.menu.pricing' },
     { href: '/co-construction', icon: Handshake, labelKey: 'header.menu.co_construction' },
     { href: '/pre-sale', icon: Building2, labelKey: 'header.menu.pre_sale' },
     { href: '/special-projects', icon: Landmark, labelKey: 'header.menu.special_projects' },

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GoogleAuthProvider, signInWithPopup, signOut, RecaptchaVerifier, linkWithPhoneNumber, ConfirmationResult, unlink } from 'firebase/auth';
-import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone, Smartphone, Play, Trash2, X, Headphones, ShieldCheck, AlertCircle, BadgeCheck } from 'lucide-react';
+import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone, Smartphone, Play, Trash2, X, Headphones, ShieldCheck, AlertCircle, BadgeCheck, Zap } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch, increment } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PropertyCard from '@/components/property-card';
@@ -839,8 +839,16 @@ export default function ProfilePage() {
                                 
                                 <div className="flex items-center justify-center gap-4 mt-6">
                                     <div className="text-center px-4 border-e last:border-none">
-                                        <p className="text-xl font-black text-primary">{userProfile.listingCredits ?? 0}</p>
-                                        <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('profile.property_usage_status').split(':')[0]}</p>
+                                        <div className="flex flex-col items-center">
+                                          <p className="text-xl font-black text-primary">{userProfile.listingCredits ?? 0}</p>
+                                          <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('profile.property_usage_status').split(':')[0]}</p>
+                                          <Button variant="link" size="sm" className="h-6 p-0 text-[10px] font-black text-primary underline" asChild>
+                                            <Link href="/pricing" className="flex items-center gap-1">
+                                              <Zap className="h-2 w-2 fill-current" />
+                                              {t('profile.upgrade_credits')}
+                                            </Link>
+                                          </Button>
+                                        </div>
                                     </div>
                                     <div className="text-center px-4 border-e last:border-none">
                                         <p className="text-xl font-black text-primary">{properties?.length || 0}</p>

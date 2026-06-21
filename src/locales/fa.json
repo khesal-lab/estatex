@@ -83,7 +83,8 @@
       "pre_sale": "پیش فروش",
       "special_projects": "پروژه‌های ویژه",
       "offers": "آفرها",
-      "about": "درباره ما"
+      "about": "درباره ما",
+      "pricing": "پلن‌های اشتراک"
     },
     "profile": {
       "login": "ورود / ثبت نام",
@@ -210,7 +211,25 @@
     "back_to_profile": "بازگشت به پروفایل",
     "visits_table_actions": "عملیات",
     "visits_cancel_button": "لغو",
-    "back_to_profile_button": "بازگشت"
+    "back_to_profile_button": "بازگشت",
+    "upgrade_credits": "شارژ اعتبار"
+  },
+  "pricing": {
+    "page_title": "پلن‌های اشتراک",
+    "page_description": "بهترین پلن را برای ثبت آگهی‌های خود و جذب مشتریان بیشتر انتخاب کنید.",
+    "monthly_credits": "{count} اعتبار در ماه",
+    "duration": "مدت زمان: {months} ماه",
+    "buy_now": "انتخاب پلن",
+    "current_plan": "پلن فعلی شما",
+    "included_features": "امکانات پلن:",
+    "feature_ai_analysis": "تحلیل هوشمند AI",
+    "feature_multilingual": "ترجمه به ۷ زبان زنده",
+    "feature_whatsapp": "ثبت آگهی از واتس‌اپ",
+    "feature_map": "نمایش روی نقشه هوشمند",
+    "free_plan_name": "تست رایگان",
+    "starter_plan_name": "پلن استارتر",
+    "pro_plan_name": "پلن حرفه‌ای (Pro)",
+    "loading_plans": "در حال بارگذاری پلن‌ها..."
   },
   "property_detail": {
     "load_error": "خطا در بارگذاری اطلاعات ملک.",
@@ -319,8 +338,8 @@
     "error_speech_unsupported_title": "خطا در ضبط صدا",
     "error_submission_title": "خطا در ثبت",
     "no_credits_title": "اعتبار شما به پایان رسیده است",
-    "no_credits_desc": "برای ثبت آگهی جدید نیاز به اعتبار دارید. می‌توانید با فعال‌سازی کد ووچر در بخش پروفایل، اعتبار خود را افزایش دهید.",
-    "no_credits_action": "دریافت اعتبار",
+    "no_credits_desc": "برای ثبت آگهی جدید نیاز به اعتبار دارید. می‌توانید پلن‌های ما را مشاهده کرده یا با فعال‌سازی کد ووچر اعتبار خود را افزایش دهید.",
+    "no_credits_action": "خرید پلن / افزایش اعتبار",
     "regions": {
       "konut": "مسکونی",
       "is_yeri": "تجاری / اداری",
