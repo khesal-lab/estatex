@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "خانه",
@@ -99,6 +100,10 @@
     "search_button": "جستجو",
     "voice_search_ready": "جستجوی صوتی فعال است",
     "voice_search_processing": "در حال تحلیل صدای شما..."
+  },
+  "stories": {
+    "toast_title": "استوری‌های ماکان ایکس",
+    "toast_description": "به‌زودی امکان مشاهده استوری‌های زنده از املاک برتر فعال خواهد شد."
   },
   "property_card": {
     "negotiable": "قیمت توافقی",

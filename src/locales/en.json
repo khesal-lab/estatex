@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Home",
@@ -98,6 +99,10 @@
     "search_button": "Search",
     "voice_search_ready": "Voice search active",
     "voice_search_processing": "Analyzing your voice..."
+  },
+  "stories": {
+    "toast_title": "MakanX Stories",
+    "toast_description": "The ability to view live stories of top properties will be enabled soon."
   },
   "property_card": {
     "negotiable": "Negotiable Price",

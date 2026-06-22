@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Главная",
@@ -98,6 +99,10 @@
     "search_button": "Поиск",
     "voice_search_ready": "Голосовой поиск активен",
     "voice_search_processing": "Анализ голоса..."
+  },
+  "stories": {
+    "toast_title": "Истории MakanX",
+    "toast_description": "Возможность просмотра живых историй лучших объектов будет активирована в ближайшее время."
   },
   "property_card": {
     "negotiable": "Цена договорная",
@@ -400,7 +405,7 @@
       "whatsapp": "WhatsApp"
     },
     "dashboard": {
-      "title": "Админ-панель",
+      "title": "Панель управления",
       "welcome": "С возвращением",
       "description": "Добро пожаловать в панель администратора MakanX.",
       "instruction": "Используйте боковое меню для навигации.",

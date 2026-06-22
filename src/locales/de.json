@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Startseite",
@@ -98,6 +99,10 @@
     "search_button": "Suchen",
     "voice_search_ready": "Sprachsuche aktiv",
     "voice_search_processing": "Analyse Ihrer Stimme..."
+  },
+  "stories": {
+    "toast_title": "MakanX Stories",
+    "toast_description": "Die Möglichkeit, Live-Stories der Top-Immobilien anzusehen, wird in Kürze aktiviert."
   },
   "property_card": {
     "negotiable": "Preis verhandelbar",
@@ -400,7 +405,7 @@
       "whatsapp": "WhatsApp"
     },
     "dashboard": {
-      "title": "Admin Dashboard",
+      "title": "Admin-Dashboard",
       "welcome": "Willkommen zurück",
       "description": "Willkommen im MakanX Admin-Panel.",
       "instruction": "Nutzen Sie die Sidebar zur Navigation.",
@@ -534,7 +539,7 @@
     "user_text": "Sie erklären sich damit einverstanden, genaue Informationen bereitzustellen und Ihr Konto nicht für illegale Aktivitäten zu nutzen.",
     "listings_title": "Immobilienangebote",
     "listings_text": "Für die Richtigkeit der Angebotsangaben ist der Ersteller verantwortlich. MakanX behält sich das Recht vor, ungültige Angebote zu entfernen.",
-    "ip_title": "Geistiges Eigentum",
+    "ip_title": "Fikri Mülkiyet",
     "ip_text": "Alle Inhalte, Logos und Technologien von MakanX gehören dieser Plattform und dürfen nicht kopiert werden.",
     "liability_title": "Haftungsausschluss",
     "liability_text": "MakanX haftet nicht für endgültige Vereinbarungen zwischen Käufern und Verkäufern oder für die Richtigkeit von Werbeaussagen.",

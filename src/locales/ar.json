@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "الرئيسية",
@@ -98,6 +99,10 @@
     "search_button": "بحث",
     "voice_search_ready": "البحث الصوتی مفعل",
     "voice_search_processing": "جاری تحلیل صوتک..."
+  },
+  "stories": {
+    "toast_title": "قصص ماكان إكس",
+    "toast_description": "سيتم تفعيل ميزة مشاهدة القصص الحية للعقارات المميزة قريباً."
   },
   "property_card": {
     "negotiable": "سعر قابل للتفاوض",
@@ -400,27 +405,27 @@
       "whatsapp": "واتساب"
     },
     "dashboard": {
-      "title": "داشبورد مدیریت",
+      "title": "لوحة التحكم",
       "welcome": "أهلاً بک مجدداً",
       "description": "مرحبًا بک فی لوحة تحکم MakanX.",
       "instruction": "استخدم القائمة الجانبیة للتنقل بین أقسام الإدارة.",
       "go_to_site": "الذهاب للموقع"
     },
     "content": {
-      "title": "مدیریت محتوا",
-      "description": "ویرایش محتوای صفحات استاتیک سایت",
+      "title": "إدارة المحتوى",
+      "description": "تعديل محتوى الصفحات الثابتة",
       "pages": {
-        "about": "درباره ما",
-        "co-construction": "مشاركة فی البناء",
-        "pre-sale": "بيع مسبق",
-        "special-projects": "مشاریع خاصة",
-        "offers": "أفرها"
+        "about": "من نحن",
+        "co-construction": "المشاركة في البناء",
+        "pre-sale": "البيع المسبق",
+        "special-projects": "مشاريع خاصة",
+        "offers": "العروض"
       },
-      "edit_page_title": "ویرایش صفحه {slug}",
-      "edit_page_desc": "محتوای صفحه را به زبان‌های مختلف ویرایش کنید.",
-      "save_changes": "ذخیره تغییرات",
-      "update_success": "صفحه {slug} با موفقیت به‌روزرسانی شد.",
-      "update_error": "خطا در به‌روزرسانی صفحه"
+      "edit_page_title": "تعديل صفحة {slug}",
+      "edit_page_desc": "تعديل المحتوى المترجم لهذه الصفحة.",
+      "save_changes": "حفظ التغييرات",
+      "update_success": "تم تحديث صفحة {slug} بنجاح.",
+      "update_error": "خطأ في تحديث الصفحة"
     },
     "properties": {
       "title": "إدارة العقارات",
@@ -470,31 +475,31 @@
       "create_error": "خطأ فی إنشاء القسیمة."
     },
     "support": {
-      "page_title": "مرکز پشتیبانی",
-      "page_description": "مدیریت تیکت‌ها و پاسخگویی به کاربران",
-      "user_column": "کاربر",
-      "subject_column": "موضوع",
-      "status_column": "وضعیت",
-      "last_updated_column": "آخرین به‌روزرسانی",
-      "actions_column": "عملیات",
-      "view_ticket_button": "مشاهده گفتگو",
-      "no_tickets": "تیکتی یافت نشد.",
-      "status_update_success": "وضعیت تیکت با موفقیت تغییر کرد.",
-      "status_update_error": "خطا در تغییر وضعیت تیکت",
-      "back_to_inbox": "بازگشت به لیست",
-      "chat_title": "گفتگو با {user}",
-      "resolve_ticket_button": "بستن تیکت",
-      "reopen_ticket_button": "بازگشایی مجدد"
+      "page_title": "مركز الدعم",
+      "page_description": "إدارة التذاكر والرد على المستخدمين",
+      "user_column": "المستخدم",
+      "subject_column": "الموضوع",
+      "status_column": "الحالة",
+      "last_updated_column": "آخر تحديث",
+      "actions_column": "الإجراءات",
+      "view_ticket_button": "مشاهدة الدردشة",
+      "no_tickets": "لم يتم العثور على تذاكر.",
+      "status_update_success": "تم تغيير حالة التذكرة بنجاح.",
+      "status_update_error": "خطأ في تغيير حالة التذكرة",
+      "back_to_inbox": "العودة للقائمة",
+      "chat_title": "دردشة مع {user}",
+      "resolve_ticket_button": "إغلاق التذكرة",
+      "reopen_ticket_button": "إعادة فتح"
     },
     "visits": {
-      "page_title": "درخواست‌های بازدید",
-      "page_description": "مدیریت و هماهنگی بازدیدهای حضوری از املاک",
-      "property_column": "ملک",
-      "requester_column": "درخواست‌دهنده",
-      "date_column": "تاریخ ثبت",
-      "status_column": "وضعیت",
-      "actions_column": "عملیات",
-      "no_visits": "هیچ درخواستی ثبت نشده است."
+      "page_title": "طلبات الزيارة",
+      "page_description": "إدارة وتنسيق الزيارات الميدانية للعقارات",
+      "property_column": "العقار",
+      "requester_column": "صاحب الطلب",
+      "date_column": "تاريخ الطلب",
+      "status_column": "الحالة",
+      "actions_column": "الإجراءات",
+      "no_visits": "لم يتم تسجيل أي طلبات."
     },
     "whatsapp": {
       "title": "إعدادات استقبال الإعلانات عبر واتساب",

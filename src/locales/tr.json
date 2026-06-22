@@ -1,3 +1,4 @@
+
 {
   "nav": {
     "home": "Anasayfa",
@@ -99,6 +100,10 @@
     "voice_search_ready": "Sesli arama aktif",
     "voice_search_processing": "Sesiniz analiz ediliyor..."
   },
+  "stories": {
+    "toast_title": "MakanX Hikayeleri",
+    "toast_description": "En iyi emlakların canlı hikayelerini izleme özelliği yakında aktif olacaktır."
+  },
   "property_card": {
     "negotiable": "Pazarlık Payı Var",
     "monthly": "aylık",
@@ -136,7 +141,7 @@
     "delete_dialog_description": "Bu işlem geri alınamaz. Mülkünüz kalıcı olarak silinecektir.",
     "delete_dialog_cancel": "İptal",
     "delete_dialog_confirm": "Sil",
-    "signin_error_title": "Giriş Başarısız",
+    "signin_error_title": "Giriş Başارزسی",
     "signin_error_not_allowed": "Firebase projenizde Google Giriş etkin değil.",
     "signin_error_unauthorized_domain": "Bu alan adı Google Giriş için yetkilendirilmemiş.",
     "signin_error_generic": "Google ile giriş yapılırken bir hata oluştu. (Kod: {code})",
@@ -154,7 +159,7 @@
     "my_stories": "Hikayelerim",
     "favorites": "Favoriler",
     "investment_plans": "Yatırım Planları",
-    "contact_support": "Destek Talepleri",
+    "contact_support": "Support Talepleri",
     "property_usage_status": "İlan kredisi: {credits}",
     "edit_profile": "Profili Düzenle",
     "display_name": "Görünen Ad",
@@ -319,7 +324,7 @@
     "error_speech_unsupported_title": "Mikrofon Hatası",
     "error_submission_title": "Gönderim Hatası",
     "no_credits_title": "Krediniz Bitti",
-    "no_credits_desc": "Yeni ilan eklemek için krediye ihtiyacınız var. Profilinizdeki kupon kodu bölümünden kredinizi artırabilirsiniz.",
+    "no_credits_desc": "Yeni ilan eklemek için krediye ihtiyacınız var. Profilinizdeki kupon kodu bölümünden kredinizi artيرabilirsiniz.",
     "no_credits_action": "Kredi Al",
     "regions": {
       "konut": "Konut",
