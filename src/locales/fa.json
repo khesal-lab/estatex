@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "خانه",
@@ -225,6 +224,7 @@
     "monthly_credits": "{count} اعتبار در ماه",
     "duration": "مدت زمان: {months} ماه",
     "buy_now": "انتخاب پلن",
+    "free_price": "رایگان",
     "current_plan": "پلن فعلی شما",
     "included_features": "امکانات پلن:",
     "feature_ai_analysis": "تحلیل هوشمند AI",

@@ -54,6 +54,7 @@ export function PricingTable() {
       {plans.map((plan) => {
         const isPro = plan.id === 'pro';
         const isCurrent = (user as any)?.billing?.planId === plan.id;
+        const isFree = plan.priceCents === 0;
         
         return (
           <Card key={plan.id} className={cn(
@@ -77,7 +78,7 @@ export function PricingTable() {
             <CardContent className="flex-1 flex flex-col items-center space-y-6">
               <div className="text-center">
                 <span className="text-5xl font-black tracking-tighter">
-                  {formatPrice(plan.priceCents / 100, 'usd')}
+                  {isFree ? t('pricing.free_price') : formatPrice(plan.priceCents / 100, 'usd')}
                 </span>
                 {plan.durationMonths > 0 && (
                   <p className="text-xs text-muted-foreground mt-2 font-bold uppercase opacity-70">

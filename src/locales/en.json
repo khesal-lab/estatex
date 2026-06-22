@@ -97,6 +97,7 @@
     "monthly_credits": "{count} credits per month",
     "duration": "Duration: {months} months",
     "buy_now": "Select Plan",
+    "free_price": "Free",
     "current_plan": "Your Current Plan",
     "included_features": "Plan Features:",
     "feature_ai_analysis": "Smart AI Analysis",
