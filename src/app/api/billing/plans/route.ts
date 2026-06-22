@@ -6,10 +6,8 @@ export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest) {
   try {
-    // 1. Verify if the user is an admin
-    await requireAdmin(request);
-    
-    // 2. Fetch plans from Firestore
+    // PUBLIC ACCESS: Allow everyone to see the plans for the pricing page
+    // 1. Fetch plans from Firestore (this also initializes defaults if empty)
     const plans = await listBillingPlans();
     
     return NextResponse.json({ ok: true, plans });
@@ -24,16 +22,18 @@ export async function GET(request: NextRequest) {
       }, { status: 500 });
     }
 
-    const status = error?.message === 'UNAUTHORIZED' ? 401 : error?.message === 'FORBIDDEN' ? 403 : 500;
-    return NextResponse.json({ error: error?.message || 'Cannot list plans.' }, { status });
+    return NextResponse.json({ error: error?.message || 'Cannot list plans.' }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    // ADMIN ONLY: Only admins can create or update plans
     const user = await requireAdmin(request);
     const body = await request.json();
-    const planId = String(body?.planId || '').trim();
+    
+    // Support both 'planId' and 'id' for robustness between different client versions
+    const planId = String(body?.planId || body?.id || '').trim();
     if (!planId) return NextResponse.json({ error: 'planId is required.' }, { status: 400 });
 
     await upsertBillingPlan({

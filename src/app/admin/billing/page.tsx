@@ -60,13 +60,20 @@ export default function AdminBillingPlansPage() {
     try {
       const idToken = await auth.currentUser?.getIdToken();
       if (!idToken) throw new Error('Unauthorized');
+      
+      // Ensure we explicitly send planId which the API expects
+      const payload = {
+        ...plan,
+        planId: plan.id
+      };
+
       const response = await fetch('/api/billing/plans', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: 'Bearer ' + idToken,
         },
-        body: JSON.stringify(plan),
+        body: JSON.stringify(payload),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.error || 'Failed to save plan');
