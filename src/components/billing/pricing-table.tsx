@@ -53,10 +53,9 @@ export function PricingTable() {
       return;
     }
 
-    // Redirect to Lemon Squeezy Hosted Checkout
-    // We assume the store URL based on the product. 
-    // Format: https://makanx.lemonsqueezy.com/buy/{variantId}?checkout[custom][user_id]={uid}
-    const checkoutUrl = `https://makanx.lemonsqueezy.com/buy/${plan.lemonVariantId}?checkout[custom][user_id]=${user.uid}&checkout[email]=${user.email}`;
+    // Redirect to Lemon Squeezy Custom Checkout Domain
+    // Format: https://checkout.makanx.com/checkout/buy/{variantId}?checkout[custom][user_id]={uid}
+    const checkoutUrl = `https://checkout.makanx.com/checkout/buy/${plan.lemonVariantId}?checkout[custom][user_id]=${user.uid}&checkout[email]=${user.email}`;
     
     toast({ title: 'Redirecting to checkout...' });
     window.location.href = checkoutUrl;
