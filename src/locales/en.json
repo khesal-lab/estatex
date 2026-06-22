@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Home",
@@ -84,12 +83,30 @@
       "pre_sale": "Pre-Sale",
       "special_projects": "Special Projects",
       "offers": "Offers",
-      "about": "About Us"
+      "about": "About Us",
+      "pricing": "Subscription Plans"
     },
     "profile": {
       "login": "Login / Sign Up",
       "login_prompt": "Login to access features"
     }
+  },
+  "pricing": {
+    "page_title": "Subscription Plans",
+    "page_description": "Choose the best plan to post your listings and attract more clients.",
+    "monthly_credits": "{count} credits per month",
+    "duration": "Duration: {months} months",
+    "buy_now": "Select Plan",
+    "current_plan": "Your Current Plan",
+    "included_features": "Plan Features:",
+    "feature_ai_analysis": "Smart AI Analysis",
+    "feature_multilingual": "Translation to 7 languages",
+    "feature_whatsapp": "WhatsApp Listing Intake",
+    "feature_map": "Smart Map Display",
+    "free_plan_name": "Free Trial",
+    "starter_plan_name": "Starter Plan",
+    "pro_plan_name": "Pro Plan",
+    "loading_plans": "Loading plans..."
   },
   "home": {
     "search_placeholder": "e.g., House with yard near downtown",
@@ -215,7 +232,8 @@
     "back_to_profile": "Back to Profile",
     "visits_table_actions": "Actions",
     "visits_cancel_button": "Cancel",
-    "back_to_profile_button": "Back"
+    "back_to_profile_button": "Back",
+    "upgrade_credits": "Upgrade Credits"
   },
   "property_detail": {
     "load_error": "Error loading property data.",

@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Startseite",
@@ -84,12 +83,30 @@
       "pre_sale": "Vorverkauf",
       "special_projects": "Spezialprojekte",
       "offers": "Angebote",
-      "about": "Über uns"
+      "about": "Über uns",
+      "pricing": "Abonnementpläne"
     },
     "profile": {
       "login": "Anmelden / Registrieren",
       "login_prompt": "Anmelden für alle Funktionen"
     }
+  },
+  "pricing": {
+    "page_title": "Abonnement-Pläne",
+    "page_description": "Wählen Sie den besten Plan für Ihre Anzeigen und gewinnen Sie mehr Kunden.",
+    "monthly_credits": "{count} Credits pro Monat",
+    "duration": "Dauer: {months} Monate",
+    "buy_now": "Plan auswählen",
+    "current_plan": "Ihr aktueller Plan",
+    "included_features": "Plan-Funktionen:",
+    "feature_ai_analysis": "Intelligente KI-Analyse",
+    "feature_multilingual": "Übersetzung in 7 Sprachen",
+    "feature_whatsapp": "WhatsApp-Immobilienaufnahme",
+    "feature_map": "Intelligente Kartenanzeige",
+    "free_plan_name": "Kostenlose Testversion",
+    "starter_plan_name": "Starter-Plan",
+    "pro_plan_name": "Pro-Plan",
+    "loading_plans": "Pläne werden geladen..."
   },
   "home": {
     "search_placeholder": "z.B. Haus mit Garten in Stadtnähe",
@@ -102,7 +119,7 @@
   },
   "stories": {
     "toast_title": "MakanX Stories",
-    "toast_description": "Die Möglichkeit, Live-Stories der Top-Immobilien anzusehen, wird in Kürze aktiviert."
+    "toast_description": "Die Möglichkeit, Live-Stories der Top-Immobilien anzusehen, wird in Kürزه aktiviert."
   },
   "property_card": {
     "negotiable": "Preis verhandelbar",
@@ -215,7 +232,8 @@
     "back_to_profile": "Zurück zum Profil",
     "visits_table_actions": "Aktionen",
     "visits_cancel_button": "Abbrechen",
-    "back_to_profile_button": "Zurück"
+    "back_to_profile_button": "Zurück",
+    "upgrade_credits": "Guthaben aufladen"
   },
   "property_detail": {
     "load_error": "Fehler beim Laden der Immobiliendaten.",
@@ -432,7 +450,7 @@
       "description": "Prüfen, bearbeiten oder löschen Sie Inserate.",
       "table_title": "Titel",
       "table_price": "Preis",
-      "table_actions": "Aktionen",
+      "table_actions": "İşlemler",
       "status_updated": "Status aktualisiert.",
       "status_error": "Fehler beim Aktualisieren des Status.",
       "delete_success": "Immobilie gelöscht.",
@@ -541,7 +559,7 @@
     "listings_text": "Für die Richtigkeit der Angebotsangaben ist der Ersteller verantwortlich. MakanX behält sich das Recht vor, ungültige Angebote zu entfernen.",
     "ip_title": "Fikri Mülkiyet",
     "ip_text": "Alle Inhalte, Logos und Technologien von MakanX gehören dieser Plattform und dürfen nicht kopiert werden.",
-    "liability_title": "Haftungsausschluss",
+    "liability_title": "Sorumluluk Reddi",
     "liability_text": "MakanX haftet nicht für endgültige Vereinbarungen zwischen Käufern und Verkäufern oder für die Richtigkeit von Werbeaussagen.",
     "changes_title": "Änderungen der Bedingungen",
     "changes_text": "Wir können diese Bedingungen jederzeit ändern. Die fortgesetzte Nutzung gilt als Annahme der neuen Bedingungen."

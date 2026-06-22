@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Головна",
@@ -84,12 +83,30 @@
       "pre_sale": "Предпродаж",
       "special_projects": "Спецпроекти",
       "offers": "Пропозиції",
-      "about": "Про нас"
+      "about": "Про нас",
+      "pricing": "Тарифні плани"
     },
     "profile": {
       "login": "Увійти / Реєстрація",
       "login_prompt": "Увійдіть для доступу до всіх функцій"
     }
+  },
+  "pricing": {
+    "page_title": "Тарифні плани",
+    "page_description": "Виберіть найкращий план для розміщення ваших оголошень та залучення більшої кількості клієнтів.",
+    "monthly_credits": "{count} кредитів на місяць",
+    "duration": "Тривалість: {months} місяці(в)",
+    "buy_now": "Обрати план",
+    "current_plan": "Ваш поточний план",
+    "included_features": "Особливості плану:",
+    "feature_ai_analysis": "Розумний ШІ-аналіз",
+    "feature_multilingual": "Переклад на 7 мов",
+    "feature_whatsapp": "Подача оголошень через WhatsApp",
+    "feature_map": "Відображення на розумній карті",
+    "free_plan_name": "Безкоштовна пробна версія",
+    "starter_plan_name": "Стартовий план",
+    "pro_plan_name": "Професійний план (Pro)",
+    "loading_plans": "Завантаження планів..."
   },
   "home": {
     "search_placeholder": "напр., будинок з садом біля центру",
@@ -215,7 +232,8 @@
     "back_to_profile": "У профіль",
     "visits_table_actions": "Дії",
     "visits_cancel_button": "Скасувати",
-    "back_to_profile_button": "Назад"
+    "back_to_profile_button": "Назад",
+    "upgrade_credits": "Поповнити баланс"
   },
   "property_detail": {
     "load_error": "Помилка завантаження даних.",
@@ -355,7 +373,7 @@
       "kat_irtifaki": "Сервітут (Kat İrtifakı)",
       "arsa_tapulu": "Частка в землі",
       "hisseli_tapu": "Спільний документ",
-      "mustakil_tapu": "Незалежний документ"
+      "mustakil_tapu": "Независимый документ"
     },
     "sub_type_options": {
       "daire": "Квартира",
@@ -503,7 +521,7 @@
     },
     "whatsapp": {
       "title": "Налаштування прийому оголошень через WhatsApp",
-      "description": "Налаштуйте спеціальний номер WhatsApp для прийому оголошень, щоб підтверджені користувачі могли надсилати оголошення зі своего зареєстрованого номера.",
+      "description": "Налаштуйте спеціальний номер WhatsApp для прийому оголошень, щоб підтверждені користувачі могли надсилати оголошення зі своего зареєстрованого номера.",
       "manager_phone_label": "Номер WhatsApp для прийому оголошень",
       "manager_phone_hint": "Введіть номер із кодом країни (наприклад, +90...).",
       "enabled_label": "Увімкнути прийом оголошень через WhatsApp",

@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "Anasayfa",
@@ -84,12 +83,30 @@
       "pre_sale": "Ön Satış",
       "special_projects": "Özel Projeler",
       "offers": "Teklifler",
-      "about": "Hakkımızda"
+      "about": "Hakkımızda",
+      "pricing": "Abonelik Planları"
     },
     "profile": {
       "login": "Giriş / Kayıt Ol",
       "login_prompt": "Özelliklere erişmek için giriş yapın"
     }
+  },
+  "pricing": {
+    "page_title": "Abonelik Planları",
+    "page_description": "İlanlarınızı yayınlamak ve daha fazla müşteri çekmek için en iyi planı seçin.",
+    "monthly_credits": "Ayda {count} kredi",
+    "duration": "Süre: {months} Ay",
+    "buy_now": "Planı Seç",
+    "current_plan": "Mevcut Planınız",
+    "included_features": "Plan Özellikleri:",
+    "feature_ai_analysis": "Akıllı AI Analizi",
+    "feature_multilingual": "7 dile çeviri",
+    "feature_whatsapp": "WhatsApp İlan Girişi",
+    "feature_map": "Akıllı Harita Gösterimi",
+    "free_plan_name": "Ücretsiz Deneme",
+    "starter_plan_name": "Başlangıç Planı",
+    "pro_plan_name": "Profesyonel Plan (Pro)",
+    "loading_plans": "Planlar yükleniyor..."
   },
   "home": {
     "search_placeholder": "Örn: şehir merkezine yakın bahçeli ev",
@@ -215,7 +232,8 @@
     "back_to_profile": "Profile Dön",
     "visits_table_actions": "Eylemler",
     "visits_cancel_button": "İptal Et",
-    "back_to_profile_button": "Geri"
+    "back_to_profile_button": "Geri",
+    "upgrade_credits": "Krediyi Yükselt"
   },
   "property_detail": {
     "load_error": "Mülk bilgileri yüklenirken hata oluştu.",
@@ -539,8 +557,8 @@
     "user_text": "Doğru bilgi vermeyi ve hesabınızı yasa dışı faaliyetler için kullanmamayı kabul edersiniz.",
     "listings_title": "Mülk İlanları",
     "listings_text": "İlan bilgilerinin doğruluğu ilanı verenin sorumluluğundadır. MakanX geçersiz ilanları kaldırma hakkını saklı tutar.",
-    "ip_title": "Fikri Mülkiyet",
-    "ip_text": "MakanX'in tüm içeriği, logoları ve teknolojileri bu platforma aittir ve kopyalanamaz.",
+    "ip_title": "Intellectual Property",
+    "ip_text": "All content, logos, and technologies of MakanX belong to this platform and may not be copied.",
     "liability_title": "Sorumluluk Reddi",
     "liability_text": "MakanX, alıcılar ve satıcılar arasındaki nihai anlaşmalardan veya reklam verenlerin iddialarının doğruluğundan sorumlu değildir.",
     "changes_title": "Şartlardaki Değişiklikler",

@@ -1,4 +1,3 @@
-
 {
   "nav": {
     "home": "الرئيسية",
@@ -84,12 +83,30 @@
       "pre_sale": "بيع مسبق",
       "special_projects": "مشاريع خاصة",
       "offers": "عروض",
-      "about": "معلومات عنا"
+      "about": "معلومات عنا",
+      "pricing": "خطط الاشتراك"
     },
     "profile": {
       "login": "تسجيل الدخول / اشتراك",
       "login_prompt": "سجل الدخول للوصول إلى الميزات"
     }
+  },
+  "pricing": {
+    "page_title": "خطط الاشتراك",
+    "page_description": "اختر الخطة الأفضل لنشر إعلاناتك وجذب المزيد من العملاء.",
+    "monthly_credits": "{count} رصيد في الشهر",
+    "duration": "المدة: {months} أشهر",
+    "buy_now": "اختيار الخطة",
+    "current_plan": "خطتك الحالية",
+    "included_features": "ميزات الخطة:",
+    "feature_ai_analysis": "تحليل ذكي AI",
+    "feature_multilingual": "الترجمة إلى 7 لغات",
+    "feature_whatsapp": "تسجيل العقارات عبر واتس آب",
+    "feature_map": "عرض الخريطة الذكية",
+    "free_plan_name": "تجربة مجانية",
+    "starter_plan_name": "الخطة المبتدئة",
+    "pro_plan_name": "الخطة الاحترافية (Pro)",
+    "loading_plans": "جاري تحميل الخطط..."
   },
   "home": {
     "search_placeholder": "مثال: منزل بحديقة بالقرب من وسط المدينة",
@@ -214,8 +231,9 @@
     "visits_table_status": "الحالة",
     "back_to_profile": "العودة إلى الملف الشخصي",
     "visits_table_actions": "الإجراءات",
-    "visits_cancel_button": "إلغاء",
-    "back_to_profile_button": "رجوع"
+    "visits_cancel_button": "لغو",
+    "back_to_profile_button": "رجوع",
+    "upgrade_credits": "ارتقاء بالرصيد"
   },
   "property_detail": {
     "load_error": "خطأ في تحميل بیانات العقار.",
