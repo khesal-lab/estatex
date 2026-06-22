@@ -5,14 +5,17 @@ import { useLanguage } from '@/context/language-context';
 import { useUser } from '@/firebase/provider';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, Check, Sparkles, Languages, MessageCircle, Map as MapIcon, ShieldCheck } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Loader2, Check, Sparkles, Languages, MessageCircle, Map as MapIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 import type { BillingPlan } from '@/lib/billing/types';
 
 export function PricingTable() {
   const { t, language, formatPrice } = useLanguage();
   const { user } = useUser();
+  const router = useRouter();
+  const { toast } = useToast();
   const [plans, setPlans] = useState<(BillingPlan & { id: string })[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -32,6 +35,32 @@ export function PricingTable() {
     };
     fetchPlans();
   }, []);
+
+  const handlePurchase = (plan: BillingPlan & { id: string }) => {
+    if (!user) {
+      toast({ title: t('profile.login_card_title'), description: t('header.profile.login_prompt') });
+      router.push('/profile');
+      return;
+    }
+
+    if (plan.priceCents === 0) {
+      toast({ title: t('pricing.current_plan') });
+      return;
+    }
+
+    if (!plan.lemonVariantId) {
+      toast({ variant: 'destructive', title: 'Payment Configuration Error', description: 'This plan is not linked to a payment gateway yet.' });
+      return;
+    }
+
+    // Redirect to Lemon Squeezy Hosted Checkout
+    // We assume the store URL based on the product. 
+    // Format: https://makanx.lemonsqueezy.com/buy/{variantId}?checkout[custom][user_id]={uid}
+    const checkoutUrl = `https://makanx.lemonsqueezy.com/buy/${plan.lemonVariantId}?checkout[custom][user_id]=${user.uid}&checkout[email]=${user.email}`;
+    
+    toast({ title: 'Redirecting to checkout...' });
+    window.location.href = checkoutUrl;
+  };
 
   if (isLoading) {
     return (
@@ -104,13 +133,14 @@ export function PricingTable() {
 
             <CardFooter className="pt-6">
               <Button 
+                onClick={() => handlePurchase(plan)}
                 className={cn(
                   "w-full h-12 rounded-xl font-black text-base transition-all active:scale-95",
                   isPro ? "bg-primary shadow-lg shadow-primary/20" : "bg-card border-2 border-primary/20 text-primary hover:bg-primary hover:text-white"
                 )}
-                disabled={isCurrent}
+                disabled={isCurrent && !isFree}
               >
-                {isCurrent ? t('pricing.current_plan') : t('pricing.buy_now')}
+                {isCurrent && !isFree ? t('pricing.current_plan') : t('pricing.buy_now')}
               </Button>
             </CardFooter>
           </Card>

@@ -79,8 +79,16 @@ function isIncludedBucket(type: CreditBucket['type']) {
   return type === 'FREE_TRIAL' || type === 'SUBSCRIPTION_MONTHLY';
 }
 
+/**
+ * Ensures basic plans exist in DB only if the collection is empty.
+ * This prevents overwriting manual updates like variantIds.
+ */
 export async function ensureDefaultBillingPlans() {
   const db = getAdminFirestore();
+  const snap = await db.collection('billingPlans').limit(1).get();
+  
+  if (!snap.empty) return; // Already initialized, don't touch it.
+
   const now = Timestamp.now();
   const batch = db.batch();
   (Object.keys(DEFAULT_PLANS) as BillingPlanId[]).forEach(planId => {
@@ -422,7 +430,7 @@ export async function refreshMonthlySubscriptionCredits(now = new Date()) {
 
 export async function listBillingPlans() {
   const db = getAdminFirestore();
-  await ensureDefaultBillingPlans();
+  await ensureDefaultBillingPlans(); // Only runs if empty
   const snap = await db.collection('billingPlans').orderBy('priceCents', 'asc').get();
   return snap.docs.map(doc => ({ id: doc.id, ...(doc.data() as BillingPlan) }));
 }
