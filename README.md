@@ -18,10 +18,10 @@ Ensure the following variables are set for the billing system to function correc
 ## Lemon Squeezy Webhook Setup
 
 1. Go to **Settings > Webhooks** in your Lemon Squeezy dashboard.
-2. Click **Add Webhook**.
-3. **URL**: `https://your-domain.com/api/webhooks/lemon-squeezy`
-4. **Secret**: Use the value set in `LEMON_SQUEEZY_WEBHOOK_SECRET`.
-5. **Events to subscribe**:
+2. Click **Add Webhook** or **Edit**.
+3. **Callback URL**: `https://makanx.com/api/webhooks/lemon-squeezy`
+4. **Signing Secret**: Use the exact value set in your `LEMON_SQUEEZY_WEBHOOK_SECRET` environment variable.
+5. **What updates should we send?** (Select these events):
    - `order_created`
    - `subscription_created`
    - `subscription_updated`
