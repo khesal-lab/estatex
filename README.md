@@ -1,16 +1,39 @@
-# Firebase Studio
+# MakanX - Smart Real Estate Platform
 
-This is a NextJS starter in Firebase Studio.
+This is a NextJS application built with Firebase, Genkit (AI), and Lemon Squeezy for billing.
 
-To get started, take a look at src/app/page.tsx.
+## Environment Variables Configuration
 
-## WhatsApp listing intake environment variables
+Ensure the following variables are set for the billing system to function correctly:
 
-For WhatsApp-based listing submission, configure these server variables:
+- `FIREBASE_SERVICE_ACCOUNT_KEY`: (JSON string) For admin firestore access.
+- `LEMON_SQUEEZY_WEBHOOK_SECRET`: The "Signing Secret" defined in your Lemon Squeezy dashboard.
+- `LEMON_VARIANT_ID_STARTER`: The Variant ID for the Starter plan.
+- `LEMON_VARIANT_ID_PRO`: The Variant ID for the Pro plan.
+- `LEMON_VARIANT_ID_TOPUP`: The Variant ID for one-time credit purchases.
+- `TOPUP_CREDITS_PER_ORDER`: Number of credits granted per top-up unit (default: 10).
+- `NEXT_PUBLIC_R2_PUBLIC_URL`: Public URL for image storage.
+- `GEMINI_API_KEY`: API key for AI analysis and translations.
 
-- `WHATSAPP_WEBHOOK_VERIFY_TOKEN`
-- `WHATSAPP_ACCESS_TOKEN`
-- `WHATSAPP_PHONE_NUMBER_ID`
-- `WHATSAPP_GRAPH_API_VERSION` (optional, default: `v21.0`)
-- `WHATSAPP_GRAPH_BASE_URL` (optional, default: `https://graph.facebook.com`)
-- `FIREBASE_SERVICE_ACCOUNT_KEY` (JSON string for server-side Firestore admin access)
+## Lemon Squeezy Webhook Setup
+
+1. Go to **Settings > Webhooks** in your Lemon Squeezy dashboard.
+2. Click **Add Webhook**.
+3. **URL**: `https://your-domain.com/api/webhooks/lemon-squeezy`
+4. **Secret**: Use the value set in `LEMON_SQUEEZY_WEBHOOK_SECRET`.
+5. **Events to subscribe**:
+   - `order_created`
+   - `subscription_created`
+   - `subscription_updated`
+   - `subscription_cancelled`
+   - `subscription_expired`
+   - `subscription_resumed`
+
+## Development
+
+```bash
+npm run dev
+```
+
+## AI Features
+The app uses Google Gemini 2.5 Flash for expert property analysis and multilingual translation across 7 languages.
