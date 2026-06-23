@@ -907,7 +907,7 @@ export default function ProfilePage() {
                                         </div>
                                     </div>
                                     <div className="text-center px-4 border-e last:border-none">
-                                        <p className="text-xl font-black text-primary">{daysRemaining ?? '-'}</p>
+                                        <p className="text-xl font-black text-primary">{daysRemaining ?? 0}</p>
                                         <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('profile.subscription_days_remaining')}</p>
                                     </div>
                                     <div className="text-center px-4 border-e last:border-none">
