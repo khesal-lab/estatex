@@ -53,9 +53,9 @@ export function PricingTable() {
       return;
     }
 
-    // Redirect to Lemon Squeezy Custom Checkout Domain
-    // Format: https://checkout.makanx.com/checkout/buy/{variantId}?checkout[custom][user_id]={uid}
-    const checkoutUrl = `https://checkout.makanx.com/checkout/buy/${plan.lemonVariantId}?checkout[custom][user_id]=${user.uid}&checkout[email]=${user.email}`;
+    // Correct structure for custom domain: https://[domain]/buy/[variantId]
+    // We removed the redundant /checkout from the path
+    const checkoutUrl = `https://checkout.makanx.com/buy/${plan.lemonVariantId}?checkout[custom][user_id]=${user.uid}&checkout[email]=${user.email}`;
     
     toast({ title: 'Redirecting to checkout...' });
     window.location.href = checkoutUrl;
