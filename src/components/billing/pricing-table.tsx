@@ -53,8 +53,10 @@ export function PricingTable() {
       return;
     }
 
-    // Correct structure for custom domain: https://[domain]/buy/[variantId]
-    // We removed the redundant /checkout from the path
+    /**
+     * FIXED: Structure for custom domain in Lemon Squeezy is: https://[domain]/buy/[variantId]
+     * The previous redundant '/checkout' path was removed to prevent 404 errors.
+     */
     const checkoutUrl = `https://checkout.makanx.com/buy/${plan.lemonVariantId}?checkout[custom][user_id]=${user.uid}&checkout[email]=${user.email}`;
     
     toast({ title: 'Redirecting to checkout...' });
