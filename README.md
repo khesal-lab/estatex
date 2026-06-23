@@ -21,13 +21,13 @@ Ensure the following variables are set for the billing system to function correc
 2. Click **Add Webhook** or **Edit**.
 3. **Callback URL**: `https://makanx.com/api/webhooks/lemon-squeezy`
 4. **Signing Secret**: Use the exact value set in your `LEMON_SQUEEZY_WEBHOOK_SECRET` environment variable.
-5. **What updates should we send?** (Select these events):
-   - `order_created`
-   - `subscription_created`
-   - `subscription_updated`
-   - `subscription_cancelled`
-   - `subscription_expired`
-   - `subscription_resumed`
+5. **What updates should we send?** (Select these EXACT events):
+   - [x] `order_created`
+   - [x] `subscription_created`
+   - [x] `subscription_updated`
+   - [x] `subscription_cancelled`
+   - [x] `subscription_resumed`
+   - [x] `subscription_expired`
 
 ## Development
 
