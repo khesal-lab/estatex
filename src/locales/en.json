@@ -107,7 +107,9 @@
     "free_plan_name": "Free Trial",
     "starter_plan_name": "Starter Plan",
     "pro_plan_name": "Pro Plan",
-    "loading_plans": "Loading plans..."
+    "loading_plans": "Loading plans...",
+    "opening_checkout_overlay": "Opening secure checkout...",
+    "redirecting_checkout": "Redirecting to checkout..."
   },
   "home": {
     "search_placeholder": "e.g., House with yard near downtown",
@@ -234,7 +236,16 @@
     "visits_table_actions": "Actions",
     "visits_cancel_button": "Cancel",
     "back_to_profile_button": "Back",
-    "upgrade_credits": "Upgrade Credits"
+    "upgrade_credits": "Upgrade Credits",
+    "credits_count_label": "Credits",
+    "subscription_days_remaining": "Days Remaining",
+    "subscription_cancel_button": "Cancel Subscription",
+    "subscription_cancel_dialog_title": "Cancel subscription?",
+    "subscription_cancel_dialog_desc": "Your subscription will remain active until the end of the current paid period.",
+    "subscription_cancel_confirm": "Cancel at period end",
+    "subscription_cancel_success_title": "Subscription canceled",
+    "subscription_cancel_success_desc": "Your plan stays active until the current period ends.",
+    "subscription_cancel_error_title": "Failed to cancel subscription"
   },
   "property_detail": {
     "load_error": "Error loading property data.",

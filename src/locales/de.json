@@ -106,7 +106,9 @@
     "free_plan_name": "Kostenlose Testversion",
     "starter_plan_name": "Starter-Plan",
     "pro_plan_name": "Pro-Plan",
-    "loading_plans": "Pläne werden geladen..."
+    "loading_plans": "Pläne werden geladen...",
+    "opening_checkout_overlay": "Sicherer Checkout wird geöffnet...",
+    "redirecting_checkout": "Weiterleitung zum Checkout..."
   },
   "home": {
     "search_placeholder": "z.B. Haus mit Garten in Stadtnähe",
@@ -233,7 +235,16 @@
     "visits_table_actions": "Aktionen",
     "visits_cancel_button": "Abbrechen",
     "back_to_profile_button": "Zurück",
-    "upgrade_credits": "Guthaben aufladen"
+    "upgrade_credits": "Guthaben aufladen",
+    "credits_count_label": "Credits",
+    "subscription_days_remaining": "Verbleibende Tage",
+    "subscription_cancel_button": "Abonnement kündigen",
+    "subscription_cancel_dialog_title": "Abonnement kündigen?",
+    "subscription_cancel_dialog_desc": "Ihr Abonnement bleibt bis zum Ende des aktuellen bezahlten Zeitraums aktiv.",
+    "subscription_cancel_confirm": "Zum Periodenende kündigen",
+    "subscription_cancel_success_title": "Abonnement gekündigt",
+    "subscription_cancel_success_desc": "Ihr Plan bleibt bis zum Ende des aktuellen Zeitraums aktiv.",
+    "subscription_cancel_error_title": "Abonnement konnte nicht gekündigt werden"
   },
   "property_detail": {
     "load_error": "Fehler beim Laden der Immobiliendaten.",

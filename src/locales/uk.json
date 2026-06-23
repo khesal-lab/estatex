@@ -106,7 +106,9 @@
     "free_plan_name": "Безкоштовна пробна версія",
     "starter_plan_name": "Стартовий план",
     "pro_plan_name": "Професійний план (Pro)",
-    "loading_plans": "Завантаження планів..."
+    "loading_plans": "Завантаження планів...",
+    "opening_checkout_overlay": "Відкриваємо безпечну оплату...",
+    "redirecting_checkout": "Перенаправлення до оплати..."
   },
   "home": {
     "search_placeholder": "напр., будинок з садом біля центру",
@@ -233,7 +235,16 @@
     "visits_table_actions": "Дії",
     "visits_cancel_button": "Скасувати",
     "back_to_profile_button": "Назад",
-    "upgrade_credits": "Поповнити баланс"
+    "upgrade_credits": "Поповнити баланс",
+    "credits_count_label": "Кредити",
+    "subscription_days_remaining": "Днів залишилось",
+    "subscription_cancel_button": "Скасувати підписку",
+    "subscription_cancel_dialog_title": "Скасувати підписку?",
+    "subscription_cancel_dialog_desc": "Підписка залишиться активною до кінця поточного оплаченого періоду.",
+    "subscription_cancel_confirm": "Скасувати наприкінці періоду",
+    "subscription_cancel_success_title": "Підписку скасовано",
+    "subscription_cancel_success_desc": "Ваш план залишиться активним до кінця поточного періоду.",
+    "subscription_cancel_error_title": "Не вдалося скасувати підписку"
   },
   "property_detail": {
     "load_error": "Помилка завантаження даних.",

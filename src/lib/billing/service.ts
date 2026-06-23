@@ -53,6 +53,12 @@ type LemonCheckoutRequest = {
         custom: { user_id: string };
         email?: string;
       };
+      checkout_options?: {
+        embed?: boolean;
+        media?: boolean;
+        logo?: boolean;
+        desc?: boolean;
+      };
     };
     relationships: {
       variant: { data: { type: 'variants'; id: string } };
@@ -65,6 +71,16 @@ type LemonCheckoutResponse = {
   data?: {
     attributes?: {
       url?: string;
+    };
+  };
+};
+
+type LemonSubscriptionCancelRequest = {
+  data: {
+    type: 'subscriptions';
+    id: string;
+    attributes: {
+      cancelled: boolean;
     };
   };
 };
@@ -119,6 +135,10 @@ function resolveCheckoutBaseUrl(): string {
 function buildCheckoutUrl(variantId: string, userId?: string, email?: string | null): string {
   const base = resolveCheckoutBaseUrl();
   const url = new URL(`/buy/${encodeURIComponent(variantId)}`, base);
+  url.searchParams.set('checkout[embed]', '1');
+  url.searchParams.set('checkout[media]', '0');
+  url.searchParams.set('checkout[logo]', '0');
+  url.searchParams.set('checkout[desc]', '0');
   if (userId) url.searchParams.set('checkout[custom][user_id]', userId);
   if (email) url.searchParams.set('checkout[email]', email);
   return url.toString();
@@ -530,6 +550,12 @@ export async function createCheckoutForPlan(params: {
           custom: { user_id: params.userId },
           ...(params.email ? { email: params.email } : {}),
         },
+        checkout_options: {
+          embed: true,
+          media: false,
+          logo: false,
+          desc: false,
+        },
       },
       relationships: {
         variant: { data: { type: 'variants', id: String(plan.lemonVariantId) } },
@@ -565,6 +591,38 @@ export async function createCheckoutForPlan(params: {
   }
 
   return { url: String(checkoutUrl), provider: 'api' as const };
+}
+
+async function cancelLemonSubscription(subscriptionId: string) {
+  const apiKey = String(process.env.LEMON_SQUEEZY_API_KEY || '').trim();
+  if (!apiKey) {
+    throw new Error('LEMON_API_KEY_MISSING');
+  }
+
+  const body: LemonSubscriptionCancelRequest = {
+    data: {
+      type: 'subscriptions',
+      id: String(subscriptionId),
+      attributes: {
+        cancelled: true,
+      },
+    },
+  };
+
+  const response = await fetch(`https://api.lemonsqueezy.com/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: 'Bearer ' + apiKey,
+      Accept: 'application/vnd.api+json',
+      'Content-Type': 'application/vnd.api+json',
+    },
+    body: JSON.stringify(body),
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error(`SUBSCRIPTION_CANCEL_FAILED_${response.status}`);
+  }
 }
 
 export async function upsertBillingPlan(params: {
@@ -744,6 +802,43 @@ export async function setUserSubscriptionState(params: {
       tx.update(userRef, {
         listingCredits: (accData.topupAvailable || 0) + grantAmount
       });
+    }
+
+    export async function cancelUserSubscription(params: {
+      userId: string;
+    }) {
+      const db = getAdminFirestore();
+      const userRef = db.collection('users').doc(params.userId);
+      const userSnap = await userRef.get();
+      if (!userSnap.exists) {
+        throw new Error('USER_NOT_FOUND');
+      }
+
+      const userData = userSnap.data() || {};
+      const billing = (userData.billing || {}) as UserBillingState;
+      const subscriptionId = String(billing.lemonSubscriptionId || '').trim();
+
+      if (!subscriptionId) {
+        throw new Error('SUBSCRIPTION_NOT_FOUND');
+      }
+
+      if (billing.subscriptionStatus === 'canceled' || billing.subscriptionStatus === 'expired') {
+        return { alreadyCanceled: true };
+      }
+
+      await cancelLemonSubscription(subscriptionId);
+
+      await setUserSubscriptionState({
+        userId: params.userId,
+        planId: (billing.planId || 'free') as BillingPlanId,
+        subscriptionStatus: 'canceled',
+        lemonCustomerId: billing.lemonCustomerId,
+        lemonSubscriptionId: subscriptionId,
+        billingAnchorDay: billing.billingAnchorDay,
+        nextResetAt: convertToDateOrNull(billing.nextResetAt) || undefined,
+      });
+
+      return { alreadyCanceled: false };
     }
 
     tx.update(userRef, {

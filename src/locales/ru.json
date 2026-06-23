@@ -106,7 +106,9 @@
     "free_plan_name": "Бесплатная пробная версия",
     "starter_plan_name": "Стартовый план",
     "pro_plan_name": "Профессиональный план (Pro)",
-    "loading_plans": "Загрузка планов..."
+    "loading_plans": "Загрузка планов...",
+    "opening_checkout_overlay": "Открываем безопасную оплату...",
+    "redirecting_checkout": "Переход к оплате..."
   },
   "home": {
     "search_placeholder": "например, дом с двором недалеко от центра",
@@ -233,7 +235,16 @@
     "visits_cancel_button": "Отмена",
     "back_to_profile_button": "Назад",
     "stories_coming_soon": "Эта функция сейчас в разработке и скоро появится в приложении.",
-    "upgrade_credits": "Пополнить баланс"
+    "upgrade_credits": "Пополнить баланс",
+    "credits_count_label": "Кредиты",
+    "subscription_days_remaining": "Дней осталось",
+    "subscription_cancel_button": "Отменить подписку",
+    "subscription_cancel_dialog_title": "Отменить подписку?",
+    "subscription_cancel_dialog_desc": "Подписка останется активной до конца текущего оплаченного периода.",
+    "subscription_cancel_confirm": "Отменить в конце периода",
+    "subscription_cancel_success_title": "Подписка отменена",
+    "subscription_cancel_success_desc": "Ваш план останется активным до конца текущего периода.",
+    "subscription_cancel_error_title": "Не удалось отменить подписку"
   },
   "property_detail": {
     "load_error": "Ошибка при загрузке данных.",

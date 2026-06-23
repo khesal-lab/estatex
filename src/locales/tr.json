@@ -106,7 +106,9 @@
     "free_plan_name": "Ücretsiz Deneme",
     "starter_plan_name": "Başlangıç Planı",
     "pro_plan_name": "Profesyonel Plan (Pro)",
-    "loading_plans": "Planlar yükleniyor..."
+    "loading_plans": "Planlar yükleniyor...",
+    "opening_checkout_overlay": "Güvenli ödeme açılıyor...",
+    "redirecting_checkout": "Ödemeye yönlendiriliyor..."
   },
   "home": {
     "search_placeholder": "Örn: şehir merkezine yakın bahçeli ev",
@@ -233,7 +235,16 @@
     "visits_table_actions": "Eylemler",
     "visits_cancel_button": "İptal Et",
     "back_to_profile_button": "Geri",
-    "upgrade_credits": "Krediyi Yükselt"
+    "upgrade_credits": "Krediyi Yükselt",
+    "credits_count_label": "Kredi",
+    "subscription_days_remaining": "Kalan Gün",
+    "subscription_cancel_button": "Aboneliği İptal Et",
+    "subscription_cancel_dialog_title": "Abonelik iptal edilsin mi?",
+    "subscription_cancel_dialog_desc": "Aboneliğiniz mevcut ücretli dönem sonuna kadar aktif kalacaktır.",
+    "subscription_cancel_confirm": "Dönem sonunda iptal et",
+    "subscription_cancel_success_title": "Abonelik iptal edildi",
+    "subscription_cancel_success_desc": "Planınız mevcut dönem sonuna kadar aktif kalır.",
+    "subscription_cancel_error_title": "Abonelik iptal edilemedi"
   },
   "property_detail": {
     "load_error": "Mülk bilgileri yüklenirken hata oluştu.",
