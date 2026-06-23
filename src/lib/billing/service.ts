@@ -44,6 +44,30 @@ const DEFAULT_PLANS: Record<BillingPlanId, Omit<BillingPlan, 'updatedAt' | 'upda
 type ConsumeSelection = { bucketRefPath: string; amount: number; bucketType: CreditBucket['type']; bucketExpiresAt?: Date | null };
 
 const IDEMPOTENCY_WINDOW_DAYS = 3;
+const DEFAULT_LEMON_CHECKOUT_DOMAIN = 'checkout.lemonsqueezy.com';
+type LemonCheckoutRequest = {
+  data: {
+    type: 'checkouts';
+    attributes: {
+      checkout_data: {
+        custom: { user_id: string };
+        email?: string;
+      };
+    };
+    relationships: {
+      variant: { data: { type: 'variants'; id: string } };
+      store?: { data: { type: 'stores'; id: string } };
+    };
+  };
+};
+
+type LemonCheckoutResponse = {
+  data?: {
+    attributes?: {
+      url?: string;
+    };
+  };
+};
 
 function hash(value: string) {
   return crypto.createHash('sha256').update(value).digest('hex');
@@ -77,6 +101,27 @@ function convertToDateOrNull(value: any): Date | null {
 
 function isIncludedBucket(type: CreditBucket['type']) {
   return type === 'FREE_TRIAL' || type === 'SUBSCRIPTION_MONTHLY';
+}
+
+function resolveCheckoutBaseUrl(): string {
+  const configured = String(process.env.LEMON_SQUEEZY_CHECKOUT_DOMAIN || '').trim();
+  const candidate = configured || DEFAULT_LEMON_CHECKOUT_DOMAIN;
+  try {
+    const normalized = candidate.includes('://') ? candidate : `https://${candidate}`;
+    const url = new URL(normalized);
+    if (url.protocol !== 'https:') return `https://${DEFAULT_LEMON_CHECKOUT_DOMAIN}`;
+    return url.origin;
+  } catch {
+    return `https://${DEFAULT_LEMON_CHECKOUT_DOMAIN}`;
+  }
+}
+
+function buildCheckoutUrl(variantId: string, userId?: string, email?: string | null): string {
+  const base = resolveCheckoutBaseUrl();
+  const url = new URL(`/buy/${encodeURIComponent(variantId)}`, base);
+  if (userId) url.searchParams.set('checkout[custom][user_id]', userId);
+  if (email) url.searchParams.set('checkout[email]', email);
+  return url.toString();
 }
 
 /**
@@ -431,9 +476,8 @@ export async function listBillingPlans() {
   
   return snap.docs.map(doc => {
     const data = doc.data() as BillingPlan;
-    // CRITICAL: Construct correct checkout URL for custom domain
     const checkoutUrl = data.lemonVariantId 
-      ? `https://checkout.makanx.com/buy/${data.lemonVariantId}`
+      ? buildCheckoutUrl(data.lemonVariantId)
       : null;
       
     return { 
@@ -442,6 +486,85 @@ export async function listBillingPlans() {
       checkoutUrl 
     };
   });
+}
+
+export async function createCheckoutForPlan(params: {
+  planId: string;
+  userId: string;
+  email?: string;
+}) {
+  const db = getAdminFirestore();
+  await ensureDefaultBillingPlans();
+
+  const planSnap = await db.collection('billingPlans').doc(params.planId).get();
+  if (!planSnap.exists) {
+    throw new Error('PLAN_NOT_FOUND');
+  }
+
+  const plan = planSnap.data() as BillingPlan;
+  if (!plan.active) {
+    throw new Error('PLAN_INACTIVE');
+  }
+  if (!plan.lemonVariantId) {
+    throw new Error('PLAN_NOT_CONFIGURED');
+  }
+  if (plan.priceCents <= 0) {
+    throw new Error('PLAN_IS_FREE');
+  }
+
+  const apiKey = String(process.env.LEMON_SQUEEZY_API_KEY || '').trim();
+  const storeId = String(process.env.LEMON_SQUEEZY_STORE_ID || '').trim();
+
+  if (!apiKey) {
+    return {
+      url: buildCheckoutUrl(plan.lemonVariantId, params.userId, params.email),
+      provider: 'url_fallback' as const,
+    };
+  }
+
+  const body: LemonCheckoutRequest = {
+    data: {
+      type: 'checkouts',
+      attributes: {
+        checkout_data: {
+          custom: { user_id: params.userId },
+          ...(params.email ? { email: params.email } : {}),
+        },
+      },
+      relationships: {
+        variant: { data: { type: 'variants', id: String(plan.lemonVariantId) } },
+        ...(storeId ? { store: { data: { type: 'stores', id: storeId } } } : {}),
+      },
+    },
+  };
+
+  const response = await fetch('https://api.lemonsqueezy.com/v1/checkouts', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + apiKey,
+      Accept: 'application/vnd.api+json',
+      'Content-Type': 'application/vnd.api+json',
+    },
+    body: JSON.stringify(body),
+    cache: 'no-store',
+  });
+
+  const responseText = await response.text();
+  let payload: LemonCheckoutResponse | null = null;
+  if (responseText) {
+    try {
+      payload = JSON.parse(responseText);
+    } catch {
+      payload = null;
+    }
+  }
+  const checkoutUrl = payload?.data?.attributes?.url;
+
+  if (!response.ok || !checkoutUrl) {
+    throw new Error(`CHECKOUT_CREATE_FAILED_${response.status}`);
+  }
+
+  return { url: String(checkoutUrl), provider: 'api' as const };
 }
 
 export async function upsertBillingPlan(params: {

@@ -18,6 +18,7 @@ export function PricingTable() {
   const { toast } = useToast();
   const [plans, setPlans] = useState<(BillingPlan & { id: string, checkoutUrl?: string })[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [checkoutPlanId, setCheckoutPlanId] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -36,7 +37,7 @@ export function PricingTable() {
     fetchPlans();
   }, []);
 
-  const handlePurchase = (plan: BillingPlan & { id: string, checkoutUrl?: string }) => {
+  const handlePurchase = async (plan: BillingPlan & { id: string }) => {
     if (!user) {
       toast({ title: t('profile.login_card_title'), description: t('header.profile.login_prompt') });
       router.push('/profile');
@@ -48,20 +49,33 @@ export function PricingTable() {
       return;
     }
 
-    if (!plan.checkoutUrl) {
-      toast({ variant: 'destructive', title: 'Payment Configuration Error', description: 'Checkout URL not available for this plan.' });
-      return;
-    }
+    try {
+      setCheckoutPlanId(plan.id);
+      const idToken = await user.getIdToken();
+      const response = await fetch('/api/billing/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + idToken,
+        },
+        body: JSON.stringify({ planId: plan.id }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data?.url) {
+        throw new Error(data?.error || 'CHECKOUT_FAILED');
+      }
 
-    /**
-     * The checkoutUrl is now pre-constructed by the backend (src/lib/billing/service.ts).
-     * It correctly points to: https://checkout.makanx.com/buy/[variantId]
-     * We just append user-specific tracking parameters.
-     */
-    const finalUrl = `${plan.checkoutUrl}?checkout[custom][user_id]=${user.uid}&checkout[email]=${user.email}`;
-    
-    toast({ title: 'Redirecting to checkout...' });
-    window.location.href = finalUrl;
+      toast({ title: 'Redirecting to checkout...' });
+      window.location.href = String(data.url);
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Payment Error',
+        description: error?.message || 'Cannot create checkout session.',
+      });
+    } finally {
+      setCheckoutPlanId(null);
+    }
   };
 
   if (isLoading) {
@@ -86,6 +100,11 @@ export function PricingTable() {
         const isPro = plan.id === 'pro';
         const isCurrent = (user as any)?.billing?.planId === plan.id;
         const isFree = plan.priceCents === 0;
+        const buttonContent = checkoutPlanId === plan.id
+          ? <Loader2 className="h-4 w-4 animate-spin" />
+          : isCurrent && !isFree
+            ? t('pricing.current_plan')
+            : t('pricing.buy_now');
         
         return (
           <Card key={plan.id} className={cn(
@@ -140,9 +159,9 @@ export function PricingTable() {
                   "w-full h-12 rounded-xl font-black text-base transition-all active:scale-95",
                   isPro ? "bg-primary shadow-lg shadow-primary/20" : "bg-card border-2 border-primary/20 text-primary hover:bg-primary hover:text-white"
                 )}
-                disabled={isCurrent && !isFree}
+                disabled={(isCurrent && !isFree) || checkoutPlanId === plan.id}
               >
-                {isCurrent && !isFree ? t('pricing.current_plan') : t('pricing.buy_now')}
+                {buttonContent}
               </Button>
             </CardFooter>
           </Card>
