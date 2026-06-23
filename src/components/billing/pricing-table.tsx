@@ -100,6 +100,11 @@ export function PricingTable() {
         const isPro = plan.id === 'pro';
         const isCurrent = (user as any)?.billing?.planId === plan.id;
         const isFree = plan.priceCents === 0;
+        const buttonContent = checkoutPlanId === plan.id
+          ? <Loader2 className="h-4 w-4 animate-spin" />
+          : isCurrent && !isFree
+            ? t('pricing.current_plan')
+            : t('pricing.buy_now');
         
         return (
           <Card key={plan.id} className={cn(
@@ -156,7 +161,7 @@ export function PricingTable() {
                 )}
                 disabled={(isCurrent && !isFree) || checkoutPlanId === plan.id}
               >
-                {checkoutPlanId === plan.id ? <Loader2 className="h-4 w-4 animate-spin" /> : isCurrent && !isFree ? t('pricing.current_plan') : t('pricing.buy_now')}
+                {buttonContent}
               </Button>
             </CardFooter>
           </Card>

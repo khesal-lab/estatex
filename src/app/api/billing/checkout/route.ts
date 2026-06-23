@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
     const planId = String(body?.planId || '').trim();
 
     if (!planId) {
-      return NextResponse.json({ error: 'planId is required.' }, { status: 400 });
+      return NextResponse.json({ error: 'Plan ID is required.' }, { status: 400 });
     }
 
     const checkout = await createCheckoutForPlan({
@@ -23,14 +23,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, url: checkout.url, provider: checkout.provider });
   } catch (error: any) {
     const message = String(error?.message || 'CHECKOUT_FAILED');
-    const status =
-      message === 'UNAUTHORIZED'
-        ? 401
-        : message === 'PLAN_NOT_FOUND'
-          ? 404
-          : message === 'PLAN_INACTIVE' || message === 'PLAN_NOT_CONFIGURED' || message === 'PLAN_IS_FREE'
-            ? 400
-            : 500;
+    const statusByError: Record<string, number> = {
+      UNAUTHORIZED: 401,
+      PLAN_NOT_FOUND: 404,
+      PLAN_INACTIVE: 400,
+      PLAN_NOT_CONFIGURED: 400,
+      PLAN_IS_FREE: 400,
+    };
+    const status = message.startsWith('CHECKOUT_CREATE_FAILED_') ? 502 : (statusByError[message] || 500);
 
     return NextResponse.json({ error: message }, { status });
   }

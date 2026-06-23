@@ -45,6 +45,29 @@ type ConsumeSelection = { bucketRefPath: string; amount: number; bucketType: Cre
 
 const IDEMPOTENCY_WINDOW_DAYS = 3;
 const DEFAULT_LEMON_CHECKOUT_DOMAIN = 'checkout.lemonsqueezy.com';
+type LemonCheckoutRequest = {
+  data: {
+    type: 'checkouts';
+    attributes: {
+      checkout_data: {
+        custom: { user_id: string };
+        email?: string;
+      };
+    };
+    relationships: {
+      variant: { data: { type: 'variants'; id: string } };
+      store?: { data: { type: 'stores'; id: string } };
+    };
+  };
+};
+
+type LemonCheckoutResponse = {
+  data?: {
+    attributes?: {
+      url?: string;
+    };
+  };
+};
 
 function hash(value: string) {
   return crypto.createHash('sha256').update(value).digest('hex');
@@ -499,7 +522,7 @@ export async function createCheckoutForPlan(params: {
     };
   }
 
-  const body: Record<string, any> = {
+  const body: LemonCheckoutRequest = {
     data: {
       type: 'checkouts',
       attributes: {
@@ -526,11 +549,19 @@ export async function createCheckoutForPlan(params: {
     cache: 'no-store',
   });
 
-  const payload = await response.json().catch(() => null);
+  const responseText = await response.text();
+  let payload: LemonCheckoutResponse | null = null;
+  if (responseText) {
+    try {
+      payload = JSON.parse(responseText);
+    } catch {
+      payload = null;
+    }
+  }
   const checkoutUrl = payload?.data?.attributes?.url;
 
   if (!response.ok || !checkoutUrl) {
-    throw new Error('CHECKOUT_CREATE_FAILED');
+    throw new Error(`CHECKOUT_CREATE_FAILED_${response.status}`);
   }
 
   return { url: String(checkoutUrl), provider: 'api' as const };
