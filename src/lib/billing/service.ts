@@ -81,13 +81,12 @@ function isIncludedBucket(type: CreditBucket['type']) {
 
 /**
  * Ensures basic plans exist in DB only if the collection is empty.
- * This prevents overwriting manual updates like variantIds.
  */
 export async function ensureDefaultBillingPlans() {
   const db = getAdminFirestore();
   const snap = await db.collection('billingPlans').limit(1).get();
   
-  if (!snap.empty) return; // Already initialized, don't touch it.
+  if (!snap.empty) return;
 
   const now = Timestamp.now();
   const batch = db.batch();
@@ -346,7 +345,6 @@ export async function checkAndDeductCredit(params: {
 
 /**
  * Scheduled monthly reset worker.
- * Accurate query: active users with nextResetAt <= now.
  */
 export async function refreshMonthlySubscriptionCredits(now = new Date()) {
   const db = getAdminFirestore();
@@ -363,7 +361,6 @@ export async function refreshMonthlySubscriptionCredits(now = new Date()) {
     const billing = (userDoc.data().billing || {}) as UserBillingState;
     const planId = (billing.planId || 'free') as BillingPlanId;
     
-    // Fetch plan details to get correct monthly allowance
     const planSnap = await db.collection('billingPlans').doc(planId).get();
     const plan = (planSnap.data() || DEFAULT_PLANS[planId]) as BillingPlan;
     const grantAmount = Number(plan.monthlyIncludedCredits || 0);
@@ -372,7 +369,6 @@ export async function refreshMonthlySubscriptionCredits(now = new Date()) {
     const bucketsRef = accountRef.collection('buckets');
 
     await db.runTransaction(async tx => {
-      // 1. Burn ALL existing monthly subscription buckets for this user
       const activeMonthlyBuckets = await tx.get(
         bucketsRef.where('type', '==', 'SUBSCRIPTION_MONTHLY').where('remaining', '>', 0)
       );
@@ -382,7 +378,6 @@ export async function refreshMonthlySubscriptionCredits(now = new Date()) {
         tx.update(doc.ref, { remaining: 0 });
       });
 
-      // 2. Create fresh monthly bucket
       const periodStart = Timestamp.fromDate(now);
       const periodEnd = Timestamp.fromDate(nextMonthAnchor(now, billing.billingAnchorDay));
       const bucketRef = bucketsRef.doc(`sub-${periodStart.toMillis()}`);
@@ -398,7 +393,6 @@ export async function refreshMonthlySubscriptionCredits(now = new Date()) {
         createdAt: periodStart,
       } as CreditBucket);
 
-      // 3. Log ledger entries
       if (burnAmount > 0) {
         tx.set(db.collection('creditLedger').doc(), {
           userId, actionType: 'MONTHLY_BURN', direction: 'BURN', amount: burnAmount, createdAt: periodStart, actor: 'system'
@@ -408,7 +402,6 @@ export async function refreshMonthlySubscriptionCredits(now = new Date()) {
         userId, actionType: 'MONTHLY_GRANT', direction: 'CREDIT', amount: grantAmount, bucketId: bucketRef.id, createdAt: periodStart, actor: 'system'
       });
 
-      // 4. Update Account & User (Atomic sync)
       const accountSnap = await tx.get(accountRef);
       const accData = (accountSnap.data() || { topupAvailable: 0 }) as CreditAccount;
       
@@ -428,11 +421,27 @@ export async function refreshMonthlySubscriptionCredits(now = new Date()) {
   return { processed };
 }
 
+/**
+ * Returns a list of billing plans with computed checkout URLs.
+ */
 export async function listBillingPlans() {
   const db = getAdminFirestore();
-  await ensureDefaultBillingPlans(); // Only runs if empty
+  await ensureDefaultBillingPlans();
   const snap = await db.collection('billingPlans').orderBy('priceCents', 'asc').get();
-  return snap.docs.map(doc => ({ id: doc.id, ...(doc.data() as BillingPlan) }));
+  
+  return snap.docs.map(doc => {
+    const data = doc.data() as BillingPlan;
+    // CRITICAL: Construct correct checkout URL for custom domain
+    const checkoutUrl = data.lemonVariantId 
+      ? `https://checkout.makanx.com/buy/${data.lemonVariantId}`
+      : null;
+      
+    return { 
+      id: doc.id, 
+      ...data,
+      checkoutUrl 
+    };
+  });
 }
 
 export async function upsertBillingPlan(params: {
@@ -474,7 +483,7 @@ export async function upsertBillingPlan(params: {
 }
 
 /**
- * Grants Top-up credits. Unaffected by subscription cycles.
+ * Grants Top-up credits.
  */
 export async function grantTopupCredits(params: { userId: string; sourceRef: string; amount: number; actor: string }) {
   const db = getAdminFirestore();
@@ -551,7 +560,6 @@ export async function markWebhookProcessed(params: {
 
 /**
  * Enhanced lifecycle sync for User Subscriptions.
- * Performs atomic activation AND immediate first-month credit grant.
  */
 export async function setUserSubscriptionState(params: {
   userId: string;
@@ -576,7 +584,6 @@ export async function setUserSubscriptionState(params: {
     const userData = userSnap.data() || {};
     const oldBilling = (userData.billing || {}) as UserBillingState;
     
-    // Only perform grant if it's a new sub/plan change or explicitly forced
     const shouldGrant = params.forceImmediateGrant || 
                         (params.subscriptionStatus === 'active' && 
                          (oldBilling.subscriptionStatus !== 'active' || oldBilling.planId !== params.planId));
@@ -586,13 +593,11 @@ export async function setUserSubscriptionState(params: {
       const plan = (planSnap.data() || DEFAULT_PLANS[params.planId]) as BillingPlan;
       const grantAmount = Number(plan.monthlyIncludedCredits || 0);
 
-      // 1. Burn previous subscription credits
       const oldMonthlyBuckets = await tx.get(
         bucketsRef.where('type', '==', 'SUBSCRIPTION_MONTHLY').where('remaining', '>', 0)
       );
       oldMonthlyBuckets.docs.forEach(doc => tx.update(doc.ref, { remaining: 0 }));
 
-      // 2. Grant new monthly bucket
       const bucketRef = bucketsRef.doc(`sub-init-${now.getTime()}`);
       const periodEnd = params.nextResetAt ? Timestamp.fromDate(params.nextResetAt) : Timestamp.fromDate(nextMonthAnchor(now, params.billingAnchorDay));
       
@@ -605,7 +610,6 @@ export async function setUserSubscriptionState(params: {
         createdAt: nowTs,
       } as CreditBucket);
 
-      // 3. Update Account state
       const accountSnap = await tx.get(accountRef);
       const accData = (accountSnap.data() || { topupAvailable: 0 }) as CreditAccount;
       
@@ -614,13 +618,11 @@ export async function setUserSubscriptionState(params: {
         updatedAt: nowTs 
       }, { merge: true });
 
-      // 4. Final User doc update (Total Credits = Top-ups + New Grant)
       tx.update(userRef, {
         listingCredits: (accData.topupAvailable || 0) + grantAmount
       });
     }
 
-    // Always update the billing status metadata
     tx.update(userRef, {
       'billing.planId': params.planId,
       'billing.subscriptionStatus': params.subscriptionStatus,

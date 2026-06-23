@@ -27,6 +27,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import type { Property, LocalizedString } from '@/lib/property-data';
+import { PricingTable } from '@/components/billing/pricing-table';
 
 type ImageFile = {
   file: File;
@@ -69,7 +70,6 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
   const [analysisResult, setAnalysisResult] = useState<ExpertAnalysisOutput | null>(null);
   
   const [reviewData, setReviewData] = useState<any>(null);
-  // Store excluded features by their Farsi name as a unique key
   const [excludedFeatures, setExcludedFeatures] = useState<Set<string>>(new Set());
   const [showTextDescription, setShowTextDescription] = useState(false);
   
@@ -299,13 +299,11 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
       const embedText = `${reviewData.title.fa} - ${reviewData.category.sub} - ${reviewData.roomLayout || ''} - ${displayAddress}`;
       const embedding = await generateEmbedding(embedText);
 
-      // Filter localized feature objects by their Farsi name
       const finalInterior = reviewData.features.interior.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
       const finalExterior = reviewData.features.exterior.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
       const finalView = reviewData.features.view.filter((f: LocalizedString) => !excludedFeatures.has(f.fa));
 
       const propertyData = {
-        // CRITICAL: Preserve existing userId if editing
         userId: isEdit ? propertyToEdit.userId : user.uid,
         createdAt: isEdit ? propertyToEdit.createdAt : serverTimestamp(),
         status: (isEdit ? propertyToEdit.status : (analysisResult?.moderation.isApproved ? 'published' : 'pending')),
@@ -373,6 +371,20 @@ export default function AddPropertyForm({ propertyToEdit }: { propertyToEdit?: P
 
   if (isUserLoading) return <div className="flex justify-center p-12"><Loader2 className="animate-spin h-8 w-8" /></div>;
   if (!user) return <Card className="text-center p-12"><CardTitle>{t('add_property_form.unauthorized_card_title')}</CardTitle><Link href="/profile"><Button className="mt-4">{t('header.profile.login')}</Button></Link></Card>;
+
+  // Safety check: if user has no credits, redirect to pricing
+  if (!isEdit && (user as any)?.listingCredits <= 0) {
+    return (
+      <div className="max-w-4xl mx-auto py-12 px-4 space-y-8">
+        <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 rounded-3xl">
+           <Zap className="h-6 w-6" />
+           <AlertTitle className="text-xl font-black">{t('add_property_form.no_credits_title')}</AlertTitle>
+           <AlertDescription className="text-base">{t('add_property_form.no_credits_desc')}</AlertDescription>
+        </Alert>
+        <PricingTable />
+      </div>
+    );
+  }
 
   if (isSuccess) {
     return (

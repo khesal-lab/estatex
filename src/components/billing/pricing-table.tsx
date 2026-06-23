@@ -16,7 +16,7 @@ export function PricingTable() {
   const { user } = useUser();
   const router = useRouter();
   const { toast } = useToast();
-  const [plans, setPlans] = useState<(BillingPlan & { id: string })[]>([]);
+  const [plans, setPlans] = useState<(BillingPlan & { id: string, checkoutUrl?: string })[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function PricingTable() {
     fetchPlans();
   }, []);
 
-  const handlePurchase = (plan: BillingPlan & { id: string }) => {
+  const handlePurchase = (plan: BillingPlan & { id: string, checkoutUrl?: string }) => {
     if (!user) {
       toast({ title: t('profile.login_card_title'), description: t('header.profile.login_prompt') });
       router.push('/profile');
@@ -48,19 +48,20 @@ export function PricingTable() {
       return;
     }
 
-    if (!plan.lemonVariantId) {
-      toast({ variant: 'destructive', title: 'Payment Configuration Error', description: 'This plan is not linked to a payment gateway yet.' });
+    if (!plan.checkoutUrl) {
+      toast({ variant: 'destructive', title: 'Payment Configuration Error', description: 'Checkout URL not available for this plan.' });
       return;
     }
 
     /**
-     * FIXED: Structure for custom domain in Lemon Squeezy is: https://[domain]/buy/[variantId]
-     * The previous redundant '/checkout' path was removed to prevent 404 errors.
+     * The checkoutUrl is now pre-constructed by the backend (src/lib/billing/service.ts).
+     * It correctly points to: https://checkout.makanx.com/buy/[variantId]
+     * We just append user-specific tracking parameters.
      */
-    const checkoutUrl = `https://checkout.makanx.com/buy/${plan.lemonVariantId}?checkout[custom][user_id]=${user.uid}&checkout[email]=${user.email}`;
+    const finalUrl = `${plan.checkoutUrl}?checkout[custom][user_id]=${user.uid}&checkout[email]=${user.email}`;
     
     toast({ title: 'Redirecting to checkout...' });
-    window.location.href = checkoutUrl;
+    window.location.href = finalUrl;
   };
 
   if (isLoading) {
