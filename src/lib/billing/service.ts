@@ -804,43 +804,6 @@ export async function setUserSubscriptionState(params: {
       });
     }
 
-    export async function cancelUserSubscription(params: {
-      userId: string;
-    }) {
-      const db = getAdminFirestore();
-      const userRef = db.collection('users').doc(params.userId);
-      const userSnap = await userRef.get();
-      if (!userSnap.exists) {
-        throw new Error('USER_NOT_FOUND');
-      }
-
-      const userData = userSnap.data() || {};
-      const billing = (userData.billing || {}) as UserBillingState;
-      const subscriptionId = String(billing.lemonSubscriptionId || '').trim();
-
-      if (!subscriptionId) {
-        throw new Error('SUBSCRIPTION_NOT_FOUND');
-      }
-
-      if (billing.subscriptionStatus === 'canceled' || billing.subscriptionStatus === 'expired') {
-        return { alreadyCanceled: true };
-      }
-
-      await cancelLemonSubscription(subscriptionId);
-
-      await setUserSubscriptionState({
-        userId: params.userId,
-        planId: (billing.planId || 'free') as BillingPlanId,
-        subscriptionStatus: 'canceled',
-        lemonCustomerId: billing.lemonCustomerId,
-        lemonSubscriptionId: subscriptionId,
-        billingAnchorDay: billing.billingAnchorDay,
-        nextResetAt: convertToDateOrNull(billing.nextResetAt) || undefined,
-      });
-
-      return { alreadyCanceled: false };
-    }
-
     tx.update(userRef, {
       'billing.planId': params.planId,
       'billing.subscriptionStatus': params.subscriptionStatus,
@@ -851,4 +814,41 @@ export async function setUserSubscriptionState(params: {
       'billing.schemaVersion': 1,
     });
   });
+}
+
+export async function cancelUserSubscription(params: {
+  userId: string;
+}) {
+  const db = getAdminFirestore();
+  const userRef = db.collection('users').doc(params.userId);
+  const userSnap = await userRef.get();
+  if (!userSnap.exists) {
+    throw new Error('USER_NOT_FOUND');
+  }
+
+  const userData = userSnap.data() || {};
+  const billing = (userData.billing || {}) as UserBillingState;
+  const subscriptionId = String(billing.lemonSubscriptionId || '').trim();
+
+  if (!subscriptionId) {
+    throw new Error('SUBSCRIPTION_NOT_FOUND');
+  }
+
+  if (billing.subscriptionStatus === 'canceled' || billing.subscriptionStatus === 'expired') {
+    return { alreadyCanceled: true };
+  }
+
+  await cancelLemonSubscription(subscriptionId);
+
+  await setUserSubscriptionState({
+    userId: params.userId,
+    planId: (billing.planId || 'free') as BillingPlanId,
+    subscriptionStatus: 'canceled',
+    lemonCustomerId: billing.lemonCustomerId,
+    lemonSubscriptionId: subscriptionId,
+    billingAnchorDay: billing.billingAnchorDay,
+    nextResetAt: convertToDateOrNull(billing.nextResetAt) || undefined,
+  });
+
+  return { alreadyCanceled: false };
 }
