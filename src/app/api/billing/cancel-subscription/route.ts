@@ -17,9 +17,11 @@ export async function POST(request: NextRequest) {
       SUBSCRIPTION_NOT_FOUND: 404,
       LEMON_API_KEY_MISSING: 500,
     };
-    const status = message.startsWith('SUBSCRIPTION_CANCEL_FAILED_')
-      ? 502
-      : (statusByError[message] || 500);
+    let status = statusByError[message] || 500;
+    if (message.startsWith('SUBSCRIPTION_CANCEL_FAILED_')) {
+      const rawStatus = Number(message.replace('SUBSCRIPTION_CANCEL_FAILED_', ''));
+      status = Number.isFinite(rawStatus) && rawStatus >= 400 ? rawStatus : 502;
+    }
     return NextResponse.json({ error: message }, { status });
   }
 }

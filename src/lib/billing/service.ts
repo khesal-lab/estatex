@@ -45,6 +45,12 @@ type ConsumeSelection = { bucketRefPath: string; amount: number; bucketType: Cre
 
 const IDEMPOTENCY_WINDOW_DAYS = 3;
 const DEFAULT_LEMON_CHECKOUT_DOMAIN = 'checkout.lemonsqueezy.com';
+const LEMON_CHECKOUT_OPTIONS = {
+  embed: true,
+  media: false,
+  logo: false,
+  desc: false,
+} as const;
 type LemonCheckoutRequest = {
   data: {
     type: 'checkouts';
@@ -135,10 +141,10 @@ function resolveCheckoutBaseUrl(): string {
 function buildCheckoutUrl(variantId: string, userId?: string, email?: string | null): string {
   const base = resolveCheckoutBaseUrl();
   const url = new URL(`/buy/${encodeURIComponent(variantId)}`, base);
-  url.searchParams.set('checkout[embed]', '1');
-  url.searchParams.set('checkout[media]', '0');
-  url.searchParams.set('checkout[logo]', '0');
-  url.searchParams.set('checkout[desc]', '0');
+  url.searchParams.set('checkout[embed]', LEMON_CHECKOUT_OPTIONS.embed ? '1' : '0');
+  url.searchParams.set('checkout[media]', LEMON_CHECKOUT_OPTIONS.media ? '1' : '0');
+  url.searchParams.set('checkout[logo]', LEMON_CHECKOUT_OPTIONS.logo ? '1' : '0');
+  url.searchParams.set('checkout[desc]', LEMON_CHECKOUT_OPTIONS.desc ? '1' : '0');
   if (userId) url.searchParams.set('checkout[custom][user_id]', userId);
   if (email) url.searchParams.set('checkout[email]', email);
   return url.toString();
@@ -550,12 +556,7 @@ export async function createCheckoutForPlan(params: {
           custom: { user_id: params.userId },
           ...(params.email ? { email: params.email } : {}),
         },
-        checkout_options: {
-          embed: true,
-          media: false,
-          logo: false,
-          desc: false,
-        },
+        checkout_options: { ...LEMON_CHECKOUT_OPTIONS },
       },
       relationships: {
         variant: { data: { type: 'variants', id: String(plan.lemonVariantId) } },

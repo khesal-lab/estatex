@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
   const isCreated = eventName.includes('subscription_created');
   const isUpdated = eventName.includes('subscription_updated') || eventName.includes('subscription_resumed');
   const lemonStatus = String(attrs.status || '').toLowerCase();
-  const shouldMarkCanceled = Boolean(attrs.cancelled) || lemonStatus.includes('cancel');
+  const shouldMarkCanceled = Boolean(attrs.cancelled) || lemonStatus === 'cancelled';
   const resolvedStatus = shouldMarkCanceled ? 'canceled' : 'active';
 
   if (isCreated || isUpdated) {
