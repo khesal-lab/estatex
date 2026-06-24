@@ -5,7 +5,7 @@ import { useCollection } from '@/firebase/firestore/use-collection';
 import { useFirestore } from '@/firebase/provider';
 import { collection, query, where } from 'firebase/firestore';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { BadgeCheck, CalendarClock, Ticket, Users, House, HouseX } from 'lucide-react';
+import { BadgeCheck, CalendarClock, Ticket, Users, House, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/language-context';
 import { useAdmin } from '@/hooks/use-admin';
@@ -100,7 +100,7 @@ export default function AdminDashboardPage() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 mb-6">
         <MetricCard title={t('admin.dashboard.stats.active_listings')} value={activeListings} icon={House} />
-        <MetricCard title={t('admin.dashboard.stats.expired_listings')} value={expiredListings} icon={HouseX} />
+        <MetricCard title={t('admin.dashboard.stats.expired_listings')} value={expiredListings} icon={AlertTriangle} />
         <MetricCard title={t('admin.dashboard.stats.users')} value={users?.length || 0} icon={Users} />
         <MetricCard title={t('admin.dashboard.stats.open_tickets')} value={openTickets?.length || 0} icon={Ticket} />
         <MetricCard title={t('admin.dashboard.stats.open_visits')} value={openVisits?.length || 0} icon={CalendarClock} />
