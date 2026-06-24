@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Timestamp } from 'firebase-admin/firestore';
-import { requireAuth } from '@/lib/server-auth';
+import { requireAuth, isAdminUser } from '@/lib/server-auth';
 import { checkAndDeductCredit } from '@/lib/billing/service';
 import { getAdminFirestore } from '@/lib/firebase-admin';
 
@@ -32,18 +32,7 @@ export async function POST(request: NextRequest) {
 
     const db = getAdminFirestore();
     const userId = authUser.uid;
-    const createdAt = normalizeTimestamp((propertyData as any).createdAt) ?? Timestamp.now();
-    const billingExpiresAt = Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
-    const normalizedData = {
-      ...propertyData,
-      userId,
-      createdAt,
-      billingMeta: {
-        ...(propertyData.billingMeta || {}),
-        expiresAt: billingExpiresAt,
-        lastBilledAction: isEdit ? 'AI_EDIT' : 'LISTING_CREATE',
-      },
-    };
+    const isUserAdmin = isAdminUser(authUser);
 
     if (isEdit) {
       if (!propertyId) {
@@ -54,30 +43,62 @@ export async function POST(request: NextRequest) {
       if (!propertySnap.exists) {
         return NextResponse.json({ error: 'Property not found.' }, { status: 404 });
       }
-      if (propertySnap.data()?.userId !== userId) {
+      
+      const existingData = propertySnap.data();
+      const originalOwnerId = existingData?.userId;
+
+      // Check permissions: Must be owner OR admin
+      if (originalOwnerId !== userId && !isUserAdmin) {
         return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
       }
+
+      // Preserve original owner and creation date unless explicitly forced
+      const finalUserId = originalOwnerId || userId;
+      const createdAt = normalizeTimestamp(propertyData.createdAt) ?? (existingData?.createdAt || Timestamp.now());
+      const billingExpiresAt = Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
+
+      const normalizedData = {
+        ...propertyData,
+        userId: finalUserId,
+        createdAt,
+        billingMeta: {
+          ...(propertyData.billingMeta || {}),
+          expiresAt: billingExpiresAt,
+          lastBilledAction: 'AI_EDIT',
+        },
+      };
+
       await propertyRef.set(normalizedData, { merge: true });
       return NextResponse.json({ ok: true, propertyId, billing: { charged: false } });
     }
 
+    // Creating new property
     const propertyRef = db.collection('properties').doc();
+    const createdAt = normalizeTimestamp(propertyData.createdAt) ?? Timestamp.now();
+    const billingExpiresAt = Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
+
+    const normalizedData = {
+      ...propertyData,
+      userId,
+      createdAt,
+      billingMeta: {
+        ...(propertyData.billingMeta || {}),
+        expiresAt: billingExpiresAt,
+        lastBilledAction: 'LISTING_CREATE',
+      },
+    };
+
     const result = await checkAndDeductCredit({
       userId,
       actionType: 'LISTING_CREATE',
       context: {
         idempotencyKey,
-        actor: 'user',
+        actor: isUserAdmin ? 'admin' : 'user',
         requestPayload: { propertyData: normalizedData, propertyId: propertyRef.id },
         relatedEntity: { type: 'property', id: propertyRef.id },
       },
       applyMutation: tx => {
-        tx.set(propertyRef, {
-          ...normalizedData,
-          billingMeta: {
-            ...normalizedData.billingMeta,
-          },
-        });
+        tx.set(propertyRef, normalizedData);
       },
     });
 
