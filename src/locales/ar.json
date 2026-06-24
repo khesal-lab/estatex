@@ -60,6 +60,8 @@
     "published": "منشور",
     "pending": "في انتظار المراجعة",
     "rejected": "مرفوض",
+    "renewed": "مجدد",
+    "expired": "منتهي",
     "status_label": "الحالة"
   },
   "visits": {
@@ -456,7 +458,15 @@
       "welcome": "أهلاً بک مجدداً",
       "description": "مرحبًا بک فی لوحة تحکم MakanX.",
       "instruction": "استخدم القائمة الجانبیة للتنقل بین أقسام الإدارة.",
-      "go_to_site": "الذهاب للموقع"
+      "go_to_site": "الذهاب للموقع",
+      "stats": {
+        "active_listings": "الإعلانات النشطة",
+        "expired_listings": "الإعلانات المنتهية",
+        "users": "المستخدمون",
+        "open_tickets": "التذاكر المفتوحة",
+        "open_visits": "طلبات الزيارة المفتوحة",
+        "purchased_subscriptions": "الاشتراكات المشتراة"
+      }
     },
     "content": {
       "title": "إدارة المحتوى",
@@ -479,9 +489,12 @@
       "description": "الموافقة علی الإعلانات أو تحریرها یا حذفها.",
       "table_title": "العنوان",
       "table_price": "السعر",
+      "table_lifecycle": "حالة التجديد",
       "table_actions": "الإجراءات",
       "status_updated": "تم تحدیث حالة العقار.",
       "status_error": "خطأ فی تحدیث الحالة.",
+      "lifecycle_updated": "تم تحديث حالة تجديد الإعلان.",
+      "lifecycle_error": "حدث خطأ أثناء تحديث حالة التجديد.",
       "delete_success": "تم حذف العقار بنجاح.",
       "delete_confirm_title": "حذف العقار",
       "delete_confirm_desc": "هل أنت متأكد أنک تريد حذف هذا الإعلان وصوره نهائياً؟",
