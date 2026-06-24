@@ -16,7 +16,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { propertyChat, PropertyChatInput } from '@/ai/flows/property-chat';
 import PropertyCard from '@/components/property-card';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
@@ -381,16 +381,22 @@ export default function PropertyDetailPage() {
                     {user?.uid !== property.userId && (
                         <div className="rounded-2xl border p-4 bg-muted/20">
                             <Dialog open={isVisitDialogOpen} onOpenChange={setIsVisitDialogOpen}>
+                                {visitRequestSent ? (
+                                    <Button disabled size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20 w-full">
+                                        <CalendarClock className="me-2 h-5 w-5" />
+                                        {t('property_detail.request_sent')}
+                                    </Button>
+                                ) : (
                                 <DialogTrigger asChild>
-                                    <Button disabled={isRequestingVisit || visitRequestSent} size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20 w-full">
+                                    <Button disabled={isRequestingVisit} size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20 w-full">
                                         {isRequestingVisit ? <Loader2 className="animate-spin" /> : <CalendarClock className="me-2 h-5 w-5" />}
-                                        {visitRequestSent ? t('property_detail.request_sent') : t('property_detail.request_visit')}
+                                        {t('property_detail.request_visit')}
                                     </Button>
                                 </DialogTrigger>
+                                )}
                                 <DialogContent>
                                     <DialogHeader>
                                         <DialogTitle>{t('visits.request_window_title')}</DialogTitle>
-                                        <DialogDescription>{t('visits.request_window_title')}</DialogDescription>
                                     </DialogHeader>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-start">
                                         <div className="space-y-1">
