@@ -109,17 +109,20 @@ export async function POST(request: NextRequest) {
   // 3. Handle Subscription Lifecycle Events
   const isCreated = eventName.includes('subscription_created');
   const isUpdated = eventName.includes('subscription_updated') || eventName.includes('subscription_resumed');
+  const lemonStatus = String(attrs.status || '').toLowerCase();
+  const shouldMarkCanceled = Boolean(attrs.cancelled) || lemonStatus === 'cancelled';
+  const resolvedStatus = shouldMarkCanceled ? 'canceled' : 'active';
 
   if (isCreated || isUpdated) {
     await setUserSubscriptionState({
       userId,
       planId: toPlanId(variantId),
-      subscriptionStatus: 'active',
+      subscriptionStatus: resolvedStatus,
       lemonCustomerId: customerId ? String(customerId) : undefined,
       lemonSubscriptionId: subscriptionId ? String(subscriptionId) : undefined,
       billingAnchorDay: anchorDay,
       nextResetAt: nextResetAt && !isNaN(nextResetAt.getTime()) ? nextResetAt : undefined,
-      forceImmediateGrant: isCreated // Grant first month's credits atomically on creation
+      forceImmediateGrant: isCreated && !shouldMarkCanceled // Grant first month's credits atomically on creation
     });
     return NextResponse.json({ ok: true });
   }

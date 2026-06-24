@@ -106,7 +106,9 @@
     "free_plan_name": "تجربة مجانية",
     "starter_plan_name": "الخطة المبتدئة",
     "pro_plan_name": "الخطة الاحترافية (Pro)",
-    "loading_plans": "جاري تحميل الخطط..."
+    "loading_plans": "جاري تحميل الخطط...",
+    "opening_checkout_overlay": "جاري فتح صفحة الدفع الآمنة...",
+    "redirecting_checkout": "جاري التحويل إلى صفحة الدفع..."
   },
   "home": {
     "search_placeholder": "مثال: منزل بحديقة بالقرب من وسط المدينة",
@@ -233,7 +235,16 @@
     "visits_table_actions": "الإجراءات",
     "visits_cancel_button": "لغو",
     "back_to_profile_button": "رجوع",
-    "upgrade_credits": "ارتقاء بالرصيد"
+    "upgrade_credits": "ارتقاء بالرصيد",
+    "credits_count_label": "الرصيد",
+    "subscription_days_remaining": "الأيام المتبقية",
+    "subscription_cancel_button": "إلغاء الاشتراك",
+    "subscription_cancel_dialog_title": "إلغاء الاشتراك؟",
+    "subscription_cancel_dialog_desc": "سيبقى اشتراكك فعالاً حتى نهاية الفترة المدفوعة الحالية.",
+    "subscription_cancel_confirm": "إلغاء عند نهاية الفترة",
+    "subscription_cancel_success_title": "تم إلغاء الاشتراك",
+    "subscription_cancel_success_desc": "ستبقى الخطة فعالة حتى نهاية الفترة الحالية.",
+    "subscription_cancel_error_title": "تعذر إلغاء الاشتراك"
   },
   "property_detail": {
     "load_error": "خطأ في تحميل بیانات العقار.",

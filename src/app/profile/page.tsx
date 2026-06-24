@@ -47,6 +47,13 @@ export type UserProfile = {
     bio?: LocalizedContent;
     createdAt: any;
     listingCredits?: number;
+    billing?: {
+        planId?: 'free' | 'starter' | 'pro';
+        subscriptionStatus?: 'none' | 'trialing' | 'active' | 'past_due' | 'canceled' | 'expired';
+        lemonSubscriptionId?: string;
+        nextResetAt?: any;
+        trialEndsAt?: any;
+    };
 };
 
 const languages: { value: Language; label: string }[] = [
@@ -58,6 +65,16 @@ const languages: { value: Language; label: string }[] = [
     { value: 'tr', label: 'Türkçe' },
     { value: 'uk', label: 'Українська' },
 ];
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+function toDateOrNull(value: any): Date | null {
+    if (!value) return null;
+    if (value instanceof Date) return value;
+    if (typeof value?.toDate === 'function') return value.toDate();
+    if (typeof value?.seconds === 'number') return new Date(value.seconds * 1000);
+    return null;
+}
 
 function RedeemVoucherCard({ user, onUpdate }: { user: UserProfile, onUpdate: () => void }) {
     const auth = useAuth();
@@ -746,6 +763,8 @@ export default function ProfilePage() {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isUploading, setIsUploading] = useState(false);
     const [isStoriesDialogOpen, setIsStoriesDialogOpen] = useState(false);
+    const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
+    const [isCancelingSubscription, setIsCancelingSubscription] = useState(false);
 
     const userDocRef = useMemo(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
     const { data: userProfile, isLoading: isProfileLoading, refetch: refetchProfile } = useDoc<UserProfile>(userDocRef);
@@ -763,6 +782,32 @@ export default function ProfilePage() {
     const handleSignOut = async () => {
         try { await signOut(auth); }
         catch (error) { toast({ variant: "destructive", title: t('profile.signout_error_title'), description: t('profile.signout_error_description') }); }
+    };
+
+    const handleCancelSubscription = async () => {
+        if (!user) return;
+        setIsCancelingSubscription(true);
+        try {
+            const idToken = await user.getIdToken();
+            const response = await fetch('/api/billing/cancel-subscription', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: 'Bearer ' + idToken,
+                },
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data?.error || 'SUBSCRIPTION_CANCEL_FAILED');
+            }
+            toast({ title: t('profile.subscription_cancel_success_title'), description: t('profile.subscription_cancel_success_desc') });
+            setIsCancelDialogOpen(false);
+            refetchProfile();
+        } catch (error) {
+            toast({ variant: 'destructive', title: t('profile.subscription_cancel_error_title') });
+        } finally {
+            setIsCancelingSubscription(false);
+        }
     };
     
     const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -806,6 +851,17 @@ export default function ProfilePage() {
 
     const currentDisplayName = userProfile?.displayName?.[language] || userProfile?.displayName?.fa || user.displayName;
     const currentBio = userProfile?.bio?.[language] || userProfile?.bio?.fa;
+    const billing = userProfile?.billing;
+    const periodEndDate = toDateOrNull(billing?.nextResetAt) || toDateOrNull(billing?.trialEndsAt);
+    const daysRemaining = periodEndDate
+        ? Math.max(0, Math.ceil((periodEndDate.getTime() - Date.now()) / MS_PER_DAY))
+        : null;
+    const isSubscriptionCancelable = Boolean(
+        billing?.lemonSubscriptionId &&
+        billing?.subscriptionStatus === 'active' &&
+        billing?.planId &&
+        billing?.planId !== 'free'
+    );
 
     return (
         <>
@@ -841,7 +897,7 @@ export default function ProfilePage() {
                                     <div className="text-center px-4 border-e last:border-none">
                                         <div className="flex flex-col items-center">
                                           <p className="text-xl font-black text-primary">{userProfile.listingCredits ?? 0}</p>
-                                          <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('profile.property_usage_status').split(':')[0]}</p>
+                                          <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('profile.credits_count_label')}</p>
                                           <Button variant="link" size="sm" className="h-6 p-0 text-[10px] font-black text-primary underline" asChild>
                                             <Link href="/pricing" className="flex items-center gap-1">
                                               <Zap className="h-2 w-2 fill-current" />
@@ -851,10 +907,24 @@ export default function ProfilePage() {
                                         </div>
                                     </div>
                                     <div className="text-center px-4 border-e last:border-none">
+                                        <p className="text-xl font-black text-primary">{daysRemaining ?? 0}</p>
+                                        <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('profile.subscription_days_remaining')}</p>
+                                    </div>
+                                    <div className="text-center px-4 border-e last:border-none">
                                         <p className="text-xl font-black text-primary">{properties?.length || 0}</p>
                                         <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('profile.my_properties')}</p>
                                     </div>
                                 </div>
+
+                                {isSubscriptionCancelable && (
+                                    <Button
+                                        variant="outline"
+                                        className="mt-4 rounded-xl border-destructive/30 text-destructive hover:bg-destructive hover:text-white"
+                                        onClick={() => setIsCancelDialogOpen(true)}
+                                    >
+                                        {t('profile.subscription_cancel_button')}
+                                    </Button>
+                                )}
 
                                 {currentBio && <p className="text-sm text-muted-foreground pt-6 italic leading-relaxed">"{currentBio}"</p>}
                                 <EditProfileDialog userProfile={userProfile} onProfileUpdate={refetchProfile} />
@@ -905,6 +975,24 @@ export default function ProfilePage() {
                 </div>
             </div>
         </div>
+        <AlertDialog open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>
+            <AlertDialogContent className="rounded-[2rem]">
+                <AlertDialogHeader>
+                    <AlertDialogTitle>{t('profile.subscription_cancel_dialog_title')}</AlertDialogTitle>
+                    <AlertDialogDescription>{t('profile.subscription_cancel_dialog_desc')}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter className="gap-2">
+                    <AlertDialogCancel className="rounded-xl">{t('profile.cancel')}</AlertDialogCancel>
+                    <AlertDialogAction
+                        onClick={handleCancelSubscription}
+                        disabled={isCancelingSubscription}
+                        className="rounded-xl bg-destructive hover:bg-destructive/90"
+                    >
+                        {isCancelingSubscription ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.subscription_cancel_confirm')}
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
         < MyStoriesDialog open={isStoriesDialogOpen} onOpenChange={setIsStoriesDialogOpen} />
         </>
     );

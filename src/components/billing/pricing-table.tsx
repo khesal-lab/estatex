@@ -11,6 +11,15 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import type { BillingPlan } from '@/lib/billing/types';
 
+declare global {
+  interface Window {
+    LemonSqueezy?: {
+      Setup?: (options?: Record<string, any>) => void;
+      Url?: { Open: (url: string) => void };
+    };
+  }
+}
+
 export function PricingTable() {
   const { t, language, formatPrice } = useLanguage();
   const { user } = useUser();
@@ -19,6 +28,28 @@ export function PricingTable() {
   const [plans, setPlans] = useState<(BillingPlan & { id: string, checkoutUrl?: string })[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [checkoutPlanId, setCheckoutPlanId] = useState<string | null>(null);
+  const [isOverlayReady, setIsOverlayReady] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.LemonSqueezy?.Url?.Open) {
+      setIsOverlayReady(true);
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://app.lemonsqueezy.com/js/lemon.js';
+    script.async = true;
+    script.onload = () => {
+      window.LemonSqueezy?.Setup?.({});
+      setIsOverlayReady(Boolean(window.LemonSqueezy?.Url?.Open));
+    };
+    document.body.appendChild(script);
+
+    return () => {
+      script.remove();
+    };
+  }, []);
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -65,8 +96,13 @@ export function PricingTable() {
         throw new Error(data?.error || 'CHECKOUT_FAILED');
       }
 
-      toast({ title: 'Redirecting to checkout...' });
-      window.location.href = String(data.url);
+      if (isOverlayReady && window.LemonSqueezy?.Url?.Open) {
+        toast({ title: t('pricing.opening_checkout_overlay') });
+        window.LemonSqueezy.Url.Open(String(data.url));
+      } else {
+        toast({ title: t('pricing.redirecting_checkout') });
+        window.location.href = String(data.url);
+      }
     } catch (error: any) {
       toast({
         variant: 'destructive',

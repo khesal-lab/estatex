@@ -216,7 +216,16 @@
     "visits_table_actions": "عملیات",
     "visits_cancel_button": "لغو",
     "back_to_profile_button": "بازگشت",
-    "upgrade_credits": "شارژ اعتبار"
+    "upgrade_credits": "شارژ اعتبار",
+    "credits_count_label": "اعتبار",
+    "subscription_days_remaining": "روزهای باقی‌مانده",
+    "subscription_cancel_button": "لغو اشتراک",
+    "subscription_cancel_dialog_title": "لغو اشتراک؟",
+    "subscription_cancel_dialog_desc": "اشتراک شما تا پایان دوره فعلی فعال باقی می‌ماند.",
+    "subscription_cancel_confirm": "لغو در پایان دوره",
+    "subscription_cancel_success_title": "اشتراک لغو شد",
+    "subscription_cancel_success_desc": "پلن شما تا پایان دوره فعلی فعال می‌ماند.",
+    "subscription_cancel_error_title": "لغو اشتراک انجام نشد"
   },
   "pricing": {
     "page_title": "پلن‌های اشتراک",
@@ -234,7 +243,9 @@
     "free_plan_name": "تست رایگان",
     "starter_plan_name": "پلن استارتر",
     "pro_plan_name": "پلن حرفه‌ای (Pro)",
-    "loading_plans": "در حال بارگذاری پلن‌ها..."
+    "loading_plans": "در حال بارگذاری پلن‌ها...",
+    "opening_checkout_overlay": "در حال باز کردن پرداخت امن...",
+    "redirecting_checkout": "در حال انتقال به پرداخت..."
   },
   "property_detail": {
     "load_error": "خطا در بارگذاری اطلاعات ملک.",
