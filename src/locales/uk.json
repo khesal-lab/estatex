@@ -63,6 +63,8 @@
     "status_label": "Статус"
   },
   "visits": {
+    "status_requested": "Запитано",
+    "status_proposed": "Запропоновано",
     "status_pending": "Очікується",
     "status_confirmed": "Підтверджено",
     "status_rejected": "Відхилено",
@@ -74,7 +76,23 @@
     "cancel_success_title": "Запит на огляд скасовано.",
     "cancel_error_title": "Помилка при скасуванні запиту.",
     "cancel_dialog_title": "Скасувати запит",
-    "cancel_dialog_desc": "Ви впевнені, що хочете скасувати цей запит на огляд?"
+    "cancel_dialog_desc": "Ви впевнені, що хочете скасувати цей запит на огляд?",
+    "validation_invalid_date": "Вкажіть коректний діапазон дат.",
+    "validation_end_before_start": "Дата завершення має бути пізніше за дату початку.",
+    "validation_range_too_long": "Діапазон дат має бути не більше 10 днів.",
+    "validation_invalid_time": "Вкажіть коректний час початку та завершення.",
+    "validation_time_end_before_start": "Час завершення має бути пізніше за час початку.",
+    "request_window_title": "Бажане вікно візиту",
+    "preferred_date_start": "Дата початку",
+    "preferred_date_end": "Дата завершення",
+    "preferred_time_start": "Час початку",
+    "preferred_time_end": "Час завершення",
+    "timezone_label": "Часовий пояс",
+    "propose_time_button": "Запропонувати час",
+    "proposal_success_title": "Час зустрічі успішно запропоновано.",
+    "final_time_outside_window": "Обраний час поза бажаним вікном клієнта.",
+    "conflict_error_title": "Обраний час конфліктує з іншим записом.",
+    "final_appointment_label": "Фінальна зустріч"
   },
   "header": {
     "open_menu": "Відкрити меню",
@@ -525,6 +543,8 @@
       "page_description": "Координація та управління фізичними оглядами.",
       "property_column": "Об'єкт",
       "requester_column": "Заявник",
+      "window_column": "Бажане вікно",
+      "final_column": "Фінальна зустріч",
       "date_column": "Дата запиту",
       "status_column": "Статус",
       "actions_column": "Дії",

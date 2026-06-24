@@ -63,6 +63,8 @@
     "status_label": "Status"
   },
   "visits": {
+    "status_requested": "Requested",
+    "status_proposed": "Proposed",
     "status_pending": "Pending",
     "status_confirmed": "Confirmed",
     "status_rejected": "Rejected",
@@ -74,7 +76,23 @@
     "cancel_success_title": "Visit request cancelled.",
     "cancel_error_title": "Error cancelling request.",
     "cancel_dialog_title": "Cancel Visit Request",
-    "cancel_dialog_desc": "Are you sure you want to cancel this visit request?"
+    "cancel_dialog_desc": "Are you sure you want to cancel this visit request?",
+    "validation_invalid_date": "Please enter a valid date range.",
+    "validation_end_before_start": "End date must be after start date.",
+    "validation_range_too_long": "The date window must be at most 10 days.",
+    "validation_invalid_time": "Please enter valid start and end times.",
+    "validation_time_end_before_start": "End time must be after start time.",
+    "request_window_title": "Preferred visit window",
+    "preferred_date_start": "Start date",
+    "preferred_date_end": "End date",
+    "preferred_time_start": "Start time",
+    "preferred_time_end": "End time",
+    "timezone_label": "Timezone",
+    "propose_time_button": "Propose meeting time",
+    "proposal_success_title": "Meeting time proposed successfully.",
+    "final_time_outside_window": "Selected time is outside the client's preferred window.",
+    "conflict_error_title": "The selected time conflicts with another appointment.",
+    "final_appointment_label": "Final appointment"
   },
   "header": {
     "open_menu": "Open menu",
@@ -526,6 +544,8 @@
       "page_description": "Coordinate and manage physical property visits.",
       "property_column": "Property",
       "requester_column": "Requester",
+      "window_column": "Preferred Window",
+      "final_column": "Final Appointment",
       "date_column": "Date Requested",
       "status_column": "Status",
       "actions_column": "Actions",

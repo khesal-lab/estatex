@@ -63,6 +63,8 @@
     "status_label": "وضعیت"
   },
   "visits": {
+    "status_requested": "ثبت درخواست",
+    "status_proposed": "زمان پیشنهادی",
     "status_pending": "در انتظار",
     "status_confirmed": "تایید شده",
     "status_rejected": "رد شده",
@@ -74,7 +76,23 @@
     "cancel_success_title": "درخواست بازدید لغو شد.",
     "cancel_error_title": "خطا در لغو درخواست.",
     "cancel_dialog_title": "لغو درخواست بازدید",
-    "cancel_dialog_desc": "آیا از لغو این درخواست بازدید اطمینان دارید؟"
+    "cancel_dialog_desc": "آیا از لغو این درخواست بازدید اطمینان دارید؟",
+    "validation_invalid_date": "بازه تاریخ معتبر نیست.",
+    "validation_end_before_start": "تاریخ پایان باید بعد از تاریخ شروع باشد.",
+    "validation_range_too_long": "بازه تاریخ حداکثر باید ۱۰ روز باشد.",
+    "validation_invalid_time": "ساعت شروع و پایان معتبر نیست.",
+    "validation_time_end_before_start": "ساعت پایان باید بعد از ساعت شروع باشد.",
+    "request_window_title": "بازه ترجیحی بازدید",
+    "preferred_date_start": "تاریخ شروع",
+    "preferred_date_end": "تاریخ پایان",
+    "preferred_time_start": "ساعت شروع",
+    "preferred_time_end": "ساعت پایان",
+    "timezone_label": "منطقه زمانی",
+    "propose_time_button": "ثبت زمان پیشنهادی",
+    "proposal_success_title": "زمان ملاقات با موفقیت پیشنهاد شد.",
+    "final_time_outside_window": "زمان انتخاب‌شده خارج از بازه ترجیحی کاربر است.",
+    "conflict_error_title": "این زمان با یک قرار دیگر تداخل دارد.",
+    "final_appointment_label": "زمان نهایی ملاقات"
   },
   "header": {
     "open_menu": "باز کردن منو",
@@ -526,6 +544,8 @@
       "page_description": "مدیریت و هماهنگی بازدیدهای حضوری از املاک",
       "property_column": "ملک",
       "requester_column": "درخواست‌دهنده",
+      "window_column": "بازه ترجیحی",
+      "final_column": "زمان نهایی",
       "date_column": "تاریخ ثبت",
       "status_column": "وضعیت",
       "actions_column": "عملیات",

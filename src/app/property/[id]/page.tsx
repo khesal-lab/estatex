@@ -23,6 +23,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import Map, { Marker } from 'react-map-gl';
 import { parseEmbedding } from '@/app/page';
+import {
+    validateVisitWindow,
+} from '@/lib/visit-scheduling';
 
 const MANUAL_LOCATION_TOKEN = '@@MANUAL_LOCATION@@';
 
@@ -150,6 +153,15 @@ export default function PropertyDetailPage() {
   const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
   const [isRequestingVisit, setIsRequestingVisit] = useState(false);
   const [visitRequestSent, setVisitRequestSent] = useState(false);
+  const [preferredDateStart, setPreferredDateStart] = useState(() => new Date().toISOString().slice(0, 10));
+  const [preferredDateEnd, setPreferredDateEnd] = useState(() => {
+    const date = new Date();
+    date.setDate(date.getDate() + 1);
+    return date.toISOString().slice(0, 10);
+  });
+  const [preferredTimeStart, setPreferredTimeStart] = useState('09:00');
+  const [preferredTimeEnd, setPreferredTimeEnd] = useState('18:00');
+  const [timezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
   const viewCountedRef = useRef(false);
 
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -195,7 +207,11 @@ export default function PropertyDetailPage() {
     const checkExistingRequest = async () => {
       const q = query(collection(firestore, 'visitRequests'), where('propertyId', '==', property.id), where('requesterId', '==', user.uid));
       const snap = await getDocs(q);
-      if (!snap.empty) setVisitRequestSent(true);
+      const hasActiveRequest = snap.docs.some((docSnap) => {
+        const status = docSnap.data()?.status;
+        return ['requested', 'proposed', 'confirmed', 'pending'].includes(status);
+      });
+      if (hasActiveRequest) setVisitRequestSent(true);
     };
     checkExistingRequest();
   }, [user, property, firestore]);
@@ -214,7 +230,20 @@ export default function PropertyDetailPage() {
 
     setIsRequestingVisit(true);
     try {
-      const q = query(collection(firestore, 'visitRequests'), where('requesterId', '==', user.uid), where('status', 'in', ['pending', 'confirmed']));
+      const windowError = validateVisitWindow({
+        preferredDateStart: new Date(preferredDateStart),
+        preferredDateEnd: new Date(preferredDateEnd),
+        preferredTimeStart,
+        preferredTimeEnd,
+      });
+
+      if (windowError) {
+        toast({ variant: 'destructive', title: t(`visits.validation_${windowError}`) });
+        setIsRequestingVisit(false);
+        return;
+      }
+
+      const q = query(collection(firestore, 'visitRequests'), where('requesterId', '==', user.uid), where('status', 'in', ['requested', 'proposed', 'confirmed']));
       const snap = await getDocs(q);
       
       if (snap.size >= 5) {
@@ -234,7 +263,13 @@ export default function PropertyDetailPage() {
         requesterId: user.uid,
         requesterName: user.displayName || 'Unknown',
         requesterEmail: user.email || 'Unknown',
-        status: 'pending',
+        status: 'requested',
+        preferredDateStart: new Date(preferredDateStart),
+        preferredDateEnd: new Date(preferredDateEnd),
+        preferredTimeStart,
+        preferredTimeEnd,
+        timezone,
+        finalAppointmentAt: null,
         requestedAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -334,10 +369,32 @@ export default function PropertyDetailPage() {
                       )}
                     </div>
                     {user?.uid !== property.userId && (
-                        <Button onClick={handleRequestVisit} disabled={isRequestingVisit || visitRequestSent} size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20">
-                            {isRequestingVisit ? <Loader2 className="animate-spin" /> : <CalendarClock className="me-2 h-5 w-5" />}
-                            {visitRequestSent ? t('property_detail.request_sent') : t('property_detail.request_visit')}
-                        </Button>
+                        <div className="space-y-3 rounded-2xl border p-4 bg-muted/20">
+                            <div className="text-sm font-semibold">{t('visits.request_window_title')}</div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-start">
+                                <div className="space-y-1">
+                                    <label className="text-xs text-muted-foreground">{t('visits.preferred_date_start')}</label>
+                                    <Input type="date" value={preferredDateStart} onChange={(e) => setPreferredDateStart(e.target.value)} />
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-xs text-muted-foreground">{t('visits.preferred_date_end')}</label>
+                                    <Input type="date" value={preferredDateEnd} onChange={(e) => setPreferredDateEnd(e.target.value)} />
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-xs text-muted-foreground">{t('visits.preferred_time_start')}</label>
+                                    <Input type="time" value={preferredTimeStart} onChange={(e) => setPreferredTimeStart(e.target.value)} />
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-xs text-muted-foreground">{t('visits.preferred_time_end')}</label>
+                                    <Input type="time" value={preferredTimeEnd} onChange={(e) => setPreferredTimeEnd(e.target.value)} />
+                                </div>
+                            </div>
+                            <div className="text-xs text-muted-foreground">{t('visits.timezone_label')}: {timezone}</div>
+                            <Button onClick={handleRequestVisit} disabled={isRequestingVisit || visitRequestSent} size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20 w-full">
+                                {isRequestingVisit ? <Loader2 className="animate-spin" /> : <CalendarClock className="me-2 h-5 w-5" />}
+                                {visitRequestSent ? t('property_detail.request_sent') : t('property_detail.request_visit')}
+                            </Button>
+                        </div>
                     )}
                 </div>
             </div>

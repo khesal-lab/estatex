@@ -20,6 +20,26 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isVisitStatus(status) {
+      return status in ['requested', 'proposed', 'confirmed', 'rejected', 'cancelled'];
+    }
+
+    function isTimeString(value) {
+      return value is string && value.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+    }
+
+    function isVisitWindowValid() {
+      return request.resource.data.preferredDateStart is timestamp
+        && request.resource.data.preferredDateEnd is timestamp
+        && request.resource.data.preferredDateEnd >= request.resource.data.preferredDateStart
+        && (request.resource.data.preferredDateEnd.toMillis() - request.resource.data.preferredDateStart.toMillis()) <= 777600000
+        && isTimeString(request.resource.data.preferredTimeStart)
+        && isTimeString(request.resource.data.preferredTimeEnd)
+        && request.resource.data.preferredTimeEnd > request.resource.data.preferredTimeStart
+        && request.resource.data.timezone is string
+        && request.resource.data.timezone.size() > 0;
+    }
+
     /* ================================
        USERS
     ================================= */
@@ -165,12 +185,42 @@ service cloud.firestore {
     match /visitRequests/{requestId} {
       allow read, write: if isAdmin();
       allow get, list: if isSignedIn() && (isOwner(resource.data.requesterId) || isOwner(resource.data.propertyOwnerId));
-      allow create: if isSignedIn() && isOwner(request.resource.data.requesterId) && request.resource.data.status == 'pending';
-      
-      // Update rule without complex nested checks to prevent array errors
+      allow create: if isSignedIn()
+        && isOwner(request.resource.data.requesterId)
+        && request.resource.data.propertyOwnerId is string
+        && request.resource.data.propertyOwnerId != request.auth.uid
+        && request.resource.data.propertyId is string
+        && request.resource.data.propertyTitle is string
+        && request.resource.data.requesterName is string
+        && request.resource.data.requesterEmail is string
+        && request.resource.data.requestedAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.finalAppointmentAt == null
+        && request.resource.data.status == 'requested'
+        && isVisitWindowValid();
+
       allow update: if isSignedIn() && (
-         (isOwner(resource.data.propertyOwnerId) && request.resource.data.propertyId == resource.data.propertyId) ||
-         (isOwner(resource.data.requesterId) && request.resource.data.status == 'cancelled')
+        (
+          isOwner(resource.data.requesterId)
+          && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status == 'cancelled'
+          && resource.data.status in ['requested', 'proposed', 'confirmed']
+          && request.resource.data.updatedAt is timestamp
+        ) ||
+        (
+          isOwner(resource.data.propertyOwnerId)
+          && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'updatedAt', 'finalAppointmentAt'])
+          && isVisitStatus(request.resource.data.status)
+          && request.resource.data.updatedAt is timestamp
+          && (
+            request.resource.data.status in ['rejected', 'cancelled'] ||
+            (
+              request.resource.data.finalAppointmentAt is timestamp
+              && request.resource.data.finalAppointmentAt >= resource.data.preferredDateStart
+              && request.resource.data.finalAppointmentAt <= resource.data.preferredDateEnd + duration.value(24, 'h')
+            )
+          )
+        )
       );
     }
   }

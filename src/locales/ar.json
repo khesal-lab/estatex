@@ -63,6 +63,8 @@
     "status_label": "الحالة"
   },
   "visits": {
+    "status_requested": "تم الطلب",
+    "status_proposed": "وقت مقترح",
     "status_pending": "قيد الانتظار",
     "status_confirmed": "تم التأكيد",
     "status_rejected": "مرفوض",
@@ -74,7 +76,23 @@
     "cancel_success_title": "تم إلغاء طلب الزيارة.",
     "cancel_error_title": "خطأ في إلغاء الطلب.",
     "cancel_dialog_title": "إلغاء طلب الزيارة",
-    "cancel_dialog_desc": "هل أنت متأكد أنك تريد إلغاء طلب الزيارة هذا؟"
+    "cancel_dialog_desc": "هل أنت متأكد أنك تريد إلغاء طلب الزيارة هذا؟",
+    "validation_invalid_date": "يرجى إدخال نطاق تاريخ صالح.",
+    "validation_end_before_start": "يجب أن يكون تاريخ النهاية بعد البداية.",
+    "validation_range_too_long": "يجب ألا يتجاوز النطاق 10 أيام.",
+    "validation_invalid_time": "يرجى إدخال وقت بداية ونهاية صالحين.",
+    "validation_time_end_before_start": "يجب أن يكون وقت النهاية بعد البداية.",
+    "request_window_title": "النافذة الزمنية المفضلة",
+    "preferred_date_start": "تاريخ البداية",
+    "preferred_date_end": "تاريخ النهاية",
+    "preferred_time_start": "وقت البداية",
+    "preferred_time_end": "وقت النهاية",
+    "timezone_label": "المنطقة الزمنية",
+    "propose_time_button": "اقتراح وقت الموعد",
+    "proposal_success_title": "تم اقتراح موعد بنجاح.",
+    "final_time_outside_window": "الوقت المحدد خارج النافذة المفضلة للعميل.",
+    "conflict_error_title": "الوقت المحدد يتعارض مع موعد آخر.",
+    "final_appointment_label": "الموعد النهائي"
   },
   "header": {
     "open_menu": "فتح القائمة",
@@ -525,6 +543,8 @@
       "page_description": "إدارة وتنسيق الزيارات الميدانية للعقارات",
       "property_column": "العقار",
       "requester_column": "صاحب الطلب",
+      "window_column": "النافذة المفضلة",
+      "final_column": "الموعد النهائي",
       "date_column": "تاريخ الطلب",
       "status_column": "الحالة",
       "actions_column": "الإجراءات",

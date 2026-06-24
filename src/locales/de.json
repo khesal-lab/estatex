@@ -63,6 +63,8 @@
     "status_label": "Status"
   },
   "visits": {
+    "status_requested": "Angefragt",
+    "status_proposed": "Vorgeschlagen",
     "status_pending": "Ausstehend",
     "status_confirmed": "Bestätigt",
     "status_rejected": "Abgelehnt",
@@ -74,7 +76,23 @@
     "cancel_success_title": "Besichtigungsanfrage storniert.",
     "cancel_error_title": "Fehler beim Stornieren der Anfrage.",
     "cancel_dialog_title": "Besichtigungsanfrage stornieren",
-    "cancel_dialog_desc": "Sind Sie sicher, dass Sie diese Besichtigungsanfrage stornieren möchten?"
+    "cancel_dialog_desc": "Sind Sie sicher, dass Sie diese Besichtigungsanfrage stornieren möchten?",
+    "validation_invalid_date": "Bitte geben Sie einen gültigen Datumsbereich ein.",
+    "validation_end_before_start": "Das Enddatum muss nach dem Startdatum liegen.",
+    "validation_range_too_long": "Der Zeitraum darf maximal 10 Tage sein.",
+    "validation_invalid_time": "Bitte geben Sie gültige Start- und Endzeiten ein.",
+    "validation_time_end_before_start": "Die Endzeit muss nach der Startzeit liegen.",
+    "request_window_title": "Bevorzugtes Besuchsfenster",
+    "preferred_date_start": "Startdatum",
+    "preferred_date_end": "Enddatum",
+    "preferred_time_start": "Startzeit",
+    "preferred_time_end": "Endzeit",
+    "timezone_label": "Zeitzone",
+    "propose_time_button": "Termin vorschlagen",
+    "proposal_success_title": "Termin erfolgreich vorgeschlagen.",
+    "final_time_outside_window": "Ausgewählte Zeit liegt außerhalb des bevorzugten Fensters.",
+    "conflict_error_title": "Die gewählte Zeit kollidiert mit einem anderen Termin.",
+    "final_appointment_label": "Finaler Termin"
   },
   "header": {
     "open_menu": "Menü öffnen",
@@ -525,6 +543,8 @@
       "page_description": "Termine koordinieren.",
       "property_column": "Objekt",
       "requester_column": "Anfragender",
+      "window_column": "Bevorzugtes Fenster",
+      "final_column": "Finaler Termin",
       "date_column": "Anfragedatum",
       "status_column": "Status",
       "actions_column": "Aktionen",

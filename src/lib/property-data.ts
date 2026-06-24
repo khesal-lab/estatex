@@ -1,5 +1,6 @@
 import { Timestamp } from 'firebase/firestore';
 import { z } from 'zod';
+import type { VisitRequestStatus } from './visit-scheduling';
 
 export const AIAnalysisSchema = z.object({
   studentSuitability: z.number().min(1).max(10).describe('Score (1-10) for suitability for students.'),
@@ -135,7 +136,13 @@ export type VisitRequest = {
   requesterId: string;
   requesterName: string;
   requesterEmail: string;
-  status: 'pending' | 'confirmed' | 'rejected' | 'cancelled';
+  status: VisitRequestStatus;
+  preferredDateStart: Timestamp;
+  preferredDateEnd: Timestamp;
+  preferredTimeStart: string;
+  preferredTimeEnd: string;
+  timezone: string;
+  finalAppointmentAt?: Timestamp | null;
   requestedAt: Timestamp;
   updatedAt: Timestamp;
 };
