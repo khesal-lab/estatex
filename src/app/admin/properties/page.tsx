@@ -91,11 +91,14 @@ export default function AdminPropertiesPage() {
     const expiresAt = nextStatus === 'expired'
       ? new Date(now.getTime() - 60 * 60 * 1000)
       : new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const payload: Record<string, unknown> = {
+      'billingMeta.expiresAt': Timestamp.fromDate(expiresAt),
+    };
+    if (nextStatus === 'renewed') {
+      payload['billingMeta.lastBilledAction'] = 'LISTING_RENEW';
+    }
     try {
-      await updateDoc(doc(firestore, 'properties', id), {
-        'billingMeta.expiresAt': Timestamp.fromDate(expiresAt),
-        'billingMeta.lastBilledAction': nextStatus === 'renewed' ? 'LISTING_RENEW' : 'LISTING_CREATE',
-      });
+      await updateDoc(doc(firestore, 'properties', id), payload);
       toast({ title: t('admin.properties.lifecycle_updated') });
     } catch (error) {
       toast({ variant: 'destructive', title: t('admin.properties.lifecycle_error') });
