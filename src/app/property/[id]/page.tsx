@@ -408,20 +408,20 @@ export default function PropertyDetailPage() {
                                     </DialogHeader>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-start">
                                         <div className="space-y-1">
-                                            <label className="text-xs text-muted-foreground">{t('visits.preferred_date_start')}</label>
-                                            <Input type="date" value={preferredDateStart} onChange={(e) => setPreferredDateStart(e.target.value)} />
+                                            <label htmlFor="preferred-date-start" className="text-xs text-muted-foreground">{t('visits.preferred_date_start')}</label>
+                                            <Input id="preferred-date-start" type="date" value={preferredDateStart} onChange={(e) => setPreferredDateStart(e.target.value)} />
                                         </div>
                                         <div className="space-y-1">
-                                            <label className="text-xs text-muted-foreground">{t('visits.preferred_date_end')}</label>
-                                            <Input type="date" value={preferredDateEnd} onChange={(e) => setPreferredDateEnd(e.target.value)} />
+                                            <label htmlFor="preferred-date-end" className="text-xs text-muted-foreground">{t('visits.preferred_date_end')}</label>
+                                            <Input id="preferred-date-end" type="date" value={preferredDateEnd} onChange={(e) => setPreferredDateEnd(e.target.value)} />
                                         </div>
                                         <div className="space-y-1">
-                                            <label className="text-xs text-muted-foreground">{t('visits.preferred_time_start')}</label>
-                                            <Input type="time" value={preferredTimeStart} onChange={(e) => setPreferredTimeStart(e.target.value)} />
+                                            <label htmlFor="preferred-time-start" className="text-xs text-muted-foreground">{t('visits.preferred_time_start')}</label>
+                                            <Input id="preferred-time-start" type="time" value={preferredTimeStart} onChange={(e) => setPreferredTimeStart(e.target.value)} />
                                         </div>
                                         <div className="space-y-1">
-                                            <label className="text-xs text-muted-foreground">{t('visits.preferred_time_end')}</label>
-                                            <Input type="time" value={preferredTimeEnd} onChange={(e) => setPreferredTimeEnd(e.target.value)} />
+                                            <label htmlFor="preferred-time-end" className="text-xs text-muted-foreground">{t('visits.preferred_time_end')}</label>
+                                            <Input id="preferred-time-end" type="time" value={preferredTimeEnd} onChange={(e) => setPreferredTimeEnd(e.target.value)} />
                                         </div>
                                     </div>
                                     <div className="text-xs text-muted-foreground">{t('visits.timezone_label')}: {timezone}</div>
