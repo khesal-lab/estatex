@@ -47,9 +47,6 @@ const IDEMPOTENCY_WINDOW_DAYS = 3;
 const DEFAULT_LEMON_CHECKOUT_DOMAIN = 'checkout.lemonsqueezy.com';
 const LEMON_CHECKOUT_OPTIONS = {
   embed: true,
-  media: false,
-  logo: false,
-  desc: false,
 } as const;
 type LemonCheckoutRequest = {
   data: {
@@ -61,9 +58,6 @@ type LemonCheckoutRequest = {
       };
       checkout_options?: {
         embed?: boolean;
-        media?: boolean;
-        logo?: boolean;
-        desc?: boolean;
       };
     };
     relationships: {
@@ -142,9 +136,6 @@ function buildCheckoutUrl(variantId: string, userId?: string, email?: string | n
   const base = resolveCheckoutBaseUrl();
   const url = new URL(`/buy/${encodeURIComponent(variantId)}`, base);
   url.searchParams.set('checkout[embed]', LEMON_CHECKOUT_OPTIONS.embed ? '1' : '0');
-  url.searchParams.set('checkout[media]', LEMON_CHECKOUT_OPTIONS.media ? '1' : '0');
-  url.searchParams.set('checkout[logo]', LEMON_CHECKOUT_OPTIONS.logo ? '1' : '0');
-  url.searchParams.set('checkout[desc]', LEMON_CHECKOUT_OPTIONS.desc ? '1' : '0');
   if (userId) url.searchParams.set('checkout[custom][user_id]', userId);
   if (email) url.searchParams.set('checkout[email]', email);
   return url.toString();
