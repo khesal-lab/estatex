@@ -16,6 +16,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { propertyChat, PropertyChatInput } from '@/ai/flows/property-chat';
 import PropertyCard from '@/components/property-card';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
@@ -169,6 +170,7 @@ export default function PropertyDetailPage() {
   const [preferredTimeStart, setPreferredTimeStart] = useState('09:00');
   const [preferredTimeEnd, setPreferredTimeEnd] = useState('18:00');
   const [timezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+  const [isVisitDialogOpen, setIsVisitDialogOpen] = useState(false);
   const viewCountedRef = useRef(false);
 
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -224,6 +226,7 @@ export default function PropertyDetailPage() {
   }, [user, property, firestore]);
 
   const handleRequestVisit = async () => {
+    if (isRequestingVisit || visitRequestSent) return;
     if (!user) {
       toast({ variant: 'destructive', title: t('profile.login_card_title') });
       return;
@@ -288,6 +291,7 @@ export default function PropertyDetailPage() {
 
       toast({ title: t('visits.request_success_title') });
       setVisitRequestSent(true);
+      setIsVisitDialogOpen(false);
     } catch (error: any) {
       logCustomEvent(analytics, 'error_request_visit', { 
         reason: 'system_error',
@@ -376,31 +380,60 @@ export default function PropertyDetailPage() {
                       )}
                     </div>
                     {user?.uid !== property.userId && (
-                        <div className="space-y-3 rounded-2xl border p-4 bg-muted/20">
-                            <div className="text-sm font-semibold">{t('visits.request_window_title')}</div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-start">
-                                <div className="space-y-1">
-                                    <label className="text-xs text-muted-foreground">{t('visits.preferred_date_start')}</label>
-                                    <Input type="date" value={preferredDateStart} onChange={(e) => setPreferredDateStart(e.target.value)} />
-                                </div>
-                                <div className="space-y-1">
-                                    <label className="text-xs text-muted-foreground">{t('visits.preferred_date_end')}</label>
-                                    <Input type="date" value={preferredDateEnd} onChange={(e) => setPreferredDateEnd(e.target.value)} />
-                                </div>
-                                <div className="space-y-1">
-                                    <label className="text-xs text-muted-foreground">{t('visits.preferred_time_start')}</label>
-                                    <Input type="time" value={preferredTimeStart} onChange={(e) => setPreferredTimeStart(e.target.value)} />
-                                </div>
-                                <div className="space-y-1">
-                                    <label className="text-xs text-muted-foreground">{t('visits.preferred_time_end')}</label>
-                                    <Input type="time" value={preferredTimeEnd} onChange={(e) => setPreferredTimeEnd(e.target.value)} />
-                                </div>
-                            </div>
-                            <div className="text-xs text-muted-foreground">{t('visits.timezone_label')}: {timezone}</div>
-                            <Button onClick={handleRequestVisit} disabled={isRequestingVisit || visitRequestSent} size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20 w-full">
-                                {isRequestingVisit ? <Loader2 className="animate-spin" /> : <CalendarClock className="me-2 h-5 w-5" />}
-                                {visitRequestSent ? t('property_detail.request_sent') : t('property_detail.request_visit')}
-                            </Button>
+                        <div className="rounded-2xl border p-4 bg-muted/20">
+                            <Dialog open={isVisitDialogOpen} onOpenChange={(open) => {
+                                if (isRequestingVisit) return;
+                                setIsVisitDialogOpen(open);
+                            }}>
+                                {visitRequestSent ? (
+                                    <div
+                                        role="status"
+                                        aria-live="polite"
+                                        className="inline-flex items-center justify-center rounded-full px-8 shadow-lg shadow-primary/20 w-full h-11 bg-primary/70 text-primary-foreground"
+                                    >
+                                        <CalendarClock className="me-2 h-5 w-5" />
+                                        {t('property_detail.request_sent')}
+                                    </div>
+                                ) : (
+                                <DialogTrigger asChild>
+                                    <Button disabled={isRequestingVisit || visitRequestSent} size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20 w-full">
+                                        {isRequestingVisit ? <Loader2 className="animate-spin" /> : <CalendarClock className="me-2 h-5 w-5" />}
+                                        {t('property_detail.request_visit')}
+                                    </Button>
+                                </DialogTrigger>
+                                )}
+                                <DialogContent aria-busy={isRequestingVisit}>
+                                    <DialogHeader>
+                                        <DialogTitle>{t('visits.request_window_title')}</DialogTitle>
+                                    </DialogHeader>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-start">
+                                        <div className="space-y-1">
+                                            <label htmlFor="preferred-date-start" className="text-xs text-muted-foreground">{t('visits.preferred_date_start')}</label>
+                                            <Input id="preferred-date-start" type="date" value={preferredDateStart} onChange={(e) => setPreferredDateStart(e.target.value)} />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label htmlFor="preferred-date-end" className="text-xs text-muted-foreground">{t('visits.preferred_date_end')}</label>
+                                            <Input id="preferred-date-end" type="date" value={preferredDateEnd} onChange={(e) => setPreferredDateEnd(e.target.value)} />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label htmlFor="preferred-time-start" className="text-xs text-muted-foreground">{t('visits.preferred_time_start')}</label>
+                                            <Input id="preferred-time-start" type="time" value={preferredTimeStart} onChange={(e) => setPreferredTimeStart(e.target.value)} />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label htmlFor="preferred-time-end" className="text-xs text-muted-foreground">{t('visits.preferred_time_end')}</label>
+                                            <Input id="preferred-time-end" type="time" value={preferredTimeEnd} onChange={(e) => setPreferredTimeEnd(e.target.value)} />
+                                        </div>
+                                    </div>
+                                    <div className="text-xs text-muted-foreground">{t('visits.timezone_label')}: {timezone}</div>
+                                    <DialogFooter>
+                                        <Button variant="outline" onClick={() => setIsVisitDialogOpen(false)} disabled={isRequestingVisit}>{t('profile.cancel')}</Button>
+                                        <Button onClick={handleRequestVisit} disabled={isRequestingVisit}>
+                                            {isRequestingVisit && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+                                            {t('property_detail.request_visit')}
+                                        </Button>
+                                    </DialogFooter>
+                                </DialogContent>
+                            </Dialog>
                         </div>
                     )}
                 </div>
