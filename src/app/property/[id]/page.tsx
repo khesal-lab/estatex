@@ -425,7 +425,7 @@ export default function PropertyDetailPage() {
                                         <Button variant="outline" onClick={() => setIsVisitDialogOpen(false)}>{t('profile.cancel')}</Button>
                                         <Button onClick={handleRequestVisit} disabled={isRequestingVisit}>
                                             {isRequestingVisit && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-                                            {visitRequestSent ? t('property_detail.request_sent') : t('property_detail.request_visit')}
+                                            {t('property_detail.request_visit')}
                                         </Button>
                                     </DialogFooter>
                                 </DialogContent>
