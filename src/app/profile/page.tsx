@@ -950,7 +950,7 @@ export default function ProfilePage() {
                                         <div className="bg-muted/50 p-2 rounded-xl group-hover:bg-primary group-hover:text-white transition-colors">
                                             <item.icon className="h-5 w-5" />
                                         </div>
-                                        <span className="font-bold text-sm">{item.title}</span>
+                                        <span className="font-bold text-sm group-hover:text-primary transition-colors">{item.title}</span>
                                     </div>
                                 );
                                 if (item.href) {
