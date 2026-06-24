@@ -389,7 +389,6 @@ export default function PropertyDetailPage() {
                                     <div
                                         role="status"
                                         aria-live="polite"
-                                        aria-label={t('property_detail.request_sent')}
                                         className="inline-flex items-center justify-center rounded-full px-8 shadow-lg shadow-primary/20 w-full h-11 bg-primary/70 text-primary-foreground"
                                     >
                                         <CalendarClock className="me-2 h-5 w-5" />
@@ -427,7 +426,7 @@ export default function PropertyDetailPage() {
                                     </div>
                                     <div className="text-xs text-muted-foreground">{t('visits.timezone_label')}: {timezone}</div>
                                     <DialogFooter>
-                                        <Button variant="outline" onClick={() => setIsVisitDialogOpen(false)}>{t('profile.cancel')}</Button>
+                                        <Button variant="outline" onClick={() => setIsVisitDialogOpen(false)} disabled={isRequestingVisit}>{t('profile.cancel')}</Button>
                                         <Button onClick={handleRequestVisit} disabled={isRequestingVisit}>
                                             {isRequestingVisit && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                                             {t('property_detail.request_visit')}
