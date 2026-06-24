@@ -303,10 +303,6 @@ export default function PropertyDetailPage() {
     }
   };
 
-  const handleCloseVisitDialog = () => {
-    setIsVisitDialogOpen(false);
-  };
-
   if (isLoading) return <div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!property) return <div className="text-center py-24">{t('property_detail.not_found')}</div>;
 
@@ -426,8 +422,8 @@ export default function PropertyDetailPage() {
                                     </div>
                                     <div className="text-xs text-muted-foreground">{t('visits.timezone_label')}: {timezone}</div>
                                     <DialogFooter>
-                                        <Button variant="outline" onClick={handleCloseVisitDialog}>{t('profile.cancel')}</Button>
-                                        <Button onClick={handleRequestVisit} disabled={isRequestingVisit || visitRequestSent}>
+                                        <Button variant="outline" onClick={() => setIsVisitDialogOpen(false)}>{t('profile.cancel')}</Button>
+                                        <Button onClick={handleRequestVisit} disabled={isRequestingVisit}>
                                             {isRequestingVisit && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                                             {visitRequestSent ? t('property_detail.request_sent') : t('property_detail.request_visit')}
                                         </Button>
