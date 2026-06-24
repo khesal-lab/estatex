@@ -33,12 +33,19 @@ const dateLocales: Record<string, Locale> = {
 type StatusVariant = 'default' | 'secondary' | 'destructive' | 'outline';
 
 const statusVariants: Record<VisitRequest['status'], StatusVariant> = {
-  pending: 'default',
+  requested: 'default',
+  proposed: 'secondary',
   confirmed: 'secondary',
   rejected: 'destructive',
   cancelled: 'outline',
 };
 
+function toDate(value: any): Date | null {
+  if (!value) return null;
+  if (typeof value.toDate === 'function') return value.toDate();
+  if (typeof value?.seconds === 'number') return new Date(value.seconds * 1000);
+  return value instanceof Date ? value : null;
+}
 
 export default function UserVisitsPage() {
   const { user } = useUser();
@@ -130,11 +137,10 @@ export default function UserVisitsPage() {
                 </TableHeader>
                 <TableBody>
                   {visits.map((visit) => {
-                    const safeDate = visit.requestedAt && typeof visit.requestedAt.toDate === 'function' 
-                      ? visit.requestedAt.toDate() 
-                      : (visit.requestedAt as any)?.seconds 
-                        ? new Date((visit.requestedAt as any).seconds * 1000) 
-                        : null;
+                    const safeDate = toDate(visit.requestedAt);
+                    const preferredStart = toDate(visit.preferredDateStart);
+                    const preferredEnd = toDate(visit.preferredDateEnd);
+                    const finalAppointment = toDate(visit.finalAppointmentAt);
 
                     return (
                       <TableRow key={visit.id}>
@@ -144,7 +150,19 @@ export default function UserVisitsPage() {
                           </Link>
                         </TableCell>
                         <TableCell className="text-right">
-                          {safeDate ? format(safeDate, 'PPP', { locale: dateLocales[language] }) : '---'}
+                          <div>{safeDate ? format(safeDate, 'PPP', { locale: dateLocales[language] }) : '---'}</div>
+                          {preferredStart && preferredEnd && (
+                            <div className="text-xs text-muted-foreground mt-1">
+                              {format(preferredStart, 'PPP', { locale: dateLocales[language] })} - {format(preferredEnd, 'PPP', { locale: dateLocales[language] })}
+                              <br />
+                              {visit.preferredTimeStart} - {visit.preferredTimeEnd} ({visit.timezone || 'UTC'})
+                            </div>
+                          )}
+                          {finalAppointment && (
+                            <div className="text-xs text-primary mt-1">
+                              {t('visits.final_appointment_label')}: {format(finalAppointment, 'PPP p', { locale: dateLocales[language] })}
+                            </div>
+                          )}
                         </TableCell>
                         <TableCell className="text-right">
                           <Badge variant={statusVariants[visit.status]}>
@@ -152,7 +170,7 @@ export default function UserVisitsPage() {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                          {user?.uid === visit.requesterId && ['pending', 'confirmed'].includes(visit.status) && (
+                          {user?.uid === visit.requesterId && ['requested', 'proposed', 'confirmed'].includes(visit.status) && (
                              <Button variant="ghost" size="sm" onClick={() => openCancelDialog(visit.id)}>
                                 <X className="h-4 w-4 mr-1" />
                                 {t('profile.visits_cancel_button')}

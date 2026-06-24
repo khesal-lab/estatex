@@ -63,6 +63,8 @@
     "status_label": "Durum"
   },
   "visits": {
+    "status_requested": "Talep edildi",
+    "status_proposed": "Önerildi",
     "status_pending": "Beklemede",
     "status_confirmed": "Onaylandı",
     "status_rejected": "Reddedildi",
@@ -74,7 +76,23 @@
     "cancel_success_title": "Ziyaret talebi iptal edildi.",
     "cancel_error_title": "Talep iptal edilirken hata.",
     "cancel_dialog_title": "Ziyaret Talebini İptal Et",
-    "cancel_dialog_desc": "Bu ziyaret talebini iptal etmek istediğinizden emin misiniz?"
+    "cancel_dialog_desc": "Bu ziyaret talebini iptal etmek istediğinizden emin misiniz?",
+    "validation_invalid_date": "Lütfen geçerli bir tarih aralığı girin.",
+    "validation_end_before_start": "Bitiş tarihi başlangıçtan sonra olmalıdır.",
+    "validation_range_too_long": "Tarih aralığı en fazla 10 gün olabilir.",
+    "validation_invalid_time": "Lütfen geçerli başlangıç ve bitiş saatleri girin.",
+    "validation_time_end_before_start": "Bitiş saati başlangıçtan sonra olmalıdır.",
+    "request_window_title": "Tercih edilen ziyaret aralığı",
+    "preferred_date_start": "Başlangıç tarihi",
+    "preferred_date_end": "Bitiş tarihi",
+    "preferred_time_start": "Başlangıç saati",
+    "preferred_time_end": "Bitiş saati",
+    "timezone_label": "Saat dilimi",
+    "propose_time_button": "Zaman öner",
+    "proposal_success_title": "Görüşme zamanı başarıyla önerildi.",
+    "final_time_outside_window": "Seçilen saat kullanıcının tercih aralığı dışında.",
+    "conflict_error_title": "Seçilen saat başka bir randevuyla çakışıyor.",
+    "final_appointment_label": "Nihai randevu"
   },
   "header": {
     "open_menu": "Menüyü aç",
@@ -525,6 +543,8 @@
       "page_description": "Fiziksel mülk ziyaretlerini koordine edin ve yönetin.",
       "property_column": "Mülk",
       "requester_column": "Talep Eden",
+      "window_column": "Tercih Aralığı",
+      "final_column": "Nihai Randevu",
       "date_column": "Talep Tarihi",
       "status_column": "Durum",
       "actions_column": "İşlemler",

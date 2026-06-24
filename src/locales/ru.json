@@ -63,6 +63,8 @@
     "status_label": "Статус"
   },
   "visits": {
+    "status_requested": "Запрошено",
+    "status_proposed": "Предложено",
     "status_pending": "В ожидании",
     "status_confirmed": "Подтверждено",
     "status_rejected": "Отклонено",
@@ -74,7 +76,23 @@
     "cancel_success_title": "Запрос на просмотр отменен.",
     "cancel_error_title": "Ошибка при отмене запроса.",
     "cancel_dialog_title": "Отмена запроса",
-    "cancel_dialog_desc": "Вы уверены, что хотите отменить этот запрос на просмотр?"
+    "cancel_dialog_desc": "Вы уверены, что хотите отменить этот запрос на просмотр?",
+    "validation_invalid_date": "Введите корректный диапазон дат.",
+    "validation_end_before_start": "Дата окончания должна быть позже даты начала.",
+    "validation_range_too_long": "Диапазон дат должен быть не более 10 дней.",
+    "validation_invalid_time": "Введите корректное время начала и окончания.",
+    "validation_time_end_before_start": "Время окончания должно быть позже времени начала.",
+    "request_window_title": "Предпочтительное окно визита",
+    "preferred_date_start": "Дата начала",
+    "preferred_date_end": "Дата окончания",
+    "preferred_time_start": "Время начала",
+    "preferred_time_end": "Время окончания",
+    "timezone_label": "Часовой пояс",
+    "propose_time_button": "Предложить время",
+    "proposal_success_title": "Время встречи успешно предложено.",
+    "final_time_outside_window": "Выбранное время вне предпочтительного окна клиента.",
+    "conflict_error_title": "Выбранное время конфликтует с другой встречей.",
+    "final_appointment_label": "Итоговая встреча"
   },
   "header": {
     "open_menu": "Открыть меню",
@@ -525,6 +543,8 @@
       "page_description": "Координация и управление физическими просмотрами.",
       "property_column": "Объект",
       "requester_column": "Заявитель",
+      "window_column": "Предпочтительное окно",
+      "final_column": "Итоговая встреча",
       "date_column": "Дата запроса",
       "status_column": "Статус",
       "actions_column": "Действия",
