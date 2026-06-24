@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { useLanguage } from '@/context/language-context';
 import { useUser } from '@/firebase/provider';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,40 +30,26 @@ export function PricingTable() {
   const [checkoutPlanId, setCheckoutPlanId] = useState<string | null>(null);
   const [isOverlayReady, setIsOverlayReady] = useState(false);
 
-  // Robust Lemon Squeezy Event Handler for popup actions
-  const handleLemonSqueezyEvent = useCallback((eventData: any) => {
-    if (eventData.event === 'Checkout.Success') {
-      toast({ title: t('pricing.payment_success_toast') || 'Payment successful! Updating credits...' });
-      // Reload page after a delay to show updated credits
-      setTimeout(() => window.location.reload(), 3000);
-    }
-  }, [t, toast]);
-
   useEffect(() => {
     if (typeof window === 'undefined') return;
-
-    const initLemon = () => {
-      if (window.LemonSqueezy?.Url?.Open) {
-        window.LemonSqueezy.Setup({
-          eventHandler: handleLemonSqueezyEvent
-        });
-        setIsOverlayReady(true);
-      }
-    };
-
-    if (window.LemonSqueezy) {
-      initLemon();
-    } else {
-      const script = document.createElement('script');
-      script.src = 'https://app.lemonsqueezy.com/js/lemon.js';
-      script.async = true;
-      script.onload = initLemon;
-      document.body.appendChild(script);
-      return () => {
-        script.remove();
-      };
+    if (window.LemonSqueezy?.Url?.Open) {
+      setIsOverlayReady(true);
+      return;
     }
-  }, [handleLemonSqueezyEvent]);
+
+    const script = document.createElement('script');
+    script.src = 'https://app.lemonsqueezy.com/js/lemon.js';
+    script.async = true;
+    script.onload = () => {
+      window.LemonSqueezy?.Setup?.({});
+      setIsOverlayReady(Boolean(window.LemonSqueezy?.Url?.Open));
+    };
+    document.body.appendChild(script);
+
+    return () => {
+      script.remove();
+    };
+  }, []);
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -82,7 +68,7 @@ export function PricingTable() {
     fetchPlans();
   }, []);
 
-  const handlePurchase = async (plan: BillingPlan & { id: string, checkoutUrl?: string }) => {
+  const handlePurchase = async (plan: BillingPlan & { id: string }) => {
     if (!user) {
       toast({ title: t('profile.login_card_title'), description: t('header.profile.login_prompt') });
       router.push('/profile');
@@ -110,11 +96,7 @@ export function PricingTable() {
         throw new Error(data?.error || 'CHECKOUT_FAILED');
       }
 
-      // Important: Update LemonSqueezy setup before opening
       if (isOverlayReady && window.LemonSqueezy?.Url?.Open) {
-        window.LemonSqueezy.Setup({
-          eventHandler: handleLemonSqueezyEvent
-        });
         toast({ title: t('pricing.opening_checkout_overlay') });
         window.LemonSqueezy.Url.Open(String(data.url));
       } else {
