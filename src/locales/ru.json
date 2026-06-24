@@ -60,6 +60,8 @@
     "published": "Опубликовано",
     "pending": "На модерации",
     "rejected": "Отклонено",
+    "renewed": "Продлено",
+    "expired": "Истекло",
     "status_label": "Статус"
   },
   "visits": {
@@ -456,7 +458,15 @@
       "welcome": "С возвращением",
       "description": "Добро пожаловать в панель администратора MakanX.",
       "instruction": "Используйте боковое меню для навигации.",
-      "go_to_site": "На сайт"
+      "go_to_site": "На сайт",
+      "stats": {
+        "active_listings": "Активные объявления",
+        "expired_listings": "Истекшие объявления",
+        "users": "Пользователи",
+        "open_tickets": "Открытые тикеты",
+        "open_visits": "Открытые заявки на просмотр",
+        "purchased_subscriptions": "Купленные подписки"
+      }
     },
     "content": {
       "title": "Управление контентом",
@@ -479,9 +489,12 @@
       "description": "Одобряйте, редактируйте или удаляйте объявления.",
       "table_title": "Заголовок",
       "table_price": "Цена",
+      "table_lifecycle": "Статус продления",
       "table_actions": "Действия",
       "status_updated": "Статус обновлен.",
       "status_error": "Ошибка при обновлении статуса.",
+      "lifecycle_updated": "Статус продления обновлен.",
+      "lifecycle_error": "Ошибка при обновлении статуса продления.",
       "delete_success": "Объявление удалено.",
       "delete_confirm_title": "Удалить объект",
       "delete_confirm_desc": "Вы уверены, что хотите навсегда удалить это объявление и его изображения?",

@@ -60,6 +60,8 @@
     "published": "Yayınlandı",
     "pending": "Onay Bekliyor",
     "rejected": "Reddedildi",
+    "renewed": "Yenilendi",
+    "expired": "Süresi doldu",
     "status_label": "Durum"
   },
   "visits": {
@@ -456,7 +458,15 @@
       "welcome": "Tekrar hoş geldiniz",
       "description": "MakanX yönetim paneline hoş geldiniz.",
       "instruction": "Yönetim bölümleri arasında gezinmek için yan menüyü kullanın.",
-      "go_to_site": "Siteye Git"
+      "go_to_site": "Siteye Git",
+      "stats": {
+        "active_listings": "Aktif ilanlar",
+        "expired_listings": "Süresi dolan ilanlar",
+        "users": "Kullanıcılar",
+        "open_tickets": "Açık talepler",
+        "open_visits": "Açık ziyaret talepleri",
+        "purchased_subscriptions": "Satın alınan abonelikler"
+      }
     },
     "content": {
       "title": "İçerik Yönetimi",
@@ -479,9 +489,12 @@
       "description": "Gönderilen ilanları onaylayın, düzenleyin veya silin.",
       "table_title": "Başlık",
       "table_price": "Fiyat",
+      "table_lifecycle": "Yenileme durumu",
       "table_actions": "İşlemler",
       "status_updated": "İlan durumu güncellendi.",
       "status_error": "Durum güncellenirken hata oluştu.",
+      "lifecycle_updated": "Yenileme durumu güncellendi.",
+      "lifecycle_error": "Yenileme durumu güncellenirken hata oluştu.",
       "delete_success": "İlan başarıyla silindi.",
       "delete_confirm_title": "İlanı Sil",
       "delete_confirm_desc": "Bu ilanı ve görsellerini kalıcı olarak silmek istediğinizden emin misiniz?",

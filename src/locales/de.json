@@ -60,6 +60,8 @@
     "published": "Veröffentlicht",
     "pending": "Wartet auf Prüfung",
     "rejected": "Abgelehnt",
+    "renewed": "Verlängert",
+    "expired": "Abgelaufen",
     "status_label": "Status"
   },
   "visits": {
@@ -456,7 +458,15 @@
       "welcome": "Willkommen zurück",
       "description": "Willkommen im MakanX Admin-Panel.",
       "instruction": "Nutzen Sie die Sidebar zur Navigation.",
-      "go_to_site": "Zur Website"
+      "go_to_site": "Zur Website",
+      "stats": {
+        "active_listings": "Aktive Anzeigen",
+        "expired_listings": "Abgelaufene Anzeigen",
+        "users": "Benutzer",
+        "open_tickets": "Offene Tickets",
+        "open_visits": "Offene Besichtigungsanfragen",
+        "purchased_subscriptions": "Gekaufte Abos"
+      }
     },
     "content": {
       "title": "Inhaltsverwaltung",
@@ -479,9 +489,12 @@
       "description": "Prüfen, bearbeiten oder löschen Sie Inserate.",
       "table_title": "Titel",
       "table_price": "Preis",
+      "table_lifecycle": "Verlängerungsstatus",
       "table_actions": "İşlemler",
       "status_updated": "Status aktualisiert.",
       "status_error": "Fehler beim Aktualisieren des Status.",
+      "lifecycle_updated": "Verlängerungsstatus aktualisiert.",
+      "lifecycle_error": "Fehler beim Aktualisieren des Verlängerungsstatus.",
       "delete_success": "Immobilie gelöscht.",
       "delete_confirm_title": "Immobilie löschen",
       "delete_confirm_desc": "Dieses Inserat und seine Bilder dauerhaft löschen?",

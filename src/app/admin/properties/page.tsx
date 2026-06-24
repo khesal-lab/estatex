@@ -2,7 +2,7 @@
 
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useFirestore } from '@/firebase/provider';
-import { collection, doc, deleteDoc, getDoc, updateDoc } from 'firebase/firestore';
+import { collection, doc, deleteDoc, getDoc, Timestamp, updateDoc } from 'firebase/firestore';
 import { useMemo, useState } from 'react';
 import { Loader2, Trash2, Pencil, CheckCircle, XCircle } from 'lucide-react';
 import {
@@ -34,6 +34,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { deleteImageFromR2 } from '@/app/r2/actions';
 import { Badge } from '@/components/ui/badge';
 import { useAdmin } from '@/hooks/use-admin';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
 export default function AdminPropertiesPage() {
@@ -53,6 +54,7 @@ export default function AdminPropertiesPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [propertyToDelete, setPropertyToDelete] = useState<string | null>(null);
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
+  const [isLifecycleUpdating, setIsLifecycleUpdating] = useState<string | null>(null);
 
   const handleEdit = (id: string) => {
     router.push(`/edit/${id}`);
@@ -67,6 +69,38 @@ export default function AdminPropertiesPage() {
         toast({ variant: 'destructive', title: t('admin.properties.status_error') });
     } finally {
         setIsUpdating(null);
+    }
+  };
+
+  const toDate = (value: any): Date | null => {
+    if (!value) return null;
+    if (typeof value.toDate === 'function') return value.toDate();
+    if (typeof value?.seconds === 'number') return new Date(value.seconds * 1000);
+    return value instanceof Date ? value : null;
+  };
+
+  const getLifecycleStatus = (property: Property) => {
+    const expiresAt = toDate(property.billingMeta?.expiresAt);
+    if (!expiresAt) return 'renewed';
+    return expiresAt <= new Date() ? 'expired' : 'renewed';
+  };
+
+  const handleLifecycleStatusUpdate = async (id: string, nextStatus: 'expired' | 'renewed') => {
+    setIsLifecycleUpdating(id);
+    const now = new Date();
+    const expiresAt = nextStatus === 'expired'
+      ? new Date(now.getTime() - 60 * 60 * 1000)
+      : new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    try {
+      await updateDoc(doc(firestore, 'properties', id), {
+        'billingMeta.expiresAt': Timestamp.fromDate(expiresAt),
+        'billingMeta.lastBilledAction': nextStatus === 'renewed' ? 'LISTING_RENEW' : 'LISTING_CREATE',
+      });
+      toast({ title: t('admin.properties.lifecycle_updated') });
+    } catch (error) {
+      toast({ variant: 'destructive', title: t('admin.properties.lifecycle_error') });
+    } finally {
+      setIsLifecycleUpdating(null);
     }
   };
 
@@ -134,6 +168,7 @@ export default function AdminPropertiesPage() {
                   <TableHead className="text-right">{t('admin.properties.table_title')}</TableHead>
                   <TableHead className="text-right">{t('admin.properties.table_price')}</TableHead>
                   <TableHead className="text-right">{t('property_status.status_label') || "Status"}</TableHead>
+                  <TableHead className="text-right">{t('admin.properties.table_lifecycle')}</TableHead>
                   <TableHead className="text-left">{t('admin.properties.table_actions')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -146,6 +181,26 @@ export default function AdminPropertiesPage() {
                         <Badge variant={prop.status === 'published' ? 'default' : prop.status === 'pending' ? 'outline' : 'destructive'}>
                             {t(`property_status.${prop.status || 'pending'}`)}
                         </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                        <div className="flex flex-col gap-2 items-end">
+                          <Badge variant={getLifecycleStatus(prop) === 'expired' ? 'destructive' : 'default'}>
+                            {t(`property_status.${getLifecycleStatus(prop)}`)}
+                          </Badge>
+                          <Select
+                            value={getLifecycleStatus(prop)}
+                            onValueChange={(value) => handleLifecycleStatusUpdate(prop.id, value as 'expired' | 'renewed')}
+                            disabled={isLifecycleUpdating === prop.id}
+                          >
+                            <SelectTrigger className="w-[150px]">
+                              {isLifecycleUpdating === prop.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <SelectValue />}
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="renewed">{t('property_status.renewed')}</SelectItem>
+                              <SelectItem value="expired">{t('property_status.expired')}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
                     </TableCell>
                     <TableCell className="flex justify-start gap-2">
                         {prop.status !== 'published' && (
