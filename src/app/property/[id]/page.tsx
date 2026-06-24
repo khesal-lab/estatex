@@ -303,6 +303,10 @@ export default function PropertyDetailPage() {
     }
   };
 
+  const handleCloseVisitDialog = () => {
+    setIsVisitDialogOpen(false);
+  };
+
   if (isLoading) return <div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!property) return <div className="text-center py-24">{t('property_detail.not_found')}</div>;
 
@@ -382,10 +386,14 @@ export default function PropertyDetailPage() {
                         <div className="rounded-2xl border p-4 bg-muted/20">
                             <Dialog open={isVisitDialogOpen} onOpenChange={setIsVisitDialogOpen}>
                                 {visitRequestSent ? (
-                                    <Button disabled size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20 w-full">
+                                    <div
+                                        role="status"
+                                        aria-label={t('property_detail.request_sent')}
+                                        className="inline-flex items-center justify-center rounded-full px-8 shadow-lg shadow-primary/20 w-full h-11 bg-primary/70 text-primary-foreground"
+                                    >
                                         <CalendarClock className="me-2 h-5 w-5" />
                                         {t('property_detail.request_sent')}
-                                    </Button>
+                                    </div>
                                 ) : (
                                 <DialogTrigger asChild>
                                     <Button disabled={isRequestingVisit} size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20 w-full">
@@ -418,7 +426,7 @@ export default function PropertyDetailPage() {
                                     </div>
                                     <div className="text-xs text-muted-foreground">{t('visits.timezone_label')}: {timezone}</div>
                                     <DialogFooter>
-                                        <Button variant="outline" onClick={() => setIsVisitDialogOpen(false)}>{t('profile.cancel')}</Button>
+                                        <Button variant="outline" onClick={handleCloseVisitDialog}>{t('profile.cancel')}</Button>
                                         <Button onClick={handleRequestVisit} disabled={isRequestingVisit || visitRequestSent}>
                                             {isRequestingVisit && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                                             {visitRequestSent ? t('property_detail.request_sent') : t('property_detail.request_visit')}
