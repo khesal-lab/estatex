@@ -392,7 +392,7 @@ export default function PropertyDetailPage() {
                                     </div>
                                 ) : (
                                 <DialogTrigger asChild>
-                                    <Button disabled={isRequestingVisit} size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20 w-full">
+                                    <Button disabled={isRequestingVisit || visitRequestSent} size="lg" className="rounded-full px-8 shadow-lg shadow-primary/20 w-full">
                                         {isRequestingVisit ? <Loader2 className="animate-spin" /> : <CalendarClock className="me-2 h-5 w-5" />}
                                         {t('property_detail.request_visit')}
                                     </Button>
@@ -423,7 +423,7 @@ export default function PropertyDetailPage() {
                                     <div className="text-xs text-muted-foreground">{t('visits.timezone_label')}: {timezone}</div>
                                     <DialogFooter>
                                         <Button variant="outline" onClick={() => setIsVisitDialogOpen(false)}>{t('profile.cancel')}</Button>
-                                        <Button onClick={handleRequestVisit} disabled={isRequestingVisit}>
+                                        <Button onClick={handleRequestVisit} disabled={isRequestingVisit || visitRequestSent}>
                                             {isRequestingVisit && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                                             {t('property_detail.request_visit')}
                                         </Button>
