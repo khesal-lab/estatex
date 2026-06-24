@@ -388,6 +388,7 @@ export default function PropertyDetailPage() {
                                 {visitRequestSent ? (
                                     <div
                                         role="status"
+                                        aria-live="polite"
                                         aria-label={t('property_detail.request_sent')}
                                         className="inline-flex items-center justify-center rounded-full px-8 shadow-lg shadow-primary/20 w-full h-11 bg-primary/70 text-primary-foreground"
                                     >
@@ -402,7 +403,7 @@ export default function PropertyDetailPage() {
                                     </Button>
                                 </DialogTrigger>
                                 )}
-                                <DialogContent>
+                                <DialogContent aria-busy={isRequestingVisit}>
                                     <DialogHeader>
                                         <DialogTitle>{t('visits.request_window_title')}</DialogTitle>
                                     </DialogHeader>
