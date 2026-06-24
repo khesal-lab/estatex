@@ -1,5 +1,6 @@
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const MAX_RANGE_DAYS = 10;
+export const DEFAULT_APPOINTMENT_DURATION_MINUTES = 60;
 
 export type VisitRequestStatus =
   | 'requested'
@@ -47,8 +48,8 @@ export function validateVisitWindow(input: {
   const end = normalizeDateOnly(preferredDateEnd);
   if (end.getTime() < start.getTime()) return 'end_before_start';
 
-  const dayDiff = Math.round((end.getTime() - start.getTime()) / DAY_IN_MS);
-  if (dayDiff > MAX_RANGE_DAYS - 1) return 'range_too_long';
+  const dayDiffMs = end.getTime() - start.getTime();
+  if (dayDiffMs > MAX_RANGE_DAYS * DAY_IN_MS) return 'range_too_long';
 
   if (!isValidTimeString(preferredTimeStart) || !isValidTimeString(preferredTimeEnd)) {
     return 'invalid_time';
@@ -82,7 +83,11 @@ export function isFinalAppointmentWithinWindow(input: {
   return minutes >= minStart && minutes <= minEnd;
 }
 
-export function appointmentsConflict(a: Date, b: Date, durationMinutes = 60): boolean {
+export function appointmentsConflict(
+  a: Date,
+  b: Date,
+  durationMinutes = DEFAULT_APPOINTMENT_DURATION_MINUTES
+): boolean {
   const diff = Math.abs(a.getTime() - b.getTime());
   return diff < durationMinutes * 60 * 1000;
 }
@@ -90,7 +95,7 @@ export function appointmentsConflict(a: Date, b: Date, durationMinutes = 60): bo
 export function hasSchedulingConflict(
   candidate: Date,
   existingAppointments: Date[],
-  durationMinutes = 60
+  durationMinutes = DEFAULT_APPOINTMENT_DURATION_MINUTES
 ): boolean {
   return existingAppointments.some((appointment) => appointmentsConflict(candidate, appointment, durationMinutes));
 }

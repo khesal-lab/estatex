@@ -29,6 +29,13 @@ import {
 
 const MANUAL_LOCATION_TOKEN = '@@MANUAL_LOCATION@@';
 
+function getLocalDateInputValue(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
 type Message = {
     role: 'user' | 'assistant';
     content: string;
@@ -153,11 +160,11 @@ export default function PropertyDetailPage() {
   const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
   const [isRequestingVisit, setIsRequestingVisit] = useState(false);
   const [visitRequestSent, setVisitRequestSent] = useState(false);
-  const [preferredDateStart, setPreferredDateStart] = useState(() => new Date().toISOString().slice(0, 10));
+  const [preferredDateStart, setPreferredDateStart] = useState(() => getLocalDateInputValue(new Date()));
   const [preferredDateEnd, setPreferredDateEnd] = useState(() => {
     const date = new Date();
     date.setDate(date.getDate() + 1);
-    return date.toISOString().slice(0, 10);
+    return getLocalDateInputValue(date);
   });
   const [preferredTimeStart, setPreferredTimeStart] = useState('09:00');
   const [preferredTimeEnd, setPreferredTimeEnd] = useState('18:00');
@@ -209,7 +216,7 @@ export default function PropertyDetailPage() {
       const snap = await getDocs(q);
       const hasActiveRequest = snap.docs.some((docSnap) => {
         const status = docSnap.data()?.status;
-        return ['requested', 'proposed', 'confirmed', 'pending'].includes(status);
+        return ['requested', 'proposed', 'confirmed'].includes(status);
       });
       if (hasActiveRequest) setVisitRequestSent(true);
     };

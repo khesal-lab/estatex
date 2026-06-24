@@ -20,6 +20,7 @@ import type { VisitRequest } from '@/lib/property-data';
 import Link from 'next/link';
 import { useAdmin } from '@/hooks/use-admin';
 import {
+  DEFAULT_APPOINTMENT_DURATION_MINUTES,
   hasSchedulingConflict,
   isFinalAppointmentWithinWindow,
 } from '@/lib/visit-scheduling';
@@ -109,11 +110,11 @@ export default function AdminVisitsPage() {
     const appointments = (visits || [])
       .filter((item) => item.id !== visit.id)
       .filter((item) => ['proposed', 'confirmed'].includes(item.status))
-      .filter((item) => item.propertyOwnerId === visit.propertyOwnerId || item.propertyId === visit.propertyId)
+      .filter((item) => item.propertyId === visit.propertyId)
       .map((item) => toDate(item.finalAppointmentAt))
       .filter((value): value is Date => Boolean(value));
 
-    if (hasSchedulingConflict(finalAppointment, appointments, 60)) {
+    if (hasSchedulingConflict(finalAppointment, appointments, DEFAULT_APPOINTMENT_DURATION_MINUTES)) {
       toast({ variant: 'destructive', title: t('visits.conflict_error_title') });
       return;
     }
