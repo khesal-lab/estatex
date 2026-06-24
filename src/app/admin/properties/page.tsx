@@ -36,6 +36,9 @@ import { Badge } from '@/components/ui/badge';
 import { useAdmin } from '@/hooks/use-admin';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
+const ONE_HOUR_IN_MS = 60 * 60 * 1000;
+const THIRTY_DAYS_IN_MS = 30 * 24 * 60 * 60 * 1000;
+
 
 export default function AdminPropertiesPage() {
   const firestore = useFirestore();
@@ -89,16 +92,19 @@ export default function AdminPropertiesPage() {
     setIsLifecycleUpdating(id);
     const now = new Date();
     const expiresAt = nextStatus === 'expired'
-      ? new Date(now.getTime() - 60 * 60 * 1000)
-      : new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-    const payload: Record<string, unknown> = {
-      'billingMeta.expiresAt': Timestamp.fromDate(expiresAt),
-    };
-    if (nextStatus === 'renewed') {
-      payload['billingMeta.lastBilledAction'] = 'LISTING_RENEW';
-    }
+      ? new Date(now.getTime() - ONE_HOUR_IN_MS)
+      : new Date(now.getTime() + THIRTY_DAYS_IN_MS);
     try {
-      await updateDoc(doc(firestore, 'properties', id), payload);
+      if (nextStatus === 'renewed') {
+        await updateDoc(doc(firestore, 'properties', id), {
+          'billingMeta.expiresAt': Timestamp.fromDate(expiresAt),
+          'billingMeta.lastBilledAction': 'LISTING_RENEW',
+        });
+      } else {
+        await updateDoc(doc(firestore, 'properties', id), {
+          'billingMeta.expiresAt': Timestamp.fromDate(expiresAt),
+        });
+      }
       toast({ title: t('admin.properties.lifecycle_updated') });
     } catch (error) {
       toast({ variant: 'destructive', title: t('admin.properties.lifecycle_error') });
