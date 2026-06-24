@@ -60,6 +60,8 @@
     "published": "منتشر شده",
     "pending": "در انتظار تایید",
     "rejected": "رد شده",
+    "renewed": "تمدید شده",
+    "expired": "منقضی شده",
     "status_label": "وضعیت"
   },
   "visits": {
@@ -457,7 +459,15 @@
       "welcome": "خوش آمدید",
       "description": "به پنل مدیریت MakanX خوش آمدید.",
       "instruction": "از منوی کناری برای مدیریت بخش‌های مختلف استفاده کنید.",
-      "go_to_site": "مشاهده سایت"
+      "go_to_site": "مشاهده سایت",
+      "stats": {
+        "active_listings": "آگهی‌های فعال",
+        "expired_listings": "آگهی‌های منقضی",
+        "users": "تعداد کاربران",
+        "open_tickets": "تیکت‌های باز",
+        "open_visits": "درخواست‌های بازدید باز",
+        "purchased_subscriptions": "اشتراک‌های خریداری‌شده"
+      }
     },
     "content": {
       "title": "مدیریت محتوا",
@@ -480,9 +490,12 @@
       "description": "تایید، ویرایش یا حذف آگهی‌های ثبت شده",
       "table_title": "عنوان",
       "table_price": "قیمت",
+      "table_lifecycle": "وضعیت تمدید",
       "table_actions": "عملیات",
       "status_updated": "وضعیت آگهی با موفقیت تغییر کرد.",
       "status_error": "خطا در تغییر وضعیت آگهی",
+      "lifecycle_updated": "وضعیت تمدید آگهی با موفقیت تغییر کرد.",
+      "lifecycle_error": "خطا در تغییر وضعیت تمدید آگهی.",
       "delete_success": "آگهی با موفقیت حذف شد.",
       "delete_confirm_title": "حذف آگهی",
       "delete_confirm_desc": "آیا از حذف دائمی این آگهی و تصاویر آن مطمئن هستید؟",

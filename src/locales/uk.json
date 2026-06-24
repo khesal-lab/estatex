@@ -60,6 +60,8 @@
     "published": "Опубліковано",
     "pending": "На перевірці",
     "rejected": "Відхилено",
+    "renewed": "Продовжено",
+    "expired": "Минув термін",
     "status_label": "Статус"
   },
   "visits": {
@@ -456,7 +458,15 @@
       "welcome": "З поверненням",
       "description": "Вітаємо в панелі управління MakanX.",
       "instruction": "Використовуйте бічне меню для навігації.",
-      "go_to_site": "На сайт"
+      "go_to_site": "На сайт",
+      "stats": {
+        "active_listings": "Активні оголошення",
+        "expired_listings": "Оголошення з минулим терміном",
+        "users": "Користувачі",
+        "open_tickets": "Відкриті тікети",
+        "open_visits": "Відкриті запити на перегляд",
+        "purchased_subscriptions": "Придбані підписки"
+      }
     },
     "content": {
       "title": "Управління контентом",
@@ -478,10 +488,13 @@
       "title": "Управління об'єктами",
       "description": "Затверджуйте, редагуйте або видаляйте оголошення.",
       "table_title": "Заголовок",
-      "table_price": "Цена",
+      "table_price": "Ціна",
+      "table_lifecycle": "Статус продовження",
       "table_actions": "Дії",
       "status_updated": "Статус оновлено.",
       "status_error": "Помилка оновлення статусу.",
+      "lifecycle_updated": "Статус продовження оновлено.",
+      "lifecycle_error": "Помилка оновлення статусу продовження.",
       "delete_success": "Об'єкт видалено.",
       "delete_confirm_title": "Видалити об'єкт",
       "delete_confirm_desc": "Ви впевнені, що хочете назавжди видалити це оголошення та його фото?",
