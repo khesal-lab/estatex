@@ -145,7 +145,7 @@ export default function AdminVisitsPage() {
         {isLoading && <div className="flex justify-center py-8"><Loader2 className="h-8 w-8 animate-spin" /></div>}
         {visits && visits.length > 0 && (
           <div className="rounded-md border overflow-x-auto">
-            <Table>
+            <Table className="min-w-[1100px]">
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('admin.visits.property_column')}</TableHead>

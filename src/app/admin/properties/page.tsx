@@ -171,7 +171,7 @@ export default function AdminPropertiesPage() {
         {isLoading && <div className="flex justify-center py-8"><Loader2 className="mx-auto h-8 w-8 animate-spin" /></div>}
         {properties && (
           <div className="rounded-md border">
-            <Table>
+            <Table className="min-w-[980px]">
               <TableHeader>
                 <TableRow>
                   <TableHead className="text-right">{t('admin.properties.table_title')}</TableHead>
@@ -211,23 +211,25 @@ export default function AdminPropertiesPage() {
                           </Select>
                         </div>
                     </TableCell>
-                    <TableCell className="flex justify-start gap-2">
-                        {prop.status !== 'published' && (
-                            <Button variant="outline" size="icon" className="text-green-600" onClick={() => handleStatusUpdate(prop.id, 'published')} disabled={isUpdating === prop.id}>
-                                {isUpdating === prop.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <CheckCircle className="h-4 w-4" />}
-                            </Button>
-                        )}
-                        {prop.status === 'pending' && (
-                            <Button variant="outline" size="icon" className="text-destructive" onClick={() => handleStatusUpdate(prop.id, 'rejected')} disabled={isUpdating === prop.id}>
-                                <XCircle className="h-4 w-4" />
-                            </Button>
-                        )}
-                        <Button variant="outline" size="icon" onClick={() => handleEdit(prop.id)}>
-                            <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button variant="destructive" size="icon" onClick={() => handleDeleteRequest(prop.id)}>
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
+                    <TableCell className="text-left">
+                        <div className="flex flex-wrap justify-start gap-2">
+                          {prop.status !== 'published' && (
+                              <Button variant="outline" size="icon" className="text-green-600" onClick={() => handleStatusUpdate(prop.id, 'published')} disabled={isUpdating === prop.id}>
+                                  {isUpdating === prop.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <CheckCircle className="h-4 w-4" />}
+                              </Button>
+                          )}
+                          {prop.status === 'pending' && (
+                              <Button variant="outline" size="icon" className="text-destructive" onClick={() => handleStatusUpdate(prop.id, 'rejected')} disabled={isUpdating === prop.id}>
+                                  <XCircle className="h-4 w-4" />
+                              </Button>
+                          )}
+                          <Button variant="outline" size="icon" onClick={() => handleEdit(prop.id)}>
+                              <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button variant="destructive" size="icon" onClick={() => handleDeleteRequest(prop.id)}>
+                              <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                     </TableCell>
                   </TableRow>
                 ))}
