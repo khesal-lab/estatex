@@ -226,6 +226,7 @@ export default function PropertyDetailPage() {
   }, [user, property, firestore]);
 
   const handleRequestVisit = async () => {
+    if (isRequestingVisit || visitRequestSent) return;
     if (!user) {
       toast({ variant: 'destructive', title: t('profile.login_card_title') });
       return;
@@ -380,7 +381,10 @@ export default function PropertyDetailPage() {
                     </div>
                     {user?.uid !== property.userId && (
                         <div className="rounded-2xl border p-4 bg-muted/20">
-                            <Dialog open={isVisitDialogOpen} onOpenChange={setIsVisitDialogOpen}>
+                            <Dialog open={isVisitDialogOpen} onOpenChange={(open) => {
+                                if (isRequestingVisit) return;
+                                setIsVisitDialogOpen(open);
+                            }}>
                                 {visitRequestSent ? (
                                     <div
                                         role="status"
@@ -423,7 +427,7 @@ export default function PropertyDetailPage() {
                                     <div className="text-xs text-muted-foreground">{t('visits.timezone_label')}: {timezone}</div>
                                     <DialogFooter>
                                         <Button variant="outline" onClick={() => setIsVisitDialogOpen(false)}>{t('profile.cancel')}</Button>
-                                        <Button onClick={handleRequestVisit} disabled={isRequestingVisit || visitRequestSent}>
+                                        <Button onClick={handleRequestVisit} disabled={isRequestingVisit}>
                                             {isRequestingVisit && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                                             {t('property_detail.request_visit')}
                                         </Button>
