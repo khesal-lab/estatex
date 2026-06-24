@@ -117,7 +117,7 @@ export default function AdminUsersPage() {
         {isLoading && <div className="flex justify-center py-8"><Loader2 className="mx-auto h-8 w-8 animate-spin" /></div>}
         {users && (
           <div className="rounded-md border">
-            <Table>
+            <Table className="min-w-[860px]">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[80px]">{t('admin.users.avatar_column')}</TableHead>
@@ -139,7 +139,7 @@ export default function AdminUsersPage() {
                     </TableCell>
                     <TableCell className="font-medium">{user.displayName?.[language] || user.displayName?.['fa']}</TableCell>
                     <TableCell>{user.email}</TableCell>
-                    <TableCell className="font-mono text-xs">{user.uid}</TableCell>
+                    <TableCell className="font-mono text-xs break-all">{user.uid}</TableCell>
                     <TableCell>{user.listingCredits ?? 0}</TableCell>
                     <TableCell className="text-right">
                         <Button variant="outline" size="icon" onClick={() => handleEditClick(user)}>

@@ -58,7 +58,7 @@ export default function AdminSupportPage() {
         {isLoading && <div className="flex justify-center py-8"><Loader2 className="h-8 w-8 animate-spin" /></div>}
         {tickets && tickets.length > 0 && (
           <div className="rounded-md border">
-            <Table>
+            <Table className="min-w-[860px]">
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('admin.support.user_column')}</TableHead>

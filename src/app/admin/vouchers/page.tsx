@@ -30,7 +30,7 @@ export default function AdminVouchersPage() {
             {isLoading && <div className="flex justify-center py-8"><Loader2 className="h-8 w-8 animate-spin" /></div>}
             {vouchers && vouchers.length > 0 && (
             <div className="rounded-md border">
-                <Table>
+                <Table className="min-w-[700px]">
                 <TableHeader>
                     <TableRow>
                     <TableHead>{t('admin.vouchers.code')}</TableHead>
@@ -42,7 +42,7 @@ export default function AdminVouchersPage() {
                 <TableBody>
                     {vouchers.map((voucher) => (
                     <TableRow key={voucher.id}>
-                        <TableCell className="font-mono">{voucher.id}</TableCell>
+                        <TableCell className="font-mono break-all">{voucher.id}</TableCell>
                         <TableCell>{voucher.credits}</TableCell>
                         <TableCell>
                             {voucher.isUsed ? (
@@ -51,7 +51,7 @@ export default function AdminVouchersPage() {
                                 <span className='flex items-center gap-2 text-green-600'><CheckCircle className='h-4 w-4'/>{t('admin.vouchers.status_available')}</span>
                             )}
                         </TableCell>
-                         <TableCell className="font-mono text-xs">{voucher.usedBy || '---'}</TableCell>
+                         <TableCell className="font-mono text-xs break-all">{voucher.usedBy || '---'}</TableCell>
                     </TableRow>
                     ))}
                 </TableBody>
