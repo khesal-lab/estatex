@@ -1,8 +1,8 @@
 'use client';
 
 import { useCollection } from '@/firebase/firestore/use-collection';
-import { useFirestore } from '@/firebase/provider';
-import { collection, doc, updateDoc } from 'firebase/firestore';
+import { useAuth, useFirestore } from '@/firebase/provider';
+import { collection } from 'firebase/firestore';
 import { useMemo, useState } from 'react';
 import { Loader2, Pencil } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -39,19 +39,46 @@ type User = {
 };
 
 function EditCreditsDialog({ user, open, onOpenChange, onUpdate }: { user: User, open: boolean, onOpenChange: (open: boolean) => void, onUpdate: () => void }) {
-    const firestore = useFirestore();
+    const auth = useAuth();
     const { t } = useLanguage();
     const { toast } = useToast();
     const [credits, setCredits] = useState(user.listingCredits ?? 0);
     const [isSaving, setIsSaving] = useState(false);
 
     const handleSave = async () => {
+        const nextCredits = Number(credits);
+        const currentCredits = Number(user.listingCredits ?? 0);
+        if (!Number.isSafeInteger(nextCredits) || nextCredits < 0) {
+            toast({ variant: 'destructive', title: t('admin.users.update_error'), description: 'Credits must be a non-negative whole number.' });
+            return;
+        }
+
+        const amount = nextCredits - currentCredits;
+        if (amount === 0) {
+            onOpenChange(false);
+            return;
+        }
+
         setIsSaving(true);
-        const userDocRef = doc(firestore, 'users', user.id);
         try {
-            await updateDoc(userDocRef, {
-                listingCredits: Number(credits)
+            const idToken = await auth.currentUser?.getIdToken();
+            if (!idToken) throw new Error('Unauthorized');
+
+            const response = await fetch('/api/billing/admin-adjust-credits', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: 'Bearer ' + idToken,
+                },
+                body: JSON.stringify({
+                    userId: user.uid || user.id,
+                    amount,
+                    idempotencyKey: crypto.randomUUID(),
+                }),
             });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result?.error || 'Credit adjustment failed.');
+
             toast({ title: t('admin.users.update_success') });
             onUpdate();
             onOpenChange(false);
@@ -76,6 +103,8 @@ function EditCreditsDialog({ user, open, onOpenChange, onUpdate }: { user: User,
                     <Input 
                         id="credits" 
                         type="number"
+                        min={0}
+                        step={1}
                         value={credits}
                         onChange={(e) => setCredits(Number(e.target.value))}
                     />
@@ -159,6 +188,7 @@ export default function AdminUsersPage() {
     </Card>
     {selectedUser && (
         <EditCreditsDialog
+            key={selectedUser.id}
             user={selectedUser}
             open={isDialogOpen}
             onOpenChange={setIsDialogOpen}

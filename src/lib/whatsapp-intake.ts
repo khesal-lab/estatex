@@ -1,7 +1,9 @@
-import { FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { Timestamp } from 'firebase-admin/firestore';
 import { v4 as uuidv4 } from 'uuid';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getAdminFirestore } from '@/lib/firebase-admin';
+import { checkAndDeductCredit } from '@/lib/billing/service';
+import { getLinkedWhatsAppUser } from '@/lib/whatsapp-whitelist';
 import { R2, R2_BUCKET_NAME, R2_PUBLIC_URL } from '@/lib/r2';
 import { expertPropertyAnalysis, type ExpertAnalysisOutput } from '@/ai/flows/expert-property-analysis';
 import { syncPropertyTranslations } from '@/ai/flows/sync-property-translations';
@@ -206,19 +208,17 @@ async function uploadImageToR2(buffer: Buffer, mimeType: string) {
 }
 
 async function resolveIntakeUserByPhone(fromPhone: string) {
-  const db = getAdminFirestore();
-  const normalized = normalizePhone(fromPhone);
-  const rawMatch = await db
-    .collection('users')
-    .where('whatsappVerified', '==', true)
-    .where('whatsappNumber', '==', normalized)
-    .limit(1)
-    .get();
-
-  if (!rawMatch.empty) return rawMatch.docs[0];
-
-  const fallback = await db.collection('users').where('whatsappVerified', '==', true).limit(300).get();
-  return fallback.docs.find(d => digitsOnly((d.data() as any).whatsappNumber) === digitsOnly(normalized));
+  try {
+    return (await getLinkedWhatsAppUser(fromPhone)).userDoc;
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      ['AGENT_NOT_WHITELISTED', 'WHATSAPP_ACCOUNT_NOT_LINKED'].includes(error.message)
+    ) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 async function getManagerConfig() {
@@ -250,13 +250,12 @@ function missingFieldsToText(missingFields: string[]) {
   return labels.join('، ');
 }
 
-async function createPropertyFromWhatsApp(params: {
+export async function buildWhatsAppPropertyData(params: {
   userDocId: string;
   userData: any;
   sessionData: any;
   analysis: ExpertAnalysisOutput;
 }) {
-  const db = getAdminFirestore();
   const { userDocId, userData, sessionData, analysis } = params;
 
   const titleFa = analysis.title?.fa || '';
@@ -283,7 +282,6 @@ async function createPropertyFromWhatsApp(params: {
   const embedding = await generateEmbedding(searchString);
   const safeEmbedding = Array.isArray(embedding) ? embedding.map(v => Number(v)) : [];
 
-  const propertyRef = db.collection('properties').doc();
   const now = Timestamp.now();
   const isApproved = !!analysis.moderation?.isApproved;
   const priceValue = Number(analysis.specs?.price || 0);
@@ -352,16 +350,50 @@ async function createPropertyFromWhatsApp(params: {
     },
   };
 
-  const userRef = db.collection('users').doc(userDocId);
-  const userCredits = Number(userData.listingCredits || 0);
-  if (userCredits <= 0) {
-    throw new Error('NO_CREDITS');
-  }
+  return propertyData;
+}
 
-  await db.runTransaction(async tx => {
-    tx.set(propertyRef, propertyData);
-    tx.update(userRef, { listingCredits: FieldValue.increment(-1) });
-  });
+async function createPropertyFromWhatsApp(params: {
+  userDocId: string;
+  userData: any;
+  sessionData: any;
+  analysis: ExpertAnalysisOutput;
+}) {
+  const db = getAdminFirestore();
+  const { userDocId, userData } = params;
+  const propertyData = await buildWhatsAppPropertyData(params);
+  const sessionStartedAt =
+    toDateMaybe(params.sessionData.createdAt) || toDateMaybe(params.sessionData.firstInboundAt);
+  if (!sessionStartedAt) throw new Error('MISSING_SESSION_TIMESTAMP');
+
+  const sessionKey = `${digitsOnly(normalizePhone(userData.whatsappNumber))}_${sessionStartedAt.getTime()}`;
+  const propertyRef = db.collection('properties').doc(`wa_legacy_${sessionKey}`);
+  const now = Timestamp.now();
+  propertyData.billingMeta = {
+    expiresAt: Timestamp.fromDate(new Date(now.toDate().getTime() + 30 * 24 * 60 * 60 * 1000)),
+    lastBilledAction: 'LISTING_CREATE',
+  };
+
+  try {
+    await checkAndDeductCredit({
+      userId: userDocId,
+      actionType: 'LISTING_CREATE',
+      context: {
+        idempotencyKey: `legacy-whatsapp:${sessionKey}`,
+        actor: 'system',
+        requestPayload: { sessionKey },
+        relatedEntity: { type: 'property', id: propertyRef.id },
+      },
+      applyMutation: tx => {
+        tx.set(propertyRef, propertyData);
+      },
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === 'INSUFFICIENT_CREDITS') {
+      throw new Error('NO_CREDITS');
+    }
+    throw error;
+  }
 
   return propertyRef.id;
 }
@@ -442,7 +474,7 @@ async function processSingleMessage(message: WhatsAppMessage, targetBusinessNumb
   if (!userSnap) {
     await sendWhatsAppTextMessage(
       normalizedFrom,
-      'این شماره در سامانه تایید نشده است. لطفاً ابتدا در پروفایل خود شماره واتس‌اپ را تایید کنید.'
+      'این شماره هنوز به حساب MakanX متصل نشده است. ابتدا ثبت‌نام کنید و از مدیریت بخواهید شماره را به حساب شما متصل کند.'
     );
     return;
   }

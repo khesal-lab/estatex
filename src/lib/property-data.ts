@@ -76,6 +76,14 @@ export type Property = {
   
   userId: string;
   createdAt: Timestamp;
+  source?: string;
+  whatsappIntake?: {
+    phoneNumber?: string;
+    createdByPhone?: boolean;
+    createdAt?: Timestamp;
+    messageId?: string;
+    requestFingerprint?: string;
+  };
   aiAnalysis: AIAnalysis;
   embedding: any; // Stored as VectorValue in Firestore
   

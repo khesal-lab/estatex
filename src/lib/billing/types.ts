@@ -10,6 +10,8 @@ export type CreditActionType =
   | 'MONTHLY_GRANT'
   | 'MONTHLY_BURN'
   | 'TOPUP_PURCHASE'
+  | 'ADMIN_ADJUSTMENT'
+  | 'LEGACY_MIGRATION'
   | 'ROLLBACK';
 export type LedgerDirection = 'DEBIT' | 'CREDIT' | 'BURN';
 
@@ -40,6 +42,7 @@ export type CreditAccount = {
   includedAvailable: number;
   topupAvailable: number;
   updatedAt: Timestamp;
+  legacyBalanceSyncedAt?: Timestamp;
 };
 
 export type BillingPlan = {
