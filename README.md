@@ -17,6 +17,26 @@ Ensure the following variables are set for the billing system to function correc
 - `TOPUP_CREDITS_PER_ORDER`: Number of credits granted per top-up unit (default: 10).
 - `NEXT_PUBLIC_R2_PUBLIC_URL`: Public URL for image storage.
 - `GEMINI_API_KEY`: API key for AI analysis and translations.
+- `MAKANX_INGEST_SECRET`: Random secret of at least 32 characters shared by the WhatsApp script and the server. Keep it out of source control.
+
+## WhatsApp Script Integration
+
+The Baileys script calls `POST` and `DELETE` on `https://makanx.com/api/whatsapp-ingest`.
+Set `MAKANX_INGEST_SECRET` on the server and set the same randomly generated value as
+`API_SECRET_KEY` in the script. Requests use timestamped HMAC signatures; the script
+must run with `DRY_RUN = false` to contact the website.
+
+Only direct contacts whose saved name ends in `makanx` are whitelisted by the script.
+The bot synchronizes whitelist additions and removals with the server; failed syncs are
+queued locally and retried. In **Admin > WhatsApp**, link each active number to its
+MakanX user account after registration. The app marks the linked account verified only
+while that number remains on the whitelist; no SMS verification is used.
+React with 👍 to mark the first message and ❤️ to submit through the final message, or
+use 🙏 on a single message. Approved listing submissions are analyzed and charged
+through the billing credit ledger.
+The admin can add or remove credits in that agent's direct chat by sending `credit +5`
+or `credit -5`; only messages sent by the linked admin account are processed. Website
+listing images are supported; videos are skipped by the script.
 
 ## Lemon Squeezy Webhook Setup
 

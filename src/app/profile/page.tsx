@@ -8,7 +8,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { GoogleAuthProvider, signInWithPopup, signOut, RecaptchaVerifier, linkWithPhoneNumber, ConfirmationResult, unlink } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { Loader2, LogIn, LogOut, Home, Pencil, History, Heart, LifeBuoy, Ticket, CalendarCheck, CheckCircle2, MessageSquare, Phone, Smartphone, Play, Trash2, X, Headphones, ShieldCheck, AlertCircle, BadgeCheck, Zap } from 'lucide-react';
 import { collection, query, where, doc, deleteDoc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch, increment } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -271,12 +271,6 @@ function EditProfileDialog({
     const [bios, setBios] = useState<LocalizedContent>(userProfile.bio || {});
     const [phoneNumber, setPhoneNumber] = useState(userProfile.phoneNumber || '');
     const [whatsappNumber, setWhatsappNumber] = useState(userProfile.whatsappNumber || '');
-    
-    const [verificationStep, setVerificationStep] = useState<'idle' | 'otp' | 'verified'>(userProfile.whatsappVerified ? 'verified' : 'idle');
-    const [otp, setOtp] = useState('');
-    const [isVerifying, setIsVerifying] = useState(false);
-    const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
-    const recaptchaVerifierRef = useRef<RecaptchaVerifier | null>(null);
 
     useEffect(() => {
         if(isOpen) {
@@ -284,134 +278,44 @@ function EditProfileDialog({
             setBios(userProfile.bio || {});
             setPhoneNumber(userProfile.phoneNumber || '');
             setWhatsappNumber(userProfile.whatsappNumber || '');
-            setVerificationStep(userProfile.whatsappVerified ? 'verified' : 'idle');
-            
-            if (recaptchaVerifierRef.current) {
-                try {
-                    recaptchaVerifierRef.current.clear();
-                } catch (e) {}
-                recaptchaVerifierRef.current = null;
-            }
         }
     }, [isOpen, userProfile]);
-
-    const initRecaptcha = () => {
-      if (!recaptchaVerifierRef.current && typeof window !== 'undefined') {
-        try {
-            const container = document.getElementById('recaptcha-container');
-            if (!container) return;
-            recaptchaVerifierRef.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
-              size: 'invisible',
-              callback: () => {}
-            });
-        } catch (e) {
-            console.error("Recaptcha initialization error", e);
-        }
-      }
-    };
-
-    const handleVerifyStart = async () => {
-        if (!whatsappNumber.trim() || !auth.currentUser) return;
-        
-        if (!whatsappNumber.startsWith('+')) {
-            toast({ 
-                variant: 'destructive', 
-                title: t('profile.whatsapp_otp_error'), 
-                description: "Format mismatch (+xx...)" 
-            });
-            return;
-        }
-
-        setIsVerifying(true);
-        try {
-            const user = auth.currentUser;
-            const phoneProvider = user.providerData.find(p => p.providerId === 'phone');
-            
-            if (phoneProvider) {
-                if (user.phoneNumber === whatsappNumber) {
-                    const userDocRef = doc(firestore, "users", userProfile.uid);
-                    await updateDoc(userDocRef, { 
-                        whatsappVerified: true, 
-                        whatsappNumber: whatsappNumber,
-                        phoneNumber: whatsappNumber 
-                    });
-                    setVerificationStep('verified');
-                    toast({ title: t('profile.whatsapp_verified'), description: "" });
-                    onProfileUpdate();
-                    setIsVerifying(false);
-                    return;
-                }
-                await unlink(user, 'phone');
-            }
-
-            initRecaptcha();
-            if (!recaptchaVerifierRef.current) {
-                throw new Error("Recaptcha Security Service failed to load.");
-            }
-            
-            const result = await linkWithPhoneNumber(user, whatsappNumber, recaptchaVerifierRef.current!);
-            setConfirmationResult(result);
-            setVerificationStep('otp');
-            toast({ 
-                title: t('profile.whatsapp_verify_button'), 
-                description: `${whatsappNumber}` 
-            });
-        } catch (error: any) {
-            console.error("Verification Error:", error);
-            toast({ variant: 'destructive', title: "Connection Error", description: error.message });
-            
-            if (recaptchaVerifierRef.current) {
-                try { recaptchaVerifierRef.current.clear(); } catch (e) {}
-                recaptchaVerifierRef.current = null;
-            }
-        } finally {
-            setIsVerifying(false);
-        }
-    };
-
-    const handleVerifyOtp = async () => {
-        if (!confirmationResult || !otp.trim()) return;
-        setIsVerifying(true);
-        try {
-            const cleanOtp = otp.trim().replace(/\s/g, '');
-            await confirmationResult.confirm(cleanOtp);
-            
-            const userDocRef = doc(firestore, "users", userProfile.uid);
-            await updateDoc(userDocRef, { 
-                whatsappVerified: true, 
-                whatsappNumber: whatsappNumber,
-                phoneNumber: whatsappNumber 
-            });
-            
-            setVerificationStep('verified');
-            toast({ title: t('profile.whatsapp_otp_success'), description: "" });
-            onProfileUpdate();
-        } catch (error: any) {
-            let errorMessage = t('profile.whatsapp_otp_error');
-            toast({ variant: 'destructive', title: "Auth Error", description: errorMessage });
-        } finally {
-            setIsVerifying(false);
-        }
-    };
 
     const handleSave = async (e: FormEvent) => {
         e.preventDefault();
         setIsSaving(true);
         const userDocRef = doc(firestore, "users", userProfile.uid);
         try {
-            const isNumberChanged = whatsappNumber !== userProfile.whatsappNumber;
+            const idToken = await auth.currentUser?.getIdToken();
+            if (!idToken) throw new Error('Please sign in again.');
+
+            const whatsappResponse = await fetch('/api/profile/whatsapp-number', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: 'Bearer ' + idToken,
+                },
+                body: JSON.stringify({ phoneNumber: whatsappNumber }),
+            });
+            const whatsappResult = await whatsappResponse.json();
+            if (!whatsappResponse.ok) {
+                throw new Error(whatsappResult?.error || 'Unable to update WhatsApp number.');
+            }
+
             await updateDoc(userDocRef, {
                 displayName: displayNames,
                 bio: bios,
                 phoneNumber,
-                whatsappNumber,
-                ...(isNumberChanged ? { whatsappVerified: false } : {})
             });
             toast({ title: t('profile.update_success_title'), description: t('profile.update_success_desc') });
             onProfileUpdate(); 
             setIsOpen(false);
         } catch (error: any) {
-            toast({ variant: 'destructive', title: t('profile.update_error_title'), description: t('profile.update_error_desc') });
+            toast({
+                variant: 'destructive',
+                title: t('profile.update_error_title'),
+                description: error?.message || t('profile.update_error_desc'),
+            });
         } finally {
             setIsSaving(false);
         }
@@ -439,53 +343,19 @@ function EditProfileDialog({
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="whatsappNumber">{t('profile.whatsapp_number')}</Label>
-                                <div className="flex gap-2">
-                                    <Input id="whatsappNumber" value={whatsappNumber} onChange={(e) => {
-                                        setWhatsappNumber(e.target.value);
-                                        if (e.target.value !== userProfile.whatsappNumber) setVerificationStep('idle');
-                                    }} placeholder="+xx..." className="rounded-xl bg-muted/30 border-none h-11 flex-1" />
-                                    {verificationStep === 'idle' && whatsappNumber && (
-                                        <Button type="button" size="sm" onClick={handleVerifyStart} disabled={isVerifying} className="rounded-xl">
-                                            {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.whatsapp_verify_button')}
-                                        </Button>
-                                    )}
-                                </div>
+                                <Input
+                                    id="whatsappNumber"
+                                    value={whatsappNumber}
+                                    onChange={e => setWhatsappNumber(e.target.value)}
+                                    placeholder="+xx..."
+                                    className="rounded-xl bg-muted/30 border-none h-11"
+                                />
                             </div>
                         </div>
 
-                        <div id="recaptcha-container"></div>
-
-                        {verificationStep === 'otp' && (
-                            <div className="bg-primary/5 p-4 rounded-2xl border border-primary/20 space-y-3 animate-in fade-in slide-in-from-top-2 duration-500">
-                                <Label className="text-xs font-bold text-primary uppercase tracking-widest">{t('profile.whatsapp_otp_placeholder')}</Label>
-                                <div className="flex gap-2">
-                                    <Input 
-                                        value={otp} 
-                                        onChange={e => setOtp(e.target.value)} 
-                                        placeholder="000000" 
-                                        maxLength={6} 
-                                        className="text-center font-mono tracking-[0.5em] text-lg h-12 rounded-xl bg-background shadow-inner"
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter') {
-                                                e.preventDefault();
-                                                handleVerifyOtp();
-                                            }
-                                        }}
-                                    />
-                                    <Button type="button" onClick={handleVerifyOtp} disabled={isVerifying} className="h-12 px-6 rounded-xl">
-                                        {isVerifying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('profile.whatsapp_otp_verify_button')}
-                                    </Button>
-                                </div>
-                                <p className="text-[10px] text-muted-foreground text-center italic">{t('profile.whatsapp_otp_hint')}</p>
-                            </div>
-                        )}
-
-                        {verificationStep === 'verified' && (
-                             <div className="flex items-center gap-2 text-green-700 bg-green-500/10 p-3 rounded-xl border border-green-500/20 text-sm font-bold">
-                                <BadgeCheck className="h-5 w-5 text-green-600" />
-                                {t('profile.whatsapp_verified')}
-                             </div>
-                        )}
+                        <p className="rounded-xl border bg-primary/5 p-3 text-xs text-muted-foreground">
+                            {t('profile.whatsapp_whitelist_hint')}
+                        </p>
 
                         <Separator className="my-4 opacity-50" />
 
@@ -524,7 +394,7 @@ function EditProfileDialog({
                     </div>
                     <DialogFooter className="gap-2">
                         <Button type="button" variant="ghost" onClick={() => setIsOpen(false)} className="rounded-xl">{t('profile.cancel')}</Button>
-                        <Button type="submit" disabled={isSaving || verificationStep === 'otp'} className="rounded-xl px-8 font-bold">
+                        <Button type="submit" disabled={isSaving} className="rounded-xl px-8 font-bold">
                             {isSaving && <Loader2 className="ms-2 h-4 w-4 animate-spin" />}
                             {t('profile.save_changes')}
                         </Button>
@@ -536,8 +406,45 @@ function EditProfileDialog({
 }
 
 function WhatsAppIntakeCard({ userProfile, onUpdate }: { userProfile: UserProfile, onUpdate: () => void }) {
+    const auth = useAuth();
     const { t } = useLanguage();
-    const isVerified = userProfile.whatsappVerified;
+    const { toast } = useToast();
+    const [isVerified, setIsVerified] = useState(false);
+    const [statusLoading, setStatusLoading] = useState(true);
+
+    useEffect(() => {
+        let cancelled = false;
+        setStatusLoading(true);
+        setIsVerified(false);
+        const loadStatus = async () => {
+            try {
+                const idToken = await auth.currentUser?.getIdToken();
+                if (!idToken) throw new Error('Please sign in again.');
+                const response = await fetch('/api/profile/whatsapp-number', {
+                    headers: { Authorization: 'Bearer ' + idToken },
+                    cache: 'no-store',
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result?.error || 'Unable to load WhatsApp status.');
+                if (!cancelled) setIsVerified(result.whatsappVerified === true);
+            } catch (error: any) {
+                if (!cancelled) {
+                    setIsVerified(false);
+                    toast({
+                        variant: 'destructive',
+                        title: t('profile.update_error_title'),
+                        description: error?.message || 'Unable to load WhatsApp status.',
+                    });
+                }
+            } finally {
+                if (!cancelled) setStatusLoading(false);
+            }
+        };
+        void loadStatus();
+        return () => {
+            cancelled = true;
+        };
+    }, [auth.currentUser, t, toast, userProfile.uid, userProfile.whatsappNumber, userProfile.whatsappVerified]);
 
     return (
         <Card className={cn(
@@ -572,6 +479,8 @@ function WhatsAppIntakeCard({ userProfile, onUpdate }: { userProfile: UserProfil
                         <ShieldCheck className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
                         <p>{t('profile.whatsapp_guide_text')}</p>
                     </div>
+                ) : statusLoading ? (
+                    <div className="flex justify-center py-3"><Loader2 className="h-5 w-5 animate-spin" /></div>
                 ) : (
                     <EditProfileDialog 
                         userProfile={userProfile} 

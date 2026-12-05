@@ -229,6 +229,7 @@ export async function bootstrapUserBilling(params: {
       includedAvailable: 3,
       topupAvailable: 0,
       updatedAt: nowTs,
+      legacyBalanceSyncedAt: nowTs,
     } as CreditAccount);
 
     tx.set(trialRef, {
@@ -242,6 +243,131 @@ export async function bootstrapUserBilling(params: {
   });
 }
 
+export async function ensureCreditAccountForUser(userId: string) {
+  const db = getAdminFirestore();
+  const userRef = db.collection('users').doc(userId);
+  const accountRef = db.collection('creditAccounts').doc(userId);
+  const bucketsRef = accountRef.collection('buckets');
+  const nowDate = new Date();
+  const now = Timestamp.fromDate(nowDate);
+
+  await db.runTransaction(async tx => {
+    const userSnap = await tx.get(userRef);
+    if (!userSnap.exists) throw new Error('USER_NOT_FOUND');
+
+    const accountSnap = await tx.get(accountRef);
+    if (accountSnap.data()?.legacyBalanceSyncedAt) return;
+
+    const bucketsSnap = await tx.get(bucketsRef.where('remaining', '>', 0));
+    const anyBucketSnap = await tx.get(bucketsRef.limit(1));
+    const activeBuckets = bucketsSnap.docs
+      .map(doc => ({ ref: doc.ref, data: doc.data() as CreditBucket }))
+      .filter(({ data }) => {
+        const expiry = convertToDateOrNull(data.expiresAt);
+        return !expiry || expiry.getTime() > nowDate.getTime();
+      });
+    let includedAvailable = 0;
+    let topupAvailable = 0;
+
+    for (const bucket of activeBuckets) {
+      if (bucket.data.type === 'TOPUP') topupAvailable += Number(bucket.data.remaining || 0);
+      else includedAvailable += Number(bucket.data.remaining || 0);
+    }
+
+    const userData = userSnap.data() || {};
+    const hasLegacyCredits = userData.listingCredits !== undefined && userData.listingCredits !== null;
+    const legacyCredits = Number(userData.listingCredits || 0);
+    const legacyTarget = Number.isSafeInteger(legacyCredits) && legacyCredits >= 0
+      ? legacyCredits
+      : includedAvailable + topupAvailable;
+
+    if (anyBucketSnap.empty) {
+      if (legacyTarget > 0) {
+        const bucketRef = bucketsRef.doc('legacy-listing-credits');
+        tx.set(bucketRef, {
+          type: 'TOPUP',
+          sourceRef: `legacy-user-balance:${userId}`,
+          granted: legacyTarget,
+          remaining: legacyTarget,
+          expiresAt: null,
+          createdAt: now,
+        } as CreditBucket);
+        tx.set(db.collection('creditLedger').doc(`legacy-migration-${hash(userId)}`), {
+          userId,
+          actionType: 'LEGACY_MIGRATION',
+          direction: 'CREDIT',
+          amount: legacyTarget,
+          bucketId: bucketRef.id,
+          createdAt: now,
+          actor: 'system',
+        });
+        topupAvailable = legacyTarget;
+      }
+    } else if (hasLegacyCredits && Number.isSafeInteger(legacyCredits) && legacyCredits !== includedAvailable + topupAvailable) {
+      let difference = legacyCredits - includedAvailable - topupAvailable;
+      if (difference > 0) {
+        const bucketRef = bucketsRef.doc(`legacy-reconcile-${hash(userId).slice(0, 20)}`);
+        tx.set(bucketRef, {
+          type: 'TOPUP',
+          sourceRef: `legacy-balance-reconcile:${userId}`,
+          granted: difference,
+          remaining: difference,
+          expiresAt: null,
+          createdAt: now,
+        } as CreditBucket);
+        topupAvailable += difference;
+        tx.set(db.collection('creditLedger').doc(), {
+          userId,
+          actionType: 'LEGACY_MIGRATION',
+          direction: 'CREDIT',
+          amount: difference,
+          bucketId: bucketRef.id,
+          createdAt: now,
+          actor: 'system',
+        });
+      } else {
+        difference = Math.abs(difference);
+        const orderedBuckets = [...activeBuckets].sort((a, b) => {
+          const aIsIncluded = isIncludedBucket(a.data.type);
+          const bIsIncluded = isIncludedBucket(b.data.type);
+          if (aIsIncluded !== bIsIncluded) return aIsIncluded ? -1 : 1;
+          const aExpiry = convertToDateOrNull(a.data.expiresAt)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+          const bExpiry = convertToDateOrNull(b.data.expiresAt)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+          return aExpiry - bExpiry;
+        });
+
+        for (const bucket of orderedBuckets) {
+          if (difference <= 0) break;
+          const removed = Math.min(Number(bucket.data.remaining || 0), difference);
+          if (removed <= 0) continue;
+          tx.update(bucket.ref, { remaining: Number(bucket.data.remaining || 0) - removed });
+          if (bucket.data.type === 'TOPUP') topupAvailable -= removed;
+          else includedAvailable -= removed;
+          difference -= removed;
+          tx.set(db.collection('creditLedger').doc(), {
+            userId,
+            actionType: 'LEGACY_MIGRATION',
+            direction: 'DEBIT',
+            amount: removed,
+            bucketId: bucket.ref.id,
+            createdAt: now,
+            actor: 'system',
+          });
+        }
+      }
+    }
+
+    tx.set(accountRef, {
+      userId,
+      includedAvailable,
+      topupAvailable,
+      updatedAt: now,
+      legacyBalanceSyncedAt: now,
+    } as CreditAccount);
+    tx.update(userRef, { listingCredits: includedAvailable + topupAvailable });
+  });
+}
+
 /**
  * Atomically deducts one credit with idempotency enforcement.
  */
@@ -252,6 +378,7 @@ export async function checkAndDeductCredit(params: {
   applyMutation?: (tx: FirebaseFirestore.Transaction, meta: { ledgerIds: string[] }) => Promise<void> | void;
 }) {
   const db = getAdminFirestore();
+  await ensureCreditAccountForUser(params.userId);
   const now = new Date();
   const nowTs = Timestamp.fromDate(now);
   const requestFingerprint = hash(
@@ -400,6 +527,178 @@ export async function checkAndDeductCredit(params: {
     });
 
     result = { ok: true, reused: false, ledgerIds, consumedFrom };
+  });
+
+  return result;
+}
+
+export async function adjustUserCredits(params: {
+  userId: string;
+  amount: number;
+  idempotencyKey: string;
+  actor: string;
+}) {
+  if (!Number.isSafeInteger(params.amount) || params.amount === 0) {
+    throw new Error('INVALID_CREDIT_ADJUSTMENT');
+  }
+  const idempotencyKey = params.idempotencyKey.trim();
+  if (!idempotencyKey) throw new Error('INVALID_IDEMPOTENCY_KEY');
+
+  const db = getAdminFirestore();
+  await ensureCreditAccountForUser(params.userId);
+
+  const userRef = db.collection('users').doc(params.userId);
+  const accountRef = db.collection('creditAccounts').doc(params.userId);
+  const bucketsRef = accountRef.collection('buckets');
+  const idempotencyKeyHash = hash(`admin-credit:${idempotencyKey}`);
+  const idempotencyRef = db
+    .collection('idempotencyKeys')
+    .doc(`${params.userId}_${idempotencyKeyHash}`);
+  const requestFingerprint = hash(
+    stableStringify({
+      userId: params.userId,
+      amount: params.amount,
+      actor: params.actor,
+    })
+  );
+  const nowDate = new Date();
+  const now = Timestamp.fromDate(nowDate);
+  let result: {
+    reused: boolean;
+    availableCredits: number;
+    ledgerIds: string[];
+  } = { reused: false, availableCredits: 0, ledgerIds: [] };
+
+  await db.runTransaction(async tx => {
+    const idempotencySnap = await tx.get(idempotencyRef);
+    if (idempotencySnap.exists) {
+      const existing = idempotencySnap.data() || {};
+      if (existing.requestFingerprint !== requestFingerprint) {
+        throw new Error('IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_PAYLOAD');
+      }
+      result = {
+        reused: true,
+        availableCredits: Number(existing.availableCredits || 0),
+        ledgerIds: Array.isArray(existing.ledgerIds) ? existing.ledgerIds : [],
+      };
+      return;
+    }
+
+    const userSnap = await tx.get(userRef);
+    if (!userSnap.exists) throw new Error('USER_NOT_FOUND');
+    const bucketsSnap = await tx.get(bucketsRef.where('remaining', '>', 0));
+    const activeBuckets = bucketsSnap.docs
+      .map(doc => ({ ref: doc.ref, data: doc.data() as CreditBucket }))
+      .filter(({ data }) => {
+        const expiry = convertToDateOrNull(data.expiresAt);
+        return !expiry || expiry.getTime() > nowDate.getTime();
+      });
+
+    let includedAvailable = 0;
+    let topupAvailable = 0;
+    for (const bucket of activeBuckets) {
+      if (bucket.data.type === 'TOPUP') topupAvailable += Number(bucket.data.remaining || 0);
+      else includedAvailable += Number(bucket.data.remaining || 0);
+    }
+
+    const ledgerCollection = db.collection('creditLedger');
+    const ledgerIds: string[] = [];
+    let availableCredits = includedAvailable + topupAvailable;
+
+    if (params.amount > 0) {
+      const bucketRef = bucketsRef.doc(`admin-${hash(idempotencyKey).slice(0, 40)}`);
+      tx.set(bucketRef, {
+        type: 'TOPUP',
+        sourceRef: `admin-adjustment:${idempotencyKey}`,
+        granted: params.amount,
+        remaining: params.amount,
+        expiresAt: null,
+        createdAt: now,
+      } as CreditBucket);
+      topupAvailable += params.amount;
+      availableCredits += params.amount;
+
+      const ledgerRef = ledgerCollection.doc();
+      ledgerIds.push(ledgerRef.id);
+      tx.set(ledgerRef, {
+        userId: params.userId,
+        actionType: 'ADMIN_ADJUSTMENT',
+        direction: 'CREDIT',
+        amount: params.amount,
+        bucketId: bucketRef.id,
+        idempotencyKeyHash,
+        requestFingerprint,
+        createdAt: now,
+        actor: params.actor,
+      });
+    } else {
+      let remainingToRemove = Math.abs(params.amount);
+      if (remainingToRemove > availableCredits) {
+        throw new Error('INSUFFICIENT_CREDITS');
+      }
+
+      const orderedBuckets = [...activeBuckets].sort((a, b) => {
+        const aTopup = a.data.type === 'TOPUP';
+        const bTopup = b.data.type === 'TOPUP';
+        if (aTopup !== bTopup) return aTopup ? -1 : 1;
+        const aExpiry = convertToDateOrNull(a.data.expiresAt)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+        const bExpiry = convertToDateOrNull(b.data.expiresAt)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+        return aExpiry - bExpiry;
+      });
+
+      for (const bucket of orderedBuckets) {
+        if (remainingToRemove <= 0) break;
+        const bucketBalance = Number(bucket.data.remaining || 0);
+        const removed = Math.min(bucketBalance, remainingToRemove);
+        if (removed <= 0) continue;
+
+        tx.update(bucket.ref, { remaining: bucketBalance - removed });
+        if (bucket.data.type === 'TOPUP') topupAvailable -= removed;
+        else includedAvailable -= removed;
+        remainingToRemove -= removed;
+
+        const ledgerRef = ledgerCollection.doc();
+        ledgerIds.push(ledgerRef.id);
+        tx.set(ledgerRef, {
+          userId: params.userId,
+          actionType: 'ADMIN_ADJUSTMENT',
+          direction: 'DEBIT',
+          amount: removed,
+          bucketId: bucket.ref.id,
+          idempotencyKeyHash,
+          requestFingerprint,
+          createdAt: now,
+          actor: params.actor,
+        });
+      }
+
+      availableCredits -= Math.abs(params.amount);
+    }
+
+    tx.set(
+      accountRef,
+      {
+        userId: params.userId,
+        includedAvailable,
+        topupAvailable,
+        updatedAt: now,
+      } as CreditAccount,
+      { merge: true }
+    );
+    tx.update(userRef, { listingCredits: availableCredits });
+
+    tx.set(idempotencyRef, {
+      userId: params.userId,
+      keyHash: idempotencyKeyHash,
+      actionType: 'ADMIN_ADJUSTMENT',
+      requestFingerprint,
+      status: 'completed',
+      ledgerIds,
+      availableCredits,
+      createdAt: now,
+    });
+
+    result = { reused: false, availableCredits, ledgerIds };
   });
 
   return result;
@@ -660,6 +959,7 @@ export async function upsertBillingPlan(params: {
  */
 export async function grantTopupCredits(params: { userId: string; sourceRef: string; amount: number; actor: string }) {
   const db = getAdminFirestore();
+  await ensureCreditAccountForUser(params.userId);
   const accountRef = db.collection('creditAccounts').doc(params.userId);
   const userRef = db.collection('users').doc(params.userId);
   const bucketRef = accountRef.collection('buckets').doc(`topup-${Date.now()}-${hash(params.sourceRef).slice(0, 8)}`);

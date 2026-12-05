@@ -171,10 +171,11 @@ export default function AdminPropertiesPage() {
         {isLoading && <div className="flex justify-center py-8"><Loader2 className="mx-auto h-8 w-8 animate-spin" /></div>}
         {properties && (
           <div className="rounded-md border">
-            <Table className="min-w-[980px]">
+            <Table className="min-w-[1120px]">
               <TableHeader>
                 <TableRow>
                   <TableHead className="text-right">{t('admin.properties.table_title')}</TableHead>
+                  <TableHead className="text-right">{t('admin.properties.table_source_phone')}</TableHead>
                   <TableHead className="text-right">{t('admin.properties.table_price')}</TableHead>
                   <TableHead className="text-right">{t('property_status.status_label') || "Status"}</TableHead>
                   <TableHead className="text-right">{t('admin.properties.table_lifecycle')}</TableHead>
@@ -185,6 +186,16 @@ export default function AdminPropertiesPage() {
                 {properties.map((prop) => (
                   <TableRow key={prop.id}>
                     <TableCell className="font-medium text-right">{prop.title[language] || prop.title.fa}</TableCell>
+                    <TableCell className="text-right">
+                      {prop.source === 'whatsapp' && prop.whatsappIntake?.phoneNumber ? (
+                        <div className="flex flex-col items-end gap-1">
+                          <Badge variant="outline">WhatsApp</Badge>
+                          <span className="font-mono text-xs" dir="ltr">{prop.whatsappIntake.phoneNumber}</span>
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
                     <TableCell className="text-right">{new Intl.NumberFormat(locale).format(prop.price)} {t(`currencies.${prop.currency || 'toman'}`)}</TableCell>
                     <TableCell className="text-right">
                         <Badge variant={prop.status === 'published' ? 'default' : prop.status === 'pending' ? 'outline' : 'destructive'}>
