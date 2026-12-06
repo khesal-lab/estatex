@@ -12,6 +12,9 @@ import { Suspense } from 'react';
 export const metadata: Metadata = {
   title: 'MakanX',
   description: 'The smart way to find your next place.',
+  icons: {
+    apple: '/logo.png',
+  },
 };
 
 export default function RootLayout({
