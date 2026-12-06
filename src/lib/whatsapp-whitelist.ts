@@ -47,6 +47,7 @@ export async function syncWhatsAppWhitelist(params: {
       userSnap?.exists &&
       whatsappWhitelistId(normalizeWhatsAppPhone(String(userSnap.data()?.whatsappNumber || ''))) ===
         phoneId;
+
     tx.set(
       whitelistRef,
       {
@@ -138,27 +139,69 @@ export async function getUserWhatsAppStatus(userId: string) {
   });
 }
 
+async function findUserByWhatsAppPhone(phone: string, phoneId: string) {
+  const db = getAdminFirestore();
+  const usersSnap = await db.collection('users').limit(200).get();
+
+  for (const doc of usersSnap.docs) {
+    const data = doc.data() || {};
+    const rawNum = String(data.whatsappNumber || '');
+    if (!rawNum) continue;
+
+    const normalized = normalizeWhatsAppPhone(rawNum);
+    if (
+      whatsappWhitelistId(normalized) === phoneId ||
+      digitsOnlyPhone(rawNum) === phoneId ||
+      normalized === phone
+    ) {
+      return doc;
+    }
+  }
+
+  return null;
+}
+
 export async function getLinkedWhatsAppUser(phoneValue: string) {
   const phone = normalizeRequiredPhone(phoneValue);
   const phoneId = whatsappWhitelistId(phone);
   const db = getAdminFirestore();
-  const whitelistSnap = await db.collection('whatsappWhitelist').doc(phoneId).get();
+  const whitelistRef = db.collection('whatsappWhitelist').doc(phoneId);
+  const whitelistSnap = await whitelistRef.get();
   const entry = whitelistSnap.data() || {};
 
   if (entry.active !== true) throw new Error('AGENT_NOT_WHITELISTED');
-  if (typeof entry.userId !== 'string' || !entry.userId) {
-    throw new Error('WHATSAPP_ACCOUNT_NOT_LINKED');
-  }
 
-  const userDoc = await db.collection('users').doc(entry.userId).get();
-  if (!userDoc.exists) throw new Error('WHATSAPP_ACCOUNT_NOT_LINKED');
+  let userDoc =
+    typeof entry.userId === 'string' && entry.userId
+      ? await db.collection('users').doc(entry.userId).get()
+      : null;
 
-  const user = userDoc.data() || {};
-  if (
-    user.whatsappVerified !== true ||
-    whatsappWhitelistId(normalizeWhatsAppPhone(String(user.whatsappNumber || ''))) !== phoneId
-  ) {
-    throw new Error('WHATSAPP_ACCOUNT_NOT_LINKED');
+  if (!userDoc || !userDoc.exists) {
+    userDoc = await findUserByWhatsAppPhone(phone, phoneId);
+    if (!userDoc || !userDoc.exists) {
+      throw new Error('WHATSAPP_ACCOUNT_NOT_LINKED');
+    }
+
+    await whitelistRef.set(
+      {
+        userId: userDoc.id,
+        phoneNumber: phone,
+        updatedAt: Timestamp.now(),
+      },
+      { merge: true }
+    );
+    await userDoc.ref.set({ whatsappVerified: true }, { merge: true });
+  } else {
+    const user = userDoc.data() || {};
+    const userPhoneId = whatsappWhitelistId(
+      normalizeWhatsAppPhone(String(user.whatsappNumber || ''))
+    );
+    if (userPhoneId !== phoneId) {
+      throw new Error('WHATSAPP_ACCOUNT_NOT_LINKED');
+    }
+    if (user.whatsappVerified !== true) {
+      await userDoc.ref.set({ whatsappVerified: true }, { merge: true });
+    }
   }
 
   return { phone, userDoc };
